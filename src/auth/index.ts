@@ -5,6 +5,14 @@ import {
   GoogleAuthClient,
   createGoogleAuthTokenStore,
   type GoogleUser,
+  MicrosoftAuthClient,
+  OneDriveAuthClient,
+  createMicrosoftAuthTokenStore,
+  type MicrosoftUser,
+  type OneDriveUser,
+  GitHubAuthClient,
+  createGitHubAuthTokenStore,
+  type GitHubUser,
 } from 'local-lite/auth';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -12,6 +20,14 @@ WebBrowser.maybeCompleteAuthSession();
 export const GOOGLE_CLIENT_ID =
   process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ||
   '612502220194-milestone-demo.apps.googleusercontent.com';
+
+export const MICROSOFT_CLIENT_ID =
+  process.env.EXPO_PUBLIC_MICROSOFT_CLIENT_ID ||
+  'milestone-demo-microsoft-client-id';
+
+export const GITHUB_CLIENT_ID =
+  process.env.EXPO_PUBLIC_GITHUB_CLIENT_ID ||
+  'milestone-demo-github-client-id';
 
 const storage = {
   getItem: async (key: string) => {
@@ -51,47 +67,75 @@ const getRedirectUri = () => {
   return 'milestone://oauth';
 };
 
+const authorizeOAuth = async ({
+  authorizationUrl,
+  redirectUri,
+}: {
+  authorizationUrl: string;
+  redirectUri: string;
+}) => {
+  let targetUrl = authorizationUrl;
+  let expectedReturnUrl = redirectUri;
+
+  // Handle Expo AuthSession proxy (auth.expo.io) in development
+  if (redirectUri.includes('auth.expo.io')) {
+    const appReturnUrl = Linking.createURL('oauth');
+    targetUrl = `${redirectUri.replace(/\/+$/, '')}/start?authUrl=${encodeURIComponent(authorizationUrl)}&returnUrl=${encodeURIComponent(appReturnUrl)}`;
+    expectedReturnUrl = appReturnUrl;
+  }
+
+  const result = await WebBrowser.openAuthSessionAsync(targetUrl, expectedReturnUrl);
+  if (result.type !== 'success' || !result.url) {
+    return null;
+  }
+  let code = '';
+  let state = '';
+  try {
+    const callback = new URL(result.url);
+    code = callback.searchParams.get('code') ?? '';
+    state = callback.searchParams.get('state') ?? '';
+  } catch {
+    // Fallback for custom schemes in React Native
+  }
+
+  if (!code) {
+    const codeMatch = result.url.match(/[?&#]code=([^&#]+)/);
+    if (codeMatch) code = decodeURIComponent(codeMatch[1]);
+  }
+  if (!state) {
+    const stateMatch = result.url.match(/[?&#]state=([^&#]+)/);
+    if (stateMatch) state = decodeURIComponent(stateMatch[1]);
+  }
+
+  return { code, state };
+};
+
 export const googleAuthClient = new GoogleAuthClient({
   clientId: GOOGLE_CLIENT_ID,
   redirectUri: getRedirectUri(),
   scopes: ['openid', 'email', 'profile'],
   tokenStore: createGoogleAuthTokenStore(storage, 'kinder-milestone-auth'),
-  authorize: async ({ authorizationUrl, redirectUri }) => {
-    let targetUrl = authorizationUrl;
-    let expectedReturnUrl = redirectUri;
-
-    // Handle Expo AuthSession proxy (auth.expo.io) in development
-    if (redirectUri.includes('auth.expo.io')) {
-      const appReturnUrl = Linking.createURL('oauth');
-      targetUrl = `${redirectUri.replace(/\/+$/, '')}/start?authUrl=${encodeURIComponent(authorizationUrl)}&returnUrl=${encodeURIComponent(appReturnUrl)}`;
-      expectedReturnUrl = appReturnUrl;
-    }
-
-    const result = await WebBrowser.openAuthSessionAsync(targetUrl, expectedReturnUrl);
-    if (result.type !== 'success' || !result.url) {
-      return null;
-    }
-    let code = '';
-    let state = '';
-    try {
-      const callback = new URL(result.url);
-      code = callback.searchParams.get('code') ?? '';
-      state = callback.searchParams.get('state') ?? '';
-    } catch {
-      // Fallback for custom schemes in React Native
-    }
-
-    if (!code) {
-      const codeMatch = result.url.match(/[?&#]code=([^&#]+)/);
-      if (codeMatch) code = decodeURIComponent(codeMatch[1]);
-    }
-    if (!state) {
-      const stateMatch = result.url.match(/[?&#]state=([^&#]+)/);
-      if (stateMatch) state = decodeURIComponent(stateMatch[1]);
-    }
-
-    return { code, state };
-  },
+  authorize: authorizeOAuth,
 });
 
-export type { GoogleUser };
+export const microsoftAuthClient = new MicrosoftAuthClient({
+  clientId: MICROSOFT_CLIENT_ID,
+  redirectUri: getRedirectUri(),
+  scopes: ['openid', 'profile', 'email', 'User.Read', 'Files.ReadWrite.AppFolder'],
+  tokenStore: createMicrosoftAuthTokenStore(storage, 'kinder-ms-auth'),
+  authorize: authorizeOAuth,
+});
+
+export const oneDriveAuthClient = microsoftAuthClient;
+
+export const gitHubAuthClient = new GitHubAuthClient({
+  clientId: GITHUB_CLIENT_ID,
+  clientSecret: process.env.EXPO_PUBLIC_GITHUB_CLIENT_SECRET,
+  tokenExchangeUrl: process.env.EXPO_PUBLIC_GITHUB_TOKEN_EXCHANGE_URL,
+  redirectUri: getRedirectUri(),
+  scopes: ['read:user', 'user:email'],
+  tokenStore: createGitHubAuthTokenStore(storage, 'kinder-gh-auth'),
+  authorize: authorizeOAuth,
+});
+
+export type { GoogleUser, MicrosoftUser, OneDriveUser, GitHubUser };
