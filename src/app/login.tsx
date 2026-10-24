@@ -15,32 +15,66 @@ import { useApp } from '../context/AppContext';
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
-  const { signInWithGoogle, signInAsDemoUser, isGoogleLoading, googleError } = useApp();
+  const { signInWithGoogle, signInWithMicrosoft, signInWithGitHub, signInAsDemoUser, isLoadingAuth, authError } = useApp();
+  const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
   const [isDemoSigningIn, setIsDemoSigningIn] = useState(false);
 
   const handleGoogleSignIn = async () => {
     try {
+      setLoadingProvider('google');
       await signInWithGoogle();
     } catch (err: any) {
       Alert.alert(
         'Sign In Failed',
-        err?.message || 'Could not complete Google Sign-In. You may try again or use the Demo Parent access.'
+        err?.message || 'Could not complete Google Sign-In. You may try again or use another provider.'
       );
+    } finally {
+      setLoadingProvider(null);
+    }
+  };
+
+  const handleMicrosoftSignIn = async () => {
+    try {
+      setLoadingProvider('microsoft');
+      await signInWithMicrosoft();
+    } catch (err: any) {
+      Alert.alert(
+        'Sign In Failed',
+        err?.message || 'Could not complete Microsoft / OneDrive Sign-In. Please check your credentials and try again.'
+      );
+    } finally {
+      setLoadingProvider(null);
+    }
+  };
+
+  const handleGitHubSignIn = async () => {
+    try {
+      setLoadingProvider('github');
+      await signInWithGitHub();
+    } catch (err: any) {
+      Alert.alert(
+        'Sign In Failed',
+        err?.message || 'Could not complete GitHub Sign-In. Please check your network and try again.'
+      );
+    } finally {
+      setLoadingProvider(null);
     }
   };
 
   const handleDemoSignIn = async () => {
     try {
+      setLoadingProvider('demo');
       setIsDemoSigningIn(true);
       await signInAsDemoUser();
     } catch (err: any) {
       Alert.alert('Demo Sign In Failed', err?.message || 'Could not sign in with demo profile.');
     } finally {
       setIsDemoSigningIn(false);
+      setLoadingProvider(null);
     }
   };
 
-  const isAnyLoading = isGoogleLoading || isDemoSigningIn;
+  const isAnyLoading = isLoadingAuth || isDemoSigningIn || loadingProvider !== null;
 
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 20) }]}>
@@ -100,11 +134,11 @@ export default function LoginScreen() {
         </View>
 
         {/* Error Notice */}
-        {googleError && (
+        {authError && (
           <View style={styles.errorBanner}>
             <Ionicons name="alert-circle" size={18} color={THEME.colors.danger} />
             <Text style={styles.errorText}>
-              {googleError.message || 'Authentication error. Please try again.'}
+              {authError.message || 'Authentication error. Please try again.'}
             </Text>
           </View>
         )}
@@ -118,11 +152,11 @@ export default function LoginScreen() {
             activeOpacity={0.8}
             accessibilityLabel="Sign in with Google"
           >
-            {isGoogleLoading ? (
+            {loadingProvider === 'google' ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <>
-                <View style={styles.googleIconBg}>
+                <View style={styles.providerIconBg}>
                   <Ionicons name="logo-google" size={18} color={THEME.colors.primary} />
                 </View>
                 <Text style={styles.primaryGoogleBtnText}>Sign in with Google</Text>
@@ -267,23 +301,68 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: THEME.colors.primary,
-    paddingVertical: 14,
+    paddingVertical: 13,
     borderRadius: THEME.radii.lg,
     ...THEME.shadows.card,
   },
-  googleIconBg: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+  providerIconBg: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
   },
   primaryGoogleBtnText: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: THEME.typography.sizes.sm,
     fontWeight: '700',
     color: '#FFFFFF',
+  },
+  microsoftBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0F6CBD',
+    paddingVertical: 13,
+    borderRadius: THEME.radii.lg,
+    ...THEME.shadows.card,
+  },
+  microsoftBtnText: {
+    fontSize: THEME.typography.sizes.sm,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  githubBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#24292F',
+    paddingVertical: 13,
+    borderRadius: THEME.radii.lg,
+    ...THEME.shadows.card,
+  },
+  githubBtnText: {
+    fontSize: THEME.typography.sizes.sm,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  orDividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 4,
+  },
+  orLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: THEME.colors.border,
+  },
+  orText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: THEME.colors.textMuted,
+    marginHorizontal: 10,
+    letterSpacing: 0.5,
   },
   demoBtn: {
     flexDirection: 'row',

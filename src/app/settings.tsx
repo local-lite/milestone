@@ -19,7 +19,7 @@ import { useApp } from '../context/AppContext';
 export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { activeChild, activeAge, resetToSampleData, childrenList, googleUser, signOutGoogle } = useApp();
+  const { activeChild, activeAge, resetToSampleData, childrenList, currentUser, isSignedIn, signOut } = useApp();
 
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
@@ -28,17 +28,17 @@ export default function SettingsScreen() {
   const [doseReminders, setDoseReminders] = useState(true);
   const [milestoneReminders, setMilestoneReminders] = useState(true);
 
-  const handleGoogleSignOut = () => {
+  const handleSignOut = () => {
     Alert.alert(
-      'Sign Out of Google',
-      'Are you sure you want to sign out? Your records will remain saved on this device.',
+      'Sign Out',
+      'Are you sure you want to sign out? Your records will remain securely stored in your local vault.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Sign Out',
           style: 'destructive',
           onPress: async () => {
-            await signOutGoogle();
+            await signOut();
           },
         },
       ]
@@ -90,47 +90,67 @@ export default function SettingsScreen() {
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
 
-        {/* Google Account & Cloud Backup */}
+        {/* Account & Cloud Backup */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Account & Cloud Backup</Text>
-          <View style={styles.card}>
-            <View style={styles.accountRow}>
-              {googleUser?.picture ? (
-                <Image source={{ uri: googleUser.picture }} style={styles.accountAvatar} />
-              ) : (
-                <View style={styles.accountInitialWrap}>
-                  <Text style={styles.accountInitialText}>
-                    {(googleUser?.name || 'U').charAt(0).toUpperCase()}
+          {isSignedIn && currentUser ? (
+            <View style={styles.card}>
+              <View style={styles.accountRow}>
+                {currentUser.picture ? (
+                  <Image source={{ uri: currentUser.picture }} style={styles.accountAvatar} />
+                ) : (
+                  <View style={styles.accountInitialWrap}>
+                    <Text style={styles.accountInitialText}>
+                      {currentUser.name.charAt(0).toUpperCase()}
+                    </Text>
+                  </View>
+                )}
+                <View style={styles.accountInfoCol}>
+                  <View style={styles.accountNameRow}>
+                    <Text style={styles.accountName}>{currentUser.name}</Text>
+                    <View style={styles.badgeSuccess}>
+                      <Text style={styles.badgeSuccessText}>
+                        {currentUser.provider === 'microsoft' ? 'OneDrive Connected' : currentUser.provider === 'github' ? 'GitHub Connected' : currentUser.provider === 'google' ? 'Google Connected' : 'Demo Account'}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={styles.accountEmail}>{currentUser.email}</Text>
+                  <Text style={styles.accountDetails}>
+                    {currentUser.provider === 'microsoft' ? 'Microsoft Identity Platform • OneDrive Backup Active' : currentUser.provider === 'github' ? 'GitHub OAuth • Developer Identity Active' : currentUser.provider === 'google' ? 'Google OAuth 2.0 PKCE • Drive Backup Active' : 'Offline Demonstration Vault'}
                   </Text>
                 </View>
-              )}
-              <View style={styles.accountInfoCol}>
-                <View style={styles.accountNameRow}>
-                  <Text style={styles.accountName}>{googleUser?.name || 'Authorized Parent'}</Text>
-                  <View style={styles.badgeSuccess}>
-                    <Text style={styles.badgeSuccessText}>Connected</Text>
-                  </View>
+              </View>
+
+              <View style={styles.divider} />
+
+              <TouchableOpacity
+                style={styles.actionRow}
+                onPress={handleSignOut}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="log-out-outline" size={20} color={THEME.colors.danger} />
+                <View style={styles.actionTextCol}>
+                  <Text style={[styles.actionTitle, { color: THEME.colors.danger }]}>Sign Out of Account</Text>
+                  <Text style={styles.actionSubtitle}>Disables automatic cloud backups on this device</Text>
                 </View>
-                <Text style={styles.accountEmail}>{googleUser?.email || 'Logged in via Google'}</Text>
-                <Text style={styles.accountDetails}>Google OAuth 2.0 PKCE • Cloud Backup Enabled</Text>
+                <Ionicons name="chevron-forward" size={18} color={THEME.colors.textMuted} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.card}>
+              <View style={styles.guestBanner}>
+                <View style={styles.googleIconBadge}>
+                  <Ionicons name="cloud-done" size={24} color={THEME.colors.primary} />
+                </View>
+                <View style={styles.guestTextCol}>
+                  <Text style={styles.guestTitle}>Connect Cloud Account</Text>
+                  <Text style={styles.guestSubtitle}>
+                    Sign in with Google, Microsoft / OneDrive, or GitHub to sync and backup your pediatric profiles.
+                  </Text>
+                </View>
               </View>
             </View>
-
-            <View style={styles.divider} />
-
-            <TouchableOpacity
-              style={styles.actionRow}
-              onPress={handleGoogleSignOut}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="log-out-outline" size={20} color={THEME.colors.danger} />
-              <View style={styles.actionTextCol}>
-                <Text style={[styles.actionTitle, { color: THEME.colors.danger }]}>Sign Out</Text>
-                <Text style={styles.actionSubtitle}>Lock app and return to login screen</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={THEME.colors.textMuted} />
-            </TouchableOpacity>
-          </View>
+          )}
         </View>
 
         {/* Child Profile Quick Card */}
@@ -781,5 +801,33 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: THEME.colors.textMuted,
     marginTop: 2,
+  },
+  guestBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+  },
+  googleIconBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: THEME.radii.md,
+    backgroundColor: THEME.colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  guestTextCol: {
+    flex: 1,
+  },
+  guestTitle: {
+    fontSize: THEME.typography.sizes.base,
+    fontWeight: '700',
+    color: THEME.colors.textPrimary,
+  },
+  guestSubtitle: {
+    fontSize: 12,
+    color: THEME.colors.textSecondary,
+    marginTop: 2,
+    lineHeight: 16,
   },
 });

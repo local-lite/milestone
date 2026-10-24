@@ -25,7 +25,24 @@ import {
 } from '../constants/seedData';
 import { getSyncClient } from '../db';
 import { computeAge, AgeBreakdown } from '../utils/age';
-import { googleAuthClient, type GoogleUser } from '../auth';
+import {
+  googleAuthClient,
+  microsoftAuthClient,
+  gitHubAuthClient,
+  type GoogleUser,
+  type MicrosoftUser,
+  type GitHubUser,
+} from '../auth';
+
+export type AuthProviderType = 'google' | 'microsoft' | 'github' | 'demo';
+
+export interface AppUser {
+  id: string;
+  name: string;
+  email: string;
+  picture?: string;
+  provider: AuthProviderType;
+}
 import { getStoredActiveChildId, setStoredActiveChildId } from '../db/storage';
 import {
   loadAppDataFromDb,
@@ -103,13 +120,25 @@ interface AppContextValue {
   // Reset
   resetToSampleData: () => Promise<void>;
 
-  // Google Auth
+  // Multi-Provider Auth (Google, Microsoft/OneDrive, GitHub, Demo)
+  currentUser: AppUser | null;
+  isSignedIn: boolean;
+  isLoadingAuth: boolean;
+  authError: Error | null;
+  authProvider: AuthProviderType | null;
+
+  signInWithGoogle: () => Promise<GoogleUser | null>;
+  signInWithMicrosoft: () => Promise<MicrosoftUser | null>;
+  signInWithOneDrive: () => Promise<MicrosoftUser | null>;
+  signInWithGitHub: () => Promise<GitHubUser | null>;
+  signInAsDemoUser: () => Promise<AppUser>;
+  signOut: () => Promise<void>;
+
+  // Backward-compatibility aliases
   googleUser: GoogleUser | null;
   isGoogleSignedIn: boolean;
   isGoogleLoading: boolean;
   googleError: Error | null;
-  signInWithGoogle: () => Promise<GoogleUser | null>;
-  signInAsDemoUser: () => Promise<GoogleUser>;
   signOutGoogle: () => Promise<void>;
 }
 
@@ -133,96 +162,254 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [visitsList, setVisitsList] = useState<DoctorVisit[]>(INITIAL_VISITS);
   const [symptomsList, setSymptomsList] = useState<SymptomLog[]>(INITIAL_SYMPTOMS);
 
-  // Google Auth State
+  // Multi-Provider Auth State (Google, Microsoft, GitHub, Demo)
+  const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  const [authError, setAuthError] = useState<Error | null>(null);
   const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(true);
-  const [googleError, setGoogleError] = useState<Error | null>(null);
 
   useEffect(() => {
     let isMounted = true;
-    googleAuthClient
-      .getUser()
-      .then((u) => {
-        if (isMounted) {
-          setGoogleUser(u);
-          setIsGoogleLoading(false);
-        }
-      })
-      .catch((err) => {
-        if (isMounted) {
-          setGoogleError(err);
-          setIsGoogleLoading(false);
-        }
-      });
 
-    const unsub = googleAuthClient.onAuthStateChange((u) => {
-      if (isMounted) setGoogleUser(u);
+    async function loadActiveUser() {
+      try {
+        // 1. Check Google
+        const gUser = await googleAuthClient.getUser();
+        if (gUser && isMounted) {
+          setGoogleUser(gUser);
+          setCurrentUser({
+            id: gUser.id,
+            name: gUser.name,
+            email: gUser.email,
+            picture: gUser.picture,
+            provider: 'google',
+          });
+          setIsLoadingAuth(false);
+          return;
+        }
+
+        // 2. Check Microsoft / OneDrive
+        const msUser = await microsoftAuthClient.getUser();
+        if (msUser && isMounted) {
+          setCurrentUser({
+            id: msUser.id,
+            name: msUser.name,
+            email: msUser.email,
+            picture: msUser.picture,
+            provider: 'microsoft',
+          });
+          setIsLoadingAuth(false);
+          return;
+        }
+
+        // 3. Check GitHub
+        const ghUser = await gitHubAuthClient.getUser();
+        if (ghUser && isMounted) {
+          setCurrentUser({
+            id: ghUser.id,
+            name: ghUser.name,
+            email: ghUser.email,
+            picture: ghUser.avatarUrl,
+            provider: 'github',
+          });
+          setIsLoadingAuth(false);
+          return;
+        }
+      } catch (err: any) {
+        if (isMounted) setAuthError(err);
+      } finally {
+        if (isMounted) setIsLoadingAuth(false);
+      }
+    }
+
+    loadActiveUser();
+
+    // Listen to changes across all providers
+    const unsubGoogle = googleAuthClient.onAuthStateChange((u) => {
+      if (!isMounted) return;
+      setGoogleUser(u);
+      if (u) {
+        setCurrentUser({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          picture: u.picture,
+          provider: 'google',
+        });
+      } else if (currentUser?.provider === 'google') {
+        setCurrentUser(null);
+      }
+    });
+
+    const unsubMs = microsoftAuthClient.onAuthStateChange((u) => {
+      if (!isMounted) return;
+      if (u) {
+        setCurrentUser({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          picture: u.picture,
+          provider: 'microsoft',
+        });
+      } else if (currentUser?.provider === 'microsoft') {
+        setCurrentUser(null);
+      }
+    });
+
+    const unsubGh = gitHubAuthClient.onAuthStateChange((u) => {
+      if (!isMounted) return;
+      if (u) {
+        setCurrentUser({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          picture: u.avatarUrl,
+          provider: 'github',
+        });
+      } else if (currentUser?.provider === 'github') {
+        setCurrentUser(null);
+      }
     });
 
     return () => {
       isMounted = false;
-      unsub();
+      unsubGoogle();
+      unsubMs();
+      unsubGh();
     };
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
-    setIsGoogleLoading(true);
-    setGoogleError(null);
+    setIsLoadingAuth(true);
+    setAuthError(null);
     try {
       const u = await googleAuthClient.signIn();
-      setGoogleUser(u);
+      if (u) {
+        setGoogleUser(u);
+        setCurrentUser({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          picture: u.picture,
+          provider: 'google',
+        });
+      }
       return u;
     } catch (err: any) {
-      setGoogleError(err);
+      setAuthError(err);
       throw err;
     } finally {
-      setIsGoogleLoading(false);
+      setIsLoadingAuth(false);
+    }
+  }, []);
+
+  const signInWithMicrosoft = useCallback(async () => {
+    setIsLoadingAuth(true);
+    setAuthError(null);
+    try {
+      const u = await microsoftAuthClient.signIn();
+      if (u) {
+        setCurrentUser({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          picture: u.picture,
+          provider: 'microsoft',
+        });
+      }
+      return u;
+    } catch (err: any) {
+      setAuthError(err);
+      throw err;
+    } finally {
+      setIsLoadingAuth(false);
+    }
+  }, []);
+
+  const signInWithOneDrive = signInWithMicrosoft;
+
+  const signInWithGitHub = useCallback(async () => {
+    setIsLoadingAuth(true);
+    setAuthError(null);
+    try {
+      const u = await gitHubAuthClient.signIn();
+      if (u) {
+        setCurrentUser({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          picture: u.avatarUrl,
+          provider: 'github',
+        });
+      }
+      return u;
+    } catch (err: any) {
+      setAuthError(err);
+      throw err;
+    } finally {
+      setIsLoadingAuth(false);
     }
   }, []);
 
   const signInAsDemoUser = useCallback(async () => {
-    setIsGoogleLoading(true);
-    setGoogleError(null);
+    setIsLoadingAuth(true);
+    setAuthError(null);
     try {
-      const demoUser: GoogleUser = {
-        id: 'google-demo-parent-001',
+      const demoUser: AppUser = {
+        id: 'demo-parent-001',
         email: 'sarah.miller@example.com',
-        emailVerified: true,
         name: 'Sarah Miller',
+        picture: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
+        provider: 'demo',
+      };
+      const gDemo: GoogleUser = {
+        id: demoUser.id,
+        email: demoUser.email,
+        emailVerified: true,
+        name: demoUser.name,
         givenName: 'Sarah',
         familyName: 'Miller',
-        picture: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
+        picture: demoUser.picture,
       };
+      setGoogleUser(gDemo);
+      setCurrentUser(demoUser);
+
       // Persist in tokenStore so it survives app restarts
       const tokenStore = (googleAuthClient as any).tokenStore;
       if (tokenStore?.setUser) {
-        await tokenStore.setUser(demoUser);
+        await tokenStore.setUser(gDemo);
         await tokenStore.setTokens?.({
           accessToken: 'demo-local-access-token',
           expiresAt: Date.now() + 86400000 * 30,
         });
       }
-      setGoogleUser(demoUser);
       return demoUser;
     } catch (err: any) {
-      setGoogleError(err);
+      setAuthError(err);
       throw err;
     } finally {
-      setIsGoogleLoading(false);
+      setIsLoadingAuth(false);
     }
   }, []);
 
-  const signOutGoogle = useCallback(async () => {
-    setIsGoogleLoading(true);
+  const signOut = useCallback(async () => {
+    setIsLoadingAuth(true);
     try {
-      await googleAuthClient.signOut();
+      await Promise.allSettled([
+        googleAuthClient.signOut(),
+        microsoftAuthClient.signOut(),
+        gitHubAuthClient.signOut(),
+      ]);
       setGoogleUser(null);
+      setCurrentUser(null);
     } catch (err: any) {
-      setGoogleError(err);
+      setAuthError(err);
     } finally {
-      setIsGoogleLoading(false);
+      setIsLoadingAuth(false);
     }
   }, []);
+
+  const signOutGoogle = signOut;
 
   // Load from local SQLite on mount
   useEffect(() => {
@@ -623,13 +810,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addSymptomLog,
       toggleSymptomResolved,
       resetToSampleData,
-      googleUser,
-      isGoogleSignedIn: Boolean(googleUser),
-      isGoogleLoading,
-      googleError,
+      currentUser,
+      isSignedIn: Boolean(currentUser),
+      isLoadingAuth,
+      authError,
+      authProvider: currentUser?.provider ?? null,
       signInWithGoogle,
+      signInWithMicrosoft,
+      signInWithOneDrive,
+      signInWithGitHub,
       signInAsDemoUser,
-      signOutGoogle,
+      signOut,
+      // Backward compatibility aliases
+      googleUser: googleUser || (currentUser ? {
+        id: currentUser.id,
+        name: currentUser.name,
+        email: currentUser.email,
+        picture: currentUser.picture,
+        emailVerified: true
+      } : null),
+      isGoogleSignedIn: Boolean(currentUser),
+      isGoogleLoading: isLoadingAuth,
+      googleError: authError,
+      signOutGoogle: signOut,
     }),
     [
       isLoading,
@@ -661,12 +864,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addSymptomLog,
       toggleSymptomResolved,
       resetToSampleData,
+      currentUser,
       googleUser,
-      isGoogleLoading,
-      googleError,
+      isLoadingAuth,
+      authError,
       signInWithGoogle,
+      signInWithMicrosoft,
+      signInWithOneDrive,
+      signInWithGitHub,
       signInAsDemoUser,
-      signOutGoogle,
+      signOut,
     ]
   );
 
