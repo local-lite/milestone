@@ -57,15 +57,40 @@ export const googleAuthClient = new GoogleAuthClient({
   scopes: ['openid', 'email', 'profile'],
   tokenStore: createGoogleAuthTokenStore(storage, 'kinder-milestone-auth'),
   authorize: async ({ authorizationUrl, redirectUri }) => {
-    const result = await WebBrowser.openAuthSessionAsync(authorizationUrl, redirectUri);
+    let targetUrl = authorizationUrl;
+    let expectedReturnUrl = redirectUri;
+
+    // Handle Expo AuthSession proxy (auth.expo.io) in development
+    if (redirectUri.includes('auth.expo.io')) {
+      const appReturnUrl = Linking.createURL('oauth');
+      targetUrl = `${redirectUri.replace(/\/+$/, '')}/start?authUrl=${encodeURIComponent(authorizationUrl)}&returnUrl=${encodeURIComponent(appReturnUrl)}`;
+      expectedReturnUrl = appReturnUrl;
+    }
+
+    const result = await WebBrowser.openAuthSessionAsync(targetUrl, expectedReturnUrl);
     if (result.type !== 'success' || !result.url) {
       return null;
     }
-    const callback = new URL(result.url);
-    return {
-      code: callback.searchParams.get('code') ?? '',
-      state: callback.searchParams.get('state') ?? '',
-    };
+    let code = '';
+    let state = '';
+    try {
+      const callback = new URL(result.url);
+      code = callback.searchParams.get('code') ?? '';
+      state = callback.searchParams.get('state') ?? '';
+    } catch {
+      // Fallback for custom schemes in React Native
+    }
+
+    if (!code) {
+      const codeMatch = result.url.match(/[?&#]code=([^&#]+)/);
+      if (codeMatch) code = decodeURIComponent(codeMatch[1]);
+    }
+    if (!state) {
+      const stateMatch = result.url.match(/[?&#]state=([^&#]+)/);
+      if (stateMatch) state = decodeURIComponent(stateMatch[1]);
+    }
+
+    return { code, state };
   },
 });
 
