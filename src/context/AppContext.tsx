@@ -25,7 +25,7 @@ import {
   INITIAL_SYMPTOMS,
 } from '../constants/seedData';
 import { getSyncClient } from '../db';
-import { LocalFirstClient } from 'local-lite';
+import { LocalFirstClient } from 'local-lite/core';
 
 const STORAGE_KEYS = {
   ACTIVE_CHILD_ID: '@kinder_active_child_id_v1',
