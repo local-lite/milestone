@@ -15,6 +15,7 @@ import { HeaderBar } from '../../components/HeaderBar';
 import { LogGrowthModal } from '../../components/LogGrowthModal';
 import { LogMedicationModal } from '../../components/LogMedicationModal';
 import { LogVisitModal } from '../../components/LogVisitModal';
+import { AddChildModal } from '../../components/AddChildModal';
 import { StatCard } from '../../components/StatCard';
 import { MILESTONES_CATALOG } from '../../constants/milestonesData';
 import { THEME } from '../../constants/theme';
@@ -30,11 +31,14 @@ export default function DashboardScreen() {
     medications,
     growthRecords,
     doctorVisits,
+    currentUser,
+    addChild,
   } = useApp();
 
   const [growthModalOpen, setGrowthModalOpen] = useState(false);
   const [medModalOpen, setMedModalOpen] = useState(false);
   const [visitModalOpen, setVisitModalOpen] = useState(false);
+  const [addChildModalOpen, setAddChildModalOpen] = useState(false);
 
   // Compute milestone statistics
   const totalMilestones = MILESTONES_CATALOG.length;
@@ -91,41 +95,71 @@ export default function DashboardScreen() {
     Linking.openURL(`tel:${activeChild.pediatricianPhone}`);
   };
 
+  const handleQuickAction = (action: () => void) => {
+    if (!activeChild) {
+      setAddChildModalOpen(true);
+      return;
+    }
+    action();
+  };
+
   return (
     <View style={styles.container}>
       <HeaderBar />
 
       <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Top Hero Banner */}
-        <View style={styles.heroCard}>
-          <View style={styles.heroHeader}>
-            <View>
-              <Text style={styles.heroGreeting}>Health & Growth Profile</Text>
-              <Text style={styles.heroName}>{activeChild?.name}</Text>
+        {!activeChild ? (
+          <View style={styles.emptyHeroCard}>
+            <View style={styles.emptyHeroIconBadge}>
+              <Ionicons name="sparkles" size={26} color={THEME.colors.primary} />
             </View>
-            <View style={styles.ageBadge}>
-              <Text style={styles.ageBadgeText}>{activeAge.formatted}</Text>
-            </View>
+            <Text style={styles.emptyHeroTitle}>
+              Welcome, {currentUser?.name?.split(' ')[0] || 'Parent'}!
+            </Text>
+            <Text style={styles.emptyHeroDesc}>
+              Your private clinical health vault is active. Add your child profile to begin tracking CDC developmental milestones, ACIP vaccination timelines, and pediatric vitals.
+            </Text>
+            <TouchableOpacity
+              style={styles.emptyHeroBtn}
+              onPress={() => setAddChildModalOpen(true)}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="add-circle" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+              <Text style={styles.emptyHeroBtnText}>Add Child Profile</Text>
+            </TouchableOpacity>
           </View>
+        ) : (
+          <View style={styles.heroCard}>
+            <View style={styles.heroHeader}>
+              <View>
+                <Text style={styles.heroGreeting}>Health & Growth Profile</Text>
+                <Text style={styles.heroName}>{activeChild.name}</Text>
+              </View>
+              <View style={styles.ageBadge}>
+                <Text style={styles.ageBadgeText}>{activeAge.formatted}</Text>
+              </View>
+            </View>
 
-          {/* Key Metric Chips */}
-          <View style={styles.heroStatsRow}>
-            <View style={styles.heroStatItem}>
-              <Text style={styles.heroStatNum}>{achievedMilestones}</Text>
-              <Text style={styles.heroStatLabel}>Milestones Met</Text>
-            </View>
-            <View style={styles.heroDivider} />
-            <View style={styles.heroStatItem}>
-              <Text style={styles.heroStatNum}>{completedVaccineCount}</Text>
-              <Text style={styles.heroStatLabel}>Vaccines Done</Text>
-            </View>
-            <View style={styles.heroDivider} />
-            <View style={styles.heroStatItem}>
-              <Text style={styles.heroStatNum}>{latestGrowth?.weightKg ? `${latestGrowth.weightKg} kg` : '—'}</Text>
-              <Text style={styles.heroStatLabel}>Latest Weight</Text>
+            {/* Key Metric Chips */}
+            <View style={styles.heroStatsRow}>
+              <View style={styles.heroStatItem}>
+                <Text style={styles.heroStatNum}>{achievedMilestones}</Text>
+                <Text style={styles.heroStatLabel}>Milestones Met</Text>
+              </View>
+              <View style={styles.heroDivider} />
+              <View style={styles.heroStatItem}>
+                <Text style={styles.heroStatNum}>{completedVaccineCount}</Text>
+                <Text style={styles.heroStatLabel}>Vaccines Done</Text>
+              </View>
+              <View style={styles.heroDivider} />
+              <View style={styles.heroStatItem}>
+                <Text style={styles.heroStatNum}>{latestGrowth?.weightKg ? `${latestGrowth.weightKg} kg` : '—'}</Text>
+                <Text style={styles.heroStatLabel}>Latest Weight</Text>
+              </View>
             </View>
           </View>
-        </View>
+        )}
 
         {/* Quick Action Buttons */}
         <View style={styles.sectionHeader}>
@@ -134,7 +168,7 @@ export default function DashboardScreen() {
         <View style={styles.actionsGrid}>
           <TouchableOpacity
             style={styles.actionBtn}
-            onPress={() => setGrowthModalOpen(true)}
+            onPress={() => handleQuickAction(() => setGrowthModalOpen(true))}
             activeOpacity={0.7}
           >
             <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.primaryLight }]}>
@@ -145,7 +179,7 @@ export default function DashboardScreen() {
 
           <TouchableOpacity
             style={styles.actionBtn}
-            onPress={() => setMedModalOpen(true)}
+            onPress={() => handleQuickAction(() => setMedModalOpen(true))}
             activeOpacity={0.7}
           >
             <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.tealLight }]}>
@@ -156,7 +190,7 @@ export default function DashboardScreen() {
 
           <TouchableOpacity
             style={styles.actionBtn}
-            onPress={() => setVisitModalOpen(true)}
+            onPress={() => handleQuickAction(() => setVisitModalOpen(true))}
             activeOpacity={0.7}
           >
             <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.purpleLight }]}>
@@ -178,7 +212,8 @@ export default function DashboardScreen() {
         </View>
 
         {/* Clinical Priority Alert (Due Vaccines) */}
-        {nextVaccineDef ? (
+        {activeChild ? (
+          nextVaccineDef ? (
           <TouchableOpacity
             style={[
               styles.alertBanner,
@@ -225,7 +260,7 @@ export default function DashboardScreen() {
             <Ionicons name="checkmark-circle" size={22} color={THEME.colors.success} />
             <Text style={styles.healthyBannerText}>All scheduled vaccinations are up to date</Text>
           </View>
-        )}
+        )) : null}
 
         {/* 2x2 Key Metric Dashboard Cards */}
         <View style={styles.sectionHeader}>
@@ -346,6 +381,14 @@ export default function DashboardScreen() {
       <LogGrowthModal visible={growthModalOpen} onClose={() => setGrowthModalOpen(false)} />
       <LogMedicationModal visible={medModalOpen} onClose={() => setMedModalOpen(false)} />
       <LogVisitModal visible={visitModalOpen} onClose={() => setVisitModalOpen(false)} />
+      <AddChildModal
+        visible={addChildModalOpen}
+        onClose={() => setAddChildModalOpen(false)}
+        onSubmit={(childData) => {
+          addChild(childData);
+          setAddChildModalOpen(false);
+        }}
+      />
     </View>
   );
 }
@@ -358,6 +401,55 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 16,
     paddingTop: 16,
+  },
+  emptyHeroCard: {
+    backgroundColor: THEME.colors.cardBackground,
+    borderRadius: THEME.radii.xl,
+    padding: 24,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.border,
+    alignItems: 'center',
+    marginBottom: 20,
+    ...THEME.shadows.card,
+  },
+  emptyHeroIconBadge: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: THEME.colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  emptyHeroTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: THEME.colors.textPrimary,
+    marginBottom: 6,
+    textAlign: 'center',
+  },
+  emptyHeroDesc: {
+    fontSize: 13,
+    color: THEME.colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 19,
+    marginBottom: 18,
+    maxWidth: 320,
+  },
+  emptyHeroBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: THEME.colors.primary,
+    paddingVertical: 12,
+    paddingHorizontal: 22,
+    borderRadius: THEME.radii.lg,
+    ...THEME.shadows.subtle,
+  },
+  emptyHeroBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   heroCard: {
     backgroundColor: '#0F172A',

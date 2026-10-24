@@ -62,6 +62,15 @@ export default function CareScreen() {
     <View style={styles.container}>
       <HeaderBar />
 
+      {!activeChild && (
+        <View style={styles.noChildNotice}>
+          <Ionicons name="information-circle-outline" size={18} color={THEME.colors.primary} />
+          <Text style={styles.noChildNoticeText}>
+            Add a child profile in the header or dashboard to log pediatrician visits and symptom observations.
+          </Text>
+        </View>
+      )}
+
       {/* Segmented Section Switcher */}
       <View style={styles.sectionTabWrapper}>
         <View style={styles.sectionTabs}>
@@ -664,5 +673,23 @@ const styles = StyleSheet.create({
   symptomTime: {
     fontSize: 11,
     color: THEME.colors.textMuted,
+  },
+  noChildNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: THEME.colors.primaryLight,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginHorizontal: 16,
+    marginTop: 10,
+    marginBottom: 6,
+    borderRadius: THEME.radii.md,
+    gap: 8,
+  },
+  noChildNoticeText: {
+    flex: 1,
+    fontSize: 12,
+    color: THEME.colors.primary,
+    fontWeight: '600',
   },
 });

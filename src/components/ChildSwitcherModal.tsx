@@ -50,11 +50,6 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
   };
 
   const handleDelete = (child: Child) => {
-    if (childrenList.length <= 1) {
-      Alert.alert('Cannot Delete', 'You must have at least one child profile.');
-      return;
-    }
-
     Alert.alert(
       'Delete Profile',
       `Are you sure you want to delete profile for ${child.name}? This will remove associated logs.`,
@@ -110,42 +105,50 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
 
                 {/* Children List */}
                 <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
-                  {childrenList.map((child) => {
-                    const isActive = child.id === activeChild?.id;
-                    const age = computeAge(child.birthDate);
+                  {childrenList.length === 0 ? (
+                    <View style={styles.emptyListWrap}>
+                      <Ionicons name="heart-outline" size={40} color={THEME.colors.textMuted} />
+                      <Text style={styles.emptyListTitle}>No Child Profiles Yet</Text>
+                      <Text style={styles.emptyListDesc}>
+                        Add your first child profile below to start recording clinical health data.
+                      </Text>
+                    </View>
+                  ) : (
+                    childrenList.map((child) => {
+                      const isActive = child.id === activeChild?.id;
+                      const age = computeAge(child.birthDate);
 
-                    return (
-                      <TouchableOpacity
-                        key={child.id}
-                        style={[styles.childItem, isActive && styles.childItemActive]}
-                        onPress={() => handleSelectChild(child.id)}
-                        activeOpacity={0.7}
-                      >
-                        <View style={[styles.avatar, { backgroundColor: child.avatarColor || THEME.colors.primary }]}>
-                          <Text style={styles.avatarText}>{child.name.charAt(0)}</Text>
-                        </View>
-                        <View style={styles.childInfo}>
-                          <View style={styles.nameRow}>
-                            <Text style={styles.childName}>{child.name}</Text>
-                            {isActive && (
-                              <View style={styles.activePill}>
-                                <Text style={styles.activePillText}>Active</Text>
-                              </View>
-                            )}
+                      return (
+                        <TouchableOpacity
+                          key={child.id}
+                          style={[styles.childItem, isActive && styles.childItemActive]}
+                          onPress={() => handleSelectChild(child.id)}
+                          activeOpacity={0.7}
+                        >
+                          <View style={[styles.avatar, { backgroundColor: child.avatarColor || THEME.colors.primary }]}>
+                            <Text style={styles.avatarText}>{child.name.charAt(0)}</Text>
                           </View>
-                          <Text style={styles.childAge}>
-                            {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {age.formatted} • Born {child.birthDate}
-                          </Text>
-                        </View>
-                        <View style={styles.actions}>
-                          <TouchableOpacity
-                            onPress={() => handleEdit(child)}
-                            style={styles.iconBtn}
-                            activeOpacity={0.7}
-                          >
-                            <Ionicons name="pencil-outline" size={18} color={THEME.colors.textSecondary} />
-                          </TouchableOpacity>
-                          {childrenList.length > 1 && (
+                          <View style={styles.childInfo}>
+                            <View style={styles.nameRow}>
+                              <Text style={styles.childName}>{child.name}</Text>
+                              {isActive && (
+                                <View style={styles.activePill}>
+                                  <Text style={styles.activePillText}>Active</Text>
+                                </View>
+                              )}
+                            </View>
+                            <Text style={styles.childAge}>
+                              {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {age.formatted} • Born {child.birthDate}
+                            </Text>
+                          </View>
+                          <View style={styles.actions}>
+                            <TouchableOpacity
+                              onPress={() => handleEdit(child)}
+                              style={styles.iconBtn}
+                              activeOpacity={0.7}
+                            >
+                              <Ionicons name="pencil-outline" size={18} color={THEME.colors.textSecondary} />
+                            </TouchableOpacity>
                             <TouchableOpacity
                               onPress={() => handleDelete(child)}
                               style={styles.iconBtn}
@@ -153,11 +156,11 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                             >
                               <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
                             </TouchableOpacity>
-                          )}
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })
+                  )}
 
                   <TouchableOpacity
                     style={styles.addChildBtn}
@@ -168,7 +171,9 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                     activeOpacity={0.7}
                   >
                     <Ionicons name="add-circle-outline" size={20} color={THEME.colors.primary} />
-                    <Text style={styles.addChildBtnText}>Add Another Child</Text>
+                    <Text style={styles.addChildBtnText}>
+                      {childrenList.length === 0 ? 'Add First Child' : 'Add Another Child'}
+                    </Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.resetBtn} onPress={handleReset} activeOpacity={0.7}>
@@ -353,5 +358,25 @@ const styles = StyleSheet.create({
     fontSize: THEME.typography.sizes.xs,
     color: THEME.colors.textMuted,
     fontWeight: '500',
+  },
+  emptyListWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 32,
+    paddingHorizontal: 20,
+  },
+  emptyListTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: THEME.colors.textPrimary,
+    marginTop: 10,
+    marginBottom: 4,
+  },
+  emptyListDesc: {
+    fontSize: 13,
+    color: THEME.colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 18,
+    maxWidth: 260,
   },
 });

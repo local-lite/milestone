@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { v4 as uuidv4 } from 'uuid';
 import {
   Child,
   ChildMilestoneRecord,
@@ -13,17 +12,6 @@ import {
   DoctorVisit,
   SymptomLog,
 } from '../types';
-import {
-  INITIAL_CHILD,
-  INITIAL_MILESTONE_RECORDS,
-  INITIAL_VACCINE_RECORDS,
-  INITIAL_MEDICATIONS,
-  INITIAL_GROWTH_RECORDS,
-  INITIAL_TEETH_RECORDS,
-  INITIAL_VISITS,
-  INITIAL_SYMPTOMS,
-} from '../constants/seedData';
-import { getSyncClient } from '../db';
 import { computeAge, AgeBreakdown } from '../utils/age';
 import {
   googleAuthClient,
@@ -33,27 +21,7 @@ import {
   type MicrosoftUser,
   type GitHubUser,
 } from '../auth';
-import { getStoredActiveChildId, setStoredActiveChildId } from '../db/storage';
-import {
-  loadAppDataFromDb,
-  seedInitialDb,
-  clearAndReseedDb,
-  persistInsertChild,
-  persistUpdateChild,
-  persistDeleteChild,
-  persistMilestoneRecord,
-  persistVaccineRecord,
-  persistInsertMedication,
-  persistUpdateMedication,
-  persistDeleteMedication,
-  persistInsertGrowth,
-  persistDeleteGrowth,
-  persistToothRecord,
-  persistInsertDoctorVisit,
-  persistDeleteDoctorVisit,
-  persistInsertSymptom,
-  persistUpdateSymptom,
-} from '../db/syncHelpers';
+import { useUserData } from '../hooks';
 
 export type AuthProviderType = 'google' | 'microsoft' | 'github' | 'demo';
 
@@ -65,14 +33,15 @@ export interface AppUser {
   provider: AuthProviderType;
 }
 
-// Re-export utility functions & types for component consumers
-export { computeAge };
+// Re-export utility functions, types, and hooks for component consumers
+export { computeAge, useUserData };
 export type { AgeBreakdown };
 
 interface AppContextValue {
   isLoading: boolean;
   childrenList: Child[];
   activeChild: Child | null;
+  activeChildId: string;
   activeAge: AgeBreakdown;
   setActiveChildId: (id: string) => void;
   addChild: (childData: Omit<Child, 'id'>) => Child;
@@ -145,28 +114,45 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [childrenList, setChildrenList] = useState<Child[]>([INITIAL_CHILD]);
-  const [activeChildId, setActiveChildIdState] = useState<string>(INITIAL_CHILD.id);
-
-  // Grouped by childId
-  const [milestonesByChild, setMilestonesByChild] = useState<Record<string, ChildMilestoneRecord[]>>(
-    INITIAL_MILESTONE_RECORDS
-  );
-  const [vaccinesByChild, setVaccinesByChild] = useState<Record<string, ChildVaccineRecord[]>>(
-    INITIAL_VACCINE_RECORDS
-  );
-  const [medicationsList, setMedicationsList] = useState<Medication[]>(INITIAL_MEDICATIONS);
-  const [growthList, setGrowthList] = useState<GrowthRecord[]>(INITIAL_GROWTH_RECORDS);
-  const [teethByChild, setTeethByChild] = useState<Record<string, ChildToothRecord[]>>(INITIAL_TEETH_RECORDS);
-  const [visitsList, setVisitsList] = useState<DoctorVisit[]>(INITIAL_VISITS);
-  const [symptomsList, setSymptomsList] = useState<SymptomLog[]>(INITIAL_SYMPTOMS);
-
   // Multi-Provider Auth State (Google, Microsoft, GitHub, Demo)
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<Error | null>(null);
   const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
+
+  // Hook controlling user-scoped clinical SQLite data
+  const {
+    isLoadingData,
+    childrenList,
+    activeChild,
+    activeChildId,
+    setActiveChildId,
+    addChild,
+    updateChild,
+    deleteChild,
+    milestoneRecords,
+    setMilestoneStatus,
+    vaccineRecords,
+    setVaccineStatus,
+    medications,
+    addMedication,
+    toggleMedicationActive,
+    logMedicationDose,
+    deleteMedication,
+    growthRecords,
+    addGrowthRecord,
+    deleteGrowthRecord,
+    teethRecords,
+    toggleToothErupted,
+    doctorVisits,
+    addDoctorVisit,
+    deleteDoctorVisit,
+    symptomLogs,
+    addSymptomLog,
+    toggleSymptomResolved,
+    resetToSampleData,
+    clearUserData,
+  } = useUserData(currentUser, isLoadingAuth);
 
   useEffect(() => {
     let isMounted = true;
@@ -182,7 +168,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             name: gUser.name,
             email: gUser.email,
             picture: gUser.picture,
-            provider: 'google',
+            provider: gUser.id === 'demo-parent-001' ? 'demo' : 'google',
           });
           setIsLoadingAuth(false);
           return;
@@ -240,10 +226,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           name: u.name,
           email: u.email,
           picture: u.picture,
-          provider: 'google',
+          provider: u.id === 'demo-parent-001' ? 'demo' : 'google',
         });
       } else {
-        setCurrentUser((prev) => (prev?.provider === 'google' ? null : prev));
+        setCurrentUser((prev) => (prev?.provider === 'google' || prev?.provider === 'demo' ? null : prev));
       }
     });
 
@@ -408,395 +394,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ]);
       setGoogleUser(null);
       setCurrentUser(null);
+      clearUserData();
     } catch (err: any) {
       setAuthError(err);
     } finally {
       setIsLoadingAuth(false);
     }
-  }, []);
-
-  // Load from local SQLite on mount
-  useEffect(() => {
-    async function initDatabase() {
-      try {
-        const client = await getSyncClient();
-        const loaded = await loadAppDataFromDb(client);
-
-        if (loaded) {
-          setChildrenList(loaded.childrenList);
-          setMilestonesByChild(loaded.milestonesByChild);
-          setVaccinesByChild(loaded.vaccinesByChild);
-          setMedicationsList(loaded.medicationsList);
-          setGrowthList(loaded.growthList);
-          setTeethByChild(loaded.teethByChild);
-          setVisitsList(loaded.visitsList);
-          setSymptomsList(loaded.symptomsList);
-
-          const storedActiveId = await getStoredActiveChildId();
-          if (storedActiveId && loaded.childrenList.some((c) => c.id === storedActiveId)) {
-            setActiveChildIdState(storedActiveId);
-          } else {
-            setActiveChildIdState(loaded.childrenList[0].id);
-          }
-        } else {
-          // Table empty on first app run -> seed initial records
-          await seedInitialDb(client);
-        }
-      } catch (err) {
-        console.warn('Local database unavailable (continuing in-memory):', err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    initDatabase();
-  }, []);
-
-  const safePersist = useCallback((fn: (client: any) => Promise<any>) => {
-    getSyncClient()
-      .then(fn)
-      .catch((err) => {
-        console.warn('Database persistence skipped (running in-memory):', err?.message || err);
-      });
-  }, []);
-
-  const activeChild = useMemo(() => {
-    return childrenList.find((c) => c.id === activeChildId) || childrenList[0] || null;
-  }, [childrenList, activeChildId]);
+  }, [clearUserData]);
 
   const activeAge = useMemo(() => {
     if (!activeChild) return { years: 0, months: 0, days: 0, totalMonths: 0, totalDays: 0, formatted: '0 days' };
     return computeAge(activeChild.birthDate);
   }, [activeChild]);
 
-  const setActiveChildId = useCallback((id: string) => {
-    setActiveChildIdState(id);
-    setStoredActiveChildId(id);
-  }, []);
-
-  // ----------------- Children -----------------
-  const addChild = useCallback(
-    (data: Omit<Child, 'id'>) => {
-      const newChild: Child = { ...data, id: uuidv4() };
-      setChildrenList((prev) => [...prev, newChild]);
-      setActiveChildId(newChild.id);
-      safePersist((client) => persistInsertChild(client, newChild));
-      return newChild;
-    },
-    [setActiveChildId, safePersist]
-  );
-
-  const updateChild = useCallback((id: string, updates: Partial<Child>) => {
-    setChildrenList((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
-    safePersist((client) => persistUpdateChild(client, id, updates));
-  }, [safePersist]);
-
-  const deleteChild = useCallback(
-    (id: string) => {
-      setChildrenList((prev) => {
-        const filtered = prev.filter((c) => c.id !== id);
-        if (id === activeChildId && filtered.length > 0) {
-          setActiveChildId(filtered[0].id);
-        }
-        return filtered;
-      });
-      safePersist((client) => persistDeleteChild(client, id));
-    },
-    [activeChildId, setActiveChildId, safePersist]
-  );
-
-  // ----------------- Milestones -----------------
-  const milestoneRecords = useMemo(() => {
-    if (!activeChild) return [];
-    return milestonesByChild[activeChild.id] || [];
-  }, [activeChild, milestonesByChild]);
-
-  const setMilestoneStatus = useCallback(
-    (milestoneId: string, status: MilestoneStatus, notes?: string, achievedDate?: string) => {
-      if (!activeChild) return;
-      const childId = activeChild.id;
-      const effectiveAchievedDate = status === 'achieved' ? achievedDate || new Date().toISOString() : undefined;
-
-      const record: ChildMilestoneRecord = {
-        milestoneId,
-        status,
-        notes,
-        achievedDate: effectiveAchievedDate,
-      };
-
-      setMilestonesByChild((prev) => {
-        const list = prev[childId] ? [...prev[childId]] : [];
-        const idx = list.findIndex((m) => m.milestoneId === milestoneId);
-        if (idx >= 0) {
-          list[idx] = record;
-        } else {
-          list.push(record);
-        }
-        return { ...prev, [childId]: list };
-      });
-
-      safePersist((client) => persistMilestoneRecord(client, childId, record));
-    },
-    [activeChild, safePersist]
-  );
-
-  // ----------------- Vaccines -----------------
-  const vaccineRecords = useMemo(() => {
-    if (!activeChild) return [];
-    return vaccinesByChild[activeChild.id] || [];
-  }, [activeChild, vaccinesByChild]);
-
-  const setVaccineStatus = useCallback(
-    (
-      vaccineId: string,
-      status: VaccineStatus,
-      details?: { administeredDate?: string; clinic?: string; batchLot?: string; notes?: string }
-    ) => {
-      if (!activeChild) return;
-      const childId = activeChild.id;
-
-      const record: ChildVaccineRecord = {
-        vaccineId,
-        status,
-        administeredDate: details?.administeredDate,
-        clinic: details?.clinic,
-        batchLot: details?.batchLot,
-        notes: details?.notes,
-      };
-
-      setVaccinesByChild((prev) => {
-        const list = prev[childId] ? [...prev[childId]] : [];
-        const idx = list.findIndex((v) => v.vaccineId === vaccineId);
-        if (idx >= 0) {
-          list[idx] = { ...list[idx], ...record };
-        } else {
-          list.push(record);
-        }
-        return { ...prev, [childId]: list };
-      });
-
-      safePersist((client) => persistVaccineRecord(client, childId, record));
-    },
-    [activeChild, safePersist]
-  );
-
-  // ----------------- Medications -----------------
-  const medications = useMemo(() => {
-    if (!activeChild) return [];
-    return medicationsList.filter((m) => m.childId === activeChild.id);
-  }, [activeChild, medicationsList]);
-
-  const addMedication = useCallback(
-    (med: Omit<Medication, 'id' | 'childId' | 'doseHistory'>) => {
-      if (!activeChild) return;
-      const newMed: Medication = {
-        ...med,
-        id: uuidv4(),
-        childId: activeChild.id,
-        doseHistory: [],
-      };
-      setMedicationsList((prev) => [newMed, ...prev]);
-      safePersist((client) => persistInsertMedication(client, newMed));
-    },
-    [activeChild, safePersist]
-  );
-
-  const toggleMedicationActive = useCallback((id: string) => {
-    setMedicationsList((prev) => {
-      const updated = prev.map((m) => (m.id === id ? { ...m, isActive: !m.isActive } : m));
-      const target = updated.find((m) => m.id === id);
-      if (target) {
-        safePersist((client) => persistUpdateMedication(client, id, { isActive: target.isActive }));
-      }
-      return updated;
-    });
-  }, [safePersist]);
-
-  const logMedicationDose = useCallback(
-    (medId: string, notes?: string, givenBy?: string, timestamp?: string) => {
-      const newDose = {
-        id: uuidv4(),
-        medicationId: medId,
-        timestamp: timestamp || new Date().toISOString(),
-        notes,
-        givenBy,
-      };
-    setMedicationsList((prev) => {
-      const updated = prev.map((m) => {
-        if (m.id === medId) {
-          const doseHistory = [newDose, ...(m.doseHistory || [])];
-          return { ...m, doseHistory };
-        }
-        return m;
-      });
-      const target = updated.find((m) => m.id === medId);
-      if (target) {
-        safePersist((client) => persistUpdateMedication(client, medId, { doseHistory: target.doseHistory }));
-      }
-      return updated;
-    });
-  }, [safePersist]);
-
-  const deleteMedication = useCallback((id: string) => {
-    setMedicationsList((prev) => prev.filter((m) => m.id !== id));
-    safePersist((client) => persistDeleteMedication(client, id));
-  }, [safePersist]);
-
-  // ----------------- Growth -----------------
-  const growthRecords = useMemo(() => {
-    if (!activeChild) return [];
-    return growthList
-      .filter((g) => g.childId === activeChild.id)
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  }, [activeChild, growthList]);
-
-  const addGrowthRecord = useCallback(
-    (record: Omit<GrowthRecord, 'id' | 'childId'>) => {
-      if (!activeChild) return;
-      const newRecord: GrowthRecord = {
-        ...record,
-        id: uuidv4(),
-        childId: activeChild.id,
-      };
-      setGrowthList((prev) => [...prev, newRecord]);
-      safePersist((client) => persistInsertGrowth(client, newRecord));
-    },
-    [activeChild, safePersist]
-  );
-
-  const deleteGrowthRecord = useCallback((id: string) => {
-    setGrowthList((prev) => prev.filter((g) => g.id !== id));
-    safePersist((client) => persistDeleteGrowth(client, id));
-  }, [safePersist]);
-
-  // ----------------- Teeth -----------------
-  const teethRecords = useMemo(() => {
-    if (!activeChild) return [];
-    return teethByChild[activeChild.id] || [];
-  }, [activeChild, teethByChild]);
-
-  const toggleToothErupted = useCallback(
-    (toothId: ToothPosition, eruptedDate?: string, notes?: string) => {
-      if (!activeChild) return;
-      const childId = activeChild.id;
-
-      setTeethByChild((prev) => {
-        const list = prev[childId] ? [...prev[childId]] : [];
-        const existingIdx = list.findIndex((t) => t.toothId === toothId);
-        let updatedRecord: ChildToothRecord;
-
-        if (existingIdx >= 0) {
-          const current = list[existingIdx];
-          updatedRecord = {
-            ...current,
-            isErupted: !current.isErupted,
-            eruptedDate: !current.isErupted ? eruptedDate || new Date().toISOString() : undefined,
-            notes: notes !== undefined ? notes : current.notes,
-          };
-          list[existingIdx] = updatedRecord;
-        } else {
-          updatedRecord = {
-            toothId,
-            isErupted: true,
-            eruptedDate: eruptedDate || new Date().toISOString(),
-            notes,
-          };
-          list.push(updatedRecord);
-        }
-
-        safePersist((client) => persistToothRecord(client, childId, updatedRecord));
-        return { ...prev, [childId]: list };
-      });
-    },
-    [activeChild, safePersist]
-  );
-
-  // ----------------- Doctor Visits -----------------
-  const doctorVisits = useMemo(() => {
-    if (!activeChild) return [];
-    return visitsList
-      .filter((v) => v.childId === activeChild.id)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [activeChild, visitsList]);
-
-  const addDoctorVisit = useCallback(
-    (visit: Omit<DoctorVisit, 'id' | 'childId'>) => {
-      if (!activeChild) return;
-      const newVisit: DoctorVisit = {
-        ...visit,
-        id: uuidv4(),
-        childId: activeChild.id,
-      };
-      setVisitsList((prev) => [newVisit, ...prev]);
-      safePersist((client) => persistInsertDoctorVisit(client, newVisit));
-    },
-    [activeChild, safePersist]
-  );
-
-  const deleteDoctorVisit = useCallback((id: string) => {
-    setVisitsList((prev) => prev.filter((v) => v.id !== id));
-    safePersist((client) => persistDeleteDoctorVisit(client, id));
-  }, [safePersist]);
-
-  // ----------------- Symptoms -----------------
-  const symptomLogs = useMemo(() => {
-    if (!activeChild) return [];
-    return symptomsList
-      .filter((s) => s.childId === activeChild.id)
-      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-  }, [activeChild, symptomsList]);
-
-  const addSymptomLog = useCallback(
-    (log: Omit<SymptomLog, 'id' | 'childId'>) => {
-      if (!activeChild) return;
-      const newLog: SymptomLog = {
-        ...log,
-        id: uuidv4(),
-        childId: activeChild.id,
-      };
-      setSymptomsList((prev) => [newLog, ...prev]);
-      safePersist((client) => persistInsertSymptom(client, newLog));
-    },
-    [activeChild, safePersist]
-  );
-
-  const toggleSymptomResolved = useCallback((id: string) => {
-    setSymptomsList((prev) => {
-      const updated = prev.map((s) => (s.id === id ? { ...s, resolved: !s.resolved } : s));
-      const target = updated.find((s) => s.id === id);
-      if (target) {
-        safePersist((client) => persistUpdateSymptom(client, id, target.resolved));
-      }
-      return updated;
-    });
-  }, [safePersist]);
-
-  // ----------------- Reset -----------------
-  const resetToSampleData = useCallback(async () => {
-    try {
-      const client = await getSyncClient();
-      await clearAndReseedDb(client);
-
-      setChildrenList([INITIAL_CHILD]);
-      setActiveChildIdState(INITIAL_CHILD.id);
-      setMilestonesByChild(INITIAL_MILESTONE_RECORDS);
-      setVaccinesByChild(INITIAL_VACCINE_RECORDS);
-      setMedicationsList(INITIAL_MEDICATIONS);
-      setGrowthList(INITIAL_GROWTH_RECORDS);
-      setTeethByChild(INITIAL_TEETH_RECORDS);
-      setVisitsList(INITIAL_VISITS);
-      setSymptomsList(INITIAL_SYMPTOMS);
-      await setStoredActiveChildId(INITIAL_CHILD.id);
-    } catch (err) {
-      console.error('Failed to reset to sample data:', err);
-    }
-  }, []);
-
   const value = useMemo<AppContextValue>(
     () => ({
-      isLoading,
+      isLoading: isLoadingAuth || isLoadingData,
       childrenList,
       activeChild,
+      activeChildId,
       activeAge,
       setActiveChildId,
       addChild,
@@ -823,34 +439,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addSymptomLog,
       toggleSymptomResolved,
       resetToSampleData,
+
+      // Multi-Provider Auth
       currentUser,
-      isSignedIn: Boolean(currentUser),
+      isSignedIn: !!currentUser,
       isLoadingAuth,
       authError,
-      authProvider: currentUser?.provider ?? null,
+      authProvider: currentUser?.provider || null,
       signInWithGoogle,
       signInWithMicrosoft,
       signInWithOneDrive,
       signInWithGitHub,
       signInAsDemoUser,
       signOut,
-      // Backward compatibility aliases
-      googleUser: googleUser || (currentUser ? {
-        id: currentUser.id,
-        name: currentUser.name,
-        email: currentUser.email,
-        picture: currentUser.picture,
-        emailVerified: true
-      } : null),
-      isGoogleSignedIn: Boolean(currentUser),
+
+      // Backward-compat aliases
+      googleUser,
+      isGoogleSignedIn: !!currentUser && currentUser.provider === 'google',
       isGoogleLoading: isLoadingAuth,
       googleError: authError,
       signOutGoogle: signOut,
     }),
     [
-      isLoading,
+      isLoadingAuth,
+      isLoadingData,
       childrenList,
       activeChild,
+      activeChildId,
       activeAge,
       setActiveChildId,
       addChild,
@@ -878,8 +493,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toggleSymptomResolved,
       resetToSampleData,
       currentUser,
-      googleUser,
-      isLoadingAuth,
       authError,
       signInWithGoogle,
       signInWithMicrosoft,
@@ -887,6 +500,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       signInWithGitHub,
       signInAsDemoUser,
       signOut,
+      googleUser,
     ]
   );
 

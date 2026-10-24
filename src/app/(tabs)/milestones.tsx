@@ -17,7 +17,7 @@ import { AGE_TIERS, MILESTONES_CATALOG } from '../../constants/milestonesData';
 import { MilestoneCategory, MilestoneDefinition, MilestoneStatus } from '../../types';
 
 export default function MilestonesScreen() {
-  const { activeAge, milestoneRecords, setMilestoneStatus } = useApp();
+  const { activeChild, activeAge, milestoneRecords, setMilestoneStatus } = useApp();
 
   // Pick default age tier closest to active child's age
   const initialTier = useMemo(() => {
@@ -106,6 +106,15 @@ export default function MilestonesScreen() {
   return (
     <View style={styles.container}>
       <HeaderBar />
+
+      {!activeChild && (
+        <View style={styles.noChildNotice}>
+          <Ionicons name="information-circle-outline" size={18} color={THEME.colors.primary} />
+          <Text style={styles.noChildNoticeText}>
+            Add a child profile in the header or dashboard to record milestones.
+          </Text>
+        </View>
+      )}
 
       {/* Horizontally Scrollable Age Tier Pills */}
       <View style={styles.tierSelectorWrapper}>
@@ -620,5 +629,23 @@ const styles = StyleSheet.create({
     fontSize: THEME.typography.sizes.base,
     fontWeight: '700',
     color: '#FFFFFF',
+  },
+  noChildNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: THEME.colors.primaryLight,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginHorizontal: 16,
+    marginTop: 10,
+    marginBottom: 6,
+    borderRadius: THEME.radii.md,
+    gap: 8,
+  },
+  noChildNoticeText: {
+    flex: 1,
+    fontSize: 12,
+    color: THEME.colors.primary,
+    fontWeight: '600',
   },
 });

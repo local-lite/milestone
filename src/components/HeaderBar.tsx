@@ -62,6 +62,32 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 </Text>
               </View>
             </TouchableOpacity>
+          ) : showChildSelector && !activeChild ? (
+            <TouchableOpacity
+              style={styles.childSelector}
+              onPress={() => setIsSwitcherOpen(true)}
+              activeOpacity={0.7}
+            >
+              <View
+                style={[
+                  styles.avatar,
+                  { backgroundColor: THEME.colors.primaryLight },
+                ]}
+              >
+                <Ionicons name="add" size={18} color={THEME.colors.primary} />
+              </View>
+              <View style={styles.childMeta}>
+                <View style={styles.nameRow}>
+                  <Text style={styles.childName} numberOfLines={1}>
+                    Kinder Health
+                  </Text>
+                  <Ionicons name="chevron-down" size={14} color={THEME.colors.textSecondary} />
+                </View>
+                <Text style={styles.childAge}>
+                  + Add Child Profile
+                </Text>
+              </View>
+            </TouchableOpacity>
           ) : (
             <View>
               <Text style={styles.headerTitle}>{title || 'Kinder Health'}</Text>

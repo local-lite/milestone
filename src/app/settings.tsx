@@ -154,7 +154,7 @@ export default function SettingsScreen() {
         </View>
 
         {/* Child Profile Quick Card */}
-        {activeChild && (
+        {activeChild ? (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Active Profile</Text>
             <View style={styles.childCard}>
@@ -183,6 +183,28 @@ export default function SettingsScreen() {
             <Text style={styles.sectionHint}>
               Managing {childrenList.length} {childrenList.length === 1 ? 'child profile' : 'children profiles'} in family account.
             </Text>
+          </View>
+        ) : (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Child Profiles</Text>
+            <View style={styles.card}>
+              <View style={styles.row}>
+                <View style={styles.rowLabelCol}>
+                  <Ionicons name="people-outline" size={20} color={THEME.colors.textSecondary} style={styles.rowIcon} />
+                  <View>
+                    <Text style={styles.rowTitle}>No Child Profiles</Text>
+                    <Text style={styles.rowSubtitle}>Add your child profile to start tracking records</Text>
+                  </View>
+                </View>
+                <TouchableOpacity
+                  style={styles.manageBtn}
+                  onPress={() => setIsSwitcherOpen(true)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.manageBtnText}>+ Add</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
         )}
 
