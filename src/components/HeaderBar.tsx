@@ -79,7 +79,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 </Text>
               </View>
             )}
-            {googleUser ? (
+            {googleUser && (
               <TouchableOpacity
                 style={styles.googleUserBtn}
                 onPress={() => router.push('/settings')}
@@ -90,19 +90,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   <Image source={{ uri: googleUser.picture }} style={styles.googleAvatar} />
                 ) : (
                   <View style={styles.googleInitialWrap}>
-                    <Text style={styles.googleInitialText}>{googleUser.name.charAt(0).toUpperCase()}</Text>
+                    <Text style={styles.googleInitialText}>
+                      {(googleUser.name || 'U').charAt(0).toUpperCase()}
+                    </Text>
                   </View>
                 )}
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                style={styles.googleSignInBtn}
-                onPress={() => router.push('/settings')}
-                activeOpacity={0.7}
-                accessibilityLabel="Sign in with Google"
-              >
-                <Ionicons name="logo-google" size={13} color={THEME.colors.primary} />
-                <Text style={styles.googleSignInText}>Sign in</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity
@@ -236,22 +228,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: '#FFFFFF',
-  },
-  googleSignInBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: THEME.radii.full,
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    marginRight: 6,
-  },
-  googleSignInText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: THEME.colors.primary,
   },
 });

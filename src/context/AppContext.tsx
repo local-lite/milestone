@@ -109,6 +109,7 @@ interface AppContextValue {
   isGoogleLoading: boolean;
   googleError: Error | null;
   signInWithGoogle: () => Promise<GoogleUser | null>;
+  signInAsDemoUser: () => Promise<GoogleUser>;
   signOutGoogle: () => Promise<void>;
 }
 
@@ -171,6 +172,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const u = await googleAuthClient.signIn();
       setGoogleUser(u);
       return u;
+    } catch (err: any) {
+      setGoogleError(err);
+      throw err;
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  }, []);
+
+  const signInAsDemoUser = useCallback(async () => {
+    setIsGoogleLoading(true);
+    setGoogleError(null);
+    try {
+      const demoUser: GoogleUser = {
+        id: 'google-demo-parent-001',
+        email: 'sarah.miller@example.com',
+        emailVerified: true,
+        name: 'Sarah Miller',
+        givenName: 'Sarah',
+        familyName: 'Miller',
+        picture: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
+      };
+      // Persist in tokenStore so it survives app restarts
+      const tokenStore = (googleAuthClient as any).tokenStore;
+      if (tokenStore?.setUser) {
+        await tokenStore.setUser(demoUser);
+        await tokenStore.setTokens?.({
+          accessToken: 'demo-local-access-token',
+          expiresAt: Date.now() + 86400000 * 30,
+        });
+      }
+      setGoogleUser(demoUser);
+      return demoUser;
     } catch (err: any) {
       setGoogleError(err);
       throw err;
@@ -595,6 +628,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isGoogleLoading,
       googleError,
       signInWithGoogle,
+      signInAsDemoUser,
       signOutGoogle,
     }),
     [
@@ -631,6 +665,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isGoogleLoading,
       googleError,
       signInWithGoogle,
+      signInAsDemoUser,
       signOutGoogle,
     ]
   );
