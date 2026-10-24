@@ -1,0 +1,174 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, Platform } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { THEME } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { ChildSwitcherModal } from './ChildSwitcherModal';
+
+interface HeaderBarProps {
+  title?: string;
+  subtitle?: string;
+  showChildSelector?: boolean;
+}
+
+export const HeaderBar: React.FC<HeaderBarProps> = ({
+  title,
+  subtitle,
+  showChildSelector = true,
+}) => {
+  const { activeChild, activeAge } = useApp();
+  const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
+
+  return (
+    <>
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.container}>
+          {showChildSelector && activeChild ? (
+            <TouchableOpacity
+              style={styles.childSelector}
+              onPress={() => setIsSwitcherOpen(true)}
+              activeOpacity={0.7}
+            >
+              <View
+                style={[
+                  styles.avatar,
+                  { backgroundColor: activeChild.avatarColor || THEME.colors.primary },
+                ]}
+              >
+                <Text style={styles.avatarText}>{activeChild.name.charAt(0)}</Text>
+              </View>
+              <View style={styles.childMeta}>
+                <View style={styles.nameRow}>
+                  <Text style={styles.childName} numberOfLines={1}>
+                    {activeChild.name}
+                  </Text>
+                  <Ionicons name="chevron-down" size={14} color={THEME.colors.textSecondary} />
+                </View>
+                <Text style={styles.childAge}>
+                  {activeAge.formatted}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          ) : (
+            <View>
+              <Text style={styles.headerTitle}>{title || 'Kinder Health'}</Text>
+              {subtitle && <Text style={styles.headerSubtitle}>{subtitle}</Text>}
+            </View>
+          )}
+
+          {/* Right Action: Quick Allergy Alert or Switcher Button */}
+          <View style={styles.rightActions}>
+            {activeChild?.allergies && activeChild.allergies.length > 0 && (
+              <View style={styles.allergyTag}>
+                <Ionicons name="warning" size={13} color={THEME.colors.danger} />
+                <Text style={styles.allergyText}>
+                  {activeChild.allergies.length} {activeChild.allergies.length === 1 ? 'Allergy' : 'Allergies'}
+                </Text>
+              </View>
+            )}
+            <TouchableOpacity
+              style={styles.menuBtn}
+              onPress={() => setIsSwitcherOpen(true)}
+            >
+              <Ionicons name="people-outline" size={20} color={THEME.colors.textPrimary} />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </SafeAreaView>
+
+      <ChildSwitcherModal
+        visible={isSwitcherOpen}
+        onClose={() => setIsSwitcherOpen(false)}
+      />
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  safeArea: {
+    backgroundColor: THEME.colors.cardBackground,
+    borderBottomWidth: 1,
+    borderBottomColor: THEME.colors.border,
+  },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: THEME.colors.cardBackground,
+  },
+  childSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  avatar: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  childMeta: {
+    justifyContent: 'center',
+    flex: 1,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  childName: {
+    fontSize: THEME.typography.sizes.md,
+    fontWeight: '700',
+    color: THEME.colors.textPrimary,
+  },
+  childAge: {
+    fontSize: THEME.typography.sizes.xs,
+    color: THEME.colors.textSecondary,
+    fontWeight: '500',
+  },
+  headerTitle: {
+    fontSize: THEME.typography.sizes.lg,
+    fontWeight: '700',
+    color: THEME.colors.textPrimary,
+  },
+  headerSubtitle: {
+    fontSize: THEME.typography.sizes.xs,
+    color: THEME.colors.textMuted,
+  },
+  rightActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  allergyTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: THEME.colors.dangerLight,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: THEME.radii.full,
+    gap: 4,
+  },
+  allergyText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: THEME.colors.danger,
+  },
+  menuBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: THEME.colors.surfaceSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

@@ -1,0 +1,305 @@
+import React, { useState } from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { THEME } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { Medication } from '../types';
+
+interface LogMedicationModalProps {
+  visible: boolean;
+  onClose: () => void;
+}
+
+const ROUTES: Medication['route'][] = ['Oral', 'Drops', 'Topical', 'Inhaler', 'Other'];
+
+export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible, onClose }) => {
+  const { addMedication } = useApp();
+  const [name, setName] = useState('');
+  const [dosage, setDosage] = useState('');
+  const [frequency, setFrequency] = useState('');
+  const [route, setRoute] = useState<Medication['route']>('Oral');
+  const [reason, setReason] = useState('');
+  const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+  const [notes, setNotes] = useState('');
+
+  const handleSave = () => {
+    if (!name.trim() || !dosage.trim()) return;
+
+    addMedication({
+      name: name.trim(),
+      dosage: dosage.trim(),
+      frequency: frequency.trim() || 'As directed',
+      route,
+      reason: reason.trim() || 'Health support',
+      startDate,
+      isActive: true,
+      notes: notes.trim() || undefined,
+    });
+
+    setName('');
+    setDosage('');
+    setFrequency('');
+    setReason('');
+    setNotes('');
+    onClose();
+  };
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.overlay}
+      >
+        <View style={styles.sheet}>
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.title}>Add Medication / Supplement</Text>
+              <Text style={styles.subtitle}>Track dosage schedule & ongoing prescriptions</Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+              <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Medication or Supplement Name *</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. Amoxicillin, Vitamin D3, Tylenol"
+                placeholderTextColor={THEME.colors.textMuted}
+                value={name}
+                onChangeText={setName}
+              />
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Dosage Amount *</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. 5 ml, 250 mg, 1 drop"
+                placeholderTextColor={THEME.colors.textMuted}
+                value={dosage}
+                onChangeText={setDosage}
+              />
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Administration Route</Text>
+              <View style={styles.routeRow}>
+                {ROUTES.map((r) => {
+                  const isSelected = route === r;
+                  return (
+                    <TouchableOpacity
+                      key={r}
+                      style={[styles.routeChip, isSelected && styles.routeChipActive]}
+                      onPress={() => setRoute(r)}
+                    >
+                      <Text style={[styles.routeChipText, isSelected && styles.routeChipTextActive]}>
+                        {r}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Frequency</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. Twice daily with meals, Every 6 hours as needed"
+                placeholderTextColor={THEME.colors.textMuted}
+                value={frequency}
+                onChangeText={setFrequency}
+              />
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Purpose / Indication</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. Ear infection, Teething pain, Daily vitamin"
+                placeholderTextColor={THEME.colors.textMuted}
+                value={reason}
+                onChangeText={setReason}
+              />
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Start Date (YYYY-MM-DD)</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={THEME.colors.textMuted}
+                value={startDate}
+                onChangeText={setStartDate}
+              />
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Instructions or Doctor Advice</Text>
+              <TextInput
+                style={[styles.input, styles.textArea]}
+                placeholder="e.g. Shake bottle well. Keep refrigerated. Finish entire 10-day course."
+                placeholderTextColor={THEME.colors.textMuted}
+                multiline
+                numberOfLines={2}
+                value={notes}
+                onChangeText={setNotes}
+              />
+            </View>
+          </ScrollView>
+
+          <View style={styles.footer}>
+            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
+              <Text style={styles.cancelBtnText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.saveBtn, (!name.trim() || !dosage.trim()) && styles.saveBtnDisabled]}
+              onPress={handleSave}
+              disabled={!name.trim() || !dosage.trim()}
+            >
+              <Text style={styles.saveBtnText}>Add Medication</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.6)',
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    backgroundColor: THEME.colors.cardBackground,
+    borderTopLeftRadius: THEME.radii.xl,
+    borderTopRightRadius: THEME.radii.xl,
+    maxHeight: '90%',
+    paddingBottom: Platform.OS === 'ios' ? 28 : 16,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: THEME.colors.border,
+  },
+  title: {
+    fontSize: THEME.typography.sizes.lg,
+    fontWeight: '700',
+    color: THEME.colors.textPrimary,
+  },
+  subtitle: {
+    fontSize: THEME.typography.sizes.xs,
+    color: THEME.colors.textMuted,
+    marginTop: 2,
+  },
+  closeBtn: {
+    padding: 6,
+  },
+  body: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
+  fieldGroup: {
+    marginBottom: 16,
+  },
+  label: {
+    fontSize: THEME.typography.sizes.xs,
+    fontWeight: '600',
+    color: THEME.colors.textSecondary,
+    marginBottom: 6,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
+  },
+  input: {
+    backgroundColor: THEME.colors.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    borderRadius: THEME.radii.md,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: THEME.typography.sizes.base,
+    color: THEME.colors.textPrimary,
+  },
+  routeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  routeChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: THEME.radii.full,
+    backgroundColor: THEME.colors.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+  },
+  routeChipActive: {
+    backgroundColor: THEME.colors.primaryLight,
+    borderColor: THEME.colors.primary,
+  },
+  routeChipText: {
+    fontSize: THEME.typography.sizes.xs,
+    fontWeight: '600',
+    color: THEME.colors.textSecondary,
+  },
+  routeChipTextActive: {
+    color: THEME.colors.primaryDark,
+  },
+  textArea: {
+    height: 60,
+    textAlignVertical: 'top',
+  },
+  footer: {
+    flexDirection: 'row',
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: THEME.colors.border,
+    gap: 12,
+  },
+  cancelBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    alignItems: 'center',
+    borderRadius: THEME.radii.md,
+    backgroundColor: THEME.colors.surfaceSubtle,
+  },
+  cancelBtnText: {
+    fontSize: THEME.typography.sizes.base,
+    fontWeight: '600',
+    color: THEME.colors.textSecondary,
+  },
+  saveBtn: {
+    flex: 2,
+    paddingVertical: 14,
+    alignItems: 'center',
+    borderRadius: THEME.radii.md,
+    backgroundColor: THEME.colors.primary,
+  },
+  saveBtnDisabled: {
+    opacity: 0.5,
+  },
+  saveBtnText: {
+    fontSize: THEME.typography.sizes.base,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+});

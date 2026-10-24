@@ -1,0 +1,573 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Linking,
+  Alert,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { THEME } from '../../constants/theme';
+import { useApp } from '../../context/AppContext';
+import { HeaderBar } from '../../components/HeaderBar';
+import { StatCard } from '../../components/StatCard';
+import { Badge } from '../../components/Badge';
+import { MILESTONES_CATALOG } from '../../constants/milestonesData';
+import { VACCINES_CATALOG } from '../../constants/vaccinesData';
+import { LogGrowthModal } from '../../components/LogGrowthModal';
+import { LogMedicationModal } from '../../components/LogMedicationModal';
+import { LogVisitModal } from '../../components/LogVisitModal';
+
+export default function DashboardScreen() {
+  const {
+    activeChild,
+    activeAge,
+    milestoneRecords,
+    vaccineRecords,
+    medications,
+    growthRecords,
+    doctorVisits,
+  } = useApp();
+
+  const [growthModalOpen, setGrowthModalOpen] = useState(false);
+  const [medModalOpen, setMedModalOpen] = useState(false);
+  const [visitModalOpen, setVisitModalOpen] = useState(false);
+
+  // Compute milestone statistics
+  const totalMilestones = MILESTONES_CATALOG.length;
+  const achievedMilestones = milestoneRecords.filter((m) => m.status === 'achieved').length;
+  const milestonePercent = Math.round((achievedMilestones / totalMilestones) * 100);
+
+  // Compute vaccine stats & next due
+  const completedVaccineCount = vaccineRecords.filter((v) => v.status === 'completed').length;
+  const dueVaccines = vaccineRecords.filter((v) => v.status === 'due');
+  const nextVaccine = dueVaccines[0];
+  const nextVaccineDef = nextVaccine
+    ? VACCINES_CATALOG.find((v) => v.id === nextVaccine.vaccineId)
+    : null;
+
+  // Active medications
+  const activeMeds = medications.filter((m) => m.isActive);
+
+  // Latest Growth
+  const latestGrowth = growthRecords[0];
+
+  // Latest Visit
+  const latestVisit = doctorVisits[0];
+
+  const handleCallDoctor = () => {
+    if (!activeChild?.pediatricianPhone) {
+      Alert.alert('No Phone Number', 'Please update the child profile with a pediatrician phone number.');
+      return;
+    }
+    Linking.openURL(`tel:${activeChild.pediatricianPhone}`);
+  };
+
+  return (
+    <View style={styles.container}>
+      <HeaderBar />
+
+      <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* Top Hero Banner */}
+        <View style={styles.heroCard}>
+          <View style={styles.heroHeader}>
+            <View>
+              <Text style={styles.heroGreeting}>Health & Growth Profile</Text>
+              <Text style={styles.heroName}>{activeChild?.name}</Text>
+            </View>
+            <View style={styles.ageBadge}>
+              <Text style={styles.ageBadgeText}>{activeAge.formatted}</Text>
+            </View>
+          </View>
+
+          {/* Key Metric Chips */}
+          <View style={styles.heroStatsRow}>
+            <View style={styles.heroStatItem}>
+              <Text style={styles.heroStatNum}>{achievedMilestones}</Text>
+              <Text style={styles.heroStatLabel}>Milestones Met</Text>
+            </View>
+            <View style={styles.heroDivider} />
+            <View style={styles.heroStatItem}>
+              <Text style={styles.heroStatNum}>{completedVaccineCount}</Text>
+              <Text style={styles.heroStatLabel}>Vaccines Done</Text>
+            </View>
+            <View style={styles.heroDivider} />
+            <View style={styles.heroStatItem}>
+              <Text style={styles.heroStatNum}>{latestGrowth?.weightKg ? `${latestGrowth.weightKg} kg` : '—'}</Text>
+              <Text style={styles.heroStatLabel}>Latest Weight</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Quick Action Buttons */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Quick Actions</Text>
+        </View>
+        <View style={styles.actionsGrid}>
+          <TouchableOpacity
+            style={styles.actionBtn}
+            onPress={() => setGrowthModalOpen(true)}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.primaryLight }]}>
+              <Ionicons name="scale-outline" size={20} color={THEME.colors.primary} />
+            </View>
+            <Text style={styles.actionBtnText}>Log Vitals</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionBtn}
+            onPress={() => setMedModalOpen(true)}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.tealLight }]}>
+              <Ionicons name="medkit-outline" size={20} color={THEME.colors.teal} />
+            </View>
+            <Text style={styles.actionBtnText}>Add Med</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionBtn}
+            onPress={() => setVisitModalOpen(true)}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.purpleLight }]}>
+              <Ionicons name="calendar-outline" size={20} color={THEME.colors.purple} />
+            </View>
+            <Text style={styles.actionBtnText}>Log Visit</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionBtn}
+            onPress={() => router.push('/(tabs)/milestones')}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.successLight }]}>
+              <Ionicons name="ribbon-outline" size={20} color={THEME.colors.success} />
+            </View>
+            <Text style={styles.actionBtnText}>Milestones</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Clinical Priority Alert (Due Vaccines) */}
+        {nextVaccineDef ? (
+          <TouchableOpacity
+            style={styles.alertBanner}
+            onPress={() => router.push('/(tabs)/vaccines')}
+            activeOpacity={0.8}
+          >
+            <View style={styles.alertIconCol}>
+              <Ionicons name="alert-circle" size={24} color={THEME.colors.warning} />
+            </View>
+            <View style={styles.alertContent}>
+              <View style={styles.alertTopRow}>
+                <Text style={styles.alertTitle}>Vaccine Due: {nextVaccineDef.name}</Text>
+                <Badge label="Action Required" variant="warning" size="sm" />
+              </View>
+              <Text style={styles.alertDesc}>
+                Dose {nextVaccineDef.doseNumber} of {nextVaccineDef.totalDoses} • Recommended at {nextVaccineDef.dueAgeLabel}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={THEME.colors.textMuted} />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.healthyBanner}>
+            <Ionicons name="checkmark-circle" size={22} color={THEME.colors.success} />
+            <Text style={styles.healthyBannerText}>All scheduled vaccinations are up to date</Text>
+          </View>
+        )}
+
+        {/* 2x2 Key Metric Dashboard Cards */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Health Overview</Text>
+          <Text style={styles.sectionSubtitle}>Tap card to view details</Text>
+        </View>
+
+        <View style={styles.statsGrid}>
+          <StatCard
+            title="Development"
+            value={`${milestonePercent}%`}
+            subtitle={`${achievedMilestones} of ${totalMilestones} milestones`}
+            iconName="ribbon-outline"
+            iconColor={THEME.colors.primary}
+            iconBgColor={THEME.colors.primaryLight}
+            onPress={() => router.push('/(tabs)/milestones')}
+          />
+          <StatCard
+            title="Vaccines"
+            value={`${completedVaccineCount}`}
+            subtitle={`${dueVaccines.length} pending / due`}
+            iconName="shield-checkmark-outline"
+            iconColor={THEME.colors.teal}
+            iconBgColor={THEME.colors.tealLight}
+            onPress={() => router.push('/(tabs)/vaccines')}
+          />
+        </View>
+
+        <View style={[styles.statsGrid, { marginTop: 12 }]}>
+          <StatCard
+            title="Active Meds"
+            value={activeMeds.length}
+            subtitle={activeMeds.length > 0 ? activeMeds[0].name : 'No active prescriptions'}
+            iconName="medkit-outline"
+            iconColor={THEME.colors.purple}
+            iconBgColor={THEME.colors.purpleLight}
+            onPress={() => router.push('/(tabs)/health')}
+          />
+          <StatCard
+            title="Last Checkup"
+            value={latestVisit ? latestVisit.date.split('-').slice(1).join('/') : 'None'}
+            subtitle={latestVisit ? latestVisit.reason : 'Record well-child visit'}
+            iconName="calendar-outline"
+            iconColor={THEME.colors.success}
+            iconBgColor={THEME.colors.successLight}
+            onPress={() => router.push('/(tabs)/care')}
+          />
+        </View>
+
+        {/* Active Medications Quick Dose Row */}
+        {activeMeds.length > 0 && (
+          <View style={styles.cardSection}>
+            <View style={styles.cardHeader}>
+              <View>
+                <Text style={styles.cardSectionTitle}>Ongoing Medications & Supplements</Text>
+                <Text style={styles.cardSectionSubtitle}>{activeMeds.length} currently active</Text>
+              </View>
+              <TouchableOpacity onPress={() => router.push('/(tabs)/health')}>
+                <Text style={styles.viewAllText}>View All</Text>
+              </TouchableOpacity>
+            </View>
+
+            {activeMeds.map((med) => (
+              <View key={med.id} style={styles.medItem}>
+                <View style={styles.medIconBox}>
+                  <Ionicons name="medical" size={18} color={THEME.colors.teal} />
+                </View>
+                <View style={styles.medDetails}>
+                  <Text style={styles.medName}>{med.name}</Text>
+                  <Text style={styles.medDose}>
+                    {med.dosage} • {med.frequency}
+                  </Text>
+                </View>
+                <Badge label={med.route} variant="teal" size="sm" />
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Pediatrician & Emergency Contact Card */}
+        <View style={styles.cardSection}>
+          <View style={styles.cardHeader}>
+            <View>
+              <Text style={styles.cardSectionTitle}>Primary Pediatrician</Text>
+              <Text style={styles.cardSectionSubtitle}>Clinical contact details</Text>
+            </View>
+          </View>
+
+          <View style={styles.doctorCard}>
+            <View style={styles.doctorInfo}>
+              <Text style={styles.doctorName}>
+                {activeChild?.pediatricianName || 'Dr. Mitchell, MD'}
+              </Text>
+              <Text style={styles.doctorClinic}>
+                {activeChild?.pediatricianClinic || 'St. Jude Pediatric Wellness Center'}
+              </Text>
+              <Text style={styles.doctorPhone}>
+                {activeChild?.pediatricianPhone || '+1 (555) 234-5678'}
+              </Text>
+            </View>
+            {activeChild?.pediatricianPhone && (
+              <TouchableOpacity
+                style={styles.callDoctorBtn}
+                onPress={handleCallDoctor}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="call" size={18} color="#FFFFFF" />
+                <Text style={styles.callDoctorText}>Call</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
+
+      {/* Modals */}
+      <LogGrowthModal visible={growthModalOpen} onClose={() => setGrowthModalOpen(false)} />
+      <LogMedicationModal visible={medModalOpen} onClose={() => setMedModalOpen(false)} />
+      <LogVisitModal visible={visitModalOpen} onClose={() => setVisitModalOpen(false)} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: THEME.colors.background,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  heroCard: {
+    backgroundColor: '#0F172A',
+    borderRadius: THEME.radii.xl,
+    padding: 20,
+    ...THEME.shadows.card,
+    marginBottom: 20,
+  },
+  heroHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+  heroGreeting: {
+    fontSize: THEME.typography.sizes.xs,
+    color: '#94A3B8',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    fontWeight: '600',
+  },
+  heroName: {
+    fontSize: THEME.typography.sizes.xl,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginTop: 2,
+  },
+  ageBadge: {
+    backgroundColor: '#1E293B',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: THEME.radii.full,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  ageBadgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#38BDF8',
+  },
+  heroStatsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#1E293B',
+    borderRadius: THEME.radii.lg,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  heroStatItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  heroStatNum: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  heroStatLabel: {
+    fontSize: 10,
+    color: '#94A3B8',
+    marginTop: 2,
+  },
+  heroDivider: {
+    width: 1,
+    height: 24,
+    backgroundColor: '#334155',
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    marginBottom: 10,
+  },
+  sectionTitle: {
+    fontSize: THEME.typography.sizes.md,
+    fontWeight: '700',
+    color: THEME.colors.textPrimary,
+  },
+  sectionSubtitle: {
+    fontSize: THEME.typography.sizes.xs,
+    color: THEME.colors.textMuted,
+  },
+  actionsGrid: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 18,
+  },
+  actionBtn: {
+    flex: 1,
+    backgroundColor: THEME.colors.cardBackground,
+    borderRadius: THEME.radii.lg,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    ...THEME.shadows.subtle,
+  },
+  actionIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  actionBtnText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: THEME.colors.textSecondary,
+  },
+  alertBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+    borderRadius: THEME.radii.lg,
+    padding: 14,
+    marginBottom: 18,
+    gap: 12,
+  },
+  alertIconCol: {
+    justifyContent: 'center',
+  },
+  alertContent: {
+    flex: 1,
+  },
+  alertTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  alertTitle: {
+    fontSize: THEME.typography.sizes.sm,
+    fontWeight: '700',
+    color: '#92400E',
+  },
+  alertDesc: {
+    fontSize: THEME.typography.sizes.xs,
+    color: '#B45309',
+  },
+  healthyBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: THEME.colors.successLight,
+    borderRadius: THEME.radii.lg,
+    padding: 12,
+    marginBottom: 18,
+    gap: 8,
+  },
+  healthyBannerText: {
+    fontSize: THEME.typography.sizes.xs,
+    fontWeight: '600',
+    color: THEME.colors.success,
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  cardSection: {
+    backgroundColor: THEME.colors.cardBackground,
+    borderRadius: THEME.radii.xl,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    marginTop: 18,
+    ...THEME.shadows.subtle,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  cardSectionTitle: {
+    fontSize: THEME.typography.sizes.base,
+    fontWeight: '700',
+    color: THEME.colors.textPrimary,
+  },
+  cardSectionSubtitle: {
+    fontSize: THEME.typography.sizes.xs,
+    color: THEME.colors.textMuted,
+  },
+  viewAllText: {
+    fontSize: THEME.typography.sizes.xs,
+    fontWeight: '600',
+    color: THEME.colors.primary,
+  },
+  medItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: THEME.colors.divider,
+    gap: 10,
+  },
+  medIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: THEME.colors.tealLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  medDetails: {
+    flex: 1,
+  },
+  medName: {
+    fontSize: THEME.typography.sizes.sm,
+    fontWeight: '600',
+    color: THEME.colors.textPrimary,
+  },
+  medDose: {
+    fontSize: THEME.typography.sizes.xs,
+    color: THEME.colors.textMuted,
+    marginTop: 1,
+  },
+  doctorCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: THEME.colors.surfaceSubtle,
+    borderRadius: THEME.radii.lg,
+    padding: 12,
+  },
+  doctorInfo: {
+    flex: 1,
+  },
+  doctorName: {
+    fontSize: THEME.typography.sizes.sm,
+    fontWeight: '700',
+    color: THEME.colors.textPrimary,
+  },
+  doctorClinic: {
+    fontSize: THEME.typography.sizes.xs,
+    color: THEME.colors.textSecondary,
+    marginTop: 2,
+  },
+  doctorPhone: {
+    fontSize: THEME.typography.sizes.xs,
+    color: THEME.colors.textMuted,
+    marginTop: 2,
+  },
+  callDoctorBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: THEME.colors.primary,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: THEME.radii.md,
+  },
+  callDoctorText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+});
