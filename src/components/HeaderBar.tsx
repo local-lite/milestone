@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { ChildSwitcherModal } from './ChildSwitcherModal';
@@ -18,6 +19,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   showChildSelector = true,
 }) => {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { activeChild, activeAge } = useApp();
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
 
@@ -79,9 +81,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             )}
             <TouchableOpacity
               style={styles.menuBtn}
-              onPress={() => setIsSwitcherOpen(true)}
+              onPress={() => router.push('/settings')}
+              activeOpacity={0.7}
+              accessibilityLabel="Settings"
             >
-              <Ionicons name="people-outline" size={20} color={THEME.colors.textPrimary} />
+              <Ionicons name="settings-outline" size={20} color={THEME.colors.textPrimary} />
             </TouchableOpacity>
           </View>
         </View>
