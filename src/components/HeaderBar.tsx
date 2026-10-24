@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -20,7 +20,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { activeChild, activeAge } = useApp();
+  const { activeChild, activeAge, googleUser } = useApp();
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
 
   return (
@@ -78,6 +78,32 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   {activeChild.allergies.length} {activeChild.allergies.length === 1 ? 'Allergy' : 'Allergies'}
                 </Text>
               </View>
+            )}
+            {googleUser ? (
+              <TouchableOpacity
+                style={styles.googleUserBtn}
+                onPress={() => router.push('/settings')}
+                activeOpacity={0.7}
+                accessibilityLabel="Google Account Profile"
+              >
+                {googleUser.picture ? (
+                  <Image source={{ uri: googleUser.picture }} style={styles.googleAvatar} />
+                ) : (
+                  <View style={styles.googleInitialWrap}>
+                    <Text style={styles.googleInitialText}>{googleUser.name.charAt(0).toUpperCase()}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={styles.googleSignInBtn}
+                onPress={() => router.push('/settings')}
+                activeOpacity={0.7}
+                accessibilityLabel="Sign in with Google"
+              >
+                <Ionicons name="logo-google" size={13} color={THEME.colors.primary} />
+                <Text style={styles.googleSignInText}>Sign in</Text>
+              </TouchableOpacity>
             )}
             <TouchableOpacity
               style={styles.menuBtn}
@@ -185,5 +211,47 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  googleUserBtn: {
+    marginRight: 6,
+    borderRadius: THEME.radii.full,
+    padding: 2,
+    borderWidth: 1.5,
+    borderColor: THEME.colors.primary,
+  },
+  googleAvatar: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+  },
+  googleInitialWrap: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: THEME.colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  googleInitialText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  googleSignInBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: THEME.radii.full,
+    backgroundColor: THEME.colors.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    marginRight: 6,
+  },
+  googleSignInText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: THEME.colors.primary,
   },
 });

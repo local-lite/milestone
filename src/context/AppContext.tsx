@@ -25,6 +25,7 @@ import {
 } from '../constants/seedData';
 import { getSyncClient } from '../db';
 import { computeAge, AgeBreakdown } from '../utils/age';
+import { googleAuthClient, type GoogleUser } from '../auth';
 import { getStoredActiveChildId, setStoredActiveChildId } from '../db/storage';
 import {
   loadAppDataFromDb,
@@ -101,6 +102,14 @@ interface AppContextValue {
 
   // Reset
   resetToSampleData: () => Promise<void>;
+
+  // Google Auth
+  googleUser: GoogleUser | null;
+  isGoogleSignedIn: boolean;
+  isGoogleLoading: boolean;
+  googleError: Error | null;
+  signInWithGoogle: () => Promise<GoogleUser | null>;
+  signOutGoogle: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -122,6 +131,65 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [teethByChild, setTeethByChild] = useState<Record<string, ChildToothRecord[]>>(INITIAL_TEETH_RECORDS);
   const [visitsList, setVisitsList] = useState<DoctorVisit[]>(INITIAL_VISITS);
   const [symptomsList, setSymptomsList] = useState<SymptomLog[]>(INITIAL_SYMPTOMS);
+
+  // Google Auth State
+  const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(true);
+  const [googleError, setGoogleError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    googleAuthClient
+      .getUser()
+      .then((u) => {
+        if (isMounted) {
+          setGoogleUser(u);
+          setIsGoogleLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (isMounted) {
+          setGoogleError(err);
+          setIsGoogleLoading(false);
+        }
+      });
+
+    const unsub = googleAuthClient.onAuthStateChange((u) => {
+      if (isMounted) setGoogleUser(u);
+    });
+
+    return () => {
+      isMounted = false;
+      unsub();
+    };
+  }, []);
+
+  const signInWithGoogle = useCallback(async () => {
+    setIsGoogleLoading(true);
+    setGoogleError(null);
+    try {
+      const u = await googleAuthClient.signIn();
+      setGoogleUser(u);
+      return u;
+    } catch (err: any) {
+      setGoogleError(err);
+      throw err;
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  }, []);
+
+  const signOutGoogle = useCallback(async () => {
+    setIsGoogleLoading(true);
+    try {
+      await googleAuthClient.signOut();
+      setGoogleUser(null);
+    } catch (err: any) {
+      setGoogleError(err);
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  }, []);
 
   // Load from local SQLite on mount
   useEffect(() => {
@@ -522,6 +590,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addSymptomLog,
       toggleSymptomResolved,
       resetToSampleData,
+      googleUser,
+      isGoogleSignedIn: Boolean(googleUser),
+      isGoogleLoading,
+      googleError,
+      signInWithGoogle,
+      signOutGoogle,
     }),
     [
       isLoading,
@@ -553,6 +627,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addSymptomLog,
       toggleSymptomResolved,
       resetToSampleData,
+      googleUser,
+      isGoogleLoading,
+      googleError,
+      signInWithGoogle,
+      signOutGoogle,
     ]
   );
 
