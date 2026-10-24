@@ -1,25 +1,25 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Linking,
-  Alert,
-} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { THEME } from '../../constants/theme';
-import { useApp } from '../../context/AppContext';
-import { HeaderBar } from '../../components/HeaderBar';
-import { StatCard } from '../../components/StatCard';
+import { useMemo, useState } from 'react';
+import {
+  Alert,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Badge } from '../../components/Badge';
-import { MILESTONES_CATALOG } from '../../constants/milestonesData';
-import { VACCINES_CATALOG } from '../../constants/vaccinesData';
+import { HeaderBar } from '../../components/HeaderBar';
 import { LogGrowthModal } from '../../components/LogGrowthModal';
 import { LogMedicationModal } from '../../components/LogMedicationModal';
 import { LogVisitModal } from '../../components/LogVisitModal';
+import { StatCard } from '../../components/StatCard';
+import { MILESTONES_CATALOG } from '../../constants/milestonesData';
+import { THEME } from '../../constants/theme';
+import { VACCINES_CATALOG } from '../../constants/vaccinesData';
+import { useApp } from '../../context/AppContext';
 
 export default function DashboardScreen() {
   const {
@@ -41,19 +41,44 @@ export default function DashboardScreen() {
   const achievedMilestones = milestoneRecords.filter((m) => m.status === 'achieved').length;
   const milestonePercent = Math.round((achievedMilestones / totalMilestones) * 100);
 
-  // Compute vaccine stats & next due
-  const completedVaccineCount = vaccineRecords.filter((v) => v.status === 'completed').length;
-  const dueVaccines = vaccineRecords.filter((v) => v.status === 'due');
-  const nextVaccine = dueVaccines[0];
-  const nextVaccineDef = nextVaccine
-    ? VACCINES_CATALOG.find((v) => v.id === nextVaccine.vaccineId)
-    : null;
+  // Compute vaccine stats & next due matching ACIP/WHO guidelines
+  const currentMonths = activeAge.totalMonths;
+  const vaccineStatusList = useMemo(() => {
+    return VACCINES_CATALOG.map((v) => {
+      const rec = vaccineRecords.find((r) => r.vaccineId === v.id);
+      const isCompleted = rec?.status === 'completed';
+      const isDelayed = !isCompleted && currentMonths >= v.dueAgeMonths + 2;
+      const isDue = !isCompleted && currentMonths >= v.dueAgeMonths && currentMonths < v.dueAgeMonths + 2;
+      const isUpcoming = !isCompleted && currentMonths < v.dueAgeMonths;
+      return {
+        ...v,
+        record: rec,
+        isCompleted,
+        isDelayed,
+        isDue,
+        isUpcoming,
+      };
+    });
+  }, [vaccineRecords, currentMonths]);
+
+  const completedVaccineCount = vaccineStatusList.filter((v) => v.isCompleted).length;
+  const dueOrOverdueVaccines = vaccineStatusList.filter((v) => v.isDue || v.isDelayed);
+
+  // Prioritize overdue (delayed) doses first, then due doses, ordered by age
+  const nextVaccineDef = useMemo(() => {
+    const list = [...dueOrOverdueVaccines].sort((a, b) => {
+      if (a.isDelayed && !b.isDelayed) return -1;
+      if (!a.isDelayed && b.isDelayed) return 1;
+      return a.dueAgeMonths - b.dueAgeMonths;
+    });
+    return list[0] || null;
+  }, [dueOrOverdueVaccines]);
 
   // Active medications
   const activeMeds = medications.filter((m) => m.isActive);
 
-  // Latest Growth
-  const latestGrowth = growthRecords[0];
+  // Latest Growth (records are chronological ascending, so last item is most recent)
+  const latestGrowth = growthRecords.length > 0 ? growthRecords[growthRecords.length - 1] : null;
 
   // Latest Visit
   const latestVisit = doctorVisits[0];
@@ -155,20 +180,42 @@ export default function DashboardScreen() {
         {/* Clinical Priority Alert (Due Vaccines) */}
         {nextVaccineDef ? (
           <TouchableOpacity
-            style={styles.alertBanner}
+            style={[
+              styles.alertBanner,
+              nextVaccineDef.isDelayed && styles.alertBannerDelayed,
+            ]}
             onPress={() => router.push('/(tabs)/vaccines')}
             activeOpacity={0.8}
           >
             <View style={styles.alertIconCol}>
-              <Ionicons name="alert-circle" size={24} color={THEME.colors.warning} />
+              <Ionicons
+                name={nextVaccineDef.isDelayed ? 'alert-circle' : 'calendar'}
+                size={24}
+                color={nextVaccineDef.isDelayed ? THEME.colors.danger : THEME.colors.warning}
+              />
             </View>
             <View style={styles.alertContent}>
               <View style={styles.alertTopRow}>
-                <Text style={styles.alertTitle}>Vaccine Due: {nextVaccineDef.name}</Text>
-                <Badge label="Action Required" variant="warning" size="sm" />
+                <Text
+                  style={[
+                    styles.alertHeaderLabel,
+                    nextVaccineDef.isDelayed && styles.alertHeaderLabelDelayed,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {nextVaccineDef.isDelayed ? 'Overdue Immunization' : 'Vaccine Due Now'}
+                </Text>
+                <Badge
+                  label={nextVaccineDef.isDelayed ? 'Delayed' : 'Due Now'}
+                  variant={nextVaccineDef.isDelayed ? 'danger' : 'warning'}
+                  size="sm"
+                />
               </View>
+              <Text style={styles.alertTitle} numberOfLines={2}>
+                {nextVaccineDef.name}
+              </Text>
               <Text style={styles.alertDesc}>
-                Dose {nextVaccineDef.doseNumber} of {nextVaccineDef.totalDoses} • Recommended at {nextVaccineDef.dueAgeLabel}
+                Dose {nextVaccineDef.doseNumber} of {nextVaccineDef.totalDoses} • Target: {nextVaccineDef.dueAgeLabel}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={THEME.colors.textMuted} />
@@ -199,7 +246,7 @@ export default function DashboardScreen() {
           <StatCard
             title="Vaccines"
             value={`${completedVaccineCount}`}
-            subtitle={`${dueVaccines.length} pending / due`}
+            subtitle={`${dueOrOverdueVaccines.length} pending / due`}
             iconName="shield-checkmark-outline"
             iconColor={THEME.colors.teal}
             iconBgColor={THEME.colors.tealLight}
@@ -433,26 +480,44 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     gap: 12,
   },
+  alertBannerDelayed: {
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+  },
   alertIconCol: {
     justifyContent: 'center',
   },
   alertContent: {
     flex: 1,
+    minWidth: 0,
   },
   alertTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 2,
+    marginBottom: 4,
+    gap: 8,
+  },
+  alertHeaderLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#92400E',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    flexShrink: 1,
+  },
+  alertHeaderLabelDelayed: {
+    color: THEME.colors.danger,
   },
   alertTitle: {
     fontSize: THEME.typography.sizes.sm,
     fontWeight: '700',
-    color: '#92400E',
+    color: THEME.colors.textPrimary,
+    marginBottom: 2,
   },
   alertDesc: {
     fontSize: THEME.typography.sizes.xs,
-    color: '#B45309',
+    color: THEME.colors.textSecondary,
   },
   healthyBanner: {
     flexDirection: 'row',
