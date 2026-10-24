@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { Child, Gender } from '../types';
+import { DatePickerField } from './DatePickerField';
 
 interface AddChildModalProps {
   visible: boolean;
@@ -102,17 +103,13 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
               />
             </View>
 
-            {/* Birth Date */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Date of Birth (YYYY-MM-DD) *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={THEME.colors.textMuted}
-                value={birthDate}
-                onChangeText={setBirthDate}
-              />
-            </View>
+            {/* Birth Date Picker */}
+            <DatePickerField
+              label="Date of Birth *"
+              value={birthDate}
+              onChange={(str) => setBirthDate(str)}
+              maximumDate={new Date()}
+            />
 
             {/* Gender Selection */}
             <View style={styles.fieldGroup}>

@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { Medication } from '../types';
+import { DatePickerField } from './DatePickerField';
 
 interface LogMedicationModalProps {
   visible: boolean;
@@ -138,16 +139,11 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
               />
             </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Start Date (YYYY-MM-DD)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={THEME.colors.textMuted}
-                value={startDate}
-                onChangeText={setStartDate}
-              />
-            </View>
+            <DatePickerField
+              label="Start Date"
+              value={startDate}
+              onChange={(str) => setStartDate(str)}
+            />
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Instructions or Doctor Advice</Text>

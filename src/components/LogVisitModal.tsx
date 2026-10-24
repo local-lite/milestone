@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
+import { DatePickerField } from './DatePickerField';
 
 interface LogVisitModalProps {
   visible: boolean;
@@ -78,16 +79,12 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
           </View>
 
           <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Visit Date (YYYY-MM-DD) *</Text>
-              <TextInput
-                style={styles.input}
-                value={date}
-                onChangeText={setDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={THEME.colors.textMuted}
-              />
-            </View>
+            <DatePickerField
+              label="Visit Date *"
+              value={date}
+              onChange={(str) => setDate(str)}
+              maximumDate={new Date()}
+            />
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Reason for Visit *</Text>
@@ -173,16 +170,13 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
               />
             </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Follow-up Date (Optional)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={THEME.colors.textMuted}
-                value={followUpDate}
-                onChangeText={setFollowUpDate}
-              />
-            </View>
+            <DatePickerField
+              label="Follow-up Date (Optional)"
+              value={followUpDate}
+              onChange={(str) => setFollowUpDate(str)}
+              minimumDate={new Date()}
+              placeholder="Select future checkup date"
+            />
           </ScrollView>
 
           <View style={styles.footer}>

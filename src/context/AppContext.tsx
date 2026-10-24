@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { v4 as uuidv4 } from 'uuid';
 import {
   Child,
   ChildMilestoneRecord,
@@ -205,7 +206,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const addChild = useCallback((data: Omit<Child, 'id'>) => {
     const newChild: Child = {
       ...data,
-      id: `child-${Date.now()}`,
+      id: uuidv4(),
     };
     setChildrenList((prev) => {
       const updated = [...prev, newChild];
@@ -335,7 +336,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!activeChild) return;
     const newMed: Medication = {
       ...med,
-      id: `med-${Date.now()}`,
+      id: uuidv4(),
       childId: activeChild.id,
       doseHistory: [],
     };
@@ -361,7 +362,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (m.id === medId) {
           const doseHistory = [
             {
-              id: `dh-${Date.now()}`,
+              id: uuidv4(),
               timestamp,
               givenBy: givenBy || 'Caregiver',
               notes,
@@ -401,7 +402,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!activeChild) return;
     const newRecord: GrowthRecord = {
       ...record,
-      id: `growth-${Date.now()}`,
+      id: uuidv4(),
       childId: activeChild.id,
     };
     setGrowthList((prev) => {
@@ -473,7 +474,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!activeChild) return;
     const newVisit: DoctorVisit = {
       ...visit,
-      id: `visit-${Date.now()}`,
+      id: uuidv4(),
       childId: activeChild.id,
     };
     setVisitsList((prev) => {
@@ -503,7 +504,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!activeChild) return;
     const newLog: SymptomLog = {
       ...log,
-      id: `symp-${Date.now()}`,
+      id: uuidv4(),
       childId: activeChild.id,
     };
     setSymptomsList((prev) => {

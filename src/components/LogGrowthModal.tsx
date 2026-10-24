@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
+import { DatePickerField } from './DatePickerField';
 
 interface LogGrowthModalProps {
   visible: boolean;
@@ -71,16 +72,12 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({ visible, onClose
           </View>
 
           <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Measurement Date (YYYY-MM-DD) *</Text>
-              <TextInput
-                style={styles.input}
-                value={date}
-                onChangeText={setDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={THEME.colors.textMuted}
-              />
-            </View>
+            <DatePickerField
+              label="Measurement Date *"
+              value={date}
+              onChange={(str) => setDate(str)}
+              maximumDate={new Date()}
+            />
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Weight (kg)</Text>

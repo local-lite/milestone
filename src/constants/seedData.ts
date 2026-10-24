@@ -6,8 +6,10 @@ const today = new Date();
 const birthDateObj = new Date(today.getFullYear() - 1, today.getMonth() - 2, 12);
 const birthDateStr = birthDateObj.toISOString().split('T')[0];
 
+export const INITIAL_CHILD_ID = 'e7b0d244-15c4-42b7-a36a-6ebc41df2a10';
+
 export const INITIAL_CHILD: Child = {
-  id: 'child-liam-01',
+  id: INITIAL_CHILD_ID,
   name: 'Liam Alexander',
   birthDate: birthDateStr,
   gender: 'boy',
@@ -21,7 +23,7 @@ export const INITIAL_CHILD: Child = {
 };
 
 export const INITIAL_MILESTONE_RECORDS: Record<string, ChildMilestoneRecord[]> = {
-  'child-liam-01': [
+  [INITIAL_CHILD_ID]: [
     // 2 Months (All Achieved)
     { milestoneId: 'm-2m-soc-1', status: 'achieved', achievedDate: '2 Months' },
     { milestoneId: 'm-2m-soc-2', status: 'achieved', achievedDate: '2 Months' },
@@ -72,7 +74,7 @@ export const INITIAL_MILESTONE_RECORDS: Record<string, ChildMilestoneRecord[]> =
 };
 
 export const INITIAL_VACCINE_RECORDS: Record<string, ChildVaccineRecord[]> = {
-  'child-liam-01': [
+  [INITIAL_CHILD_ID]: [
     // Birth
     { vaccineId: 'v-hepb-1', status: 'completed', administeredDate: '2025-08-12', clinic: 'St. Jude Maternity Hospital', batchLot: 'HPB-9021' },
     // 2 Months
@@ -105,8 +107,8 @@ export const INITIAL_VACCINE_RECORDS: Record<string, ChildVaccineRecord[]> = {
 
 export const INITIAL_MEDICATIONS: Medication[] = [
   {
-    id: 'med-vit-d',
-    childId: 'child-liam-01',
+    id: '8f1b21ec-2c40-42f5-a6e2-d5cb694d6731',
+    childId: INITIAL_CHILD_ID,
     name: 'Vitamin D3 Drops',
     dosage: '400 IU (1 drop)',
     frequency: 'Once daily in the morning',
@@ -118,7 +120,7 @@ export const INITIAL_MEDICATIONS: Medication[] = [
     lastDoseTime: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
     doseHistory: [
       {
-        id: 'dh-1',
+        id: 'f3b9c7a2-19e4-4d8e-97f2-1d5e3cb701b2',
         timestamp: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
         givenBy: 'Emma (Mom)',
         notes: 'Taken with breakfast',
@@ -126,8 +128,8 @@ export const INITIAL_MEDICATIONS: Medication[] = [
     ],
   },
   {
-    id: 'med-tylenol-infant',
-    childId: 'child-liam-01',
+    id: 'a90184e5-9471-47c2-9e87-6cf3892718e4',
+    childId: INITIAL_CHILD_ID,
     name: 'Infant Acetaminophen (Tylenol)',
     dosage: '2.5 ml (80mg)',
     frequency: 'Every 4–6 hours as needed',
@@ -139,7 +141,7 @@ export const INITIAL_MEDICATIONS: Medication[] = [
     lastDoseTime: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
     doseHistory: [
       {
-        id: 'dh-2',
+        id: '2c89f134-8c43-4e32-9c17-df47a19e27c0',
         timestamp: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
         givenBy: 'Liam (Dad)',
         notes: 'Lower canine teething pain before bedtime',
@@ -150,8 +152,8 @@ export const INITIAL_MEDICATIONS: Medication[] = [
 
 export const INITIAL_GROWTH_RECORDS: GrowthRecord[] = [
   {
-    id: 'growth-1',
-    childId: 'child-liam-01',
+    id: '3b29c158-7e44-48d9-a721-6b8349f2b101',
+    childId: INITIAL_CHILD_ID,
     date: '2025-08-12',
     weightKg: 3.4,
     heightCm: 50.0,
@@ -159,8 +161,8 @@ export const INITIAL_GROWTH_RECORDS: GrowthRecord[] = [
     notes: 'Birth measurement. APGAR 9/10.',
   },
   {
-    id: 'growth-2',
-    childId: 'child-liam-01',
+    id: '4c30d269-8f55-49ea-b832-7c9450a3c202',
+    childId: INITIAL_CHILD_ID,
     date: '2025-10-15',
     weightKg: 5.6,
     heightCm: 58.5,
@@ -168,8 +170,8 @@ export const INITIAL_GROWTH_RECORDS: GrowthRecord[] = [
     notes: '2-Month checkup. Healthy weight gain trajectory.',
   },
   {
-    id: 'growth-3',
-    childId: 'child-liam-01',
+    id: '5d41e37a-9a66-4afb-c943-8da561b4d303',
+    childId: INITIAL_CHILD_ID,
     date: '2025-12-18',
     weightKg: 7.2,
     heightCm: 64.0,
@@ -177,8 +179,8 @@ export const INITIAL_GROWTH_RECORDS: GrowthRecord[] = [
     notes: '4-Month checkup. Double birth weight achieved!',
   },
   {
-    id: 'growth-4',
-    childId: 'child-liam-01',
+    id: '6e52f48b-0b77-4b0c-da54-9eb672c5e404',
+    childId: INITIAL_CHILD_ID,
     date: '2026-02-20',
     weightKg: 8.5,
     heightCm: 68.5,
@@ -186,8 +188,8 @@ export const INITIAL_GROWTH_RECORDS: GrowthRecord[] = [
     notes: '6-Month checkup. 65th percentile weight.',
   },
   {
-    id: 'growth-5',
-    childId: 'child-liam-01',
+    id: '7f63a59c-1c88-4c1d-eb65-0fc783d6f505',
+    childId: INITIAL_CHILD_ID,
     date: '2026-05-15',
     weightKg: 9.8,
     heightCm: 75.0,
@@ -195,8 +197,8 @@ export const INITIAL_GROWTH_RECORDS: GrowthRecord[] = [
     notes: '9-Month checkup. Crawling actively.',
   },
   {
-    id: 'growth-6',
-    childId: 'child-liam-01',
+    id: '8a74b60d-2d99-4d2e-fc76-1ad894e70606',
+    childId: INITIAL_CHILD_ID,
     date: '2026-08-14',
     weightKg: 10.6,
     heightCm: 79.5,
@@ -206,7 +208,7 @@ export const INITIAL_GROWTH_RECORDS: GrowthRecord[] = [
 ];
 
 export const INITIAL_TEETH_RECORDS: Record<string, ChildToothRecord[]> = {
-  'child-liam-01': [
+  [INITIAL_CHILD_ID]: [
     { toothId: 'lower_central_left', isErupted: true, eruptedDate: '2026-01-20', notes: 'First tooth! Came through at 5.5 months.' },
     { toothId: 'lower_central_right', isErupted: true, eruptedDate: '2026-02-02', notes: 'Second tooth.' },
     { toothId: 'upper_central_left', isErupted: true, eruptedDate: '2026-04-10' },
@@ -218,8 +220,8 @@ export const INITIAL_TEETH_RECORDS: Record<string, ChildToothRecord[]> = {
 
 export const INITIAL_VISITS: DoctorVisit[] = [
   {
-    id: 'visit-1',
-    childId: 'child-liam-01',
+    id: '9b85c71e-3ea0-4e3f-ad87-2be905f81707',
+    childId: INITIAL_CHILD_ID,
     date: '2026-08-14',
     reason: '12-Month Well-Child Checkup',
     pediatricianName: 'Dr. Sarah Mitchell, MD',
@@ -231,8 +233,8 @@ export const INITIAL_VISITS: DoctorVisit[] = [
     followUpDate: '2026-11-15',
   },
   {
-    id: 'visit-2',
-    childId: 'child-liam-01',
+    id: '0c96d82f-4fb1-4f4a-be98-3cf016a92808',
+    childId: INITIAL_CHILD_ID,
     date: '2026-06-10',
     reason: 'Mild Fever & Ear Pulling',
     pediatricianName: 'Dr. Sarah Mitchell, MD',
@@ -246,8 +248,8 @@ export const INITIAL_VISITS: DoctorVisit[] = [
 
 export const INITIAL_SYMPTOMS: SymptomLog[] = [
   {
-    id: 'symp-1',
-    childId: 'child-liam-01',
+    id: '1da7e930-50c2-405b-cf09-4d0127ba3909',
+    childId: INITIAL_CHILD_ID,
     timestamp: '2026-06-09T20:15:00Z',
     symptomType: 'Fever',
     severity: 'Moderate',

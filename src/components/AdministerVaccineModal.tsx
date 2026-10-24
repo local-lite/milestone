@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from '../types';
+import { DatePickerField } from './DatePickerField';
 
 interface AdministerVaccineModalProps {
   visible: boolean;
@@ -101,16 +102,12 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
 
             {status === 'completed' && (
               <>
-                <View style={styles.fieldGroup}>
-                  <Text style={styles.label}>Date Administered (YYYY-MM-DD) *</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={administeredDate}
-                    onChangeText={setAdministeredDate}
-                    placeholder="YYYY-MM-DD"
-                    placeholderTextColor={THEME.colors.textMuted}
-                  />
-                </View>
+                <DatePickerField
+                  label="Date Administered *"
+                  value={administeredDate}
+                  onChange={(str) => setAdministeredDate(str)}
+                  maximumDate={new Date()}
+                />
 
                 <View style={styles.fieldGroup}>
                   <Text style={styles.label}>Administering Clinic / Provider</Text>
