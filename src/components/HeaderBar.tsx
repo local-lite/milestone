@@ -20,7 +20,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { activeChild, activeAge, googleUser } = useApp();
+  const { activeChild, activeAge, currentUser } = useApp();
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
 
   return (
@@ -85,12 +85,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               activeOpacity={0.7}
               accessibilityLabel="User Profile & Settings"
             >
-              {googleUser?.picture ? (
-                <Image source={{ uri: googleUser.picture }} style={styles.profileAvatar} />
-              ) : googleUser?.name ? (
+              {currentUser?.picture ? (
+                <Image source={{ uri: currentUser.picture }} style={styles.profileAvatar} />
+              ) : currentUser?.name ? (
                 <View style={styles.profileInitialWrap}>
                   <Text style={styles.profileInitialText}>
-                    {googleUser.name.charAt(0).toUpperCase()}
+                    {currentUser.name.charAt(0).toUpperCase()}
                   </Text>
                 </View>
               ) : (

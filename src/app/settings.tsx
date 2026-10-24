@@ -321,7 +321,7 @@ export default function SettingsScreen() {
                 </View>
               </View>
               <Text style={styles.standardDesc}>
-                Includes 11 milestone age tiers (2 months to 5 years) covering motor, cognitive, language, and social domains with red-flag warning indicators.
+                Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.
               </Text>
             </View>
 
@@ -329,13 +329,13 @@ export default function SettingsScreen() {
 
             <View style={styles.standardItem}>
               <View style={styles.standardHeader}>
-                <Text style={styles.standardTitle}>CDC / ACIP Immunization Schedule</Text>
+                <Text style={styles.standardTitle}>ACIP & WHO Immunization Schedules</Text>
                 <View style={styles.badgePrimary}>
                   <Text style={styles.badgePrimaryText}>WHO Compliant</Text>
                 </View>
               </View>
               <Text style={styles.standardDesc}>
-                Official recommended childhood schedule including HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, and seasonal Influenza.
+                Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.
               </Text>
             </View>
 

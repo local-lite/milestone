@@ -77,6 +77,7 @@ export const INITIAL_VACCINE_RECORDS: Record<string, ChildVaccineRecord[]> = {
   [INITIAL_CHILD_ID]: [
     // Birth
     { vaccineId: 'v-hepb-1', status: 'completed', administeredDate: '2025-08-12', clinic: 'St. Jude Maternity Hospital', batchLot: 'HPB-9021' },
+    { vaccineId: 'v-bcg', status: 'completed', administeredDate: '2025-08-12', clinic: 'St. Jude Maternity Hospital', batchLot: 'BCG-1102' },
     // 2 Months
     { vaccineId: 'v-hepb-2', status: 'completed', administeredDate: '2025-10-15', clinic: 'St. Jude Pediatrics', batchLot: 'HPB-9442' },
     { vaccineId: 'v-dtap-1', status: 'completed', administeredDate: '2025-10-15', clinic: 'St. Jude Pediatrics', batchLot: 'DTP-3810' },
@@ -91,7 +92,9 @@ export const INITIAL_VACCINE_RECORDS: Record<string, ChildVaccineRecord[]> = {
     { vaccineId: 'v-pcv-2', status: 'completed', administeredDate: '2025-12-18', clinic: 'St. Jude Pediatrics', batchLot: 'PCV-8941' },
     { vaccineId: 'v-ipv-2', status: 'completed', administeredDate: '2025-12-18', clinic: 'St. Jude Pediatrics', batchLot: 'IPV-7001' },
     // 6 Months
+    { vaccineId: 'v-hepb-3', status: 'completed', administeredDate: '2026-02-20', clinic: 'St. Jude Pediatrics', batchLot: 'HPB-9981' },
     { vaccineId: 'v-dtap-3', status: 'completed', administeredDate: '2026-02-20', clinic: 'St. Jude Pediatrics', batchLot: 'DTP-5021' },
+    { vaccineId: 'v-rv-3', status: 'completed', administeredDate: '2026-02-20', clinic: 'St. Jude Pediatrics', batchLot: 'RV-3011' },
     { vaccineId: 'v-hib-3', status: 'completed', administeredDate: '2026-02-20', clinic: 'St. Jude Pediatrics', batchLot: 'HIB-5511' },
     { vaccineId: 'v-pcv-3', status: 'completed', administeredDate: '2026-02-20', clinic: 'St. Jude Pediatrics', batchLot: 'PCV-9310' },
     { vaccineId: 'v-ipv-3', status: 'completed', administeredDate: '2026-02-20', clinic: 'St. Jude Pediatrics', batchLot: 'IPV-7420' },

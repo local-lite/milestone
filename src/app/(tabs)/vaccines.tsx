@@ -16,7 +16,7 @@ import { AdministerVaccineModal } from '../../components/AdministerVaccineModal'
 import { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from '../../types';
 
 export default function VaccinesScreen() {
-  const { activeChild, vaccineRecords } = useApp();
+  const { activeChild, activeAge, vaccineRecords } = useApp();
 
   const [activeTab, setActiveTab] = useState<'all' | 'due' | 'completed' | 'upcoming'>('all');
   const [selectedVaccine, setSelectedVaccine] = useState<VaccineDefinition | null>(null);
@@ -27,6 +27,18 @@ export default function VaccinesScreen() {
     return VACCINES_CATALOG.map((v) => {
       const rec = vaccineRecords.find((r) => r.vaccineId === v.id);
       let status: VaccineStatus = rec?.status || 'upcoming';
+
+      // If not yet completed, compute due / delayed / upcoming dynamically from child's age
+      if (status !== 'completed') {
+        const childAgeMonths = activeAge.totalMonths;
+        if (childAgeMonths >= v.dueAgeMonths + 2) {
+          status = 'delayed';
+        } else if (childAgeMonths >= v.dueAgeMonths) {
+          status = 'due';
+        } else {
+          status = 'upcoming';
+        }
+      }
 
       // Estimate due date from child birthDate
       let estimatedDueDate = '';
@@ -43,21 +55,21 @@ export default function VaccinesScreen() {
         estimatedDueDate,
       };
     });
-  }, [vaccineRecords, activeChild]);
+  }, [vaccineRecords, activeChild, activeAge.totalMonths]);
 
   // Statistics
   const totalCount = vaccinesWithStatus.length;
   const completedCount = vaccinesWithStatus.filter((v) => v.status === 'completed').length;
-  const dueCount = vaccinesWithStatus.filter((v) => v.status === 'due').length;
+  const dueCount = vaccinesWithStatus.filter((v) => v.status === 'due' || v.status === 'delayed').length;
   const upcomingCount = vaccinesWithStatus.filter((v) => v.status === 'upcoming').length;
   const percentCompleted = Math.round((completedCount / totalCount) * 100);
 
   // Filter by active tab
   const filteredList = useMemo(() => {
     if (activeTab === 'all') return vaccinesWithStatus;
-    if (activeTab === 'due') return vaccinesWithStatus.filter((v) => v.status === 'due');
+    if (activeTab === 'due') return vaccinesWithStatus.filter((v) => v.status === 'due' || v.status === 'delayed');
     if (activeTab === 'completed') return vaccinesWithStatus.filter((v) => v.status === 'completed');
-    if (activeTab === 'upcoming') return vaccinesWithStatus.filter((v) => v.status === 'upcoming' || v.status === 'delayed');
+    if (activeTab === 'upcoming') return vaccinesWithStatus.filter((v) => v.status === 'upcoming');
     return vaccinesWithStatus;
   }, [vaccinesWithStatus, activeTab]);
 

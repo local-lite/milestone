@@ -9,23 +9,23 @@ import { AppProvider, useApp } from '../context/AppContext';
 import { THEME } from '../constants/theme';
 
 function NavigationGate() {
-  const { isGoogleSignedIn, isGoogleLoading } = useApp();
+  const { isSignedIn, isLoadingAuth } = useApp();
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
-    if (isGoogleLoading) return;
+    if (isLoadingAuth) return;
 
     const inLogin = segments[0] === 'login';
 
-    if (!isGoogleSignedIn && !inLogin) {
+    if (!isSignedIn && !inLogin) {
       router.replace('/login');
-    } else if (isGoogleSignedIn && inLogin) {
+    } else if (isSignedIn && inLogin) {
       router.replace('/(tabs)');
     }
-  }, [isGoogleSignedIn, isGoogleLoading, segments, router]);
+  }, [isSignedIn, isLoadingAuth, segments, router]);
 
-  if (isGoogleLoading || (!isGoogleSignedIn && segments[0] !== 'login')) {
+  if (isLoadingAuth || (!isSignedIn && segments[0] !== 'login')) {
     return (
       <View style={styles.splashContainer}>
         <View style={styles.splashBadge}>

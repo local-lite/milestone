@@ -113,7 +113,7 @@ export default function LoginScreen() {
             <View style={styles.featureTextCol}>
               <Text style={styles.featureTitle}>CDC & AAP Milestone Tracking</Text>
               <Text style={styles.featureDesc}>
-                11 age tiers (2 months to 5 years) with pediatric red-flag developmental indicators.
+                12 age tiers (2 months to 5 years, including 30-month tier) with pediatric red-flag developmental indicators.
               </Text>
             </View>
           </View>
@@ -163,6 +163,53 @@ export default function LoginScreen() {
               </>
             )}
           </TouchableOpacity>
+
+          {/* Sign In with Microsoft / OneDrive */}
+          <TouchableOpacity
+            style={[styles.microsoftBtn, isAnyLoading && styles.btnDisabled]}
+            onPress={handleMicrosoftSignIn}
+            disabled={isAnyLoading}
+            activeOpacity={0.8}
+            accessibilityLabel="Sign in with Microsoft or OneDrive"
+          >
+            {loadingProvider === 'microsoft' ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <>
+                <View style={styles.providerIconBg}>
+                  <Ionicons name="logo-windows" size={17} color="#0F6CBD" />
+                </View>
+                <Text style={styles.microsoftBtnText}>Sign in with Microsoft / OneDrive</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          {/* Sign In with GitHub */}
+          <TouchableOpacity
+            style={[styles.githubBtn, isAnyLoading && styles.btnDisabled]}
+            onPress={handleGitHubSignIn}
+            disabled={isAnyLoading}
+            activeOpacity={0.8}
+            accessibilityLabel="Sign in with GitHub"
+          >
+            {loadingProvider === 'github' ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <>
+                <View style={styles.providerIconBg}>
+                  <Ionicons name="logo-github" size={18} color="#24292F" />
+                </View>
+                <Text style={styles.githubBtnText}>Sign in with GitHub</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          {/* Or Divider */}
+          <View style={styles.orDividerRow}>
+            <View style={styles.orLine} />
+            <Text style={styles.orText}>OR OFFLINE ACCESS</Text>
+            <View style={styles.orLine} />
+          </View>
 
           {/* Quick Demo Access (for reviewers / offline testing) */}
           <TouchableOpacity
