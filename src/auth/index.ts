@@ -45,7 +45,7 @@ const getRedirectUri = () => {
   } catch {
     // ignore during static render
   }
-  return 'kinder-health://oauth';
+  return 'milestone://oauth';
 };
 
 export const googleAuthClient = new GoogleAuthClient({
