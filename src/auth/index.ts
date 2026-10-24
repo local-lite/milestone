@@ -109,12 +109,44 @@ const authorizeOAuth = async ({
   return { code, state };
 };
 
+export const GOOGLE_CLIENT_SECRET =
+  process.env.EXPO_PUBLIC_GOOGLE_CLIENT_SECRET;
+
+const googleFetch: typeof fetch = async (input, init) => {
+  const url =
+    typeof input === 'string'
+      ? input
+      : input instanceof URL
+        ? input.toString()
+        : (input as Request).url;
+
+  const clientSecret = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_SECRET;
+
+  if (
+    url.includes('oauth2.googleapis.com/token') &&
+    clientSecret &&
+    init?.body
+  ) {
+    const params = new URLSearchParams(typeof init.body === 'string' ? init.body : '');
+    if (!params.has('client_secret')) {
+      params.append('client_secret', clientSecret);
+      init = {
+        ...init,
+        body: params.toString(),
+      };
+    }
+  }
+
+  return fetch(input, init);
+};
+
 export const googleAuthClient = new GoogleAuthClient({
   clientId: GOOGLE_CLIENT_ID,
   redirectUri: getRedirectUri(),
   scopes: ['openid', 'email', 'profile'],
   tokenStore: createGoogleAuthTokenStore(storage, 'kinder-milestone-auth'),
   authorize: authorizeOAuth,
+  fetch: googleFetch,
 });
 
 export const microsoftAuthClient = new MicrosoftAuthClient({

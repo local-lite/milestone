@@ -24,9 +24,28 @@ export default function LoginScreen() {
       setLoadingProvider('google');
       await signInWithGoogle();
     } catch (err: any) {
+      const rawMessage = err?.message || '';
+      let message = rawMessage || 'Could not complete Google Sign-In. You may try again or use another provider.';
+
+      if (rawMessage.toLowerCase().includes('client_secret is missing')) {
+        message =
+          'Google Cloud Console requires a Client Secret for "Web application" clients.\n\n' +
+          'To fix this:\n' +
+          '1. In Google Cloud Console (APIs & Services > Credentials), copy your Web Client Secret.\n' +
+          '2. Add EXPO_PUBLIC_GOOGLE_CLIENT_SECRET=<your-client-secret> to your .env.local file.\n' +
+          '3. Restart the Expo server.\n\n' +
+          'Or use the Demo Account to test immediately.';
+      }
+
       Alert.alert(
         'Sign In Failed',
-        err?.message || 'Could not complete Google Sign-In. You may try again or use another provider.'
+        message,
+        rawMessage.toLowerCase().includes('client_secret is missing')
+          ? [
+              { text: 'Use Demo Account', onPress: handleDemoSignIn },
+              { text: 'OK', style: 'cancel' },
+            ]
+          : [{ text: 'OK' }]
       );
     } finally {
       setLoadingProvider(null);
@@ -34,6 +53,18 @@ export default function LoginScreen() {
   };
 
   const handleMicrosoftSignIn = async () => {
+    if (!process.env.EXPO_PUBLIC_MICROSOFT_CLIENT_ID) {
+      Alert.alert(
+        'Microsoft OAuth Not Configured',
+        'Microsoft / OneDrive sign-in requires EXPO_PUBLIC_MICROSOFT_CLIENT_ID in your .env file.\n\nPlease sign in with Google or explore using the Demo Account.',
+        [
+          { text: 'Use Demo Account', onPress: handleDemoSignIn },
+          { text: 'OK', style: 'cancel' },
+        ]
+      );
+      return;
+    }
+
     try {
       setLoadingProvider('microsoft');
       await signInWithMicrosoft();
@@ -48,6 +79,21 @@ export default function LoginScreen() {
   };
 
   const handleGitHubSignIn = async () => {
+    if (
+      !process.env.EXPO_PUBLIC_GITHUB_CLIENT_ID ||
+      (!process.env.EXPO_PUBLIC_GITHUB_CLIENT_SECRET && !process.env.EXPO_PUBLIC_GITHUB_TOKEN_EXCHANGE_URL)
+    ) {
+      Alert.alert(
+        'GitHub OAuth Not Configured',
+        'GitHub OAuth requires EXPO_PUBLIC_GITHUB_CLIENT_ID and EXPO_PUBLIC_GITHUB_CLIENT_SECRET (or token exchange proxy) in your .env file.\n\nPlease sign in with Google or explore using the Demo Account.',
+        [
+          { text: 'Use Demo Account', onPress: handleDemoSignIn },
+          { text: 'OK', style: 'cancel' },
+        ]
+      );
+      return;
+    }
+
     try {
       setLoadingProvider('github');
       await signInWithGitHub();
