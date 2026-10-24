@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { Child, Gender } from '../types';
@@ -36,6 +37,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   onSubmit,
   initialData,
 }) => {
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState(initialData?.name || '');
   const [birthDate, setBirthDate] = useState(initialData?.birthDate || new Date().toISOString().split('T')[0]);
   const [gender, setGender] = useState<Gender>(initialData?.gender || 'boy');
@@ -73,7 +75,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}
       >
-        <View style={styles.sheetContainer}>
+        <View style={[styles.sheetContainer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           {/* Header */}
           <View style={styles.header}>
             <View>

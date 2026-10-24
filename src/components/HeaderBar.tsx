@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -16,12 +17,22 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   subtitle,
   showChildSelector = true,
 }) => {
+  const insets = useSafeAreaInsets();
   const { activeChild, activeAge } = useApp();
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
 
   return (
     <>
-      <SafeAreaView style={styles.safeArea}>
+      <View
+        style={[
+          styles.safeArea,
+          {
+            paddingTop: insets.top,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+          },
+        ]}
+      >
         <View style={styles.container}>
           {showChildSelector && activeChild ? (
             <TouchableOpacity
@@ -74,7 +85,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             </TouchableOpacity>
           </View>
         </View>
-      </SafeAreaView>
+      </View>
 
       <ChildSwitcherModal
         visible={isSwitcherOpen}

@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -20,6 +21,7 @@ interface LogGrowthModalProps {
 }
 
 export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({ visible, onClose }) => {
+  const insets = useSafeAreaInsets();
   const { addGrowthRecord } = useApp();
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [weightKg, setWeightKg] = useState('');
@@ -57,7 +59,7 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({ visible, onClose
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Record Growth Vitals</Text>

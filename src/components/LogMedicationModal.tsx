@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -23,6 +24,7 @@ interface LogMedicationModalProps {
 const ROUTES: Medication['route'][] = ['Oral', 'Drops', 'Topical', 'Inhaler', 'Other'];
 
 export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible, onClose }) => {
+  const insets = useSafeAreaInsets();
   const { addMedication } = useApp();
   const [name, setName] = useState('');
   const [dosage, setDosage] = useState('');
@@ -60,7 +62,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Add Medication / Supplement</Text>

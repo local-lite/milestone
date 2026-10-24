@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -28,6 +29,7 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
   existingRecord,
   onClose,
 }) => {
+  const insets = useSafeAreaInsets();
   const { setVaccineStatus } = useApp();
 
   const [status, setStatus] = useState<VaccineStatus>(existingRecord?.status || 'completed');
@@ -56,7 +58,7 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Update Vaccine Record</Text>

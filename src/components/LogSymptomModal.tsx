@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -31,6 +32,7 @@ const SYMPTOM_TYPES: SymptomLog['symptomType'][] = [
 ];
 
 export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClose }) => {
+  const insets = useSafeAreaInsets();
   const { addSymptomLog } = useApp();
   const [symptomType, setSymptomType] = useState<SymptomLog['symptomType']>('Fever');
   const [severity, setSeverity] = useState<SymptomLog['severity']>('Mild');
@@ -60,7 +62,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Log Health Symptom</Text>
