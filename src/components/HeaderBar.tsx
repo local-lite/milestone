@@ -79,31 +79,23 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 </Text>
               </View>
             )}
-            {googleUser && (
-              <TouchableOpacity
-                style={styles.googleUserBtn}
-                onPress={() => router.push('/settings')}
-                activeOpacity={0.7}
-                accessibilityLabel="Google Account Profile"
-              >
-                {googleUser.picture ? (
-                  <Image source={{ uri: googleUser.picture }} style={styles.googleAvatar} />
-                ) : (
-                  <View style={styles.googleInitialWrap}>
-                    <Text style={styles.googleInitialText}>
-                      {(googleUser.name || 'U').charAt(0).toUpperCase()}
-                    </Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            )}
             <TouchableOpacity
-              style={styles.menuBtn}
+              style={styles.profileBtn}
               onPress={() => router.push('/settings')}
               activeOpacity={0.7}
-              accessibilityLabel="Settings"
+              accessibilityLabel="User Profile & Settings"
             >
-              <Ionicons name="settings-outline" size={20} color={THEME.colors.textPrimary} />
+              {googleUser?.picture ? (
+                <Image source={{ uri: googleUser.picture }} style={styles.profileAvatar} />
+              ) : googleUser?.name ? (
+                <View style={styles.profileInitialWrap}>
+                  <Text style={styles.profileInitialText}>
+                    {googleUser.name.charAt(0).toUpperCase()}
+                  </Text>
+                </View>
+              ) : (
+                <Ionicons name="person" size={18} color={THEME.colors.textPrimary} />
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -196,36 +188,30 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: THEME.colors.danger,
   },
-  menuBtn: {
+  profileBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
+    overflow: 'hidden',
     backgroundColor: THEME.colors.surfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  googleUserBtn: {
-    marginRight: 6,
-    borderRadius: THEME.radii.full,
-    padding: 2,
     borderWidth: 1.5,
     borderColor: THEME.colors.primary,
   },
-  googleAvatar: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+  profileAvatar: {
+    width: '100%',
+    height: '100%',
   },
-  googleInitialWrap: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+  profileInitialWrap: {
+    width: '100%',
+    height: '100%',
     backgroundColor: THEME.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  googleInitialText: {
-    fontSize: 12,
+  profileInitialText: {
+    fontSize: 14,
     fontWeight: '700',
     color: '#FFFFFF',
   },
