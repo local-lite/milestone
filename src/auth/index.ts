@@ -39,6 +39,9 @@ const storage = {
 };
 
 const getRedirectUri = () => {
+  if (process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI) {
+    return process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI;
+  }
   try {
     const uri = Linking.createURL('oauth');
     if (uri && uri.trim().length > 0) return uri;
