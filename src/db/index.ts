@@ -29,7 +29,10 @@ let clientPromise: Promise<LocalFirstClient> | null = null;
 
 export function getSyncClient(): Promise<LocalFirstClient> {
   if (!clientPromise) {
-    clientPromise = createSyncClient(syncConfig);
+    clientPromise = createSyncClient(syncConfig).catch((err) => {
+      clientPromise = null;
+      throw err;
+    });
   }
   return clientPromise;
 }

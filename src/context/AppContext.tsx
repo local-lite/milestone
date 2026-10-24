@@ -33,16 +33,6 @@ import {
   type MicrosoftUser,
   type GitHubUser,
 } from '../auth';
-
-export type AuthProviderType = 'google' | 'microsoft' | 'github' | 'demo';
-
-export interface AppUser {
-  id: string;
-  name: string;
-  email: string;
-  picture?: string;
-  provider: AuthProviderType;
-}
 import { getStoredActiveChildId, setStoredActiveChildId } from '../db/storage';
 import {
   loadAppDataFromDb,
@@ -64,6 +54,16 @@ import {
   persistInsertSymptom,
   persistUpdateSymptom,
 } from '../db/syncHelpers';
+
+export type AuthProviderType = 'google' | 'microsoft' | 'github' | 'demo';
+
+export interface AppUser {
+  id: string;
+  name: string;
+  email: string;
+  picture?: string;
+  provider: AuthProviderType;
+}
 
 // Re-export utility functions & types for component consumers
 export { computeAge };
@@ -236,8 +236,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           picture: u.picture,
           provider: 'google',
         });
-      } else if (currentUser?.provider === 'google') {
-        setCurrentUser(null);
+      } else {
+        setCurrentUser((prev) => (prev?.provider === 'google' ? null : prev));
       }
     });
 
@@ -251,8 +251,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           picture: u.picture,
           provider: 'microsoft',
         });
-      } else if (currentUser?.provider === 'microsoft') {
-        setCurrentUser(null);
+      } else {
+        setCurrentUser((prev) => (prev?.provider === 'microsoft' ? null : prev));
       }
     });
 
@@ -266,8 +266,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           picture: u.avatarUrl,
           provider: 'github',
         });
-      } else if (currentUser?.provider === 'github') {
-        setCurrentUser(null);
+      } else {
+        setCurrentUser((prev) => (prev?.provider === 'github' ? null : prev));
       }
     });
 
@@ -409,8 +409,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, []);
 
-  const signOutGoogle = signOut;
-
   // Load from local SQLite on mount
   useEffect(() => {
     async function initDatabase() {
@@ -439,13 +437,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           await seedInitialDb(client);
         }
       } catch (err) {
-        console.error('Failed to initialize local-lite database:', err);
+        console.warn('Local database unavailable (continuing in-memory):', err);
       } finally {
         setIsLoading(false);
       }
     }
 
     initDatabase();
+  }, []);
+
+  const safePersist = useCallback((fn: (client: any) => Promise<any>) => {
+    getSyncClient()
+      .then(fn)
+      .catch((err) => {
+        console.warn('Database persistence skipped (running in-memory):', err?.message || err);
+      });
   }, []);
 
   const activeChild = useMemo(() => {
@@ -468,16 +474,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const newChild: Child = { ...data, id: uuidv4() };
       setChildrenList((prev) => [...prev, newChild]);
       setActiveChildId(newChild.id);
-      getSyncClient().then((client) => persistInsertChild(client, newChild));
+      safePersist((client) => persistInsertChild(client, newChild));
       return newChild;
     },
-    [setActiveChildId]
+    [setActiveChildId, safePersist]
   );
 
   const updateChild = useCallback((id: string, updates: Partial<Child>) => {
     setChildrenList((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
-    getSyncClient().then((client) => persistUpdateChild(client, id, updates));
-  }, []);
+    safePersist((client) => persistUpdateChild(client, id, updates));
+  }, [safePersist]);
 
   const deleteChild = useCallback(
     (id: string) => {
@@ -488,9 +494,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
         return filtered;
       });
-      getSyncClient().then((client) => persistDeleteChild(client, id));
+      safePersist((client) => persistDeleteChild(client, id));
     },
-    [activeChildId, setActiveChildId]
+    [activeChildId, setActiveChildId, safePersist]
   );
 
   // ----------------- Milestones -----------------
@@ -523,9 +529,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return { ...prev, [childId]: list };
       });
 
-      getSyncClient().then((client) => persistMilestoneRecord(client, childId, record));
+      safePersist((client) => persistMilestoneRecord(client, childId, record));
     },
-    [activeChild]
+    [activeChild, safePersist]
   );
 
   // ----------------- Vaccines -----------------
@@ -563,9 +569,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return { ...prev, [childId]: list };
       });
 
-      getSyncClient().then((client) => persistVaccineRecord(client, childId, record));
+      safePersist((client) => persistVaccineRecord(client, childId, record));
     },
-    [activeChild]
+    [activeChild, safePersist]
   );
 
   // ----------------- Medications -----------------
@@ -584,9 +590,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         doseHistory: [],
       };
       setMedicationsList((prev) => [newMed, ...prev]);
-      getSyncClient().then((client) => persistInsertMedication(client, newMed));
+      safePersist((client) => persistInsertMedication(client, newMed));
     },
-    [activeChild]
+    [activeChild, safePersist]
   );
 
   const toggleMedicationActive = useCallback((id: string) => {
@@ -594,11 +600,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const updated = prev.map((m) => (m.id === id ? { ...m, isActive: !m.isActive } : m));
       const target = updated.find((m) => m.id === id);
       if (target) {
-        getSyncClient().then((client) => persistUpdateMedication(client, id, { isActive: target.isActive }));
+        safePersist((client) => persistUpdateMedication(client, id, { isActive: target.isActive }));
       }
       return updated;
     });
-  }, []);
+  }, [safePersist]);
 
   const logMedicationDose = useCallback((medId: string, notes?: string, givenBy?: string) => {
     const newDose = {
@@ -618,16 +624,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
       const target = updated.find((m) => m.id === medId);
       if (target) {
-        getSyncClient().then((client) => persistUpdateMedication(client, medId, { doseHistory: target.doseHistory }));
+        safePersist((client) => persistUpdateMedication(client, medId, { doseHistory: target.doseHistory }));
       }
       return updated;
     });
-  }, []);
+  }, [safePersist]);
 
   const deleteMedication = useCallback((id: string) => {
     setMedicationsList((prev) => prev.filter((m) => m.id !== id));
-    getSyncClient().then((client) => persistDeleteMedication(client, id));
-  }, []);
+    safePersist((client) => persistDeleteMedication(client, id));
+  }, [safePersist]);
 
   // ----------------- Growth -----------------
   const growthRecords = useMemo(() => {
@@ -646,15 +652,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         childId: activeChild.id,
       };
       setGrowthList((prev) => [...prev, newRecord]);
-      getSyncClient().then((client) => persistInsertGrowth(client, newRecord));
+      safePersist((client) => persistInsertGrowth(client, newRecord));
     },
-    [activeChild]
+    [activeChild, safePersist]
   );
 
   const deleteGrowthRecord = useCallback((id: string) => {
     setGrowthList((prev) => prev.filter((g) => g.id !== id));
-    getSyncClient().then((client) => persistDeleteGrowth(client, id));
-  }, []);
+    safePersist((client) => persistDeleteGrowth(client, id));
+  }, [safePersist]);
 
   // ----------------- Teeth -----------------
   const teethRecords = useMemo(() => {
@@ -691,11 +697,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           list.push(updatedRecord);
         }
 
-        getSyncClient().then((client) => persistToothRecord(client, childId, updatedRecord));
+        safePersist((client) => persistToothRecord(client, childId, updatedRecord));
         return { ...prev, [childId]: list };
       });
     },
-    [activeChild]
+    [activeChild, safePersist]
   );
 
   // ----------------- Doctor Visits -----------------
@@ -715,15 +721,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         childId: activeChild.id,
       };
       setVisitsList((prev) => [newVisit, ...prev]);
-      getSyncClient().then((client) => persistInsertDoctorVisit(client, newVisit));
+      safePersist((client) => persistInsertDoctorVisit(client, newVisit));
     },
-    [activeChild]
+    [activeChild, safePersist]
   );
 
   const deleteDoctorVisit = useCallback((id: string) => {
     setVisitsList((prev) => prev.filter((v) => v.id !== id));
-    getSyncClient().then((client) => persistDeleteDoctorVisit(client, id));
-  }, []);
+    safePersist((client) => persistDeleteDoctorVisit(client, id));
+  }, [safePersist]);
 
   // ----------------- Symptoms -----------------
   const symptomLogs = useMemo(() => {
@@ -742,9 +748,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         childId: activeChild.id,
       };
       setSymptomsList((prev) => [newLog, ...prev]);
-      getSyncClient().then((client) => persistInsertSymptom(client, newLog));
+      safePersist((client) => persistInsertSymptom(client, newLog));
     },
-    [activeChild]
+    [activeChild, safePersist]
   );
 
   const toggleSymptomResolved = useCallback((id: string) => {
@@ -752,11 +758,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const updated = prev.map((s) => (s.id === id ? { ...s, resolved: !s.resolved } : s));
       const target = updated.find((s) => s.id === id);
       if (target) {
-        getSyncClient().then((client) => persistUpdateSymptom(client, id, target.resolved));
+        safePersist((client) => persistUpdateSymptom(client, id, target.resolved));
       }
       return updated;
     });
-  }, []);
+  }, [safePersist]);
 
   // ----------------- Reset -----------------
   const resetToSampleData = useCallback(async () => {

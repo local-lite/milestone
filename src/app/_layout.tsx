@@ -25,31 +25,31 @@ function NavigationGate() {
     }
   }, [isSignedIn, isLoadingAuth, segments, router]);
 
-  if (isLoadingAuth || (!isSignedIn && segments[0] !== 'login')) {
-    return (
-      <View style={styles.splashContainer}>
-        <View style={styles.splashBadge}>
-          <Ionicons name="heart" size={36} color="#FFFFFF" />
-        </View>
-        <Text style={styles.splashTitle}>Kinder Health</Text>
-        <Text style={styles.splashSubtitle}>Pediatric Development & Health Surveillance</Text>
-        <ActivityIndicator size="small" color={THEME.colors.primary} style={styles.spinner} />
-      </View>
-    );
-  }
-
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="login" options={{ headerShown: false, animation: 'fade' }} />
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="settings"
-        options={{
-          presentation: 'modal',
-          headerShown: false,
-        }}
-      />
-    </Stack>
+    <View style={styles.rootContainer}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="login" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="settings"
+          options={{
+            presentation: 'modal',
+            headerShown: false,
+          }}
+        />
+      </Stack>
+
+      {isLoadingAuth && (
+        <View style={styles.splashOverlay}>
+          <View style={styles.splashBadge}>
+            <Ionicons name="heart" size={36} color="#FFFFFF" />
+          </View>
+          <Text style={styles.splashTitle}>Kinder Health</Text>
+          <Text style={styles.splashSubtitle}>Pediatric Development & Health Surveillance</Text>
+          <ActivityIndicator size="small" color={THEME.colors.primary} style={styles.spinner} />
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -65,12 +65,20 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  splashContainer: {
+  rootContainer: {
     flex: 1,
+  },
+  splashOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: THEME.colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
+    zIndex: 9999,
   },
   splashBadge: {
     width: 72,
