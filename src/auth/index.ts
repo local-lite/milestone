@@ -38,9 +38,19 @@ const storage = {
   },
 };
 
+const getRedirectUri = () => {
+  try {
+    const uri = Linking.createURL('oauth');
+    if (uri && uri.trim().length > 0) return uri;
+  } catch {
+    // ignore during static render
+  }
+  return 'kinder-health://oauth';
+};
+
 export const googleAuthClient = new GoogleAuthClient({
   clientId: GOOGLE_CLIENT_ID,
-  redirectUri: Linking.createURL('oauth'),
+  redirectUri: getRedirectUri(),
   scopes: ['openid', 'email', 'profile'],
   tokenStore: createGoogleAuthTokenStore(storage, 'kinder-milestone-auth'),
   authorize: async ({ authorizationUrl, redirectUri }) => {

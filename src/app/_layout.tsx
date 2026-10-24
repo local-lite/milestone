@@ -1,25 +1,99 @@
 import 'react-native-get-random-values';
-import { Stack } from 'expo-router';
+import React, { useEffect } from 'react';
+import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppProvider } from '../context/AppContext';
+import { Ionicons } from '@expo/vector-icons';
+import { AppProvider, useApp } from '../context/AppContext';
+import { THEME } from '../constants/theme';
+
+function NavigationGate() {
+  const { isGoogleSignedIn, isGoogleLoading } = useApp();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isGoogleLoading) return;
+
+    const inLogin = segments[0] === 'login';
+
+    if (!isGoogleSignedIn && !inLogin) {
+      router.replace('/login');
+    } else if (isGoogleSignedIn && inLogin) {
+      router.replace('/(tabs)');
+    }
+  }, [isGoogleSignedIn, isGoogleLoading, segments, router]);
+
+  if (isGoogleLoading || (!isGoogleSignedIn && segments[0] !== 'login')) {
+    return (
+      <View style={styles.splashContainer}>
+        <View style={styles.splashBadge}>
+          <Ionicons name="heart" size={36} color="#FFFFFF" />
+        </View>
+        <Text style={styles.splashTitle}>Kinder Health</Text>
+        <Text style={styles.splashSubtitle}>Pediatric Development & Health Surveillance</Text>
+        <ActivityIndicator size="small" color={THEME.colors.primary} style={styles.spinner} />
+      </View>
+    );
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="login" options={{ headerShown: false, animation: 'fade' }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="settings"
+        options={{
+          presentation: 'modal',
+          headerShown: false,
+        }}
+      />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AppProvider>
         <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="settings"
-            options={{
-              presentation: 'modal',
-              headerShown: false,
-            }}
-          />
-        </Stack>
+        <NavigationGate />
       </AppProvider>
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  splashContainer: {
+    flex: 1,
+    backgroundColor: THEME.colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  splashBadge: {
+    width: 72,
+    height: 72,
+    borderRadius: 22,
+    backgroundColor: THEME.colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+    ...THEME.shadows.card,
+  },
+  splashTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: THEME.colors.textPrimary,
+  },
+  splashSubtitle: {
+    fontSize: THEME.typography.sizes.xs,
+    color: THEME.colors.textSecondary,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  spinner: {
+    marginTop: 24,
+  },
+});

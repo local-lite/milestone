@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Image,
   ScrollView,
@@ -20,7 +19,7 @@ import { useApp } from '../context/AppContext';
 export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { activeChild, activeAge, resetToSampleData, childrenList, googleUser, isGoogleSignedIn, isGoogleLoading, signInWithGoogle, signOutGoogle } = useApp();
+  const { activeChild, activeAge, resetToSampleData, childrenList, googleUser, signOutGoogle } = useApp();
 
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
@@ -28,18 +27,6 @@ export default function SettingsScreen() {
   const [tempUnit, setTempUnit] = useState<'C' | 'F'>('C');
   const [doseReminders, setDoseReminders] = useState(true);
   const [milestoneReminders, setMilestoneReminders] = useState(true);
-
-
-  const handleGoogleSignIn = async () => {
-    try {
-      const u = await signInWithGoogle();
-      if (u) {
-        Alert.alert('Signed In', `Welcome, ${u.name}!`);
-      }
-    } catch (err: any) {
-      Alert.alert('Sign In Failed', err?.message || 'Could not sign in with Google. Please try again.');
-    }
-  };
 
   const handleGoogleSignOut = () => {
     Alert.alert(
@@ -106,81 +93,44 @@ export default function SettingsScreen() {
         {/* Google Account & Cloud Backup */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Account & Cloud Backup</Text>
-          {isGoogleSignedIn && googleUser ? (
-            <View style={styles.card}>
-              <View style={styles.accountRow}>
-                {googleUser.picture ? (
-                  <Image source={{ uri: googleUser.picture }} style={styles.accountAvatar} />
-                ) : (
-                  <View style={styles.accountInitialWrap}>
-                    <Text style={styles.accountInitialText}>
-                      {googleUser.name.charAt(0).toUpperCase()}
-                    </Text>
-                  </View>
-                )}
-                <View style={styles.accountInfoCol}>
-                  <View style={styles.accountNameRow}>
-                    <Text style={styles.accountName}>{googleUser.name}</Text>
-                    <View style={styles.badgeSuccess}>
-                      <Text style={styles.badgeSuccessText}>Connected</Text>
-                    </View>
-                  </View>
-                  <Text style={styles.accountEmail}>{googleUser.email}</Text>
-                  <Text style={styles.accountDetails}>Google OAuth 2.0 PKCE • Cloud Backup Enabled</Text>
-                </View>
-              </View>
-
-              <View style={styles.divider} />
-
-              <TouchableOpacity
-                style={styles.actionRow}
-                onPress={handleGoogleSignOut}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="log-out-outline" size={20} color={THEME.colors.danger} />
-                <View style={styles.actionTextCol}>
-                  <Text style={[styles.actionTitle, { color: THEME.colors.danger }]}>Sign Out of Google</Text>
-                  <Text style={styles.actionSubtitle}>Disables automatic cloud backups on this device</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={THEME.colors.textMuted} />
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={styles.card}>
-              <View style={styles.guestBanner}>
-                <View style={styles.googleIconBadge}>
-                  <Ionicons name="logo-google" size={24} color={THEME.colors.primary} />
-                </View>
-                <View style={styles.guestTextCol}>
-                  <Text style={styles.guestTitle}>Sign in with Google</Text>
-                  <Text style={styles.guestSubtitle}>
-                    Connect your Google account to back up child health profiles to Google Drive.
+          <View style={styles.card}>
+            <View style={styles.accountRow}>
+              {googleUser?.picture ? (
+                <Image source={{ uri: googleUser.picture }} style={styles.accountAvatar} />
+              ) : (
+                <View style={styles.accountInitialWrap}>
+                  <Text style={styles.accountInitialText}>
+                    {(googleUser?.name || 'U').charAt(0).toUpperCase()}
                   </Text>
                 </View>
+              )}
+              <View style={styles.accountInfoCol}>
+                <View style={styles.accountNameRow}>
+                  <Text style={styles.accountName}>{googleUser?.name || 'Authorized Parent'}</Text>
+                  <View style={styles.badgeSuccess}>
+                    <Text style={styles.badgeSuccessText}>Connected</Text>
+                  </View>
+                </View>
+                <Text style={styles.accountEmail}>{googleUser?.email || 'Logged in via Google'}</Text>
+                <Text style={styles.accountDetails}>Google OAuth 2.0 PKCE • Cloud Backup Enabled</Text>
               </View>
-
-              <View style={styles.divider} />
-
-              <TouchableOpacity
-                style={styles.googleLoginBtn}
-                onPress={handleGoogleSignIn}
-                activeOpacity={0.8}
-                disabled={isGoogleLoading}
-              >
-                {isGoogleLoading ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <>
-                    <Ionicons name="logo-google" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
-                    <Text style={styles.googleLoginBtnText}>Continue with Google</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-              <Text style={styles.guestPrivacyNote}>
-                🔒 Zero external server tracking. Authentic credentials directly managed with Google PKCE.
-              </Text>
             </View>
-          )}
+
+            <View style={styles.divider} />
+
+            <TouchableOpacity
+              style={styles.actionRow}
+              onPress={handleGoogleSignOut}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="log-out-outline" size={20} color={THEME.colors.danger} />
+              <View style={styles.actionTextCol}>
+                <Text style={[styles.actionTitle, { color: THEME.colors.danger }]}>Sign Out</Text>
+                <Text style={styles.actionSubtitle}>Lock app and return to login screen</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={THEME.colors.textMuted} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Child Profile Quick Card */}
@@ -831,55 +781,5 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: THEME.colors.textMuted,
     marginTop: 2,
-  },
-  guestBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-  },
-  googleIconBadge: {
-    width: 46,
-    height: 46,
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  guestTextCol: {
-    flex: 1,
-  },
-  guestTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  guestSubtitle: {
-    fontSize: 12,
-    color: THEME.colors.textSecondary,
-    marginTop: 3,
-    lineHeight: 17,
-  },
-  googleLoginBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: THEME.colors.primary,
-    paddingVertical: 12,
-    borderRadius: THEME.radii.md,
-    marginVertical: 12,
-    ...THEME.shadows.subtle,
-  },
-  googleLoginBtnText: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  guestPrivacyNote: {
-    fontSize: 11,
-    color: THEME.colors.textMuted,
-    textAlign: 'center',
-    marginBottom: 10,
-    lineHeight: 15,
   },
 });
