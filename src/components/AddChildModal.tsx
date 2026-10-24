@@ -90,7 +90,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
           <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
             {/* Child Name */}
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Child's Full Name *</Text>
+              <Text style={styles.label}>{"Child's Full Name *"}</Text>
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Liam Alexander"

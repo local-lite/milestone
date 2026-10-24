@@ -99,13 +99,24 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Attending Doctor / Clinic</Text>
+              <Text style={styles.label}>Attending Doctor</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Doctor name & Clinic"
+                placeholder="Doctor name"
                 placeholderTextColor={THEME.colors.textMuted}
                 value={pediatricianName}
                 onChangeText={setPediatricianName}
+              />
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Clinic or Medical Center</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Clinic name"
+                placeholderTextColor={THEME.colors.textMuted}
+                value={clinic}
+                onChangeText={setClinic}
               />
             </View>
 
@@ -135,7 +146,7 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Doctor's Findings / Diagnosis</Text>
+              <Text style={styles.label}>{"Doctor's Findings / Diagnosis"}</Text>
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder="e.g. Clear lungs, throat healthy, teething molars visible"
@@ -148,7 +159,7 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Doctor's Advice & Instructions</Text>
+              <Text style={styles.label}>{"Doctor's Advice & Instructions"}</Text>
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder="e.g. Continue multivitamin, encourage cup drinking, recheck in 3 months"

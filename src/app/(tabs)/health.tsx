@@ -27,7 +27,6 @@ export default function HealthScreen() {
     toggleToothErupted,
     deleteGrowthRecord,
     deleteMedication,
-    toggleMedicationActive,
   } = useApp();
 
   const [activeSubTab, setActiveSubTab] = useState<'meds' | 'growth' | 'teeth'>('meds');
@@ -191,7 +190,7 @@ export default function HealthScreen() {
                       </View>
 
                       {med.notes ? (
-                        <Text style={styles.medNotesText}>"{med.notes}"</Text>
+                        <Text style={styles.medNotesText}>{`"${med.notes}"`}</Text>
                       ) : null}
 
                       {/* Last Dose Info & Actions */}

@@ -60,6 +60,13 @@ export interface ChildVaccineRecord {
   status: VaccineStatus;
 }
 
+export interface DoseRecord {
+  id: string;
+  timestamp: string;
+  givenBy?: string;
+  notes?: string;
+}
+
 export interface Medication {
   id: string;
   childId: string;
@@ -73,12 +80,7 @@ export interface Medication {
   isActive: boolean;
   notes?: string;
   lastDoseTime?: string;
-  doseHistory: Array<{
-    id: string;
-    timestamp: string;
-    givenBy?: string;
-    notes?: string;
-  }>;
+  doseHistory: DoseRecord[];
 }
 
 export interface GrowthRecord {

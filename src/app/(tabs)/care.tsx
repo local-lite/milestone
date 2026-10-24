@@ -207,7 +207,7 @@ export default function CareScreen() {
                     {/* Instructions */}
                     {visit.instructions && (
                       <View style={styles.detailBlock}>
-                        <Text style={styles.detailLabel}>Doctor's Advice & Instructions</Text>
+                        <Text style={styles.detailLabel}>{"Doctor's Advice & Instructions"}</Text>
                         <Text style={styles.detailText}>{visit.instructions}</Text>
                       </View>
                     )}
@@ -324,7 +324,7 @@ export default function CareScreen() {
                         </View>
                       ) : null}
 
-                      <Text style={styles.symptomNotes}>"{log.notes}"</Text>
+                      <Text style={styles.symptomNotes}>{`"${log.notes}"`}</Text>
 
                       <Text style={styles.symptomTime}>Reported: {timeFormatted}</Text>
                     </View>

@@ -274,7 +274,7 @@ export default function MilestonesScreen() {
                   >
                     <Ionicons name="document-text-outline" size={14} color={THEME.colors.primary} />
                     <Text style={styles.notesSnippetText} numberOfLines={2}>
-                      "{record.notes}"
+                      {`"${record.notes}"`}
                     </Text>
                   </TouchableOpacity>
                 ) : (
