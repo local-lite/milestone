@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { Medication } from '../types';
+import { DateTimePickerField } from './DatePickerField';
 
 interface LogDoseModalProps {
   visible: boolean;
@@ -22,13 +23,14 @@ interface LogDoseModalProps {
 
 export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication, onClose }) => {
   const { logMedicationDose } = useApp();
+  const [doseTime, setDoseTime] = useState(new Date().toISOString());
   const [givenBy, setGivenBy] = useState('Parent');
   const [notes, setNotes] = useState('');
 
   if (!medication) return null;
 
   const handleSave = () => {
-    logMedicationDose(medication.id, notes.trim() || undefined, givenBy.trim() || 'Parent');
+    logMedicationDose(medication.id, notes.trim() || undefined, givenBy.trim() || 'Parent', doseTime);
     setNotes('');
     onClose();
   };
@@ -51,12 +53,12 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
           </View>
 
           <View style={styles.body}>
-            <View style={styles.infoBox}>
-              <Ionicons name="time-outline" size={20} color={THEME.colors.primary} />
-              <Text style={styles.infoText}>
-                Logging dose at: <Text style={{ fontWeight: '700' }}>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
-              </Text>
-            </View>
+            <DateTimePickerField
+              label="Date & Time Given"
+              mode="datetime"
+              value={doseTime}
+              onChange={(val) => setDoseTime(val)}
+            />
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Administered By</Text>

@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { SymptomLog } from '../types';
+import { DateTimePickerField } from './DatePickerField';
 
 interface LogSymptomModalProps {
   visible: boolean;
@@ -34,6 +35,7 @@ const SYMPTOM_TYPES: SymptomLog['symptomType'][] = [
 export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
   const { addSymptomLog } = useApp();
+  const [timestamp, setTimestamp] = useState(new Date().toISOString());
   const [symptomType, setSymptomType] = useState<SymptomLog['symptomType']>('Fever');
   const [severity, setSeverity] = useState<SymptomLog['severity']>('Mild');
   const [temperatureC, setTemperatureC] = useState('');
@@ -43,7 +45,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
     const temp = parseFloat(temperatureC);
 
     addSymptomLog({
-      timestamp: new Date().toISOString(),
+      timestamp: timestamp || new Date().toISOString(),
       symptomType,
       severity,
       temperatureC: isNaN(temp) ? undefined : temp,
@@ -74,6 +76,15 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
           </View>
 
           <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+            {/* Date & Time Observed */}
+            <DateTimePickerField
+              label="Observed Date & Time"
+              mode="datetime"
+              value={timestamp}
+              onChange={(val) => setTimestamp(val)}
+              maximumDate={new Date()}
+            />
+
             {/* Symptom Type */}
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Symptom Type</Text>

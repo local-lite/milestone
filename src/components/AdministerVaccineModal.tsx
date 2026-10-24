@@ -35,7 +35,7 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
 
   const [status, setStatus] = useState<VaccineStatus>(existingRecord?.status || 'completed');
   const [administeredDate, setAdministeredDate] = useState(
-    existingRecord?.administeredDate || new Date().toISOString().split('T')[0]
+    existingRecord?.administeredDate || new Date().toISOString()
   );
   const [clinic, setClinic] = useState(existingRecord?.clinic || 'St. Jude Pediatrics');
   const [batchLot, setBatchLot] = useState(existingRecord?.batchLot || '');
@@ -103,7 +103,8 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
             {status === 'completed' && (
               <>
                 <DatePickerField
-                  label="Date Administered *"
+                  label="Date & Time Administered"
+                  mode="datetime"
                   value={administeredDate}
                   onChange={(str) => setAdministeredDate(str)}
                   maximumDate={new Date()}

@@ -95,7 +95,7 @@ interface AppContextValue {
   medications: Medication[];
   addMedication: (med: Omit<Medication, 'id' | 'childId' | 'doseHistory'>) => void;
   toggleMedicationActive: (id: string) => void;
-  logMedicationDose: (medId: string, notes?: string, givenBy?: string) => void;
+  logMedicationDose: (medId: string, notes?: string, givenBy?: string, timestamp?: string) => void;
   deleteMedication: (id: string) => void;
 
   // Growth
@@ -222,7 +222,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
 
-    loadActiveUser();
+    const authTimeout = setTimeout(() => {
+      if (isMounted) setIsLoadingAuth(false);
+    }, 1500);
+
+    loadActiveUser().finally(() => {
+      clearTimeout(authTimeout);
+    });
 
     // Listen to changes across all providers
     const unsubGoogle = googleAuthClient.onAuthStateChange((u) => {
@@ -606,14 +612,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, [safePersist]);
 
-  const logMedicationDose = useCallback((medId: string, notes?: string, givenBy?: string) => {
-    const newDose = {
-      id: uuidv4(),
-      medicationId: medId,
-      timestamp: new Date().toISOString(),
-      notes,
-      givenBy,
-    };
+  const logMedicationDose = useCallback(
+    (medId: string, notes?: string, givenBy?: string, timestamp?: string) => {
+      const newDose = {
+        id: uuidv4(),
+        medicationId: medId,
+        timestamp: timestamp || new Date().toISOString(),
+        notes,
+        givenBy,
+      };
     setMedicationsList((prev) => {
       const updated = prev.map((m) => {
         if (m.id === medId) {

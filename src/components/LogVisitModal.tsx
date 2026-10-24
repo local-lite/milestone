@@ -24,7 +24,7 @@ interface LogVisitModalProps {
 export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
   const { addDoctorVisit, activeChild } = useApp();
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(new Date().toISOString());
   const [reason, setReason] = useState('');
   const [pediatricianName, setPediatricianName] = useState(activeChild?.pediatricianName || 'Dr. Sarah Mitchell');
   const [clinic, setClinic] = useState(activeChild?.pediatricianClinic || 'St. Jude Pediatrics');
@@ -80,10 +80,10 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
 
           <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
             <DatePickerField
-              label="Visit Date *"
+              label="Visit Date & Time"
+              mode="datetime"
               value={date}
               onChange={(str) => setDate(str)}
-              maximumDate={new Date()}
             />
 
             <View style={styles.fieldGroup}>

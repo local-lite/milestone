@@ -5,24 +5,47 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import * as SplashScreen from 'expo-splash-screen';
 import { AppProvider, useApp } from '../context/AppContext';
 import { THEME } from '../constants/theme';
+
+// Prevent native splash screen from hiding before assets/initial state are ready
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function NavigationGate() {
   const { isSignedIn, isLoadingAuth } = useApp();
   const segments = useSegments();
   const router = useRouter();
 
+  // Hide the native splash screen as soon as auth loading is resolved
+  useEffect(() => {
+    if (!isLoadingAuth) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [isLoadingAuth]);
+
+  // Guaranteed fallback: dismiss native splash after max 2 seconds regardless of state
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      SplashScreen.hideAsync().catch(() => {});
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     if (isLoadingAuth) return;
 
     const inLogin = segments[0] === 'login';
 
-    if (!isSignedIn && !inLogin) {
-      router.replace('/login');
-    } else if (isSignedIn && inLogin) {
-      router.replace('/(tabs)');
-    }
+    const timer = setTimeout(() => {
+      if (!isSignedIn && !inLogin) {
+        router.replace('/login');
+      } else if (isSignedIn && inLogin) {
+        router.replace('/(tabs)');
+      }
+    }, 50);
+
+    return () => clearTimeout(timer);
   }, [isSignedIn, isLoadingAuth, segments, router]);
 
   return (

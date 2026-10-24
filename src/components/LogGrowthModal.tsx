@@ -24,7 +24,7 @@ interface LogGrowthModalProps {
 export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
   const { addGrowthRecord } = useApp();
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(new Date().toISOString());
   const [weightKg, setWeightKg] = useState('');
   const [heightCm, setHeightCm] = useState('');
   const [headCircumferenceCm, setHeadCircumferenceCm] = useState('');
@@ -73,7 +73,8 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({ visible, onClose
 
           <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
             <DatePickerField
-              label="Measurement Date *"
+              label="Measurement Date & Time"
+              mode="datetime"
               value={date}
               onChange={(str) => setDate(str)}
               maximumDate={new Date()}
