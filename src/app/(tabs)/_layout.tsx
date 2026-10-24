@@ -1,5 +1,5 @@
-import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { THEME } from '../../constants/theme';
 
@@ -69,7 +69,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="health"
         options={{
-          title: 'Health & Meds',
+          title: 'Health',
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'medkit' : 'medkit-outline'}

@@ -48,7 +48,8 @@ import {
 } from '../db/syncHelpers';
 
 // Re-export utility functions & types for component consumers
-export { computeAge, type AgeBreakdown };
+export { computeAge };
+export type { AgeBreakdown };
 
 interface AppContextValue {
   isLoading: boolean;

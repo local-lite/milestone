@@ -7,7 +7,9 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
+  TouchableWithoutFeedback,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp, computeAge } from '../context/AppContext';
@@ -23,6 +25,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
   visible,
   onClose,
 }) => {
+  const insets = useSafeAreaInsets();
   const {
     childrenList,
     activeChild,
@@ -86,85 +89,97 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
 
   return (
     <>
-      <Modal visible={visible} animationType="fade" transparent>
-        <View style={styles.overlay}>
-          <View style={styles.content}>
-            <View style={styles.header}>
-              <View>
-                <Text style={styles.title}>Children Profiles</Text>
-                <Text style={styles.subtitle}>Select child or manage family members</Text>
-              </View>
-              <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-                <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
-              </TouchableOpacity>
-            </View>
+      <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+        <TouchableWithoutFeedback onPress={onClose}>
+          <View style={styles.overlay}>
+            <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
+              <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) }]}>
+                {/* Drag Handle Bar */}
+                <View style={styles.handleBar} />
 
-            <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
-              {childrenList.map((child) => {
-                const isActive = child.id === activeChild?.id;
-                const age = computeAge(child.birthDate);
+                {/* Header */}
+                <View style={styles.header}>
+                  <View style={styles.headerTextCol}>
+                    <Text style={styles.title}>Children Profiles</Text>
+                    <Text style={styles.subtitle}>Select child or manage family members</Text>
+                  </View>
+                  <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+                    <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
+                  </TouchableOpacity>
+                </View>
 
-                return (
+                {/* Children List */}
+                <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+                  {childrenList.map((child) => {
+                    const isActive = child.id === activeChild?.id;
+                    const age = computeAge(child.birthDate);
+
+                    return (
+                      <TouchableOpacity
+                        key={child.id}
+                        style={[styles.childItem, isActive && styles.childItemActive]}
+                        onPress={() => handleSelectChild(child.id)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[styles.avatar, { backgroundColor: child.avatarColor || THEME.colors.primary }]}>
+                          <Text style={styles.avatarText}>{child.name.charAt(0)}</Text>
+                        </View>
+                        <View style={styles.childInfo}>
+                          <View style={styles.nameRow}>
+                            <Text style={styles.childName}>{child.name}</Text>
+                            {isActive && (
+                              <View style={styles.activePill}>
+                                <Text style={styles.activePillText}>Active</Text>
+                              </View>
+                            )}
+                          </View>
+                          <Text style={styles.childAge}>
+                            {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {age.formatted} • Born {child.birthDate}
+                          </Text>
+                        </View>
+                        <View style={styles.actions}>
+                          <TouchableOpacity
+                            onPress={() => handleEdit(child)}
+                            style={styles.iconBtn}
+                            activeOpacity={0.7}
+                          >
+                            <Ionicons name="pencil-outline" size={18} color={THEME.colors.textSecondary} />
+                          </TouchableOpacity>
+                          {childrenList.length > 1 && (
+                            <TouchableOpacity
+                              onPress={() => handleDelete(child)}
+                              style={styles.iconBtn}
+                              activeOpacity={0.7}
+                            >
+                              <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
+                            </TouchableOpacity>
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+
                   <TouchableOpacity
-                    key={child.id}
-                    style={[styles.childItem, isActive && styles.childItemActive]}
-                    onPress={() => handleSelectChild(child.id)}
+                    style={styles.addChildBtn}
+                    onPress={() => {
+                      setEditingChild(null);
+                      setIsAddModalOpen(true);
+                    }}
                     activeOpacity={0.7}
                   >
-                    <View style={[styles.avatar, { backgroundColor: child.avatarColor || THEME.colors.primary }]}>
-                      <Text style={styles.avatarText}>{child.name.charAt(0)}</Text>
-                    </View>
-                    <View style={styles.childInfo}>
-                      <View style={styles.nameRow}>
-                        <Text style={styles.childName}>{child.name}</Text>
-                        {isActive && (
-                          <View style={styles.activePill}>
-                            <Text style={styles.activePillText}>Active</Text>
-                          </View>
-                        )}
-                      </View>
-                      <Text style={styles.childAge}>
-                        {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {age.formatted} • Born {child.birthDate}
-                      </Text>
-                    </View>
-                    <View style={styles.actions}>
-                      <TouchableOpacity
-                        onPress={() => handleEdit(child)}
-                        style={styles.iconBtn}
-                      >
-                        <Ionicons name="pencil-outline" size={18} color={THEME.colors.textSecondary} />
-                      </TouchableOpacity>
-                      {childrenList.length > 1 && (
-                        <TouchableOpacity
-                          onPress={() => handleDelete(child)}
-                          style={styles.iconBtn}
-                        >
-                          <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
-                        </TouchableOpacity>
-                      )}
-                    </View>
+                    <Ionicons name="add-circle-outline" size={20} color={THEME.colors.primary} />
+                    <Text style={styles.addChildBtnText}>Add Another Child</Text>
                   </TouchableOpacity>
-                );
-              })}
 
-              <TouchableOpacity
-                style={styles.addChildBtn}
-                onPress={() => {
-                  setEditingChild(null);
-                  setIsAddModalOpen(true);
-                }}
-              >
-                <Ionicons name="add-circle-outline" size={20} color={THEME.colors.primary} />
-                <Text style={styles.addChildBtnText}>Add Another Child</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.resetBtn} onPress={handleReset}>
-                <Ionicons name="refresh-outline" size={16} color={THEME.colors.textMuted} />
-                <Text style={styles.resetBtnText}>Restore Demo Dataset</Text>
-              </TouchableOpacity>
-            </ScrollView>
+                  <TouchableOpacity style={styles.resetBtn} onPress={handleReset} activeOpacity={0.7}>
+                    <Ionicons name="refresh-outline" size={16} color={THEME.colors.textMuted} />
+                    <Text style={styles.resetBtnText}>Restore Demo Dataset</Text>
+                  </TouchableOpacity>
+                </ScrollView>
+              </View>
+            </TouchableWithoutFeedback>
           </View>
-        </View>
+        </TouchableWithoutFeedback>
       </Modal>
 
       {/* Add / Edit Child Modal */}
@@ -193,22 +208,37 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.6)',
-    justifyContent: 'center',
-    padding: 20,
+    justifyContent: 'flex-end',
   },
-  content: {
+  sheet: {
     backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.xl,
-    maxHeight: '80%',
+    borderTopLeftRadius: THEME.radii.xl,
+    borderTopRightRadius: THEME.radii.xl,
+    maxHeight: '85%',
     ...THEME.shadows.card,
+  },
+  handleBar: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: THEME.colors.border,
+    alignSelf: 'center',
+    marginTop: 10,
+    marginBottom: 4,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 16,
     borderBottomWidth: 1,
     borderBottomColor: THEME.colors.border,
+  },
+  headerTextCol: {
+    flex: 1,
+    paddingRight: 12,
   },
   title: {
     fontSize: THEME.typography.sizes.lg,
@@ -224,7 +254,8 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   body: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 16,
   },
   childItem: {
     flexDirection: 'row',
@@ -315,6 +346,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 12,
     marginTop: 14,
+    marginBottom: 10,
     gap: 6,
   },
   resetBtnText: {
