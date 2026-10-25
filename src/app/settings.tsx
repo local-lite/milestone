@@ -67,6 +67,10 @@ export default function SettingsScreen() {
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
       {/* Top Header Bar */}
       <View style={styles.header}>
+        <View style={styles.headerTitleCol}>
+          <Text style={styles.headerTitle}>Settings & Preferences</Text>
+          <Text style={styles.headerSubtitle}>Database, units & pediatric guidelines</Text>
+        </View>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => router.back()}
@@ -74,17 +78,6 @@ export default function SettingsScreen() {
           accessibilityLabel="Back"
         >
           <Ionicons name="arrow-back" size={22} color={THEME.colors.textPrimary} />
-        </TouchableOpacity>
-        <View style={styles.headerTitleCol}>
-          <Text style={styles.headerTitle}>Settings & Preferences</Text>
-          <Text style={styles.headerSubtitle}>Database, units & pediatric guidelines</Text>
-        </View>
-        <TouchableOpacity
-          style={styles.doneBtn}
-          onPress={() => router.back()}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.doneBtnText}>Done</Text>
         </TouchableOpacity>
       </View>
 
