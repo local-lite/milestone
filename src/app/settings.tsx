@@ -528,10 +528,12 @@ export default function SettingsScreen() {
           <View style={styles.disclaimerCard}>
             <View style={styles.privacyRow}>
               <Ionicons name="shield-checkmark" size={18} color={colors.success} />
-              <Text style={styles.privacyTitle}>100% On-Device Medical Privacy</Text>
+              <Text style={styles.privacyTitle}>On-Device Medical Privacy & Storage</Text>
             </View>
             <Text style={styles.privacyBody}>
-              All pediatric records, medications, growth vitals, doctor visits, and photos remain strictly on your device inside SQLite. No data is ever transmitted to external servers without your permission.
+              {isBackupEnabled
+                ? `All pediatric records, medications, growth vitals, doctor visits, and photos remain on your device inside SQLite. Because Cloud Backup is activated, database snapshots are saved directly to your selected storage (${driveProvider === 'onedrive' ? 'Microsoft OneDrive' : 'Google Drive'}) in your personal cloud account.`
+                : 'All pediatric records, medications, growth vitals, doctor visits, and photos remain on your device inside SQLite. When Cloud Backup is activated, a database backup of your data is automatically saved to your selected storage (Google Drive or Microsoft OneDrive). No data is ever transmitted to external servers without your permission.'}
             </Text>
             <View style={styles.disclaimerDivider} />
             <Text style={styles.disclaimerNotice}>

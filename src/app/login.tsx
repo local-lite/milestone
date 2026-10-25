@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -156,10 +156,11 @@ export default function LoginScreen() {
               <Ionicons name="shield-checkmark" size={20} color={colors.success} />
             </View>
             <View style={styles.featureTextCol}>
-              <Text style={[styles.featureTitle, { color: colors.onSurface }]}>100% On-Device Privacy</Text>
+              <Text style={[styles.featureTitle, { color: colors.onSurface }]}>On-Device Privacy & Cloud Backup</Text>
               <Text style={[styles.featureDesc, { color: colors.onSurfaceVariant }]}>
-                All pediatric vitals, medication logs, and records live strictly on your device inside SQLite.
+                Pediatric records remain secure on your device. When Cloud Backup is activated, database copies are archived directly into your selected cloud storage.
               </Text>
+
             </View>
           </View>
 
@@ -307,191 +308,191 @@ export default function LoginScreen() {
 
 const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 24,
-    paddingBottom: 24,
-    justifyContent: 'center',
-  },
-  heroSection: {
-    alignItems: 'center',
-    marginBottom: 28,
-  },
-appTitle: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: colors.onSurface,
-    letterSpacing: -0.5,
-  },
-  appTagline: {
-    fontSize: 12,
-    color: colors.onSurfaceVariant,
-    textAlign: 'center',
-    marginTop: 6,
-    maxWidth: 290,
-    lineHeight: 20,
-  },
-  featuresCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.outlineVariant,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    marginBottom: 24,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
-  },
-  featureItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    paddingVertical: 12,
-  },
-  featureIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 14,
-    marginTop: 2,
-  },
-  featureTextCol: {
-    flex: 1,
-  },
-  featureTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.onSurface,
-  },
-  featureDesc: {
-    fontSize: 12,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-    lineHeight: 17,
-  },
-  featureDivider: {
-    height: 1,
-    backgroundColor: colors.outlineVariant,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.errorContainer,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 16,
-    gap: 8,
-  },
-  errorText: {
-    fontSize: 12,
-    color: colors.error,
-    flex: 1,
-    fontWeight: '600',
-  },
-  actionsSection: {
-    gap: 12,
-    marginBottom: 16,
-  },
-  primaryGoogleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primary,
-    paddingVertical: 13,
-    borderRadius: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
-  },
-  providerIconBg: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
-  },
-  primaryGoogleBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.onPrimary,
-  },
-  microsoftBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#0F6CBD',
-    paddingVertical: 13,
-    borderRadius: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
-  },
-  microsoftBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  githubBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#24292F',
-    paddingVertical: 13,
-    borderRadius: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
-  },
-  githubBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  orDividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 4,
-  },
-  orLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: colors.outlineVariant,
-  },
-  orText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.onSurfaceVariant,
-    marginHorizontal: 10,
-    letterSpacing: 0.5,
-  },
-  demoBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface,
-    paddingVertical: 13,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: colors.outlineVariant,
-  },
-  demoBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.onSurface,
-  },
-  btnDisabled: {
-    opacity: 0.6,
-  },
-  footerNote: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-  },
-  footerNoteText: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    textAlign: 'center',
-  },
-});
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollContent: {
+      flexGrow: 1,
+      paddingHorizontal: 20,
+      paddingTop: 24,
+      paddingBottom: 24,
+      justifyContent: 'center',
+    },
+    heroSection: {
+      alignItems: 'center',
+      marginBottom: 28,
+    },
+    appTitle: {
+      fontSize: 28,
+      fontWeight: '800',
+      color: colors.onSurface,
+      letterSpacing: -0.5,
+    },
+    appTagline: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      textAlign: 'center',
+      marginTop: 6,
+      maxWidth: 290,
+      lineHeight: 20,
+    },
+    featuresCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      marginBottom: 24,
+      shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
+    },
+    featureItem: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      paddingVertical: 12,
+    },
+    featureIconWrap: {
+      width: 38,
+      height: 38,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 14,
+      marginTop: 2,
+    },
+    featureTextCol: {
+      flex: 1,
+    },
+    featureTitle: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    featureDesc: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+      lineHeight: 17,
+    },
+    featureDivider: {
+      height: 1,
+      backgroundColor: colors.outlineVariant,
+    },
+    errorBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.errorContainer,
+      borderRadius: 12,
+      padding: 12,
+      marginBottom: 16,
+      gap: 8,
+    },
+    errorText: {
+      fontSize: 12,
+      color: colors.error,
+      flex: 1,
+      fontWeight: '600',
+    },
+    actionsSection: {
+      gap: 12,
+      marginBottom: 16,
+    },
+    primaryGoogleBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primary,
+      paddingVertical: 13,
+      borderRadius: 16,
+      shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+    },
+    providerIconBg: {
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      backgroundColor: '#FFFFFF',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 10,
+    },
+    primaryGoogleBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onPrimary,
+    },
+    microsoftBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#0F6CBD',
+      paddingVertical: 13,
+      borderRadius: 16,
+      shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+    },
+    microsoftBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    githubBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#24292F',
+      paddingVertical: 13,
+      borderRadius: 16,
+      shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+    },
+    githubBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    orDividerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginVertical: 4,
+    },
+    orLine: {
+      flex: 1,
+      height: 1,
+      backgroundColor: colors.outlineVariant,
+    },
+    orText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.onSurfaceVariant,
+      marginHorizontal: 10,
+      letterSpacing: 0.5,
+    },
+    demoBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surface,
+      paddingVertical: 13,
+      borderRadius: 16,
+      borderWidth: 1.5,
+      borderColor: colors.outlineVariant,
+    },
+    demoBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    btnDisabled: {
+      opacity: 0.6,
+    },
+    footerNote: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 8,
+    },
+    footerNoteText: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      textAlign: 'center',
+    },
+  });

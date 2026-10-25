@@ -464,7 +464,19 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
                     </View>
                   </View>
                 )}
+
+
+                {/* Storage & Privacy Disclaimer */}
+                <View style={styles.disclaimerBox}>
+                  <Ionicons name="information-circle-outline" size={16} color={colors.primary} style={{ marginTop: 2 }} />
+                  <Text style={styles.disclaimerBoxText}>
+                    {isBackupEnabled
+                      ? `Disclaimer: Cloud Backup is activated. A copy of your database is stored in your selected ${driveLabel} storage under your personal cloud account. It is never shared with third parties.`
+                      : 'Disclaimer: When backup is activated, a database of your data is automatically created and saved in your selected cloud storage (Google Drive or Microsoft OneDrive).'}
+                  </Text>
+                </View>
               </ScrollView>
+
             </View>
           </TouchableWithoutFeedback>
         </View>
@@ -763,4 +775,22 @@ const createStyles = (colors: AppThemeColors) =>
       lineHeight: 17,
       paddingHorizontal: 8,
     },
+    disclaimerBox: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 8,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      marginTop: 6,
+    },
+    disclaimerBoxText: {
+      flex: 1,
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      lineHeight: 17,
+    },
   });
+
