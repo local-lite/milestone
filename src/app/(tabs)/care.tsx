@@ -23,6 +23,8 @@ export default function CareScreen() {
     deleteDoctorVisit,
     symptomLogs,
     toggleSymptomResolved,
+    can,
+    cannot,
   } = useApp();
 
   const [activeSection, setActiveSection] = useState<'visits' | 'symptoms'>('visits');
@@ -162,13 +164,20 @@ export default function CareScreen() {
                 <Text style={styles.sectionTitle}>Well-Child & Clinic Visits</Text>
                 <Text style={styles.sectionSubtitle}>Doctor instructions & follow-ups</Text>
               </View>
-              <TouchableOpacity
-                style={styles.addBtn}
-                onPress={() => setVisitModalOpen(true)}
-              >
-                <Ionicons name="add" size={18} color="#FFFFFF" />
-                <Text style={styles.addBtnText}>Log Visit</Text>
-              </TouchableOpacity>
+              {can('create', 'visits') ? (
+                <TouchableOpacity
+                  style={styles.addBtn}
+                  onPress={() => setVisitModalOpen(true)}
+                >
+                  <Ionicons name="add" size={18} color="#FFFFFF" />
+                  <Text style={styles.addBtnText}>Log Visit</Text>
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.readOnlyTag}>
+                  <Ionicons name="eye-outline" size={13} color="#7E22CE" />
+                  <Text style={styles.readOnlyTagText}>Read-Only</Text>
+                </View>
+              )}
             </View>
 
             {doctorVisits.length === 0 ? (
@@ -231,15 +240,17 @@ export default function CareScreen() {
                       </View>
                     )}
 
-                    <View style={styles.visitFooter}>
-                      <TouchableOpacity
-                        onPress={() => handleDeleteVisit(visit.id, visit.reason)}
-                        style={styles.deleteBtn}
-                      >
-                        <Ionicons name="trash-outline" size={15} color={THEME.colors.danger} />
-                        <Text style={styles.deleteBtnText}>Remove</Text>
-                      </TouchableOpacity>
-                    </View>
+                    {can('delete', 'visits') && (
+                      <View style={styles.visitFooter}>
+                        <TouchableOpacity
+                          onPress={() => handleDeleteVisit(visit.id, visit.reason)}
+                          style={styles.deleteBtn}
+                        >
+                          <Ionicons name="trash-outline" size={15} color={THEME.colors.danger} />
+                          <Text style={styles.deleteBtnText}>Remove</Text>
+                        </TouchableOpacity>
+                      </View>
+                    )}
                   </View>
                 ))}
               </View>
@@ -255,13 +266,20 @@ export default function CareScreen() {
                 <Text style={styles.sectionTitle}>Symptom & Fever Journal</Text>
                 <Text style={styles.sectionSubtitle}>Track timeline for pediatrician visits</Text>
               </View>
-              <TouchableOpacity
-                style={[styles.addBtn, { backgroundColor: THEME.colors.danger }]}
-                onPress={() => setSymptomModalOpen(true)}
-              >
-                <Ionicons name="add" size={18} color="#FFFFFF" />
-                <Text style={styles.addBtnText}>Log Symptom</Text>
-              </TouchableOpacity>
+              {can('create', 'symptoms') ? (
+                <TouchableOpacity
+                  style={[styles.addBtn, { backgroundColor: THEME.colors.danger }]}
+                  onPress={() => setSymptomModalOpen(true)}
+                >
+                  <Ionicons name="add" size={18} color="#FFFFFF" />
+                  <Text style={styles.addBtnText}>Log Symptom</Text>
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.readOnlyTag}>
+                  <Ionicons name="eye-outline" size={13} color="#7E22CE" />
+                  <Text style={styles.readOnlyTagText}>Read-Only</Text>
+                </View>
+              )}
             </View>
 
             {symptomLogs.length === 0 ? (
@@ -304,7 +322,13 @@ export default function CareScreen() {
                             styles.resolveToggle,
                             log.resolved && styles.resolveToggleDone,
                           ]}
-                          onPress={() => toggleSymptomResolved(log.id)}
+                          onPress={() => {
+                            if (cannot('update', 'symptoms')) {
+                              Alert.alert('Read-Only Access', 'You are viewing in read-only mode.');
+                              return;
+                            }
+                            toggleSymptomResolved(log.id);
+                          }}
                         >
                           <Ionicons
                             name={log.resolved ? 'checkmark-circle' : 'ellipse-outline'}
@@ -691,5 +715,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: THEME.colors.primary,
     fontWeight: '600',
+  },
+  readOnlyTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FAF5FF',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: THEME.radii.full,
+    borderWidth: 1,
+    borderColor: '#F3E8FF',
+  },
+  readOnlyTagText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#7E22CE',
   },
 });

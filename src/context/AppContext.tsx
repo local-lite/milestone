@@ -11,6 +11,8 @@ import {
   ToothPosition,
   DoctorVisit,
   SymptomLog,
+  ChildRole,
+  ChildShare,
 } from '../types';
 import { computeAge, AgeBreakdown } from '../utils/age';
 import {
@@ -22,6 +24,8 @@ import {
   type GitHubUser,
 } from '../auth';
 import { useUserData } from '../hooks';
+import { AccessProvider } from 'local-lite/access/react';
+import { AccessGuard } from 'local-lite/access';
 
 export type AuthProviderType = 'google' | 'microsoft' | 'github' | 'demo';
 
@@ -47,6 +51,16 @@ interface AppContextValue {
   addChild: (childData: Omit<Child, 'id'>) => Child;
   updateChild: (id: string, updates: Partial<Child>) => void;
   deleteChild: (id: string) => void;
+  shareChild: (childId: string, email: string, role?: ChildRole) => ChildShare;
+  removeShare: (childId: string, shareId: string) => void;
+  updateShareRole: (childId: string, shareId: string, newRole: ChildRole) => void;
+  setChildActiveRole: (childId: string, role: ChildRole) => void;
+
+  // Access Control & RBAC (local-lite/access)
+  accessGuard: AccessGuard;
+  activeRole: ChildRole;
+  can: (action: string, subject: string, record?: any) => boolean;
+  cannot: (action: string, subject: string, record?: any) => boolean;
 
   // Milestones
   milestoneRecords: ChildMilestoneRecord[];
@@ -130,6 +144,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addChild,
     updateChild,
     deleteChild,
+    shareChild,
+    removeShare,
+    updateShareRole,
+    setChildActiveRole,
+    accessGuard,
+    activeRole,
+    can,
+    cannot,
     milestoneRecords,
     setMilestoneStatus,
     vaccineRecords,
@@ -418,6 +440,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addChild,
       updateChild,
       deleteChild,
+      shareChild,
+      removeShare,
+      updateShareRole,
+      setChildActiveRole,
+      accessGuard,
+      activeRole,
+      can,
+      cannot,
       milestoneRecords,
       setMilestoneStatus,
       vaccineRecords,
@@ -471,6 +501,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addChild,
       updateChild,
       deleteChild,
+      shareChild,
+      removeShare,
+      updateShareRole,
+      setChildActiveRole,
+      accessGuard,
+      activeRole,
+      can,
+      cannot,
       milestoneRecords,
       setMilestoneStatus,
       vaccineRecords,
@@ -504,7 +542,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     ]
   );
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      <AccessProvider guard={accessGuard}>{children}</AccessProvider>
+    </AppContext.Provider>
+  );
 };
 
 export const useApp = () => {

@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   TextInput,
   Modal,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../../constants/theme';
@@ -17,7 +18,7 @@ import { AGE_TIERS, MILESTONES_CATALOG } from '../../constants/milestonesData';
 import { MilestoneCategory, MilestoneDefinition, MilestoneStatus } from '../../types';
 
 export default function MilestonesScreen() {
-  const { activeChild, activeAge, milestoneRecords, setMilestoneStatus } = useApp();
+  const { activeChild, activeAge, milestoneRecords, setMilestoneStatus, cannot } = useApp();
 
   // Pick default age tier closest to active child's age
   const initialTier = useMemo(() => {
@@ -64,6 +65,10 @@ export default function MilestonesScreen() {
   };
 
   const handleToggleStatus = (milestoneId: string) => {
+    if (cannot('update', 'milestones')) {
+      Alert.alert('Read-Only Access', 'You are viewing in read-only mode (Pediatrician / Viewer).');
+      return;
+    }
     const current = getRecordForMilestone(milestoneId)?.status || 'not_yet';
     let next: MilestoneStatus = 'achieved';
     if (current === 'achieved') next = 'not_yet';
@@ -81,6 +86,10 @@ export default function MilestonesScreen() {
 
   const handleSaveNotes = () => {
     if (!editingMilestone) return;
+    if (cannot('update', 'milestones')) {
+      Alert.alert('Read-Only Access', 'You are viewing in read-only mode (Pediatrician / Viewer).');
+      return;
+    }
     const existing = getRecordForMilestone(editingMilestone.id);
     setMilestoneStatus(
       editingMilestone.id,

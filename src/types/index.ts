@@ -1,5 +1,16 @@
 export type Gender = 'boy' | 'girl' | 'other';
 
+export type ChildRole = 'owner' | 'editor' | 'viewer';
+
+export interface ChildShare {
+  id: string;
+  childId: string;
+  email: string;
+  role: ChildRole;
+  invitedAt: string;
+  acceptedAt?: string;
+}
+
 export interface Child {
   id: string;
   name: string;
@@ -13,6 +24,8 @@ export interface Child {
   emergencyContact?: string;
   avatarColor: string;
   isActive?: boolean;
+  role?: ChildRole;
+  shares?: ChildShare[];
 }
 
 export type MilestoneCategory = 'motor' | 'cognitive' | 'language' | 'social';

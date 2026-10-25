@@ -27,6 +27,8 @@ export default function HealthScreen() {
     toggleToothErupted,
     deleteGrowthRecord,
     deleteMedication,
+    can,
+    cannot,
   } = useApp();
 
   const [activeSubTab, setActiveSubTab] = useState<'meds' | 'growth' | 'teeth'>('meds');
@@ -41,6 +43,10 @@ export default function HealthScreen() {
   const eruptedTeethCount = teethRecords.filter((t) => t.isErupted).length;
 
   const handleToothPress = (toothId: ToothPosition, name: string) => {
+    if (cannot('update', 'teeth')) {
+      Alert.alert('Read-Only Access', 'You are viewing in read-only mode (Pediatrician / Viewer).');
+      return;
+    }
     const existing = teethRecords.find((t) => t.toothId === toothId);
     const willBeErupted = !existing?.isErupted;
 
@@ -140,13 +146,20 @@ export default function HealthScreen() {
                   {medications.filter((m) => m.isActive).length} active medication(s)
                 </Text>
               </View>
-              <TouchableOpacity
-                style={styles.addPrimaryBtn}
-                onPress={() => setMedModalOpen(true)}
-              >
-                <Ionicons name="add" size={18} color="#FFFFFF" />
-                <Text style={styles.addPrimaryBtnText}>Add Med</Text>
-              </TouchableOpacity>
+              {can('create', 'medications') ? (
+                <TouchableOpacity
+                  style={styles.addPrimaryBtn}
+                  onPress={() => setMedModalOpen(true)}
+                >
+                  <Ionicons name="add" size={18} color="#FFFFFF" />
+                  <Text style={styles.addPrimaryBtnText}>Add Med</Text>
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.readOnlyTag}>
+                  <Ionicons name="eye-outline" size={13} color="#7E22CE" />
+                  <Text style={styles.readOnlyTagText}>Read-Only</Text>
+                </View>
+              )}
             </View>
 
             {medications.length === 0 ? (
@@ -212,14 +225,16 @@ export default function HealthScreen() {
                         </View>
 
                         <View style={styles.medActionsRow}>
-                          <TouchableOpacity
-                            style={styles.deleteMedBtn}
-                            onPress={() => handleDeleteMed(med.id, med.name)}
-                          >
-                            <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
-                          </TouchableOpacity>
+                          {can('delete', 'medications') && (
+                            <TouchableOpacity
+                              style={styles.deleteMedBtn}
+                              onPress={() => handleDeleteMed(med.id, med.name)}
+                            >
+                              <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
+                            </TouchableOpacity>
+                          )}
 
-                          {med.isActive && (
+                          {med.isActive && can('update', 'medications') && (
                             <TouchableOpacity
                               style={styles.giveDoseBtn}
                               onPress={() => setSelectedDoseMed(med)}
@@ -890,5 +905,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: THEME.colors.primary,
     fontWeight: '600',
+  },
+  readOnlyTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FAF5FF',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: THEME.radii.full,
+    borderWidth: 1,
+    borderColor: '#F3E8FF',
+  },
+  readOnlyTagText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#7E22CE',
   },
 });

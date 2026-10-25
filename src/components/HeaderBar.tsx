@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { ChildSwitcherModal } from './ChildSwitcherModal';
+import { ShareChildModal } from './ShareChildModal';
 
 interface HeaderBarProps {
   title?: string;
@@ -22,6 +23,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   const router = useRouter();
   const { activeChild, activeAge, currentUser } = useApp();
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
 
   return (
     <>
@@ -97,13 +99,20 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
           {/* Right Action: Quick Allergy Alert or Switcher Button */}
           <View style={styles.rightActions}>
-            {activeChild?.allergies && activeChild.allergies.length > 0 && (
-              <View style={styles.allergyTag}>
-                <Ionicons name="warning" size={13} color={THEME.colors.danger} />
-                <Text style={styles.allergyText}>
-                  {activeChild.allergies.length} {activeChild.allergies.length === 1 ? 'Allergy' : 'Allergies'}
-                </Text>
-              </View>
+            {activeChild && (
+              <TouchableOpacity
+                style={styles.shareIconBtn}
+                onPress={() => setIsShareOpen(true)}
+                activeOpacity={0.7}
+                accessibilityLabel="Share Child Access"
+              >
+                <Ionicons name="people-outline" size={17} color={THEME.colors.primary} />
+                {activeChild.shares && activeChild.shares.length > 0 && (
+                  <View style={styles.shareBadge}>
+                    <Text style={styles.shareBadgeText}>{activeChild.shares.length}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
             )}
             <TouchableOpacity
               style={styles.profileBtn}
@@ -127,9 +136,40 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         </View>
       </View>
 
+      {activeChild?.role === 'viewer' && (
+        <TouchableOpacity
+          style={styles.viewerBanner}
+          onPress={() => setIsShareOpen(true)}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="eye-outline" size={13} color="#7E22CE" />
+          <Text style={styles.viewerBannerText}>
+            Pediatrician Mode (Read-Only) • Tap to switch
+          </Text>
+        </TouchableOpacity>
+      )}
+      {activeChild?.role === 'editor' && (
+        <TouchableOpacity
+          style={styles.editorBanner}
+          onPress={() => setIsShareOpen(true)}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="medical-outline" size={13} color="#15803D" />
+          <Text style={styles.editorBannerText}>
+            Caregiver Mode (Logging Enabled) • Tap to switch
+          </Text>
+        </TouchableOpacity>
+      )}
+
       <ChildSwitcherModal
         visible={isSwitcherOpen}
         onClose={() => setIsSwitcherOpen(false)}
+      />
+
+      <ShareChildModal
+        visible={isShareOpen}
+        child={activeChild}
+        onClose={() => setIsShareOpen(false)}
       />
     </>
   );
@@ -200,20 +240,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  allergyTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: THEME.colors.dangerLight,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: THEME.radii.full,
-    gap: 4,
-  },
-  allergyText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.colors.danger,
-  },
   profileBtn: {
     width: 36,
     height: 36,
@@ -240,5 +266,65 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: '#FFFFFF',
+  },
+  shareIconBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#F0F9FF',
+    borderWidth: 1,
+    borderColor: '#BAE6FD',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  shareBadge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    backgroundColor: THEME.colors.primary,
+    borderRadius: 8,
+    minWidth: 15,
+    height: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  shareBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 9,
+    fontWeight: '700',
+  },
+  viewerBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#FAF5FF',
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3E8FF',
+  },
+  viewerBannerText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#7E22CE',
+  },
+  editorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#F0FDF4',
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#DCFCE7',
+  },
+  editorBannerText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#15803D',
   },
 });

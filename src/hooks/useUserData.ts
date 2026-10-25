@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { appAccessPolicy } from '../access';
+import { ChildRole } from '../types';
 import {
   INITIAL_CHILD,
   INITIAL_GROWTH_RECORDS,
@@ -53,6 +55,16 @@ export function useUserData(
   // Domain sub-hooks
   const childrenHook = useChildren(safePersist);
   const activeChildId = childrenHook.activeChild?.id ?? null;
+  const activeRole: ChildRole = childrenHook.activeChild?.role || 'owner';
+
+  // Access Control Guard from local-lite/access
+  const accessGuard = useMemo(() => {
+    return appAccessPolicy.createGuard({
+      id: currentUser?.id || 'guest',
+      email: currentUser?.email,
+      role: activeRole,
+    });
+  }, [currentUser, activeRole]);
 
   const milestonesHook = useMilestones(activeChildId, safePersist);
   const vaccinesHook = useVaccines(activeChildId, safePersist);
@@ -212,6 +224,17 @@ export function useUserData(
     addChild: childrenHook.addChild,
     updateChild: childrenHook.updateChild,
     deleteChild: childrenHook.deleteChild,
+    shareChild: childrenHook.shareChild,
+    removeShare: childrenHook.removeShare,
+    updateShareRole: childrenHook.updateShareRole,
+    setChildActiveRole: childrenHook.setChildActiveRole,
+    // Access Control (local-lite/access)
+    accessGuard,
+    activeRole,
+    can: (action: string, subject: string, record?: any) =>
+      accessGuard.can(action as any, subject as any, record),
+    cannot: (action: string, subject: string, record?: any) =>
+      accessGuard.cannot(action as any, subject as any, record),
     // Milestones
     milestoneRecords: milestonesHook.milestoneRecords,
     setMilestoneStatus: milestonesHook.setMilestoneStatus,

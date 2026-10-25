@@ -21,6 +21,23 @@ export const INITIAL_CHILD: Child = {
   emergencyContact: 'Emma Alexander (Mother): +1 (555) 987-6543',
   avatarColor: '#0284C7',
   isActive: true,
+  role: 'owner',
+  shares: [
+    {
+      id: 'share-pediatrician',
+      childId: INITIAL_CHILD_ID,
+      email: 'dr.mitchell@stjude.org',
+      role: 'viewer',
+      invitedAt: '2026-08-10',
+    },
+    {
+      id: 'share-caregiver',
+      childId: INITIAL_CHILD_ID,
+      email: 'nanny.sarah@carehub.com',
+      role: 'editor',
+      invitedAt: '2026-09-01',
+    },
+  ],
 };
 
 export const INITIAL_MILESTONE_RECORDS: Record<string, ChildMilestoneRecord[]> = {

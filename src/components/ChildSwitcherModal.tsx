@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp, computeAge } from '../context/AppContext';
 import { AddChildModal } from './AddChildModal';
+import { ShareChildModal } from './ShareChildModal';
 import { Child } from '../types';
 
 interface ChildSwitcherModalProps {
@@ -34,10 +35,14 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
     updateChild,
     deleteChild,
     resetToSampleData,
+    can,
   } = useApp();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingChild, setEditingChild] = useState<Child | null>(null);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [sharingChild, setSharingChild] = useState<Child | null>(null);
+  const [menuChild, setMenuChild] = useState<Child | null>(null);
 
   const handleSelectChild = (id: string) => {
     setActiveChildId(id);
@@ -136,27 +141,55 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                                   <Text style={styles.activePillText}>Active</Text>
                                 </View>
                               )}
+                              <View
+                                style={[
+                                  styles.roleBadge,
+                                  {
+                                    backgroundColor:
+                                      (child.role || 'owner') === 'owner'
+                                        ? '#E0F2FE'
+                                        : (child.role || 'owner') === 'editor'
+                                        ? '#DCFCE7'
+                                        : '#F3E8FF',
+                                  },
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.roleBadgeText,
+                                    {
+                                      color:
+                                        (child.role || 'owner') === 'owner'
+                                          ? '#0369A1'
+                                          : (child.role || 'owner') === 'editor'
+                                          ? '#15803D'
+                                          : '#7E22CE',
+                                    },
+                                  ]}
+                                >
+                                  {(child.role || 'owner') === 'owner'
+                                    ? '👑 Parent'
+                                    : (child.role || 'owner') === 'editor'
+                                    ? '🩺 Caregiver'
+                                    : '👁️ Doctor'}
+                                </Text>
+                              </View>
                             </View>
                             <Text style={styles.childAge}>
                               {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {age.formatted} • Born {child.birthDate}
                             </Text>
                           </View>
-                          <View style={styles.actions}>
-                            <TouchableOpacity
-                              onPress={() => handleEdit(child)}
-                              style={styles.iconBtn}
-                              activeOpacity={0.7}
-                            >
-                              <Ionicons name="pencil-outline" size={18} color={THEME.colors.textSecondary} />
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                              onPress={() => handleDelete(child)}
-                              style={styles.iconBtn}
-                              activeOpacity={0.7}
-                            >
-                              <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
-                            </TouchableOpacity>
-                          </View>
+                          <TouchableOpacity
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              setMenuChild(child);
+                            }}
+                            style={styles.ellipsisBtn}
+                            activeOpacity={0.7}
+                            accessibilityLabel={`Options for ${child.name}`}
+                          >
+                            <Ionicons name="ellipsis-vertical" size={19} color={THEME.colors.textSecondary} />
+                          </TouchableOpacity>
                         </TouchableOpacity>
                       );
                     })
@@ -203,6 +236,139 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
           }
           setIsAddModalOpen(false);
           setEditingChild(null);
+        }}
+      />
+
+      {/* Child Actions Action Sheet Modal */}
+      <Modal
+        visible={!!menuChild}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setMenuChild(null)}
+      >
+        <TouchableWithoutFeedback onPress={() => setMenuChild(null)}>
+          <View style={styles.actionMenuOverlay}>
+            <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
+              <View style={[styles.actionMenuSheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+                {menuChild && (
+                  <>
+                    <View style={styles.actionMenuHeader}>
+                      <View
+                        style={[
+                          styles.actionMenuAvatar,
+                          { backgroundColor: menuChild.avatarColor || THEME.colors.primary },
+                        ]}
+                      >
+                        <Text style={styles.actionMenuAvatarText}>
+                          {menuChild.name.charAt(0)}
+                        </Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.actionMenuTitle} numberOfLines={1}>
+                          {menuChild.name}
+                        </Text>
+                        <Text style={styles.actionMenuSubtitle}>
+                          {(menuChild.role || 'owner') === 'owner'
+                            ? '👑 Primary Parent (Owner)'
+                            : (menuChild.role || 'owner') === 'editor'
+                            ? '🩺 Caregiver (Editor)'
+                            : '👁️ Doctor (Viewer)'}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        onPress={() => setMenuChild(null)}
+                        style={styles.closeBtn}
+                      >
+                        <Ionicons name="close" size={22} color={THEME.colors.textSecondary} />
+                      </TouchableOpacity>
+                    </View>
+
+                    <View style={styles.actionMenuList}>
+                      {can('update', 'children') && (
+                        <TouchableOpacity
+                          style={styles.actionMenuItem}
+                          onPress={() => {
+                            const childToEdit = menuChild;
+                            setMenuChild(null);
+                            handleEdit(childToEdit);
+                          }}
+                          activeOpacity={0.7}
+                        >
+                          <View style={[styles.actionMenuIconWrap, { backgroundColor: '#F0F9FF' }]}>
+                            <Ionicons name="pencil-outline" size={18} color="#0284C7" />
+                          </View>
+                          <View style={styles.actionMenuTextCol}>
+                            <Text style={styles.actionMenuItemTitle}>Edit Details</Text>
+                            <Text style={styles.actionMenuItemDesc}>
+                              Update name, birth date, blood type, or doctor
+                            </Text>
+                          </View>
+                          <Ionicons name="chevron-forward" size={16} color={THEME.colors.textMuted} />
+                        </TouchableOpacity>
+                      )}
+
+                      <TouchableOpacity
+                        style={styles.actionMenuItem}
+                        onPress={() => {
+                          const childToShare = menuChild;
+                          setMenuChild(null);
+                          setSharingChild(childToShare);
+                          setIsShareModalOpen(true);
+                        }}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[styles.actionMenuIconWrap, { backgroundColor: '#F0FDF4' }]}>
+                          <Ionicons name="people-outline" size={18} color="#16A34A" />
+                        </View>
+                        <View style={styles.actionMenuTextCol}>
+                          <Text style={styles.actionMenuItemTitle}>Share & Collaborators</Text>
+                          <Text style={styles.actionMenuItemDesc}>
+                            Manage family, caregiver, or doctor access
+                          </Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={16} color={THEME.colors.textMuted} />
+                      </TouchableOpacity>
+
+                      {can('delete', 'children') && (
+                        <TouchableOpacity
+                          style={[styles.actionMenuItem, styles.actionMenuItemDestructive]}
+                          onPress={() => {
+                            const childToDelete = menuChild;
+                            setMenuChild(null);
+                            handleDelete(childToDelete);
+                          }}
+                          activeOpacity={0.7}
+                        >
+                          <View style={[styles.actionMenuIconWrap, { backgroundColor: '#FEF2F2' }]}>
+                            <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
+                          </View>
+                          <View style={styles.actionMenuTextCol}>
+                            <Text style={[styles.actionMenuItemTitle, { color: THEME.colors.danger }]}>
+                              Delete Profile
+                            </Text>
+                            <Text style={styles.actionMenuItemDesc}>
+                              Permanently remove this child profile
+                            </Text>
+                          </View>
+                          <Ionicons name="chevron-forward" size={16} color={THEME.colors.danger} />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  </>
+                )}
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+
+      {/* Share Child Modal */}
+      <ShareChildModal
+        visible={isShareModalOpen}
+        child={sharingChild}
+        onClose={() => {
+          setIsShareModalOpen(false);
+          setSharingChild(null);
         }}
       />
     </>
@@ -313,20 +479,28 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#FFF',
   },
+  roleBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: THEME.radii.full,
+    marginLeft: 2,
+  },
+  roleBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+  },
   childAge: {
     fontSize: THEME.typography.sizes.xs,
     color: THEME.colors.textSecondary,
     marginTop: 2,
   },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  iconBtn: {
-    padding: 6,
-    borderRadius: THEME.radii.sm,
+  ellipsisBtn: {
+    padding: 8,
+    borderRadius: THEME.radii.full,
     backgroundColor: THEME.colors.surfaceSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 6,
   },
   addChildBtn: {
     flexDirection: 'row',
@@ -378,5 +552,82 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 18,
     maxWidth: 260,
+  },
+  actionMenuOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  actionMenuSheet: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingTop: 16,
+    paddingHorizontal: 20,
+  },
+  actionMenuHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+  },
+  actionMenuAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionMenuAvatarText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  actionMenuTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: THEME.colors.textPrimary,
+  },
+  actionMenuSubtitle: {
+    fontSize: 12,
+    color: THEME.colors.textSecondary,
+    marginTop: 1,
+  },
+  actionMenuList: {
+    paddingTop: 8,
+    paddingBottom: 8,
+  },
+  actionMenuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F8FAFC',
+  },
+  actionMenuItemDestructive: {
+    borderBottomWidth: 0,
+  },
+  actionMenuIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionMenuTextCol: {
+    flex: 1,
+  },
+  actionMenuItemTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: THEME.colors.textPrimary,
+  },
+  actionMenuItemDesc: {
+    fontSize: 12,
+    color: THEME.colors.textSecondary,
+    marginTop: 1,
   },
 });

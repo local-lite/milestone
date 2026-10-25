@@ -32,18 +32,32 @@ const AVATAR_COLORS = [
   '#16A34A', // Emerald
 ];
 
-export const AddChildModal: React.FC<AddChildModalProps> = ({
-  visible,
+function parseAllergies(allergies?: string[] | string): string {
+  if (Array.isArray(allergies)) return allergies.join(', ');
+  if (typeof allergies === 'string') {
+    try {
+      const parsed = JSON.parse(allergies);
+      return Array.isArray(parsed) ? parsed.join(', ') : allergies;
+    } catch {
+      return allergies;
+    }
+  }
+  return '';
+}
+
+const ChildFormContent: React.FC<AddChildModalProps> = ({
   onClose,
   onSubmit,
   initialData,
 }) => {
   const insets = useSafeAreaInsets();
   const [name, setName] = useState(initialData?.name || '');
-  const [birthDate, setBirthDate] = useState(initialData?.birthDate || new Date().toISOString().split('T')[0]);
+  const [birthDate, setBirthDate] = useState(
+    initialData?.birthDate || new Date().toISOString().split('T')[0]
+  );
   const [gender, setGender] = useState<Gender>(initialData?.gender || 'boy');
   const [bloodType, setBloodType] = useState(initialData?.bloodType || '');
-  const [allergiesText, setAllergiesText] = useState(initialData?.allergies?.join(', ') || '');
+  const [allergiesText, setAllergiesText] = useState(parseAllergies(initialData?.allergies));
   const [pediatricianName, setPediatricianName] = useState(initialData?.pediatricianName || '');
   const [pediatricianPhone, setPediatricianPhone] = useState(initialData?.pediatricianPhone || '');
   const [avatarColor, setAvatarColor] = useState(initialData?.avatarColor || AVATAR_COLORS[0]);
@@ -71,11 +85,10 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.overlay}
-      >
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={styles.overlay}
+    >
         <View style={[styles.sheetContainer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           {/* Header */}
           <View style={styles.header}>
@@ -227,6 +240,15 @@ export const AddChildModal: React.FC<AddChildModalProps> = ({
           </View>
         </View>
       </KeyboardAvoidingView>
+    );
+};
+
+export const AddChildModal: React.FC<AddChildModalProps> = (props) => {
+  return (
+    <Modal visible={props.visible} animationType="slide" transparent onRequestClose={props.onClose}>
+      {props.visible && (
+        <ChildFormContent key={props.initialData?.id || 'new_child'} {...props} />
+      )}
     </Modal>
   );
 };

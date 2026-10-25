@@ -51,6 +51,8 @@ export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
     await client.insert('children', {
       ...INITIAL_CHILD,
       isActive: 1,
+      role: INITIAL_CHILD.role || 'owner',
+      shares: JSON.stringify(INITIAL_CHILD.shares || []),
       allergies: JSON.stringify(INITIAL_CHILD.allergies || []),
     });
 
@@ -141,6 +143,12 @@ export async function loadAppDataFromDb(client: LocalFirstClient): Promise<Loade
   const childrenList: Child[] = existingChildren.map((c: any) => ({
     ...c,
     isActive: Boolean(c.isActive),
+    role: c.role || 'owner',
+    shares: Array.isArray(c.shares)
+      ? c.shares
+      : typeof c.shares === 'string'
+      ? JSON.parse(c.shares || '[]')
+      : [],
     allergies: Array.isArray(c.allergies)
       ? c.allergies
       : typeof c.allergies === 'string'
@@ -243,6 +251,8 @@ export async function persistInsertChild(client: LocalFirstClient, child: Child)
   await client.insert('children', {
     ...child,
     isActive: child.isActive ? 1 : 0,
+    role: child.role || 'owner',
+    shares: JSON.stringify(child.shares || []),
     allergies: JSON.stringify(child.allergies || []),
   });
 }
@@ -255,6 +265,9 @@ export async function persistUpdateChild(
   const payload: any = { ...updates };
   if (updates.allergies) {
     payload.allergies = JSON.stringify(updates.allergies);
+  }
+  if (updates.shares) {
+    payload.shares = JSON.stringify(updates.shares);
   }
   if (updates.isActive !== undefined) {
     payload.isActive = updates.isActive ? 1 : 0;
