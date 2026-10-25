@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
-import { THEME } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 
 export type BadgeVariant = 'primary' | 'success' | 'warning' | 'danger' | 'teal' | 'neutral' | 'purple';
@@ -20,29 +19,29 @@ export const Badge: React.FC<BadgeProps> = ({
   style,
   textStyle,
 }) => {
-  const { colors: themeColors } = useTheme();
+  const { colors } = useTheme();
 
   const getColors = () => {
     switch (variant) {
       case 'success':
-        return { bg: themeColors.successLight, text: themeColors.success };
+        return { bg: colors.successContainer, text: colors.success };
       case 'warning':
-        return { bg: themeColors.warningLight, text: themeColors.warning };
+        return { bg: colors.warningContainer, text: colors.warning };
       case 'danger':
-        return { bg: themeColors.dangerLight, text: themeColors.danger };
+        return { bg: colors.errorContainer, text: colors.error };
       case 'teal':
-        return { bg: themeColors.tealLight, text: themeColors.teal };
+        return { bg: colors.secondaryContainer, text: colors.secondary };
       case 'purple':
-        return { bg: themeColors.purpleLight, text: themeColors.purple };
+        return { bg: colors.tertiaryContainer, text: colors.tertiary };
       case 'neutral':
-        return { bg: themeColors.surfaceSubtle, text: themeColors.textSecondary };
+        return { bg: colors.surfaceVariant, text: colors.onSurfaceVariant };
       case 'primary':
       default:
-        return { bg: themeColors.primaryLight, text: themeColors.primaryDark };
+        return { bg: colors.primaryContainer, text: colors.primary };
     }
   };
 
-  const colors = getColors();
+  const badgeColors = getColors();
   const isSm = size === 'sm';
 
   return (
@@ -50,10 +49,10 @@ export const Badge: React.FC<BadgeProps> = ({
       style={[
         styles.badge,
         {
-          backgroundColor: colors.bg,
+          backgroundColor: badgeColors.bg,
           paddingHorizontal: isSm ? 7 : 10,
           paddingVertical: isSm ? 2 : 4,
-          borderRadius: THEME.radii.full,
+          borderRadius: 9999,
         },
         style,
       ]}
@@ -62,8 +61,8 @@ export const Badge: React.FC<BadgeProps> = ({
         style={[
           styles.text,
           {
-            color: colors.text,
-            fontSize: isSm ? 10 : THEME.typography.sizes.xs,
+            color: badgeColors.text,
+            fontSize: isSm ? 10 : 11,
           },
           textStyle,
         ]}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../../constants/theme';
+import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
 import { Badge } from '../../components/Badge';
@@ -64,8 +64,9 @@ export default function HealthScreen() {
     can,
     cannot,
     colors,
-    isDark,
   } = useApp();
+
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [activeSubTab, setActiveSubTab] = useState<'meds' | 'growth' | 'teeth'>('meds');
   const [activeJawTab, setActiveJawTab] = useState<'both' | 'upper' | 'lower'>('both');
@@ -148,8 +149,8 @@ export default function HealthScreen() {
       )}
 
       {/* Segmented Sub-Tab Switcher */}
-      <View style={[styles.subTabWrapper, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
-        <View style={[styles.subTabs, { backgroundColor: colors.surfaceSubtle }]}>
+      <View style={[styles.subTabWrapper, { backgroundColor: colors.surface, borderBottomColor: colors.outlineVariant }]}>
+        <View style={[styles.subTabs, { backgroundColor: colors.surfaceVariant }]}>
           {[
             { id: 'meds', label: 'Medications', icon: 'medkit-outline' },
             { id: 'growth', label: 'Growth', icon: 'scale-outline' },
@@ -161,7 +162,7 @@ export default function HealthScreen() {
                 key={t.id}
                 style={[
                   styles.subTabBtn,
-                  isSelected && [styles.subTabBtnActive, { backgroundColor: colors.cardBackground }],
+                  isSelected && [styles.subTabBtnActive, { backgroundColor: colors.surface }],
                 ]}
                 onPress={() => setActiveSubTab(t.id as any)}
                 activeOpacity={0.7}
@@ -169,14 +170,14 @@ export default function HealthScreen() {
                 <Ionicons
                   name={t.icon as any}
                   size={15}
-                  color={isSelected ? colors.primary : colors.textSecondary}
+                  color={isSelected ? colors.primary : colors.onSurfaceVariant}
                 />
                 <Text
                   numberOfLines={1}
                   ellipsizeMode="tail"
                   style={[
                     styles.subTabText,
-                    { color: colors.textSecondary },
+                    { color: colors.onSurfaceVariant },
                     isSelected && [styles.subTabTextActive, { color: colors.primary }],
                   ]}
                 >
@@ -193,7 +194,7 @@ export default function HealthScreen() {
         {activeSubTab === 'meds' && (
           !activeChild ? (
             <View style={styles.emptyCard}>
-              <Ionicons name="medical-outline" size={44} color={THEME.colors.textMuted} />
+              <Ionicons name="medical-outline" size={44} color={colors.onSurfaceVariant} />
               <Text style={styles.emptyCardTitle}>No Child Selected</Text>
               <Text style={styles.emptyCardSubtitle}>
                 Select or add a child profile in the header to manage prescriptions, vitamins, and supplements.
@@ -204,7 +205,7 @@ export default function HealthScreen() {
               {/* Allergies Banner */}
               {activeChild?.allergies && activeChild.allergies.length > 0 && (
                 <View style={styles.allergyBanner}>
-                  <Ionicons name="warning" size={20} color={THEME.colors.danger} />
+                  <Ionicons name="warning" size={20} color={colors.error} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.allergyBannerTitle}>Known Drug & Food Allergies</Text>
                     <Text style={styles.allergyBannerDesc}>
@@ -240,7 +241,7 @@ export default function HealthScreen() {
 
               {medications.length === 0 ? (
                 <View style={styles.emptyCard}>
-                  <Ionicons name="medical-outline" size={36} color={THEME.colors.textMuted} />
+                  <Ionicons name="medical-outline" size={36} color={colors.onSurfaceVariant} />
                   <Text style={styles.emptyCardTitle}>No Medications Logged</Text>
                   <Text style={styles.emptyCardSubtitle}>
                     Track ongoing vitamins, antibiotics, allergy drops, or pain relief.
@@ -294,7 +295,7 @@ export default function HealthScreen() {
                         {/* Last Dose Info & Actions */}
                         <View style={styles.medFooter}>
                           <View style={styles.lastDoseBlock}>
-                            <Ionicons name="time-outline" size={14} color={THEME.colors.textMuted} />
+                            <Ionicons name="time-outline" size={14} color={colors.onSurfaceVariant} />
                             <Text style={styles.lastDoseText}>
                               {lastDoseStr ? `Last dose: ${lastDoseStr}` : 'No dose recorded yet'}
                             </Text>
@@ -306,7 +307,7 @@ export default function HealthScreen() {
                                 style={styles.deleteMedBtn}
                                 onPress={() => handleDeleteMed(med.id, med.name)}
                               >
-                                <Ionicons name="trash-outline" size={16} color={THEME.colors.danger} />
+                                <Ionicons name="trash-outline" size={16} color={colors.error} />
                               </TouchableOpacity>
                             )}
 
@@ -333,7 +334,7 @@ export default function HealthScreen() {
         {activeSubTab === 'growth' && (
           !activeChild ? (
             <View style={styles.emptyCard}>
-              <Ionicons name="scale-outline" size={44} color={THEME.colors.textMuted} />
+              <Ionicons name="scale-outline" size={44} color={colors.onSurfaceVariant} />
               <Text style={styles.emptyCardTitle}>No Child Selected</Text>
               <Text style={styles.emptyCardSubtitle}>
                 Select or add a child profile in the header to record and track pediatric growth measurements.
@@ -387,7 +388,7 @@ export default function HealthScreen() {
               {/* Growth History List or Empty State */}
               {growthRecords.length === 0 ? (
                 <View style={styles.emptyCard}>
-                  <Ionicons name="scale-outline" size={36} color={THEME.colors.textMuted} />
+                  <Ionicons name="scale-outline" size={36} color={colors.onSurfaceVariant} />
                   <Text style={styles.emptyCardTitle}>No Growth Records</Text>
                   <Text style={styles.emptyCardSubtitle}>
                     Log your child&apos;s weight, height, and head circumference to monitor their physical development over time.
@@ -424,7 +425,7 @@ export default function HealthScreen() {
                           onPress={() => handleDeleteGrowth(item.id, item.date)}
                           style={styles.deleteGrowthBtn}
                         >
-                          <Ionicons name="trash-outline" size={16} color={THEME.colors.textMuted} />
+                          <Ionicons name="trash-outline" size={16} color={colors.onSurfaceVariant} />
                         </TouchableOpacity>
                       </View>
                     );
@@ -439,7 +440,7 @@ export default function HealthScreen() {
         {activeSubTab === 'teeth' && (
           !activeChild ? (
             <View style={styles.emptyCard}>
-              <Ionicons name="happy-outline" size={44} color={THEME.colors.textMuted} />
+              <Ionicons name="happy-outline" size={44} color={colors.onSurfaceVariant} />
               <Text style={styles.emptyCardTitle}>No Child Selected</Text>
               <Text style={styles.emptyCardSubtitle}>
                 Select or add a child profile in the header to track baby teeth eruption and view their anatomical dental chart.
@@ -539,7 +540,7 @@ export default function HealthScreen() {
                           <Ionicons
                             name="happy"
                             size={20}
-                            color={isErupted ? '#FFFFFF' : THEME.colors.textMuted}
+                            color={isErupted ? '#FFFFFF' : colors.onSurfaceVariant}
                           />
                         </View>
                         <View style={{ flex: 1 }}>
@@ -563,7 +564,7 @@ export default function HealthScreen() {
                         <Ionicons
                           name={isErupted ? 'close-circle-outline' : 'checkmark-circle-outline'}
                           size={16}
-                          color={isErupted ? THEME.colors.danger : '#FFFFFF'}
+                          color={isErupted ? colors.error : '#FFFFFF'}
                         />
                         <Text style={[styles.toggleEruptBtnText, isErupted && styles.toggleEruptBtnTextRemove]}>
                           {isErupted ? 'Remove' : 'Mark Erupted'}
@@ -575,7 +576,7 @@ export default function HealthScreen() {
 
                 return (
                   <View style={styles.toothTapPromptCard}>
-                    <Ionicons name="finger-print-outline" size={16} color={THEME.colors.primary} />
+                    <Ionicons name="finger-print-outline" size={16} color={colors.primary} />
                     <Text style={styles.toothTapPromptText}>
                       Tap any tooth along the jaw arch to view details or toggle eruption.
                     </Text>
@@ -588,7 +589,7 @@ export default function HealthScreen() {
                 <View style={styles.archCard}>
                   <View style={styles.archHeader}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Ionicons name="arrow-up-circle-outline" size={18} color={THEME.colors.primary} />
+                      <Ionicons name="arrow-up-circle-outline" size={18} color={colors.primary} />
                       <Text style={styles.archTitle}>Upper Jaw (Maxilla)</Text>
                     </View>
                     <View style={styles.archBadge}>
@@ -642,7 +643,7 @@ export default function HealthScreen() {
                         >
                           {isErupted ? (
                             <View style={styles.eruptedToothContent}>
-                              <Ionicons name="happy" size={16} color={THEME.colors.success} />
+                              <Ionicons name="happy" size={16} color={colors.success} />
                               <View style={styles.eruptedToothDot} />
                             </View>
                           ) : (
@@ -664,7 +665,7 @@ export default function HealthScreen() {
                 <View style={[styles.archCard, activeJawTab === 'both' && { marginTop: 14 }]}>
                   <View style={styles.archHeader}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Ionicons name="arrow-down-circle-outline" size={18} color={THEME.colors.teal} />
+                      <Ionicons name="arrow-down-circle-outline" size={18} color={colors.tertiary} />
                       <Text style={styles.archTitle}>Lower Jaw (Mandible)</Text>
                     </View>
                     <View style={[styles.archBadge, { backgroundColor: '#CCFBF1' }]}>
@@ -720,7 +721,7 @@ export default function HealthScreen() {
                         >
                           {isErupted ? (
                             <View style={styles.eruptedToothContent}>
-                              <Ionicons name="happy" size={16} color={THEME.colors.success} />
+                              <Ionicons name="happy" size={16} color={colors.success} />
                               <View style={styles.eruptedToothDot} />
                             </View>
                           ) : (
@@ -769,777 +770,818 @@ export default function HealthScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: THEME.colors.background,
-  },
-  subTabWrapper: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.border,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-  },
-  subTabs: {
-    flexDirection: 'row',
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.md,
-    padding: 3,
-  },
-  subTabBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-    borderRadius: THEME.radii.sm,
-    minWidth: 0,
-  },
-  subTabBtnActive: {
-    backgroundColor: THEME.colors.cardBackground,
-    ...THEME.shadows.subtle,
-  },
-  subTabText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.textSecondary,
-    flexShrink: 1,
-    textAlign: 'center',
-  },
-  subTabTextActive: {
-    color: THEME.colors.primaryDark,
-    fontWeight: '700',
-  },
-  body: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  allergyBanner: {
-    flexDirection: 'row',
-    backgroundColor: THEME.colors.dangerLight,
-    borderWidth: 1,
-    borderColor: '#FECDD3',
-    borderRadius: THEME.radii.lg,
-    padding: 12,
-    gap: 10,
-    marginBottom: 16,
-    alignItems: 'center',
-  },
-  allergyBannerTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: THEME.colors.danger,
-  },
-  allergyBannerDesc: {
-    fontSize: 11,
-    color: '#9F1239',
-    marginTop: 2,
-    fontWeight: '500',
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  sectionTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  sectionSubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-  },
-  addPrimaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: THEME.colors.primary,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: THEME.radii.md,
-  },
-  addPrimaryBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  emptyCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 30,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  emptyCardTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    marginTop: 10,
-  },
-  emptyCardSubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-    textAlign: 'center',
-    marginTop: 4,
-    maxWidth: 260,
-  },
-  cardsList: {
-    gap: 12,
-  },
-  medCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  medCardInactive: {
-    opacity: 0.6,
-  },
-  medCardTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 8,
-  },
-  medTitleBlock: {
-    flex: 1,
-  },
-  medCardName: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  medCardDosage: {
-    fontSize: 12,
-    color: THEME.colors.textSecondary,
-    marginTop: 1,
-  },
-  medMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
-  },
-  medMetaPill: {
-    backgroundColor: THEME.colors.surfaceSubtle,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: THEME.radii.sm,
-  },
-  medMetaPillText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: THEME.colors.textSecondary,
-  },
-  medReasonText: {
-    fontSize: 11,
-    color: THEME.colors.textMuted,
-    flex: 1,
-  },
-  medNotesText: {
-    fontSize: 11,
-    color: THEME.colors.textSecondary,
-    fontStyle: 'italic',
-    marginBottom: 10,
-  },
-  medFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: THEME.colors.divider,
-  },
-  lastDoseBlock: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    flex: 1,
-  },
-  lastDoseText: {
-    fontSize: 11,
-    color: THEME.colors.textMuted,
-  },
-  medActionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  deleteMedBtn: {
-    padding: 6,
-    borderRadius: THEME.radii.sm,
-    backgroundColor: THEME.colors.surfaceSubtle,
-  },
-  giveDoseBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: THEME.colors.teal,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: THEME.radii.md,
-  },
-  giveDoseBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  growthSummaryRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 16,
-  },
-  growthMetricBox: {
-    flex: 1,
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  growthMetricLabel: {
-    fontSize: 10,
-    color: THEME.colors.textMuted,
-    textTransform: 'uppercase',
-    fontWeight: '600',
-  },
-  growthMetricVal: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: THEME.colors.textPrimary,
-    marginVertical: 2,
-  },
-  growthMetricDate: {
-    fontSize: 9,
-    color: THEME.colors.textSecondary,
-  },
-  growthHistoryCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  historyCardTitle: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    marginBottom: 12,
-  },
-  growthHistoryItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.divider,
-  },
-  growthItemLeft: {
-    flex: 1,
-  },
-  dateCol: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 4,
-  },
-  growthDate: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  vitalsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  vitalTag: {
-    fontSize: 12,
-    color: THEME.colors.textSecondary,
-    fontWeight: '500',
-  },
-  growthNotesText: {
-    fontSize: 11,
-    color: THEME.colors.textMuted,
-    marginTop: 3,
-    fontStyle: 'italic',
-  },
-  deleteGrowthBtn: {
-    padding: 6,
-  },
-  teethSummaryBanner: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-    marginBottom: 12,
-  },
-  teethSummaryTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 10,
-  },
-  teethSummaryLeft: {
-    flex: 1,
-  },
-  teethBannerTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  teethBannerSubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-    marginTop: 2,
-  },
-  teethCountBadge: {
-    backgroundColor: THEME.colors.primaryLight,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: THEME.radii.full,
-  },
-  teethCountText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: THEME.colors.primaryDark,
-  },
-  teethProgressBarBg: {
-    height: 8,
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: 4,
-    overflow: 'hidden',
-    marginBottom: 12,
-  },
-  teethProgressBarFill: {
-    height: '100%',
-    backgroundColor: THEME.colors.success,
-    borderRadius: 4,
-  },
-  teethBreakdownRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 10,
-  },
-  teethBreakdownChip: {
-    flex: 1,
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.md,
-    paddingVertical: 8,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-  },
-  teethBreakdownChipLabel: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: THEME.colors.textMuted,
-    textTransform: 'uppercase',
-  },
-  teethBreakdownChipVal: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    marginTop: 2,
-  },
-  nextTeethBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: THEME.radii.sm,
-    marginTop: 2,
-  },
-  nextTeethText: {
-    fontSize: 11,
-    color: '#92400E',
-    flex: 1,
-  },
-  archTabsRow: {
-    flexDirection: 'row',
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.md,
-    padding: 3,
-    marginBottom: 12,
-  },
-  archTabBtn: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 8,
-    borderRadius: THEME.radii.sm,
-  },
-  archTabBtnActive: {
-    backgroundColor: THEME.colors.cardBackground,
-    ...THEME.shadows.subtle,
-  },
-  archTabText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.textSecondary,
-  },
-  archTabTextActive: {
-    color: THEME.colors.primaryDark,
-    fontWeight: '700',
-  },
-  selectedToothCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 12,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.primaryLight,
-    marginBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    ...THEME.shadows.subtle,
-  },
-  selectedToothLeft: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  selectedToothIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: THEME.colors.surfaceMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  toothIconWrapErupted: {
-    backgroundColor: THEME.colors.success,
-  },
-  selectedToothTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  toothTypeBadge: {
-    backgroundColor: THEME.colors.surfaceSubtle,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-  },
-  toothTypeBadgeText: {
-    fontSize: 8,
-    fontWeight: '700',
-    color: THEME.colors.textMuted,
-  },
-  selectedToothSub: {
-    fontSize: 10,
-    color: THEME.colors.textMuted,
-    marginTop: 2,
-  },
-  toggleEruptBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: THEME.radii.sm,
-  },
-  toggleEruptBtnAdd: {
-    backgroundColor: THEME.colors.success,
-  },
-  toggleEruptBtnRemove: {
-    backgroundColor: THEME.colors.dangerLight,
-  },
-  toggleEruptBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  toggleEruptBtnTextRemove: {
-    color: THEME.colors.danger,
-  },
-  toothTapPromptCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: THEME.colors.primaryLight,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: THEME.radii.md,
-    marginBottom: 12,
-  },
-  toothTapPromptText: {
-    fontSize: 11,
-    color: THEME.colors.primaryDark,
-    fontWeight: '600',
-    flex: 1,
-  },
-  archCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  archHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.divider,
-  },
-  archTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  archBadge: {
-    backgroundColor: THEME.colors.primaryLight,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: THEME.radii.full,
-  },
-  archBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: THEME.colors.primaryDark,
-  },
-  jawArena: {
-    height: 220,
-    position: 'relative',
-    marginVertical: 4,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  gumArchUpper: {
-    position: 'absolute',
-    width: '84%',
-    height: 180,
-    top: 8,
-    borderTopLeftRadius: 120,
-    borderTopRightRadius: 120,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    borderWidth: 32,
-    borderBottomWidth: 0,
-    borderColor: '#FECDD3',
-    backgroundColor: '#FFF1F2',
-  },
-  gumArchLower: {
-    position: 'absolute',
-    width: '84%',
-    height: 180,
-    bottom: 8,
-    borderBottomLeftRadius: 120,
-    borderBottomRightRadius: 120,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderWidth: 32,
-    borderTopWidth: 0,
-    borderColor: '#FECDD3',
-    backgroundColor: '#FFF1F2',
-  },
-  dentalMidlineUpper: {
-    position: 'absolute',
-    top: 8,
-    bottom: 45,
-    left: '50%',
-    width: 1,
-    borderLeftWidth: 1,
-    borderColor: '#FDA4AF',
-    borderStyle: 'dashed',
-  },
-  dentalMidlineLower: {
-    position: 'absolute',
-    bottom: 8,
-    top: 45,
-    left: '50%',
-    width: 1,
-    borderLeftWidth: 1,
-    borderColor: '#FDA4AF',
-    borderStyle: 'dashed',
-  },
-  quadrantMarker: {
-    position: 'absolute',
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: '#FFE4E6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#FDA4AF',
-  },
-  quadrantText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#BE123C',
-  },
-  jawCenterLabelWrapUpper: {
-    position: 'absolute',
-    top: 75,
-    alignItems: 'center',
-  },
-  jawCenterLabelWrapLower: {
-    position: 'absolute',
-    bottom: 75,
-    alignItems: 'center',
-  },
-  jawCenterLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#9F1239',
-  },
-  jawCenterSubLabel: {
-    fontSize: 9,
-    color: '#BE123C',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    fontWeight: '600',
-    marginTop: 1,
-  },
-  jawToothBtn: {
-    position: 'absolute',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ translateX: -16 }, { translateY: -15 }],
-    ...THEME.shadows.subtle,
-  },
-  jawToothBtnMolar: {
-    width: 32,
-    height: 30,
-    borderRadius: 8,
-  },
-  jawToothBtnCanine: {
-    width: 29,
-    height: 29,
-    borderRadius: 14,
-  },
-  jawToothBtnIncisor: {
-    width: 30,
-    height: 28,
-    borderRadius: 7,
-  },
-  jawToothBtnErupted: {
-    backgroundColor: '#FFFFFF',
-    borderColor: THEME.colors.success,
-    borderWidth: 2,
-  },
-  jawToothBtnSelected: {
-    borderColor: THEME.colors.primary,
-    borderWidth: 2.5,
-    transform: [{ translateX: -16 }, { translateY: -15 }, { scale: 1.18 }],
-  },
-  eruptedToothContent: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  eruptedToothDot: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: THEME.colors.success,
-  },
-  uneruptedToothContent: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  jawToothMonthText: {
-    fontSize: 8.5,
-    fontWeight: '700',
-    color: '#475569',
-  },
-  jawLegendRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginTop: 14,
-    paddingHorizontal: 8,
-  },
-  jawLegendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  jawLegendDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  jawLegendDotErupted: {
-    backgroundColor: '#FFFFFF',
-    borderColor: THEME.colors.success,
-    borderWidth: 2,
-  },
-  jawLegendDotPending: {
-    backgroundColor: '#F8FAFC',
-    borderColor: '#CBD5E1',
-    borderWidth: 1.5,
-  },
-  jawLegendText: {
-    fontSize: 10,
-    color: THEME.colors.textMuted,
-    fontWeight: '600',
-  },
-  noChildNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: THEME.colors.primaryLight,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginHorizontal: 16,
-    marginTop: 10,
-    marginBottom: 6,
-    borderRadius: THEME.radii.md,
-    gap: 8,
-  },
-  noChildNoticeText: {
-    flex: 1,
-    fontSize: 12,
-    color: THEME.colors.primary,
-    fontWeight: '600',
-  },
-  readOnlyTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FAF5FF',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: THEME.radii.full,
-    borderWidth: 1,
-    borderColor: '#F3E8FF',
-  },
-  readOnlyTagText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#7E22CE',
-  },
-});
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    subTabWrapper: {
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+      paddingVertical: 10,
+      paddingHorizontal: 16,
+    },
+    subTabs: {
+      flexDirection: 'row',
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 10,
+      padding: 3,
+    },
+    subTabBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 4,
+      paddingVertical: 8,
+      paddingHorizontal: 4,
+      borderRadius: 6,
+      minWidth: 0,
+    },
+    subTabBtnActive: {
+      backgroundColor: colors.surface,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    subTabText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+      flexShrink: 1,
+      textAlign: 'center',
+    },
+    subTabTextActive: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    body: {
+      flex: 1,
+      paddingHorizontal: 16,
+      paddingTop: 16,
+    },
+    allergyBanner: {
+      flexDirection: 'row',
+      backgroundColor: colors.errorContainer,
+      borderWidth: 1,
+      borderColor: colors.error,
+      borderRadius: 14,
+      padding: 12,
+      gap: 10,
+      marginBottom: 16,
+      alignItems: 'center',
+    },
+    allergyBannerTitle: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.error,
+    },
+    allergyBannerDesc: {
+      fontSize: 11,
+      color: colors.onErrorContainer,
+      marginTop: 2,
+      fontWeight: '500',
+    },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 14,
+    },
+    sectionTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    sectionSubtitle: {
+      fontSize: 11,
+      color: colors.outline,
+    },
+    addPrimaryBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.primary,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 10,
+    },
+    addPrimaryBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    emptyCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 30,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    emptyCardTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+      marginTop: 10,
+    },
+    emptyCardSubtitle: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      textAlign: 'center',
+      marginTop: 4,
+      maxWidth: 260,
+    },
+    cardsList: {
+      gap: 12,
+    },
+    medCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    medCardInactive: {
+      opacity: 0.6,
+    },
+    medCardTop: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: 8,
+    },
+    medTitleBlock: {
+      flex: 1,
+    },
+    medCardName: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    medCardDosage: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 1,
+    },
+    medMetaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 8,
+    },
+    medMetaPill: {
+      backgroundColor: colors.surfaceVariant,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 6,
+    },
+    medMetaPillText: {
+      fontSize: 10,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+    },
+    medReasonText: {
+      fontSize: 11,
+      color: colors.outline,
+      flex: 1,
+    },
+    medNotesText: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      fontStyle: 'italic',
+      marginBottom: 10,
+    },
+    medFooter: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingTop: 10,
+      borderTopWidth: 1,
+      borderTopColor: colors.outlineVariant,
+    },
+    lastDoseBlock: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      flex: 1,
+    },
+    lastDoseText: {
+      fontSize: 11,
+      color: colors.outline,
+    },
+    medActionsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    deleteMedBtn: {
+      padding: 6,
+      borderRadius: 6,
+      backgroundColor: colors.surfaceVariant,
+    },
+    giveDoseBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.secondary,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 10,
+    },
+    giveDoseBtnText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    growthSummaryRow: {
+      flexDirection: 'row',
+      gap: 10,
+      marginBottom: 16,
+    },
+    growthMetricBox: {
+      flex: 1,
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    growthMetricLabel: {
+      fontSize: 10,
+      color: colors.outline,
+      textTransform: 'uppercase',
+      fontWeight: '600',
+    },
+    growthMetricVal: {
+      fontSize: 18,
+      fontWeight: '800',
+      color: colors.onSurface,
+      marginVertical: 2,
+    },
+    growthMetricDate: {
+      fontSize: 9,
+      color: colors.onSurfaceVariant,
+    },
+    growthHistoryCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    historyCardTitle: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.onSurface,
+      marginBottom: 12,
+    },
+    growthHistoryItem: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+    },
+    growthItemLeft: {
+      flex: 1,
+    },
+    dateCol: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginBottom: 4,
+    },
+    growthDate: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    vitalsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+    },
+    vitalTag: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      fontWeight: '500',
+    },
+    growthNotesText: {
+      fontSize: 11,
+      color: colors.outline,
+      marginTop: 3,
+      fontStyle: 'italic',
+    },
+    deleteGrowthBtn: {
+      padding: 6,
+    },
+    teethSummaryBanner: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+      marginBottom: 12,
+    },
+    teethSummaryTopRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: 10,
+    },
+    teethSummaryLeft: {
+      flex: 1,
+    },
+    teethBannerTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    teethBannerSubtitle: {
+      fontSize: 11,
+      color: colors.outline,
+      marginTop: 2,
+    },
+    teethCountBadge: {
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 9999,
+    },
+    teethCountText: {
+      fontSize: 13,
+      fontWeight: '800',
+      color: colors.primary,
+    },
+    teethProgressBarBg: {
+      height: 8,
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 4,
+      overflow: 'hidden',
+      marginBottom: 12,
+    },
+    teethProgressBarFill: {
+      height: '100%',
+      backgroundColor: colors.success,
+      borderRadius: 4,
+    },
+    teethBreakdownRow: {
+      flexDirection: 'row',
+      gap: 8,
+      marginBottom: 10,
+    },
+    teethBreakdownChip: {
+      flex: 1,
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 10,
+      paddingVertical: 8,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    teethBreakdownChipLabel: {
+      fontSize: 10,
+      fontWeight: '600',
+      color: colors.outline,
+      textTransform: 'uppercase',
+    },
+    teethBreakdownChipVal: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.onSurface,
+      marginTop: 2,
+    },
+    nextTeethBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.warningContainer,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 6,
+      marginTop: 2,
+    },
+    nextTeethText: {
+      fontSize: 11,
+      color: colors.warning,
+      flex: 1,
+    },
+    archTabsRow: {
+      flexDirection: 'row',
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 10,
+      padding: 3,
+      marginBottom: 12,
+    },
+    archTabBtn: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: 8,
+      borderRadius: 6,
+    },
+    archTabBtnActive: {
+      backgroundColor: colors.surface,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    archTabText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+    },
+    archTabTextActive: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    selectedToothCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 12,
+      borderWidth: 1.5,
+      borderColor: colors.primaryContainer,
+      marginBottom: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 10,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    selectedToothLeft: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+    selectedToothIconWrap: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.surfaceVariant,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    toothIconWrapErupted: {
+      backgroundColor: colors.success,
+    },
+    selectedToothTitle: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    toothTypeBadge: {
+      backgroundColor: colors.surfaceVariant,
+      paddingHorizontal: 5,
+      paddingVertical: 1,
+      borderRadius: 4,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    toothTypeBadgeText: {
+      fontSize: 8,
+      fontWeight: '700',
+      color: colors.outline,
+    },
+    selectedToothSub: {
+      fontSize: 10,
+      color: colors.outline,
+      marginTop: 2,
+    },
+    toggleEruptBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 6,
+    },
+    toggleEruptBtnAdd: {
+      backgroundColor: colors.success,
+    },
+    toggleEruptBtnRemove: {
+      backgroundColor: colors.errorContainer,
+    },
+    toggleEruptBtnText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    toggleEruptBtnTextRemove: {
+      color: colors.error,
+    },
+    toothTapPromptCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 10,
+      marginBottom: 12,
+    },
+    toothTapPromptText: {
+      fontSize: 11,
+      color: colors.primary,
+      fontWeight: '600',
+      flex: 1,
+    },
+    archCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    archHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 8,
+      paddingBottom: 8,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+    },
+    archTitle: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    archBadge: {
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 9999,
+    },
+    archBadgeText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.primary,
+    },
+    jawArena: {
+      height: 220,
+      position: 'relative',
+      marginVertical: 4,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    gumArchUpper: {
+      position: 'absolute',
+      width: '84%',
+      height: 180,
+      top: 8,
+      borderTopLeftRadius: 120,
+      borderTopRightRadius: 120,
+      borderBottomLeftRadius: 28,
+      borderBottomRightRadius: 28,
+      borderWidth: 32,
+      borderBottomWidth: 0,
+      borderColor: colors.outlineVariant,
+      backgroundColor: colors.surfaceVariant,
+    },
+    gumArchLower: {
+      position: 'absolute',
+      width: '84%',
+      height: 180,
+      bottom: 8,
+      borderBottomLeftRadius: 120,
+      borderBottomRightRadius: 120,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      borderWidth: 32,
+      borderTopWidth: 0,
+      borderColor: colors.outlineVariant,
+      backgroundColor: colors.surfaceVariant,
+    },
+    dentalMidlineUpper: {
+      position: 'absolute',
+      top: 8,
+      bottom: 45,
+      left: '50%',
+      width: 1,
+      borderLeftWidth: 1,
+      borderColor: colors.outlineVariant,
+      borderStyle: 'dashed',
+    },
+    dentalMidlineLower: {
+      position: 'absolute',
+      bottom: 8,
+      top: 45,
+      left: '50%',
+      width: 1,
+      borderLeftWidth: 1,
+      borderColor: colors.outlineVariant,
+      borderStyle: 'dashed',
+    },
+    quadrantMarker: {
+      position: 'absolute',
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      backgroundColor: colors.surfaceVariant,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    quadrantText: {
+      fontSize: 10,
+      fontWeight: '800',
+      color: colors.primary,
+    },
+    jawCenterLabelWrapUpper: {
+      position: 'absolute',
+      top: 75,
+      alignItems: 'center',
+    },
+    jawCenterLabelWrapLower: {
+      position: 'absolute',
+      bottom: 75,
+      alignItems: 'center',
+    },
+    jawCenterLabel: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    jawCenterSubLabel: {
+      fontSize: 9,
+      color: colors.outline,
+      textTransform: 'uppercase',
+      letterSpacing: 0.8,
+      fontWeight: '600',
+      marginTop: 1,
+    },
+    jawToothBtn: {
+      position: 'absolute',
+      backgroundColor: colors.surface,
+      borderWidth: 1.5,
+      borderColor: colors.outlineVariant,
+      alignItems: 'center',
+      justifyContent: 'center',
+      transform: [{ translateX: -16 }, { translateY: -15 }],
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    jawToothBtnMolar: {
+      width: 32,
+      height: 30,
+      borderRadius: 8,
+    },
+    jawToothBtnCanine: {
+      width: 29,
+      height: 29,
+      borderRadius: 14,
+    },
+    jawToothBtnIncisor: {
+      width: 30,
+      height: 28,
+      borderRadius: 7,
+    },
+    jawToothBtnErupted: {
+      backgroundColor: colors.surface,
+      borderColor: colors.success,
+      borderWidth: 2,
+    },
+    jawToothBtnSelected: {
+      borderColor: colors.primary,
+      borderWidth: 2.5,
+      transform: [{ translateX: -16 }, { translateY: -15 }, { scale: 1.18 }],
+    },
+    eruptedToothContent: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      position: 'relative',
+    },
+    eruptedToothDot: {
+      position: 'absolute',
+      top: -2,
+      right: -2,
+      width: 5,
+      height: 5,
+      borderRadius: 3,
+      backgroundColor: colors.success,
+    },
+    uneruptedToothContent: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    jawToothMonthText: {
+      fontSize: 8.5,
+      fontWeight: '700',
+      color: colors.onSurfaceVariant,
+    },
+    jawLegendRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexWrap: 'wrap',
+      gap: 12,
+      marginTop: 14,
+      paddingHorizontal: 8,
+    },
+    jawLegendItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+    },
+    jawLegendDot: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+    },
+    jawLegendDotErupted: {
+      backgroundColor: colors.surface,
+      borderColor: colors.success,
+      borderWidth: 2,
+    },
+    jawLegendDotPending: {
+      backgroundColor: colors.surfaceVariant,
+      borderColor: colors.outlineVariant,
+      borderWidth: 1.5,
+    },
+    jawLegendText: {
+      fontSize: 10,
+      color: colors.outline,
+      fontWeight: '600',
+    },
+    noChildNotice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      marginHorizontal: 16,
+      marginTop: 10,
+      marginBottom: 6,
+      borderRadius: 10,
+      gap: 8,
+    },
+    noChildNoticeText: {
+      flex: 1,
+      fontSize: 12,
+      color: colors.primary,
+      fontWeight: '600',
+    },
+    readOnlyTag: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.surfaceVariant,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 9999,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    readOnlyTagText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.onSurfaceVariant,
+    },
+  });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../../constants/theme';
+import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
 import { Badge } from '../../components/Badge';
@@ -26,8 +26,9 @@ export default function CareScreen() {
     can,
     cannot,
     colors,
-    isDark,
   } = useApp();
+
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [activeSection, setActiveSection] = useState<'visits' | 'symptoms'>('visits');
   const [visitModalOpen, setVisitModalOpen] = useState(false);
@@ -76,24 +77,24 @@ export default function CareScreen() {
       )}
 
       {/* Segmented Section Switcher */}
-      <View style={[styles.sectionTabWrapper, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
-        <View style={[styles.sectionTabs, { backgroundColor: colors.surfaceSubtle }]}>
+      <View style={[styles.sectionTabWrapper, { backgroundColor: colors.surface, borderBottomColor: colors.outlineVariant }]}>
+        <View style={[styles.sectionTabs, { backgroundColor: colors.surfaceVariant }]}>
           <TouchableOpacity
             style={[
               styles.tabBtn,
-              activeSection === 'visits' && [styles.tabBtnActive, { backgroundColor: colors.cardBackground }],
+              activeSection === 'visits' && [styles.tabBtnActive, { backgroundColor: colors.surface }],
             ]}
             onPress={() => setActiveSection('visits')}
           >
             <Ionicons
               name="calendar-outline"
               size={16}
-              color={activeSection === 'visits' ? colors.primary : colors.textSecondary}
+              color={activeSection === 'visits' ? colors.primary : colors.onSurfaceVariant}
             />
             <Text
               style={[
                 styles.tabBtnText,
-                { color: colors.textSecondary },
+                { color: colors.onSurfaceVariant },
                 activeSection === 'visits' && [styles.tabBtnTextActive, { color: colors.primary }],
               ]}
             >
@@ -104,19 +105,19 @@ export default function CareScreen() {
           <TouchableOpacity
             style={[
               styles.tabBtn,
-              activeSection === 'symptoms' && [styles.tabBtnActive, { backgroundColor: colors.cardBackground }],
+              activeSection === 'symptoms' && [styles.tabBtnActive, { backgroundColor: colors.surface }],
             ]}
             onPress={() => setActiveSection('symptoms')}
           >
             <Ionicons
               name="pulse-outline"
               size={16}
-              color={activeSection === 'symptoms' ? colors.primary : colors.textSecondary}
+              color={activeSection === 'symptoms' ? colors.primary : colors.onSurfaceVariant}
             />
             <Text
               style={[
                 styles.tabBtnText,
-                { color: colors.textSecondary },
+                { color: colors.onSurfaceVariant },
                 activeSection === 'symptoms' && [styles.tabBtnTextActive, { color: colors.primary }],
               ]}
             >
@@ -131,7 +132,7 @@ export default function CareScreen() {
         <View style={styles.emergencyCard}>
           <View style={styles.emergencyTop}>
             <View style={styles.emergencyIconWrap}>
-              <Ionicons name="medical" size={20} color={THEME.colors.danger} />
+              <Ionicons name="medical" size={20} color={colors.error} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.emergencyTitle}>Clinical Support & Contacts</Text>
@@ -192,7 +193,7 @@ export default function CareScreen() {
 
             {doctorVisits.length === 0 ? (
               <View style={styles.emptyCard}>
-                <Ionicons name="calendar-outline" size={36} color={THEME.colors.textMuted} />
+                <Ionicons name="calendar-outline" size={36} color={colors.onSurfaceVariant} />
                 <Text style={styles.emptyTitle}>No Visits Recorded</Text>
                 <Text style={styles.emptySubtitle}>
                   Keep notes of pediatric checkups, doctor diagnoses, and care plans.
@@ -243,7 +244,7 @@ export default function CareScreen() {
                     {/* Follow Up */}
                     {visit.followUpDate && (
                       <View style={styles.followUpBox}>
-                        <Ionicons name="alarm-outline" size={15} color={THEME.colors.primaryDark} />
+                        <Ionicons name="alarm-outline" size={15} color={colors.primary} />
                         <Text style={styles.followUpText}>
                           Follow-up scheduled: {visit.followUpDate}
                         </Text>
@@ -256,7 +257,7 @@ export default function CareScreen() {
                           onPress={() => handleDeleteVisit(visit.id, visit.reason)}
                           style={styles.deleteBtn}
                         >
-                          <Ionicons name="trash-outline" size={15} color={THEME.colors.danger} />
+                          <Ionicons name="trash-outline" size={15} color={colors.error} />
                           <Text style={styles.deleteBtnText}>Remove</Text>
                         </TouchableOpacity>
                       </View>
@@ -278,7 +279,7 @@ export default function CareScreen() {
               </View>
               {can('create', 'symptoms') ? (
                 <TouchableOpacity
-                  style={[styles.addBtn, { backgroundColor: THEME.colors.danger }]}
+                  style={[styles.addBtn, { backgroundColor: colors.error }]}
                   onPress={() => setSymptomModalOpen(true)}
                 >
                   <Ionicons name="add" size={18} color="#FFFFFF" />
@@ -294,7 +295,7 @@ export default function CareScreen() {
 
             {symptomLogs.length === 0 ? (
               <View style={styles.emptyCard}>
-                <Ionicons name="pulse-outline" size={36} color={THEME.colors.textMuted} />
+                <Ionicons name="pulse-outline" size={36} color={colors.onSurfaceVariant} />
                 <Text style={styles.emptyTitle}>No Symptoms Logged</Text>
                 <Text style={styles.emptySubtitle}>
                   Track fevers, tummy aches, rashes, or reactions when your child feels unwell.
@@ -343,12 +344,12 @@ export default function CareScreen() {
                           <Ionicons
                             name={log.resolved ? 'checkmark-circle' : 'ellipse-outline'}
                             size={16}
-                            color={log.resolved ? THEME.colors.success : THEME.colors.textMuted}
+                            color={log.resolved ? colors.success : colors.onSurfaceVariant}
                           />
                           <Text
                             style={[
                               styles.resolveToggleText,
-                              log.resolved && { color: THEME.colors.success, fontWeight: '700' },
+                              log.resolved && { color: colors.success, fontWeight: '700' },
                             ]}
                           >
                             {log.resolved ? 'Resolved' : 'Active'}
@@ -359,7 +360,7 @@ export default function CareScreen() {
                       {/* Measured Temperature if Fever */}
                       {log.temperatureC ? (
                         <View style={styles.tempBadge}>
-                          <Ionicons name="thermometer" size={15} color={THEME.colors.danger} />
+                          <Ionicons name="thermometer" size={15} color={colors.error} />
                           <Text style={styles.tempText}>
                             {log.temperatureC}°C (
                             {((log.temperatureC * 9) / 5 + 32).toFixed(1)}°F)
@@ -388,358 +389,379 @@ export default function CareScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: THEME.colors.background,
-  },
-  sectionTabWrapper: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.border,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-  },
-  sectionTabs: {
-    flexDirection: 'row',
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.md,
-    padding: 3,
-  },
-  tabBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 8,
-    borderRadius: THEME.radii.sm,
-  },
-  tabBtnActive: {
-    backgroundColor: THEME.colors.cardBackground,
-    ...THEME.shadows.subtle,
-  },
-  tabBtnText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.colors.textSecondary,
-  },
-  tabBtnTextActive: {
-    color: THEME.colors.primaryDark,
-    fontWeight: '700',
-  },
-  body: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  emergencyCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.xl,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-    marginBottom: 16,
-  },
-  emergencyTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 12,
-  },
-  emergencyIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: THEME.colors.dangerLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emergencyTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  emergencySubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textSecondary,
-    marginTop: 2,
-  },
-  callBtnsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  callDocBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: THEME.colors.primary,
-    paddingVertical: 10,
-    borderRadius: THEME.radii.md,
-  },
-  callDocBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  callEmgBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: '#0F172A',
-    paddingVertical: 10,
-    borderRadius: THEME.radii.md,
-  },
-  callEmgBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  sectionTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  sectionSubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-  },
-  addBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: THEME.colors.primary,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: THEME.radii.md,
-  },
-  addBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  emptyCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 30,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  emptyTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    marginTop: 10,
-  },
-  emptySubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-    textAlign: 'center',
-    marginTop: 4,
-    maxWidth: 260,
-  },
-  cardsList: {
-    gap: 12,
-  },
-  visitCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  visitTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 8,
-  },
-  visitReason: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  visitDoctor: {
-    fontSize: 12,
-    color: THEME.colors.textSecondary,
-    marginTop: 2,
-  },
-  visitVitalsRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 10,
-  },
-  vitalBadge: {
-    fontSize: 12,
-    color: THEME.colors.textSecondary,
-    backgroundColor: THEME.colors.surfaceSubtle,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: THEME.radii.sm,
-  },
-  detailBlock: {
-    marginTop: 8,
-  },
-  detailLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: THEME.colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
-  },
-  detailText: {
-    fontSize: THEME.typography.sizes.sm,
-    color: THEME.colors.textPrimary,
-    lineHeight: 19,
-    marginTop: 2,
-  },
-  followUpBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: THEME.colors.primaryLight,
-    padding: 10,
-    borderRadius: THEME.radii.md,
-    marginTop: 10,
-  },
-  followUpText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.primaryDark,
-  },
-  visitFooter: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: 12,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: THEME.colors.divider,
-  },
-  deleteBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    padding: 4,
-  },
-  deleteBtnText: {
-    fontSize: 11,
-    color: THEME.colors.danger,
-    fontWeight: '500',
-  },
-  symptomCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  symptomTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  symptomHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  symptomType: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  resolveToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: THEME.radii.full,
-    backgroundColor: THEME.colors.surfaceSubtle,
-  },
-  resolveToggleDone: {
-    backgroundColor: THEME.colors.successLight,
-  },
-  resolveToggleText: {
-    fontSize: 11,
-    color: THEME.colors.textMuted,
-    fontWeight: '500',
-  },
-  tempBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: THEME.colors.dangerLight,
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: THEME.radii.md,
-    marginBottom: 8,
-  },
-  tempText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: THEME.colors.danger,
-  },
-  symptomNotes: {
-    fontSize: THEME.typography.sizes.sm,
-    color: THEME.colors.textSecondary,
-    lineHeight: 19,
-    fontStyle: 'italic',
-    marginBottom: 6,
-  },
-  symptomTime: {
-    fontSize: 11,
-    color: THEME.colors.textMuted,
-  },
-  noChildNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: THEME.colors.primaryLight,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginHorizontal: 16,
-    marginTop: 10,
-    marginBottom: 6,
-    borderRadius: THEME.radii.md,
-    gap: 8,
-  },
-  noChildNoticeText: {
-    flex: 1,
-    fontSize: 12,
-    color: THEME.colors.primary,
-    fontWeight: '600',
-  },
-  readOnlyTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FAF5FF',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: THEME.radii.full,
-    borderWidth: 1,
-    borderColor: '#F3E8FF',
-  },
-  readOnlyTagText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#7E22CE',
-  },
-});
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    sectionTabWrapper: {
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+      paddingVertical: 10,
+      paddingHorizontal: 16,
+    },
+    sectionTabs: {
+      flexDirection: 'row',
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 10,
+      padding: 3,
+    },
+    tabBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      paddingVertical: 8,
+      borderRadius: 6,
+    },
+    tabBtnActive: {
+      backgroundColor: colors.surface,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    tabBtnText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+    },
+    tabBtnTextActive: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    body: {
+      flex: 1,
+      paddingHorizontal: 16,
+      paddingTop: 16,
+    },
+    emergencyCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+      marginBottom: 16,
+    },
+    emergencyTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      marginBottom: 12,
+    },
+    emergencyIconWrap: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: colors.errorContainer,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    emergencyTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    emergencySubtitle: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    callBtnsRow: {
+      flexDirection: 'row',
+      gap: 10,
+    },
+    callDocBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      backgroundColor: colors.primary,
+      paddingVertical: 10,
+      borderRadius: 10,
+    },
+    callDocBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    callEmgBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      backgroundColor: colors.surfaceVariant,
+      paddingVertical: 10,
+      borderRadius: 10,
+    },
+    callEmgBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 14,
+    },
+    sectionTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    sectionSubtitle: {
+      fontSize: 11,
+      color: colors.outline,
+    },
+    addBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.primary,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 10,
+    },
+    addBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    emptyCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 30,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    emptyTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+      marginTop: 10,
+    },
+    emptySubtitle: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      textAlign: 'center',
+      marginTop: 4,
+      maxWidth: 260,
+    },
+    cardsList: {
+      gap: 12,
+    },
+    visitCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    visitTop: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: 8,
+    },
+    visitReason: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    visitDoctor: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    visitVitalsRow: {
+      flexDirection: 'row',
+      gap: 8,
+      marginBottom: 10,
+    },
+    vitalBadge: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      backgroundColor: colors.surfaceVariant,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 6,
+    },
+    detailBlock: {
+      marginTop: 8,
+    },
+    detailLabel: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.outline,
+      textTransform: 'uppercase',
+      letterSpacing: 0.3,
+    },
+    detailText: {
+      fontSize: 13,
+      color: colors.onSurface,
+      lineHeight: 19,
+      marginTop: 2,
+    },
+    followUpBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.primaryContainer,
+      padding: 10,
+      borderRadius: 10,
+      marginTop: 10,
+    },
+    followUpText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.primary,
+    },
+    visitFooter: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      marginTop: 12,
+      paddingTop: 8,
+      borderTopWidth: 1,
+      borderTopColor: colors.outlineVariant,
+    },
+    deleteBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      padding: 4,
+    },
+    deleteBtnText: {
+      fontSize: 11,
+      color: colors.error,
+      fontWeight: '500',
+    },
+    symptomCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    symptomTop: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 8,
+    },
+    symptomHeaderLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    symptomType: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    resolveToggle: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 9999,
+      backgroundColor: colors.surfaceVariant,
+    },
+    resolveToggleDone: {
+      backgroundColor: colors.successContainer,
+    },
+    resolveToggleText: {
+      fontSize: 11,
+      color: colors.outline,
+      fontWeight: '500',
+    },
+    tempBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.errorContainer,
+      alignSelf: 'flex-start',
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 10,
+      marginBottom: 8,
+    },
+    tempText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.error,
+    },
+    symptomNotes: {
+      fontSize: 13,
+      color: colors.onSurfaceVariant,
+      lineHeight: 19,
+      fontStyle: 'italic',
+      marginBottom: 6,
+    },
+    symptomTime: {
+      fontSize: 11,
+      color: colors.outline,
+    },
+    noChildNotice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      marginHorizontal: 16,
+      marginTop: 10,
+      marginBottom: 6,
+      borderRadius: 10,
+      gap: 8,
+    },
+    noChildNoticeText: {
+      flex: 1,
+      fontSize: 12,
+      color: colors.primary,
+      fontWeight: '600',
+    },
+    readOnlyTag: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.surfaceVariant,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 9999,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    readOnlyTagText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.onSurfaceVariant,
+    },
+  });

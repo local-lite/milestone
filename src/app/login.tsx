@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { THEME } from '../constants/theme';
+import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 
 export default function LoginScreen() {
@@ -23,8 +23,8 @@ export default function LoginScreen() {
     isLoadingAuth,
     authError,
     colors,
-    isDark,
   } = useApp();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
   const [isDemoSigningIn, setIsDemoSigningIn] = useState(false);
 
@@ -143,21 +143,21 @@ export default function LoginScreen() {
       >
         {/* Brand Hero */}
         <View style={styles.heroSection}>
-          <Text style={[styles.appTitle, { color: colors.textPrimary }]}>Kinder Health</Text>
-          <Text style={[styles.appTagline, { color: colors.textMuted }]}>
+          <Text style={[styles.appTitle, { color: colors.onSurface }]}>Kinder Health</Text>
+          <Text style={[styles.appTagline, { color: colors.onSurfaceVariant }]}>
             Pediatric Development & Clinical Health Surveillance
           </Text>
         </View>
 
         {/* Feature Highlights Card */}
-        <View style={[styles.featuresCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+        <View style={[styles.featuresCard, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
           <View style={styles.featureItem}>
-            <View style={[styles.featureIconWrap, { backgroundColor: colors.successLight }]}>
+            <View style={[styles.featureIconWrap, { backgroundColor: colors.successContainer }]}>
               <Ionicons name="shield-checkmark" size={20} color={colors.success} />
             </View>
             <View style={styles.featureTextCol}>
-              <Text style={[styles.featureTitle, { color: colors.textPrimary }]}>100% On-Device Privacy</Text>
-              <Text style={[styles.featureDesc, { color: colors.textSecondary }]}>
+              <Text style={[styles.featureTitle, { color: colors.onSurface }]}>100% On-Device Privacy</Text>
+              <Text style={[styles.featureDesc, { color: colors.onSurfaceVariant }]}>
                 All pediatric vitals, medication logs, and records live strictly on your device inside SQLite.
               </Text>
             </View>
@@ -195,7 +195,7 @@ export default function LoginScreen() {
         {/* Error Notice */}
         {authError && (
           <View style={styles.errorBanner}>
-            <Ionicons name="alert-circle" size={18} color={THEME.colors.danger} />
+            <Ionicons name="alert-circle" size={18} color={colors.error} />
             <Text style={styles.errorText}>
               {authError.message || 'Authentication error. Please try again.'}
             </Text>
@@ -216,7 +216,7 @@ export default function LoginScreen() {
             ) : (
               <>
                 <View style={styles.providerIconBg}>
-                  <Ionicons name="logo-google" size={18} color={THEME.colors.primary} />
+                  <Ionicons name="logo-google" size={18} color={colors.primary} />
                 </View>
                 <Text style={styles.primaryGoogleBtnText}>Sign in with Google</Text>
               </>
@@ -265,16 +265,16 @@ export default function LoginScreen() {
 
           {/* Or Divider */}
           <View style={styles.orDividerRow}>
-            <View style={[styles.orLine, { backgroundColor: colors.border }]} />
-            <Text style={[styles.orText, { color: colors.textMuted }]}>OR OFFLINE ACCESS</Text>
-            <View style={[styles.orLine, { backgroundColor: colors.border }]} />
+            <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
+            <Text style={[styles.orText, { color: colors.onSurfaceVariant }]}>OR OFFLINE ACCESS</Text>
+            <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
           </View>
 
           {/* Quick Demo Access (for reviewers / offline testing) */}
           <TouchableOpacity
             style={[
               styles.demoBtn,
-              { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+              { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant },
               isAnyLoading && styles.btnDisabled,
             ]}
             onPress={handleDemoSignIn}
@@ -286,8 +286,8 @@ export default function LoginScreen() {
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
               <>
-                <Ionicons name="person-circle-outline" size={20} color={colors.textPrimary} style={{ marginRight: 6 }} />
-                <Text style={[styles.demoBtnText, { color: colors.textPrimary }]}>Explore with Demo Parent</Text>
+                <Ionicons name="person-circle-outline" size={20} color={colors.onSurface} style={{ marginRight: 6 }} />
+                <Text style={[styles.demoBtnText, { color: colors.onSurface }]}>Explore with Demo Parent</Text>
               </>
             )}
           </TouchableOpacity>
@@ -295,7 +295,7 @@ export default function LoginScreen() {
 
         {/* Disclaimer / Notice */}
         <View style={styles.footerNote}>
-          <Ionicons name="lock-closed" size={13} color={THEME.colors.textMuted} style={{ marginRight: 4 }} />
+          <Ionicons name="lock-closed" size={13} color={colors.onSurfaceVariant} style={{ marginRight: 4 }} />
           <Text style={styles.footerNoteText}>
             Sign in is required to initialize your personal SQLite clinical vault.
           </Text>
@@ -305,10 +305,11 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: THEME.colors.background,
+    backgroundColor: colors.background,
   },
   scrollContent: {
     flexGrow: 1,
@@ -324,26 +325,26 @@ const styles = StyleSheet.create({
 appTitle: {
     fontSize: 28,
     fontWeight: '800',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
     letterSpacing: -0.5,
   },
   appTagline: {
-    fontSize: THEME.typography.sizes.sm,
-    color: THEME.colors.textSecondary,
+    fontSize: 12,
+    color: colors.onSurfaceVariant,
     textAlign: 'center',
     marginTop: 6,
     maxWidth: 290,
     lineHeight: 20,
   },
   featuresCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: THEME.colors.border,
+    borderColor: colors.outlineVariant,
     paddingHorizontal: 16,
     paddingVertical: 8,
     marginBottom: 24,
-    ...THEME.shadows.subtle,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
   },
   featureItem: {
     flexDirection: 'row',
@@ -353,7 +354,7 @@ appTitle: {
   featureIconWrap: {
     width: 38,
     height: 38,
-    borderRadius: THEME.radii.md,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
@@ -363,32 +364,32 @@ appTitle: {
     flex: 1,
   },
   featureTitle: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   featureDesc: {
     fontSize: 12,
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
     marginTop: 2,
     lineHeight: 17,
   },
   featureDivider: {
     height: 1,
-    backgroundColor: THEME.colors.border,
+    backgroundColor: colors.outlineVariant,
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: THEME.colors.dangerLight,
-    borderRadius: THEME.radii.md,
+    backgroundColor: colors.errorContainer,
+    borderRadius: 12,
     padding: 12,
     marginBottom: 16,
     gap: 8,
   },
   errorText: {
     fontSize: 12,
-    color: THEME.colors.danger,
+    color: colors.error,
     flex: 1,
     fontWeight: '600',
   },
@@ -400,10 +401,10 @@ appTitle: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: THEME.colors.primary,
+    backgroundColor: colors.primary,
     paddingVertical: 13,
-    borderRadius: THEME.radii.lg,
-    ...THEME.shadows.card,
+    borderRadius: 16,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
   },
   providerIconBg: {
     width: 26,
@@ -415,7 +416,7 @@ appTitle: {
     marginRight: 10,
   },
   primaryGoogleBtnText: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -425,11 +426,11 @@ appTitle: {
     justifyContent: 'center',
     backgroundColor: '#0F6CBD',
     paddingVertical: 13,
-    borderRadius: THEME.radii.lg,
-    ...THEME.shadows.card,
+    borderRadius: 16,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
   },
   microsoftBtnText: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -439,11 +440,11 @@ appTitle: {
     justifyContent: 'center',
     backgroundColor: '#24292F',
     paddingVertical: 13,
-    borderRadius: THEME.radii.lg,
-    ...THEME.shadows.card,
+    borderRadius: 16,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
   },
   githubBtnText: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -455,12 +456,12 @@ appTitle: {
   orLine: {
     flex: 1,
     height: 1,
-    backgroundColor: THEME.colors.border,
+    backgroundColor: colors.outlineVariant,
   },
   orText: {
     fontSize: 10,
     fontWeight: '700',
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
     marginHorizontal: 10,
     letterSpacing: 0.5,
   },
@@ -468,16 +469,16 @@ appTitle: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: THEME.colors.cardBackground,
+    backgroundColor: colors.surface,
     paddingVertical: 13,
-    borderRadius: THEME.radii.lg,
+    borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: THEME.colors.border,
+    borderColor: colors.outlineVariant,
   },
   demoBtnText: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   btnDisabled: {
     opacity: 0.6,
@@ -490,7 +491,7 @@ appTitle: {
   },
   footerNoteText: {
     fontSize: 11,
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
     textAlign: 'center',
   },
 });

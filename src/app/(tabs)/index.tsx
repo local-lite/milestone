@@ -18,7 +18,7 @@ import { LogVisitModal } from '../../components/LogVisitModal';
 import { AddChildModal } from '../../components/AddChildModal';
 import { StatCard } from '../../components/StatCard';
 import { MILESTONES_CATALOG } from '../../constants/milestonesData';
-import { THEME } from '../../constants/theme';
+import type { AppThemeColors } from '../../constants/theme';
 import { VACCINES_CATALOG } from '../../constants/vaccinesData';
 import { useApp } from '../../context/AppContext';
 
@@ -34,8 +34,9 @@ export default function DashboardScreen() {
     currentUser,
     addChild,
     colors,
-    isDark,
   } = useApp();
+
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [growthModalOpen, setGrowthModalOpen] = useState(false);
   const [medModalOpen, setMedModalOpen] = useState(false);
@@ -112,14 +113,14 @@ export default function DashboardScreen() {
       <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Top Hero Banner */}
         {!activeChild ? (
-          <View style={[styles.emptyHeroCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-            <View style={[styles.emptyHeroIconBadge, { backgroundColor: colors.primaryLight }]}>
+          <View style={[styles.emptyHeroCard, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+            <View style={[styles.emptyHeroIconBadge, { backgroundColor: colors.primaryContainer }]}>
               <Ionicons name="sparkles" size={26} color={colors.primary} />
             </View>
-            <Text style={[styles.emptyHeroTitle, { color: colors.textPrimary }]}>
+            <Text style={[styles.emptyHeroTitle, { color: colors.onSurface }]}>
               Welcome, {currentUser?.name?.split(' ')[0] || 'Parent'}!
             </Text>
-            <Text style={[styles.emptyHeroDesc, { color: colors.textSecondary }]}>
+            <Text style={[styles.emptyHeroDesc, { color: colors.onSurfaceVariant }]}>
               Your private clinical health vault is active. Add your child profile to begin tracking CDC developmental milestones, ACIP vaccination timelines, and pediatric vitals.
             </Text>
             <TouchableOpacity
@@ -165,51 +166,51 @@ export default function DashboardScreen() {
 
         {/* Quick Action Buttons */}
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Quick Actions</Text>
+          <Text style={[styles.sectionTitle, { color: colors.onSurface }]}>Quick Actions</Text>
         </View>
         <View style={styles.actionsGrid}>
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+            style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
             onPress={() => handleQuickAction(() => setGrowthModalOpen(true))}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: colors.primaryLight }]}>
+            <View style={[styles.actionIconBox, { backgroundColor: colors.primaryContainer }]}>
               <Ionicons name="scale-outline" size={20} color={colors.primary} />
             </View>
-            <Text style={[styles.actionBtnText, { color: colors.textSecondary }]}>Log Vitals</Text>
+            <Text style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}>Log Vitals</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+            style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
             onPress={() => handleQuickAction(() => setMedModalOpen(true))}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: colors.tealLight }]}>
-              <Ionicons name="medkit-outline" size={20} color={colors.teal} />
+            <View style={[styles.actionIconBox, { backgroundColor: colors.tertiaryContainer }]}>
+              <Ionicons name="medkit-outline" size={20} color={colors.tertiary} />
             </View>
-            <Text style={[styles.actionBtnText, { color: colors.textSecondary }]}>Add Med</Text>
+            <Text style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}>Add Med</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+            style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
             onPress={() => handleQuickAction(() => setVisitModalOpen(true))}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: colors.purpleLight }]}>
-              <Ionicons name="calendar-outline" size={20} color={colors.purple} />
+            <View style={[styles.actionIconBox, { backgroundColor: colors.secondaryContainer }]}>
+              <Ionicons name="calendar-outline" size={20} color={colors.secondary} />
             </View>
-            <Text style={[styles.actionBtnText, { color: colors.textSecondary }]}>Log Visit</Text>
+            <Text style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}>Log Visit</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+            style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
             onPress={() => router.push('/(tabs)/milestones')}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: colors.successLight }]}>
+            <View style={[styles.actionIconBox, { backgroundColor: colors.successContainer }]}>
               <Ionicons name="ribbon-outline" size={20} color={colors.success} />
             </View>
-            <Text style={[styles.actionBtnText, { color: colors.textSecondary }]}>Milestones</Text>
+            <Text style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}>Milestones</Text>
           </TouchableOpacity>
         </View>
 
@@ -228,7 +229,7 @@ export default function DashboardScreen() {
               <Ionicons
                 name={nextVaccineDef.isDelayed ? 'alert-circle' : 'calendar'}
                 size={24}
-                color={nextVaccineDef.isDelayed ? THEME.colors.danger : THEME.colors.warning}
+                color={nextVaccineDef.isDelayed ? colors.error : colors.warning}
               />
             </View>
             <View style={styles.alertContent}>
@@ -255,11 +256,11 @@ export default function DashboardScreen() {
                 Dose {nextVaccineDef.doseNumber} of {nextVaccineDef.totalDoses} • Target: {nextVaccineDef.dueAgeLabel}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={THEME.colors.textMuted} />
+            <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
         ) : (
           <View style={styles.healthyBanner}>
-            <Ionicons name="checkmark-circle" size={22} color={THEME.colors.success} />
+            <Ionicons name="checkmark-circle" size={22} color={colors.success} />
             <Text style={styles.healthyBannerText}>All scheduled vaccinations are up to date</Text>
           </View>
         )) : null}
@@ -276,8 +277,8 @@ export default function DashboardScreen() {
             value={`${milestonePercent}%`}
             subtitle={`${achievedMilestones} of ${totalMilestones} milestones`}
             iconName="ribbon-outline"
-            iconColor={THEME.colors.primary}
-            iconBgColor={THEME.colors.primaryLight}
+            iconColor={colors.primary}
+            iconBgColor={colors.primaryContainer}
             onPress={() => router.push('/(tabs)/milestones')}
           />
           <StatCard
@@ -285,8 +286,8 @@ export default function DashboardScreen() {
             value={`${completedVaccineCount}`}
             subtitle={`${dueOrOverdueVaccines.length} pending / due`}
             iconName="shield-checkmark-outline"
-            iconColor={THEME.colors.teal}
-            iconBgColor={THEME.colors.tealLight}
+            iconColor={colors.tertiary}
+            iconBgColor={colors.tertiaryContainer}
             onPress={() => router.push('/(tabs)/vaccines')}
           />
         </View>
@@ -297,8 +298,8 @@ export default function DashboardScreen() {
             value={activeMeds.length}
             subtitle={activeMeds.length > 0 ? activeMeds[0].name : 'No active prescriptions'}
             iconName="medkit-outline"
-            iconColor={THEME.colors.purple}
-            iconBgColor={THEME.colors.purpleLight}
+            iconColor={colors.secondary}
+            iconBgColor={colors.secondaryContainer}
             onPress={() => router.push('/(tabs)/health')}
           />
           <StatCard
@@ -306,8 +307,8 @@ export default function DashboardScreen() {
             value={latestVisit ? latestVisit.date.split('-').slice(1).join('/') : 'None'}
             subtitle={latestVisit ? latestVisit.reason : 'Record well-child visit'}
             iconName="calendar-outline"
-            iconColor={THEME.colors.success}
-            iconBgColor={THEME.colors.successLight}
+            iconColor={colors.success}
+            iconBgColor={colors.successContainer}
             onPress={() => router.push('/(tabs)/care')}
           />
         </View>
@@ -328,7 +329,7 @@ export default function DashboardScreen() {
             {activeMeds.map((med) => (
               <View key={med.id} style={styles.medItem}>
                 <View style={styles.medIconBox}>
-                  <Ionicons name="medical" size={18} color={THEME.colors.teal} />
+                  <Ionicons name="medical" size={18} color={colors.tertiary} />
                 </View>
                 <View style={styles.medDetails}>
                   <Text style={styles.medName}>{med.name}</Text>
@@ -395,338 +396,361 @@ export default function DashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: THEME.colors.background,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  emptyHeroCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.xl,
-    padding: 24,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.border,
-    alignItems: 'center',
-    marginBottom: 20,
-    ...THEME.shadows.card,
-  },
-  emptyHeroIconBadge: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: THEME.colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 14,
-  },
-  emptyHeroTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: THEME.colors.textPrimary,
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  emptyHeroDesc: {
-    fontSize: 13,
-    color: THEME.colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 19,
-    marginBottom: 18,
-    maxWidth: 320,
-  },
-  emptyHeroBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: THEME.colors.primary,
-    paddingVertical: 12,
-    paddingHorizontal: 22,
-    borderRadius: THEME.radii.lg,
-    ...THEME.shadows.subtle,
-  },
-  emptyHeroBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  heroCard: {
-    backgroundColor: '#0F172A',
-    borderRadius: THEME.radii.xl,
-    padding: 20,
-    ...THEME.shadows.card,
-    marginBottom: 20,
-  },
-  heroHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  heroGreeting: {
-    fontSize: THEME.typography.sizes.xs,
-    color: '#94A3B8',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    fontWeight: '600',
-  },
-  heroName: {
-    fontSize: THEME.typography.sizes.xl,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginTop: 2,
-  },
-  ageBadge: {
-    backgroundColor: '#1E293B',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: THEME.radii.full,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  ageBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#38BDF8',
-  },
-  heroStatsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#1E293B',
-    borderRadius: THEME.radii.lg,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  heroStatItem: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  heroStatNum: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  heroStatLabel: {
-    fontSize: 10,
-    color: '#94A3B8',
-    marginTop: 2,
-  },
-  heroDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: '#334155',
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: 10,
-  },
-  sectionTitle: {
-    fontSize: THEME.typography.sizes.md,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  sectionSubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-  },
-  actionsGrid: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 18,
-  },
-  actionBtn: {
-    flex: 1,
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  actionIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-  },
-  actionBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.textSecondary,
-  },
-  alertBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFBEB',
-    borderWidth: 1,
-    borderColor: '#FDE68A',
-    borderRadius: THEME.radii.lg,
-    padding: 14,
-    marginBottom: 18,
-    gap: 12,
-  },
-  alertBannerDelayed: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECACA',
-  },
-  alertIconCol: {
-    justifyContent: 'center',
-  },
-  alertContent: {
-    flex: 1,
-    minWidth: 0,
-  },
-  alertTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-    gap: 8,
-  },
-  alertHeaderLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#92400E',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    flexShrink: 1,
-  },
-  alertHeaderLabelDelayed: {
-    color: THEME.colors.danger,
-  },
-  alertTitle: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    marginBottom: 2,
-  },
-  alertDesc: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textSecondary,
-  },
-  healthyBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: THEME.colors.successLight,
-    borderRadius: THEME.radii.lg,
-    padding: 12,
-    marginBottom: 18,
-    gap: 8,
-  },
-  healthyBannerText: {
-    fontSize: THEME.typography.sizes.xs,
-    fontWeight: '600',
-    color: THEME.colors.success,
-  },
-  statsGrid: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  cardSection: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.xl,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    marginTop: 18,
-    ...THEME.shadows.subtle,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  cardSectionTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  cardSectionSubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-  },
-  viewAllText: {
-    fontSize: THEME.typography.sizes.xs,
-    fontWeight: '600',
-    color: THEME.colors.primary,
-  },
-  medItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.divider,
-    gap: 10,
-  },
-  medIconBox: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: THEME.colors.tealLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  medDetails: {
-    flex: 1,
-  },
-  medName: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: '600',
-    color: THEME.colors.textPrimary,
-  },
-  medDose: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-    marginTop: 1,
-  },
-  doctorCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.lg,
-    padding: 12,
-  },
-  doctorInfo: {
-    flex: 1,
-  },
-  doctorName: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  doctorClinic: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textSecondary,
-    marginTop: 2,
-  },
-  doctorPhone: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-    marginTop: 2,
-  },
-  callDoctorBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: THEME.colors.primary,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: THEME.radii.md,
-  },
-  callDoctorText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-});
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollContent: {
+      paddingHorizontal: 16,
+      paddingTop: 16,
+    },
+    emptyHeroCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      padding: 24,
+      borderWidth: 1.5,
+      borderColor: colors.outlineVariant,
+      alignItems: 'center',
+      marginBottom: 20,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 10,
+      elevation: 3,
+    },
+    emptyHeroIconBadge: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: colors.primaryContainer,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 14,
+    },
+    emptyHeroTitle: {
+      fontSize: 20,
+      fontWeight: '800',
+      color: colors.onSurface,
+      marginBottom: 6,
+      textAlign: 'center',
+    },
+    emptyHeroDesc: {
+      fontSize: 13,
+      color: colors.onSurfaceVariant,
+      textAlign: 'center',
+      lineHeight: 19,
+      marginBottom: 18,
+      maxWidth: 320,
+    },
+    emptyHeroBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primary,
+      paddingVertical: 12,
+      paddingHorizontal: 22,
+      borderRadius: 14,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    emptyHeroBtnText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    heroCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      padding: 20,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.12,
+      shadowRadius: 10,
+      elevation: 3,
+      marginBottom: 20,
+    },
+    heroHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: 16,
+    },
+    heroGreeting: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+      fontWeight: '600',
+    },
+    heroName: {
+      fontSize: 24,
+      fontWeight: '800',
+      color: colors.onSurface,
+      marginTop: 2,
+    },
+    ageBadge: {
+      backgroundColor: colors.surfaceVariant,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 9999,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    ageBadgeText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.primary,
+    },
+    heroStatsRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 14,
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+    },
+    heroStatItem: {
+      alignItems: 'center',
+      flex: 1,
+    },
+    heroStatNum: {
+      fontSize: 17,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    heroStatLabel: {
+      fontSize: 10,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    heroDivider: {
+      width: 1,
+      height: 24,
+      backgroundColor: colors.outlineVariant,
+    },
+    sectionHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+      marginBottom: 10,
+    },
+    sectionTitle: {
+      fontSize: 17,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    sectionSubtitle: {
+      fontSize: 11,
+      color: colors.outline,
+    },
+    actionsGrid: {
+      flexDirection: 'row',
+      gap: 10,
+      marginBottom: 18,
+    },
+    actionBtn: {
+      flex: 1,
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      paddingVertical: 12,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    actionIconBox: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 6,
+    },
+    actionBtnText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+    },
+    alertBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.warningContainer,
+      borderWidth: 1,
+      borderColor: colors.warning,
+      borderRadius: 14,
+      padding: 14,
+      marginBottom: 18,
+      gap: 12,
+    },
+    alertBannerDelayed: {
+      backgroundColor: colors.errorContainer,
+      borderColor: colors.error,
+    },
+    alertIconCol: {
+      justifyContent: 'center',
+    },
+    alertContent: {
+      flex: 1,
+      minWidth: 0,
+    },
+    alertTopRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 4,
+      gap: 8,
+    },
+    alertHeaderLabel: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.warning,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+      flexShrink: 1,
+    },
+    alertHeaderLabelDelayed: {
+      color: colors.error,
+    },
+    alertTitle: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.onSurface,
+      marginBottom: 2,
+    },
+    alertDesc: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+    },
+    healthyBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.successContainer,
+      borderRadius: 14,
+      padding: 12,
+      marginBottom: 18,
+      gap: 8,
+    },
+    healthyBannerText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.success,
+    },
+    statsGrid: {
+      flexDirection: 'row',
+      gap: 12,
+    },
+    cardSection: {
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      marginTop: 18,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    cardHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    cardSectionTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    cardSectionSubtitle: {
+      fontSize: 11,
+      color: colors.outline,
+    },
+    viewAllText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.primary,
+    },
+    medItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+      gap: 10,
+    },
+    medIconBox: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: colors.secondaryContainer,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    medDetails: {
+      flex: 1,
+    },
+    medName: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.onSurface,
+    },
+    medDose: {
+      fontSize: 11,
+      color: colors.outline,
+      marginTop: 1,
+    },
+    doctorCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 14,
+      padding: 12,
+    },
+    doctorInfo: {
+      flex: 1,
+    },
+    doctorName: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    doctorClinic: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    doctorPhone: {
+      fontSize: 11,
+      color: colors.outline,
+      marginTop: 2,
+    },
+    callDoctorBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.primary,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 10,
+    },
+    callDoctorText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+  });

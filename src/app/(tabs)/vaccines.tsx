@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../../constants/theme';
+import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
 import { Badge } from '../../components/Badge';
@@ -16,7 +16,8 @@ import { AdministerVaccineModal } from '../../components/AdministerVaccineModal'
 import { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from '../../types';
 
 export default function VaccinesScreen() {
-  const { activeChild, activeAge, vaccineRecords, colors, isDark } = useApp();
+  const { activeChild, activeAge, vaccineRecords, colors } = useApp();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [activeTab, setActiveTab] = useState<'all' | 'due' | 'completed' | 'upcoming'>('all');
   const [selectedVaccine, setSelectedVaccine] = useState<VaccineDefinition | null>(null);
@@ -112,16 +113,16 @@ export default function VaccinesScreen() {
 
       <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
         {/* Immunization Progress Card */}
-        <View style={[styles.summaryCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+        <View style={[styles.summaryCard, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
           <View style={styles.summaryTopRow}>
             <View>
-              <Text style={[styles.summaryTitle, { color: colors.textPrimary }]}>CDC / WHO Immunization Schedule</Text>
-              <Text style={[styles.summarySubtitle, { color: colors.textMuted }]}>
+              <Text style={[styles.summaryTitle, { color: colors.onSurface }]}>CDC / WHO Immunization Schedule</Text>
+              <Text style={[styles.summarySubtitle, { color: colors.onSurfaceVariant }]}>
                 {completedCount} of {totalCount} vaccinations administered
               </Text>
             </View>
-            <View style={[styles.percentBadge, { backgroundColor: colors.tealLight }]}>
-              <Text style={[styles.percentText, { color: colors.teal }]}>{percentCompleted}%</Text>
+            <View style={[styles.percentBadge, { backgroundColor: colors.tertiaryContainer }]}>
+              <Text style={[styles.percentText, { color: colors.tertiary }]}>{percentCompleted}%</Text>
             </View>
           </View>
 
@@ -133,15 +134,15 @@ export default function VaccinesScreen() {
           {/* Status Breakdown Chips */}
           <View style={styles.statusChipsRow}>
             <View style={styles.statusChipItem}>
-              <View style={[styles.dot, { backgroundColor: THEME.colors.success }]} />
+              <View style={[styles.dot, { backgroundColor: colors.success }]} />
               <Text style={styles.chipLabel}>{completedCount} Completed</Text>
             </View>
             <View style={styles.statusChipItem}>
-              <View style={[styles.dot, { backgroundColor: THEME.colors.warning }]} />
+              <View style={[styles.dot, { backgroundColor: colors.warning }]} />
               <Text style={styles.chipLabel}>{dueCount} Due Now</Text>
             </View>
             <View style={styles.statusChipItem}>
-              <View style={[styles.dot, { backgroundColor: THEME.colors.textMuted }]} />
+              <View style={[styles.dot, { backgroundColor: colors.onSurfaceVariant }]} />
               <Text style={styles.chipLabel}>{upcomingCount} Upcoming</Text>
             </View>
           </View>
@@ -206,7 +207,7 @@ export default function VaccinesScreen() {
                 {/* Administered Details or Due Date banner */}
                 {isCompleted && item.record?.administeredDate ? (
                   <View style={styles.adminDetailsBox}>
-                    <Ionicons name="checkmark-done" size={15} color={THEME.colors.success} />
+                    <Ionicons name="checkmark-done" size={15} color={colors.success} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.adminDateText}>
                         Given on {item.record.administeredDate}
@@ -219,7 +220,7 @@ export default function VaccinesScreen() {
                   </View>
                 ) : isDue ? (
                   <View style={styles.dueAlertBox}>
-                    <Ionicons name="time" size={15} color={THEME.colors.warning} />
+                    <Ionicons name="time" size={15} color={colors.warning} />
                     <Text style={styles.dueAlertText}>
                       Due for immunization now (Recommended {v.dueAgeLabel})
                     </Text>
@@ -235,7 +236,7 @@ export default function VaccinesScreen() {
                   <Ionicons
                     name={isCompleted ? 'create-outline' : 'shield-checkmark-outline'}
                     size={16}
-                    color={THEME.colors.primary}
+                    color={colors.primary}
                   />
                   <Text style={styles.updateRecordBtnText}>
                     {isCompleted ? 'Edit Administration Details' : 'Record Vaccination Dose'}
@@ -263,232 +264,245 @@ export default function VaccinesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: THEME.colors.background,
-  },
-  body: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  summaryCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.xl,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-    marginBottom: 16,
-  },
-  summaryTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  summaryTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  summarySubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-    marginTop: 2,
-  },
-  percentBadge: {
-    backgroundColor: THEME.colors.tealLight,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: THEME.radii.full,
-  },
-  percentText: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: '800',
-    color: THEME.colors.teal,
-  },
-  progressTrack: {
-    height: 8,
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: 4,
-    overflow: 'hidden',
-    marginBottom: 12,
-  },
-  progressBar: {
-    height: '100%',
-    backgroundColor: THEME.colors.teal,
-    borderRadius: 4,
-  },
-  statusChipsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  statusChipItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  chipLabel: {
-    fontSize: 11,
-    color: THEME.colors.textSecondary,
-    fontWeight: '500',
-  },
-  tabsContainer: {
-    flexDirection: 'row',
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.md,
-    padding: 3,
-    marginBottom: 16,
-  },
-  tabBtn: {
-    flex: 1,
-    paddingVertical: 8,
-    alignItems: 'center',
-    borderRadius: THEME.radii.sm,
-  },
-  tabBtnActive: {
-    backgroundColor: THEME.colors.cardBackground,
-    ...THEME.shadows.subtle,
-  },
-  tabBtnText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.colors.textSecondary,
-  },
-  tabBtnTextActive: {
-    color: THEME.colors.primaryDark,
-    fontWeight: '700',
-  },
-  vaccinesList: {
-    gap: 12,
-  },
-  vaccineCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  vaccineCardDue: {
-    borderColor: '#FDE68A',
-    backgroundColor: '#FFFDF5',
-  },
-  vaccineTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 8,
-  },
-  vaccineHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flex: 1,
-  },
-  codeBadge: {
-    backgroundColor: THEME.colors.primaryLight,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: THEME.radii.md,
-  },
-  codeBadgeText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: THEME.colors.primaryDark,
-  },
-  nameBlock: {
-    flex: 1,
-  },
-  vaccineName: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  doseMeta: {
-    fontSize: 11,
-    color: THEME.colors.textMuted,
-    marginTop: 1,
-  },
-  vaccineDesc: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textSecondary,
-    lineHeight: 18,
-    marginBottom: 10,
-  },
-  adminDetailsBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: THEME.colors.successLight,
-    borderRadius: THEME.radii.md,
-    padding: 10,
-    gap: 8,
-    marginBottom: 10,
-  },
-  adminDateText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.success,
-  },
-  adminLotText: {
-    fontSize: 11,
-    color: '#15803D',
-    marginTop: 1,
-  },
-  dueAlertBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    borderRadius: THEME.radii.md,
-    padding: 10,
-    gap: 8,
-    marginBottom: 10,
-  },
-  dueAlertText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#92400E',
-    flex: 1,
-  },
-  updateRecordBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-  },
-  updateRecordBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.colors.primary,
-  },
-  noChildNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: THEME.colors.primaryLight,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginHorizontal: 16,
-    marginTop: 10,
-    marginBottom: 6,
-    borderRadius: THEME.radii.md,
-    gap: 8,
-  },
-  noChildNoticeText: {
-    flex: 1,
-    fontSize: 12,
-    color: THEME.colors.primary,
-    fontWeight: '600',
-  },
-});
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    body: {
+      flex: 1,
+      paddingHorizontal: 16,
+      paddingTop: 16,
+    },
+    summaryCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      padding: 18,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+      marginBottom: 16,
+    },
+    summaryTopRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    summaryTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    summarySubtitle: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    percentBadge: {
+      backgroundColor: colors.secondaryContainer,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 9999,
+    },
+    percentText: {
+      fontSize: 13,
+      fontWeight: '800',
+      color: colors.secondary,
+    },
+    progressTrack: {
+      height: 8,
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 4,
+      overflow: 'hidden',
+      marginBottom: 12,
+    },
+    progressBar: {
+      height: '100%',
+      backgroundColor: colors.secondary,
+      borderRadius: 4,
+    },
+    statusChipsRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    statusChipItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    dot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+    },
+    chipLabel: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      fontWeight: '500',
+    },
+    tabsContainer: {
+      flexDirection: 'row',
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 10,
+      padding: 3,
+      marginBottom: 16,
+    },
+    tabBtn: {
+      flex: 1,
+      paddingVertical: 8,
+      alignItems: 'center',
+      borderRadius: 6,
+    },
+    tabBtnActive: {
+      backgroundColor: colors.surface,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    tabBtnText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+    },
+    tabBtnTextActive: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    vaccinesList: {
+      gap: 12,
+    },
+    vaccineCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    vaccineCardDue: {
+      borderColor: colors.warning,
+      backgroundColor: colors.warningContainer,
+    },
+    vaccineTop: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: 8,
+    },
+    vaccineHeaderLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      flex: 1,
+    },
+    codeBadge: {
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 8,
+      paddingVertical: 5,
+      borderRadius: 10,
+    },
+    codeBadgeText: {
+      fontSize: 12,
+      fontWeight: '800',
+      color: colors.primary,
+    },
+    nameBlock: {
+      flex: 1,
+    },
+    vaccineName: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    doseMeta: {
+      fontSize: 11,
+      color: colors.outline,
+      marginTop: 1,
+    },
+    vaccineDesc: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      lineHeight: 18,
+      marginBottom: 10,
+    },
+    adminDetailsBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.successContainer,
+      borderRadius: 10,
+      padding: 10,
+      gap: 8,
+      marginBottom: 10,
+    },
+    adminDateText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.success,
+    },
+    adminLotText: {
+      fontSize: 11,
+      color: colors.onSuccessContainer,
+      marginTop: 1,
+    },
+    dueAlertBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.warningContainer,
+      borderRadius: 10,
+      padding: 10,
+      gap: 8,
+      marginBottom: 10,
+    },
+    dueAlertText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.warning,
+      flex: 1,
+    },
+    updateRecordBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      paddingVertical: 10,
+      borderRadius: 10,
+      backgroundColor: colors.surfaceVariant,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    updateRecordBtnText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.primary,
+    },
+    noChildNotice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      marginHorizontal: 16,
+      marginTop: 10,
+      marginBottom: 6,
+      borderRadius: 10,
+      gap: 8,
+    },
+    noChildNoticeText: {
+      flex: 1,
+      fontSize: 12,
+      color: colors.primary,
+      fontWeight: '600',
+    },
+  });

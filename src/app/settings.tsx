@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Alert,
   Image,
@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
-import { THEME } from '../constants/theme';
+import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 
 export default function SettingsScreen() {
@@ -32,6 +32,7 @@ export default function SettingsScreen() {
     isDark,
     colors,
   } = useApp();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
@@ -87,10 +88,10 @@ export default function SettingsScreen() {
       ]}
     >
       {/* Top Header Bar */}
-      <View style={[styles.header, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.outlineVariant }]}>
         <View style={styles.headerTitleCol}>
-          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Settings & Preferences</Text>
-          <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>Appearance, database, units & guidelines</Text>
+          <Text style={[styles.headerTitle, { color: colors.onSurface }]}>Settings & Preferences</Text>
+          <Text style={[styles.headerSubtitle, { color: colors.onSurfaceVariant }]}>Appearance, database, units & guidelines</Text>
         </View>
         <TouchableOpacity
           style={styles.backBtn}
@@ -98,14 +99,14 @@ export default function SettingsScreen() {
           activeOpacity={0.7}
           accessibilityLabel="Back"
         >
-          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
+          <Ionicons name="arrow-back" size={22} color={colors.onSurface} />
         </TouchableOpacity>
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Account & Cloud Backup */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Account & Cloud Backup</Text>
+          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>Account & Cloud Backup</Text>
           {isSignedIn && currentUser ? (
             <View style={styles.card}>
               <View style={styles.accountRow}>
@@ -141,19 +142,19 @@ export default function SettingsScreen() {
                 onPress={handleSignOut}
                 activeOpacity={0.7}
               >
-                <Ionicons name="log-out-outline" size={20} color={THEME.colors.danger} />
+                <Ionicons name="log-out-outline" size={20} color={colors.error} />
                 <View style={styles.actionTextCol}>
-                  <Text style={[styles.actionTitle, { color: THEME.colors.danger }]}>Sign Out of Account</Text>
+                  <Text style={[styles.actionTitle, { color: colors.error }]}>Sign Out of Account</Text>
                   <Text style={styles.actionSubtitle}>Disables automatic cloud backups on this device</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={THEME.colors.textMuted} />
+                <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
               </TouchableOpacity>
             </View>
           ) : (
             <View style={styles.card}>
               <View style={styles.guestBanner}>
                 <View style={styles.googleIconBadge}>
-                  <Ionicons name="cloud-done" size={24} color={THEME.colors.primary} />
+                  <Ionicons name="cloud-done" size={24} color={colors.primary} />
                 </View>
                 <View style={styles.guestTextCol}>
                   <Text style={styles.guestTitle}>Connect Cloud Account</Text>
@@ -171,7 +172,7 @@ export default function SettingsScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Active Profile</Text>
             <View style={styles.childCard}>
-              <View style={[styles.avatar, { backgroundColor: activeChild.avatarColor || THEME.colors.primary }]}>
+              <View style={[styles.avatar, { backgroundColor: activeChild.avatarColor || colors.primary }]}>
                 <Text style={styles.avatarText}>{activeChild.name.charAt(0)}</Text>
               </View>
               <View style={styles.childMeta}>
@@ -203,7 +204,7 @@ export default function SettingsScreen() {
             <View style={styles.card}>
               <View style={styles.row}>
                 <View style={styles.rowLabelCol}>
-                  <Ionicons name="people-outline" size={20} color={THEME.colors.textSecondary} style={styles.rowIcon} />
+                  <Ionicons name="people-outline" size={20} color={colors.onSurfaceVariant} style={styles.rowIcon} />
                   <View>
                     <Text style={styles.rowTitle}>No Child Profiles</Text>
                     <Text style={styles.rowSubtitle}>Add your child profile to start tracking records</Text>
@@ -223,8 +224,8 @@ export default function SettingsScreen() {
 
         {/* Appearance & Theme Mode (Device, Light, Dark) */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Appearance & Theme</Text>
-          <View style={[styles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>Appearance & Theme</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
             <View style={styles.row}>
               <View style={styles.rowLabelCol}>
                 <Ionicons
@@ -234,8 +235,8 @@ export default function SettingsScreen() {
                   style={styles.rowIcon}
                 />
                 <View>
-                  <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Interface Theme</Text>
-                  <Text style={[styles.rowSubtitle, { color: colors.textMuted }]}>
+                  <Text style={[styles.rowTitle, { color: colors.onSurface }]}>Interface Theme</Text>
+                  <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]}>
                     {themeMode === 'device'
                       ? `Follows device setting (${isDark ? 'Dark Mode' : 'Light Mode'})`
                       : themeMode === 'dark'
@@ -244,11 +245,11 @@ export default function SettingsScreen() {
                   </Text>
                 </View>
               </View>
-              <View style={[styles.segmentedCtrl, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
+              <View style={[styles.segmentedCtrl, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}>
                 <TouchableOpacity
                   style={[
                     styles.segmentBtn,
-                    themeMode === 'device' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
+                    themeMode === 'device' && [styles.segmentBtnActive, { backgroundColor: colors.surface }],
                   ]}
                   onPress={() => setThemeMode('device')}
                   activeOpacity={0.7}
@@ -256,7 +257,7 @@ export default function SettingsScreen() {
                   <Text
                     style={[
                       styles.segmentText,
-                      { color: colors.textSecondary },
+                      { color: colors.onSurfaceVariant },
                       themeMode === 'device' && [styles.segmentTextActive, { color: colors.primary }],
                     ]}
                   >
@@ -266,7 +267,7 @@ export default function SettingsScreen() {
                 <TouchableOpacity
                   style={[
                     styles.segmentBtn,
-                    themeMode === 'light' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
+                    themeMode === 'light' && [styles.segmentBtnActive, { backgroundColor: colors.surface }],
                   ]}
                   onPress={() => setThemeMode('light')}
                   activeOpacity={0.7}
@@ -274,7 +275,7 @@ export default function SettingsScreen() {
                   <Text
                     style={[
                       styles.segmentText,
-                      { color: colors.textSecondary },
+                      { color: colors.onSurfaceVariant },
                       themeMode === 'light' && [styles.segmentTextActive, { color: colors.primary }],
                     ]}
                   >
@@ -284,7 +285,7 @@ export default function SettingsScreen() {
                 <TouchableOpacity
                   style={[
                     styles.segmentBtn,
-                    themeMode === 'dark' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
+                    themeMode === 'dark' && [styles.segmentBtnActive, { backgroundColor: colors.surface }],
                   ]}
                   onPress={() => setThemeMode('dark')}
                   activeOpacity={0.7}
@@ -292,7 +293,7 @@ export default function SettingsScreen() {
                   <Text
                     style={[
                       styles.segmentText,
-                      { color: colors.textSecondary },
+                      { color: colors.onSurfaceVariant },
                       themeMode === 'dark' && [styles.segmentTextActive, { color: colors.primary }],
                     ]}
                   >
@@ -311,7 +312,7 @@ export default function SettingsScreen() {
             {/* Weight Unit */}
             <View style={styles.row}>
               <View style={styles.rowLabelCol}>
-                <Ionicons name="scale-outline" size={20} color={THEME.colors.textPrimary} style={styles.rowIcon} />
+                <Ionicons name="scale-outline" size={20} color={colors.onSurface} style={styles.rowIcon} />
                 <View>
                   <Text style={styles.rowTitle}>Weight Unit</Text>
                   <Text style={styles.rowSubtitle}>Growth vitals & prescription calculations</Text>
@@ -338,7 +339,7 @@ export default function SettingsScreen() {
             {/* Height Unit */}
             <View style={styles.row}>
               <View style={styles.rowLabelCol}>
-                <Ionicons name="resize-outline" size={20} color={THEME.colors.textPrimary} style={styles.rowIcon} />
+                <Ionicons name="resize-outline" size={20} color={colors.onSurface} style={styles.rowIcon} />
                 <View>
                   <Text style={styles.rowTitle}>Height / Length Unit</Text>
                   <Text style={styles.rowSubtitle}>Growth charts & milestones</Text>
@@ -365,7 +366,7 @@ export default function SettingsScreen() {
             {/* Temperature Unit */}
             <View style={styles.row}>
               <View style={styles.rowLabelCol}>
-                <Ionicons name="thermometer-outline" size={20} color={THEME.colors.textPrimary} style={styles.rowIcon} />
+                <Ionicons name="thermometer-outline" size={20} color={colors.onSurface} style={styles.rowIcon} />
                 <View>
                   <Text style={styles.rowTitle}>Temperature Unit</Text>
                   <Text style={styles.rowSubtitle}>Symptom journal & fever tracking</Text>
@@ -395,7 +396,7 @@ export default function SettingsScreen() {
           <View style={styles.card}>
             <View style={styles.row}>
               <View style={styles.rowLabelCol}>
-                <Ionicons name="time-outline" size={20} color={THEME.colors.textPrimary} style={styles.rowIcon} />
+                <Ionicons name="time-outline" size={20} color={colors.onSurface} style={styles.rowIcon} />
                 <View>
                   <Text style={styles.rowTitle}>Medication Reminders</Text>
                   <Text style={styles.rowSubtitle}>Daily dose notifications for active prescriptions</Text>
@@ -404,7 +405,7 @@ export default function SettingsScreen() {
               <Switch
                 value={doseReminders}
                 onValueChange={setDoseReminders}
-                trackColor={{ false: THEME.colors.border, true: THEME.colors.primary }}
+                trackColor={{ false: colors.outlineVariant, true: colors.primary }}
               />
             </View>
 
@@ -412,7 +413,7 @@ export default function SettingsScreen() {
 
             <View style={styles.row}>
               <View style={styles.rowLabelCol}>
-                <Ionicons name="ribbon-outline" size={20} color={THEME.colors.textPrimary} style={styles.rowIcon} />
+                <Ionicons name="ribbon-outline" size={20} color={colors.onSurface} style={styles.rowIcon} />
                 <View>
                   <Text style={styles.rowTitle}>Milestone Check-ins</Text>
                   <Text style={styles.rowSubtitle}>Age-tier developmental alerts</Text>
@@ -421,7 +422,7 @@ export default function SettingsScreen() {
               <Switch
                 value={milestoneReminders}
                 onValueChange={setMilestoneReminders}
-                trackColor={{ false: THEME.colors.border, true: THEME.colors.primary }}
+                trackColor={{ false: colors.outlineVariant, true: colors.primary }}
               />
             </View>
           </View>
@@ -479,7 +480,7 @@ export default function SettingsScreen() {
           <View style={styles.card}>
             <View style={styles.storageInfoRow}>
               <View style={styles.storageIconWrap}>
-                <Ionicons name="server-outline" size={24} color={THEME.colors.primary} />
+                <Ionicons name="server-outline" size={24} color={colors.primary} />
               </View>
               <View style={styles.storageTextCol}>
                 <Text style={styles.storageName}>local-lite + expo-sqlite</Text>
@@ -498,12 +499,12 @@ export default function SettingsScreen() {
               onPress={handleResetDemoData}
               activeOpacity={0.7}
             >
-              <Ionicons name="refresh-circle-outline" size={22} color={THEME.colors.warning} />
+              <Ionicons name="refresh-circle-outline" size={22} color={colors.warning} />
               <View style={styles.actionTextCol}>
                 <Text style={styles.actionTitle}>Restore Demo Dataset</Text>
                 <Text style={styles.actionSubtitle}>Reset SQLite database to Liam (14 mo) sample data</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={THEME.colors.textMuted} />
+              <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
         </View>
@@ -513,7 +514,7 @@ export default function SettingsScreen() {
           <Text style={styles.sectionTitle}>Privacy & Clinical Disclaimer</Text>
           <View style={styles.disclaimerCard}>
             <View style={styles.privacyRow}>
-              <Ionicons name="shield-checkmark" size={18} color={THEME.colors.success} />
+              <Ionicons name="shield-checkmark" size={18} color={colors.success} />
               <Text style={styles.privacyTitle}>100% On-Device Medical Privacy</Text>
             </View>
             <Text style={styles.privacyBody}>
@@ -539,48 +540,49 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: THEME.colors.background,
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: THEME.colors.cardBackground,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.border,
+    borderBottomColor: colors.outlineVariant,
   },
   backBtn: {
     padding: 8,
     marginRight: 6,
-    borderRadius: THEME.radii.full,
+    borderRadius: 9999,
   },
   headerTitleCol: {
     flex: 1,
   },
   headerTitle: {
-    fontSize: THEME.typography.sizes.lg,
+    fontSize: 18,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   headerSubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
+    fontSize: 11,
+    color: colors.onSurfaceVariant,
     marginTop: 1,
   },
   doneBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.full,
+    backgroundColor: colors.surfaceVariant,
+    borderRadius: 9999,
   },
   doneBtnText: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '700',
-    color: THEME.colors.primary,
+    color: colors.primary,
   },
   content: {
     flex: 1,
@@ -591,9 +593,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 11,
     fontWeight: '700',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 8,
@@ -601,28 +603,28 @@ const styles = StyleSheet.create({
   },
   sectionHint: {
     fontSize: 11,
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
     marginTop: 6,
     marginLeft: 4,
   },
   card: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: THEME.colors.border,
+    borderColor: colors.outlineVariant,
     paddingHorizontal: 16,
     paddingVertical: 4,
-    ...THEME.shadows.subtle,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
   },
   childCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: THEME.colors.primary,
+    borderColor: colors.primary,
     padding: 14,
-    ...THEME.shadows.subtle,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
   },
   avatar: {
     width: 46,
@@ -641,30 +643,30 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   childName: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: 14,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   childAgeText: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textSecondary,
+    fontSize: 11,
+    color: colors.onSurfaceVariant,
     marginTop: 2,
   },
   pediatricianText: {
     fontSize: 11,
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
     marginTop: 2,
   },
   manageBtn: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: THEME.radii.full,
-    backgroundColor: THEME.colors.primaryLight,
+    borderRadius: 9999,
+    backgroundColor: colors.primaryContainer,
   },
   manageBtnText: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 11,
     fontWeight: '700',
-    color: THEME.colors.primaryDark,
+    color: colors.primary,
   },
   row: {
     flexDirection: 'row',
@@ -682,43 +684,43 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   rowTitle: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '600',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   rowSubtitle: {
     fontSize: 11,
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
     marginTop: 1,
   },
   divider: {
     height: 1,
-    backgroundColor: THEME.colors.border,
+    backgroundColor: colors.outlineVariant,
   },
   segmentedCtrl: {
     flexDirection: 'row',
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.md,
+    backgroundColor: colors.surfaceVariant,
+    borderRadius: 12,
     padding: 2,
     borderWidth: 1,
-    borderColor: THEME.colors.border,
+    borderColor: colors.outlineVariant,
   },
   segmentBtn: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: THEME.radii.sm,
+    borderRadius: 8,
   },
   segmentBtnActive: {
     backgroundColor: '#FFFFFF',
-    ...THEME.shadows.subtle,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
   },
   segmentText: {
     fontSize: 12,
     fontWeight: '600',
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
   },
   segmentTextActive: {
-    color: THEME.colors.primary,
+    color: colors.primary,
   },
   standardItem: {
     paddingVertical: 12,
@@ -730,22 +732,22 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   standardTitle: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
     flex: 1,
     paddingRight: 8,
   },
   standardDesc: {
     fontSize: 12,
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
     lineHeight: 17,
   },
   badgeSuccess: {
     backgroundColor: '#DCFCE7',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: THEME.radii.full,
+    borderRadius: 9999,
   },
   badgeSuccessText: {
     fontSize: 10,
@@ -756,7 +758,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E0F2FE',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: THEME.radii.full,
+    borderRadius: 9999,
   },
   badgePrimaryText: {
     fontSize: 10,
@@ -767,7 +769,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF3C7',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: THEME.radii.full,
+    borderRadius: 9999,
   },
   badgeInfoText: {
     fontSize: 10,
@@ -782,8 +784,8 @@ const styles = StyleSheet.create({
   storageIconWrap: {
     width: 42,
     height: 42,
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.primaryLight,
+    borderRadius: 12,
+    backgroundColor: colors.primaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -792,20 +794,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   storageName: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   storageDetails: {
     fontSize: 11,
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
     marginTop: 1,
   },
   badgeActive: {
     backgroundColor: '#DCFCE7',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: THEME.radii.full,
+    borderRadius: 9999,
   },
   badgeActiveText: {
     fontSize: 10,
@@ -822,20 +824,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   actionTitle: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '600',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   actionSubtitle: {
     fontSize: 11,
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
     marginTop: 1,
   },
   disclaimerCard: {
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.lg,
+    backgroundColor: colors.surfaceVariant,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: THEME.colors.border,
+    borderColor: colors.outlineVariant,
     padding: 16,
   },
   privacyRow: {
@@ -845,29 +847,29 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   privacyTitle: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   privacyBody: {
     fontSize: 12,
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
     lineHeight: 18,
   },
   disclaimerDivider: {
     height: 1,
-    backgroundColor: THEME.colors.border,
+    backgroundColor: colors.outlineVariant,
     marginVertical: 10,
   },
   disclaimerNotice: {
     fontSize: 11,
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
     lineHeight: 16,
     fontStyle: 'italic',
   },
   versionText: {
     fontSize: 11,
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
     textAlign: 'center',
     marginTop: 14,
     marginBottom: 20,
@@ -887,7 +889,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: THEME.colors.primary,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -906,18 +908,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   accountName: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: 14,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   accountEmail: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textSecondary,
+    fontSize: 11,
+    color: colors.onSurfaceVariant,
     marginTop: 2,
   },
   accountDetails: {
     fontSize: 11,
-    color: THEME.colors.textMuted,
+    color: colors.onSurfaceVariant,
     marginTop: 2,
   },
   guestBanner: {
@@ -928,8 +930,8 @@ const styles = StyleSheet.create({
   googleIconBadge: {
     width: 44,
     height: 44,
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.primaryLight,
+    borderRadius: 12,
+    backgroundColor: colors.primaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -938,13 +940,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   guestTitle: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: 14,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   guestSubtitle: {
     fontSize: 12,
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
     marginTop: 2,
     lineHeight: 16,
   },

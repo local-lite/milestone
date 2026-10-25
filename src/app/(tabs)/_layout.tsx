@@ -11,11 +11,12 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        sceneStyle: { backgroundColor: colors.background },
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarInactiveTintColor: colors.onSurfaceVariant,
         tabBarStyle: {
-          backgroundColor: colors.cardBackground,
-          borderTopColor: colors.border,
+          backgroundColor: colors.surface,
+          borderTopColor: colors.outlineVariant,
           borderTopWidth: 1,
           height: 58 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
@@ -40,7 +41,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'pulse' : 'pulse-outline'}
               size={22}
-              color={focused ? colors.primary : colors.textMuted}
+              color={focused ? colors.primary : colors.onSurfaceVariant}
             />
           ),
         }}
@@ -53,7 +54,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'ribbon' : 'ribbon-outline'}
               size={22}
-              color={focused ? colors.primary : colors.textMuted}
+              color={focused ? colors.primary : colors.onSurfaceVariant}
             />
           ),
         }}
@@ -66,7 +67,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'shield-checkmark' : 'shield-checkmark-outline'}
               size={22}
-              color={focused ? colors.primary : colors.textMuted}
+              color={focused ? colors.primary : colors.onSurfaceVariant}
             />
           ),
         }}
@@ -79,7 +80,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'medkit' : 'medkit-outline'}
               size={22}
-              color={focused ? colors.primary : colors.textMuted}
+              color={focused ? colors.primary : colors.onSurfaceVariant}
             />
           ),
         }}
@@ -92,7 +93,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'calendar' : 'calendar-outline'}
               size={22}
-              color={focused ? colors.primary : colors.textMuted}
+              color={focused ? colors.primary : colors.onSurfaceVariant}
             />
           ),
         }}

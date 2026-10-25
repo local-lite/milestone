@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
   View,
@@ -11,8 +11,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../constants/theme';
+import type { AppThemeColors } from '../constants/theme';
 import { useApp, computeAge } from '../context/AppContext';
+import { useTheme } from '../context/ThemeContext';
 import { AddChildModal } from './AddChildModal';
 import { Child } from '../types';
 
@@ -26,6 +27,9 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
   onClose,
 }) => {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const {
     childrenList,
     activeChild,
@@ -60,7 +64,10 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
         {
           text: 'Delete',
           style: 'destructive',
-          onPress: () => deleteChild(child.id),
+          onPress: () => {
+            deleteChild(child.id);
+            setMenuChild(null);
+          },
         },
       ]
     );
@@ -68,13 +75,13 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
 
   const handleReset = () => {
     Alert.alert(
-      'Reset Data',
-      'Reset all data back to the default demo records (Liam, 14 months)?',
+      'Restore Demo Dataset',
+      'This will populate your profile with clinically realistic pediatric records (Leo & Maya).',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Reset',
-          style: 'destructive',
+          text: 'Restore',
+          style: 'default',
           onPress: async () => {
             await resetToSampleData();
             onClose();
@@ -86,22 +93,29 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
 
   return (
     <>
-      <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <Modal
+        visible={visible}
+        animationType="slide"
+        transparent
+        onRequestClose={onClose}
+      >
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={styles.overlay}>
             <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-              <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) }]}>
-                {/* Drag Handle Bar */}
+              <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+                {/* Drag handle */}
                 <View style={styles.handleBar} />
 
                 {/* Header */}
                 <View style={styles.header}>
                   <View style={styles.headerTextCol}>
-                    <Text style={styles.title}>Children Profiles</Text>
-                    <Text style={styles.subtitle}>Select child or manage family members</Text>
+                    <Text style={styles.title}>Switch Child</Text>
+                    <Text style={styles.subtitle}>
+                      Select a profile or add a new family member
+                    </Text>
                   </View>
-                  <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
-                    <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
+                  <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                    <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
                   </TouchableOpacity>
                 </View>
 
@@ -109,10 +123,10 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                 <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
                   {childrenList.length === 0 ? (
                     <View style={styles.emptyListWrap}>
-                      <Ionicons name="heart-outline" size={40} color={THEME.colors.textMuted} />
+                      <Ionicons name="people-outline" size={44} color={colors.outline} />
                       <Text style={styles.emptyListTitle}>No Child Profiles Yet</Text>
                       <Text style={styles.emptyListDesc}>
-                        Add your first child profile below to start recording clinical health data.
+                        Add your first child profile below to begin tracking milestones, growth, and vaccines.
                       </Text>
                     </View>
                   ) : (
@@ -127,7 +141,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                           onPress={() => handleSelectChild(child.id)}
                           activeOpacity={0.7}
                         >
-                          <View style={[styles.avatar, { backgroundColor: child.avatarColor || THEME.colors.primary }]}>
+                          <View style={[styles.avatar, { backgroundColor: child.avatarColor || colors.primary }]}>
                             <Text style={styles.avatarText}>{child.name.charAt(0)}</Text>
                           </View>
                           <View style={styles.childInfo}>
@@ -152,7 +166,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                             activeOpacity={0.7}
                             accessibilityLabel={`Options for ${child.name}`}
                           >
-                            <Ionicons name="ellipsis-vertical" size={19} color={THEME.colors.textSecondary} />
+                            <Ionicons name="ellipsis-vertical" size={19} color={colors.onSurfaceVariant} />
                           </TouchableOpacity>
                         </TouchableOpacity>
                       );
@@ -167,14 +181,14 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                     }}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="add-circle-outline" size={20} color={THEME.colors.primary} />
+                    <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
                     <Text style={styles.addChildBtnText}>
                       {childrenList.length === 0 ? 'Add First Child' : 'Add Another Child'}
                     </Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.resetBtn} onPress={handleReset} activeOpacity={0.7}>
-                    <Ionicons name="refresh-outline" size={16} color={THEME.colors.textMuted} />
+                    <Ionicons name="refresh-outline" size={16} color={colors.outline} />
                     <Text style={styles.resetBtnText}>Restore Demo Dataset</Text>
                   </TouchableOpacity>
                 </ScrollView>
@@ -220,7 +234,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                       <View
                         style={[
                           styles.actionMenuAvatar,
-                          { backgroundColor: menuChild.avatarColor || THEME.colors.primary },
+                          { backgroundColor: menuChild.avatarColor || colors.primary },
                         ]}
                       >
                         <Text style={styles.actionMenuAvatarText}>
@@ -239,7 +253,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                         onPress={() => setMenuChild(null)}
                         style={styles.closeBtn}
                       >
-                        <Ionicons name="close" size={22} color={THEME.colors.textSecondary} />
+                        <Ionicons name="close" size={22} color={colors.onSurfaceVariant} />
                       </TouchableOpacity>
                     </View>
 
@@ -254,8 +268,8 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                           }}
                           activeOpacity={0.7}
                         >
-                          <View style={[styles.actionMenuIconWrap, { backgroundColor: '#F0F9FF' }]}>
-                            <Ionicons name="pencil-outline" size={18} color="#0284C7" />
+                          <View style={[styles.actionMenuIconWrap, { backgroundColor: colors.primaryContainer }]}>
+                            <Ionicons name="pencil-outline" size={18} color={colors.primary} />
                           </View>
                           <View style={styles.actionMenuTextCol}>
                             <Text style={styles.actionMenuItemTitle}>Edit Details</Text>
@@ -263,7 +277,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                               Update name, birth date, blood type, or doctor
                             </Text>
                           </View>
-                          <Ionicons name="chevron-forward" size={16} color={THEME.colors.textMuted} />
+                          <Ionicons name="chevron-forward" size={16} color={colors.outline} />
                         </TouchableOpacity>
                       )}
 
@@ -277,18 +291,18 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                           }}
                           activeOpacity={0.7}
                         >
-                          <View style={[styles.actionMenuIconWrap, { backgroundColor: '#FEF2F2' }]}>
-                            <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
+                          <View style={[styles.actionMenuIconWrap, { backgroundColor: colors.errorContainer }]}>
+                            <Ionicons name="trash-outline" size={18} color={colors.error} />
                           </View>
                           <View style={styles.actionMenuTextCol}>
-                            <Text style={[styles.actionMenuItemTitle, { color: THEME.colors.danger }]}>
+                            <Text style={[styles.actionMenuItemTitle, { color: colors.error }]}>
                               Delete Profile
                             </Text>
                             <Text style={styles.actionMenuItemDesc}>
                               Permanently remove this child profile
                             </Text>
                           </View>
-                          <Ionicons name="chevron-forward" size={16} color={THEME.colors.danger} />
+                          <Ionicons name="chevron-forward" size={16} color={colors.error} />
                         </TouchableOpacity>
                       )}
                     </View>
@@ -303,249 +317,254 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderTopLeftRadius: THEME.radii.xl,
-    borderTopRightRadius: THEME.radii.xl,
-    maxHeight: '85%',
-    ...THEME.shadows.card,
-  },
-  handleBar: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: THEME.colors.border,
-    alignSelf: 'center',
-    marginTop: 10,
-    marginBottom: 4,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.border,
-  },
-  headerTextCol: {
-    flex: 1,
-    paddingRight: 12,
-  },
-  title: {
-    fontSize: THEME.typography.sizes.lg,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  subtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-    marginTop: 2,
-  },
-  closeBtn: {
-    padding: 6,
-  },
-  body: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-  },
-  childItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    borderRadius: THEME.radii.lg,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    marginBottom: 10,
-    backgroundColor: THEME.colors.cardBackground,
-  },
-  childItemActive: {
-    borderColor: THEME.colors.primary,
-    backgroundColor: THEME.colors.primaryLight,
-  },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  avatarText: {
-    fontSize: THEME.typography.sizes.lg,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  childInfo: {
-    flex: 1,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  childName: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  activePill: {
-    backgroundColor: THEME.colors.primary,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: THEME.radii.full,
-  },
-  activePillText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#FFF',
-  },
-  childAge: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textSecondary,
-    marginTop: 2,
-  },
-  ellipsisBtn: {
-    padding: 8,
-    borderRadius: THEME.radii.full,
-    backgroundColor: THEME.colors.surfaceSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 6,
-  },
-  addChildBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-    borderRadius: THEME.radii.md,
-    borderWidth: 1.5,
-    borderColor: THEME.colors.primary,
-    borderStyle: 'dashed',
-    marginTop: 6,
-    gap: 8,
-  },
-  addChildBtnText: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '600',
-    color: THEME.colors.primary,
-  },
-  resetBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 12,
-    marginTop: 14,
-    marginBottom: 10,
-    gap: 6,
-  },
-  resetBtnText: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-    fontWeight: '500',
-  },
-  emptyListWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 32,
-    paddingHorizontal: 20,
-  },
-  emptyListTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    marginTop: 10,
-    marginBottom: 4,
-  },
-  emptyListDesc: {
-    fontSize: 13,
-    color: THEME.colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 18,
-    maxWidth: 260,
-  },
-  actionMenuOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.5)',
-    justifyContent: 'flex-end',
-  },
-  actionMenuSheet: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    paddingTop: 16,
-    paddingHorizontal: 20,
-  },
-  actionMenuHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-  },
-  actionMenuAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionMenuAvatarText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  actionMenuTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  actionMenuSubtitle: {
-    fontSize: 12,
-    color: THEME.colors.textSecondary,
-    marginTop: 1,
-  },
-  actionMenuList: {
-    paddingTop: 8,
-    paddingBottom: 8,
-  },
-  actionMenuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F8FAFC',
-  },
-  actionMenuItemDestructive: {
-    borderBottomWidth: 0,
-  },
-  actionMenuIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionMenuTextCol: {
-    flex: 1,
-  },
-  actionMenuItemTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: THEME.colors.textPrimary,
-  },
-  actionMenuItemDesc: {
-    fontSize: 12,
-    color: THEME.colors.textSecondary,
-    marginTop: 1,
-  },
-});
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+      justifyContent: 'flex-end',
+    },
+    sheet: {
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      maxHeight: '85%',
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.15,
+      shadowRadius: 10,
+      elevation: 5,
+    },
+    handleBar: {
+      width: 36,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.outlineVariant,
+      alignSelf: 'center',
+      marginTop: 10,
+      marginBottom: 4,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+    },
+    headerTextCol: {
+      flex: 1,
+      paddingRight: 12,
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    subtitle: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    closeBtn: {
+      padding: 6,
+    },
+    body: {
+      paddingHorizontal: 20,
+      paddingTop: 16,
+    },
+    childItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: 12,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      marginBottom: 10,
+      backgroundColor: colors.surface,
+    },
+    childItemActive: {
+      borderColor: colors.primary,
+      backgroundColor: colors.primaryContainer,
+    },
+    avatar: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    avatarText: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    childInfo: {
+      flex: 1,
+    },
+    nameRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    childName: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    activePill: {
+      backgroundColor: colors.primary,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: 9999,
+    },
+    activePillText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    childAge: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    ellipsisBtn: {
+      padding: 8,
+      borderRadius: 9999,
+      backgroundColor: colors.surfaceVariant,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginLeft: 6,
+    },
+    addChildBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: 14,
+      borderRadius: 10,
+      borderWidth: 1.5,
+      borderColor: colors.primary,
+      borderStyle: 'dashed',
+      marginTop: 6,
+      gap: 8,
+    },
+    addChildBtnText: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: colors.primary,
+    },
+    resetBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: 12,
+      marginTop: 14,
+      marginBottom: 10,
+      gap: 6,
+    },
+    resetBtnText: {
+      fontSize: 12,
+      color: colors.outline,
+      fontWeight: '500',
+    },
+    emptyListWrap: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: 32,
+      paddingHorizontal: 20,
+    },
+    emptyListTitle: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.onSurface,
+      marginTop: 10,
+      marginBottom: 4,
+    },
+    emptyListDesc: {
+      fontSize: 13,
+      color: colors.onSurfaceVariant,
+      textAlign: 'center',
+      lineHeight: 18,
+      maxWidth: 260,
+    },
+    actionMenuOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+      justifyContent: 'flex-end',
+    },
+    actionMenuSheet: {
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      paddingTop: 16,
+      paddingHorizontal: 20,
+    },
+    actionMenuHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingBottom: 14,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+    },
+    actionMenuAvatar: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    actionMenuAvatarText: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    actionMenuTitle: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    actionMenuSubtitle: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 1,
+    },
+    actionMenuList: {
+      paddingTop: 8,
+      paddingBottom: 8,
+    },
+    actionMenuItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+    },
+    actionMenuItemDestructive: {
+      borderBottomWidth: 0,
+    },
+    actionMenuIconWrap: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    actionMenuTextCol: {
+      flex: 1,
+    },
+    actionMenuItemTitle: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.onSurface,
+    },
+    actionMenuItemDesc: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 1,
+    },
+  });

@@ -8,7 +8,6 @@ import { Ionicons } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
 import { AppProvider, useApp } from '../context/AppContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
-import { THEME } from '../constants/theme';
 
 // Prevent native splash screen from hiding before assets/initial state are ready
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -74,8 +73,8 @@ function NavigationGate() {
           <View style={[styles.splashBadge, { backgroundColor: colors.primary }]}>
             <Ionicons name="heart" size={36} color="#FFFFFF" />
           </View>
-          <Text style={[styles.splashTitle, { color: colors.textPrimary }]}>Kinder Health</Text>
-          <Text style={[styles.splashSubtitle, { color: colors.textSecondary }]}>Pediatric Development & Health Surveillance</Text>
+          <Text style={[styles.splashTitle, { color: colors.onSurface }]}>Kinder Health</Text>
+          <Text style={[styles.splashSubtitle, { color: colors.onSurfaceVariant }]}>Pediatric Development & Health Surveillance</Text>
           <ActivityIndicator size="small" color={colors.primary} style={styles.spinner} />
         </View>
       )}
@@ -116,7 +115,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: THEME.colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
@@ -126,20 +124,21 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 22,
-    backgroundColor: THEME.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
-    ...THEME.shadows.card,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 4,
   },
   splashTitle: {
     fontSize: 24,
     fontWeight: '800',
-    color: THEME.colors.textPrimary,
   },
   splashSubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textSecondary,
+    fontSize: 12,
     marginTop: 4,
     textAlign: 'center',
   },

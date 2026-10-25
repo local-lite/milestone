@@ -10,7 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../../constants/theme';
+import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
 import { Badge } from '../../components/Badge';
@@ -18,7 +18,8 @@ import { AGE_TIERS, MILESTONES_CATALOG } from '../../constants/milestonesData';
 import { MilestoneCategory, MilestoneDefinition, MilestoneStatus } from '../../types';
 
 export default function MilestonesScreen() {
-  const { activeChild, activeAge, milestoneRecords, setMilestoneStatus, cannot, colors, isDark } = useApp();
+  const { activeChild, activeAge, milestoneRecords, setMilestoneStatus, cannot, colors } = useApp();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   // Pick default age tier closest to active child's age
   const initialTier = useMemo(() => {
@@ -126,7 +127,7 @@ export default function MilestonesScreen() {
       )}
 
       {/* Horizontally Scrollable Age Tier Pills */}
-      <View style={[styles.tierSelectorWrapper, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
+      <View style={[styles.tierSelectorWrapper, { backgroundColor: colors.surface, borderBottomColor: colors.outlineVariant }]}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -139,7 +140,7 @@ export default function MilestonesScreen() {
                 key={tier.months}
                 style={[
                   styles.tierPill,
-                  { backgroundColor: colors.surfaceSubtle },
+                  { backgroundColor: colors.surfaceVariant },
                   isSelected && [styles.tierPillActive, { backgroundColor: colors.primary }],
                 ]}
                 onPress={() => setSelectedAgeMonths(tier.months)}
@@ -147,7 +148,7 @@ export default function MilestonesScreen() {
                 <Text
                   style={[
                     styles.tierPillText,
-                    { color: colors.textSecondary },
+                    { color: colors.onSurfaceVariant },
                     isSelected && styles.tierPillTextActive,
                   ]}
                 >
@@ -161,18 +162,18 @@ export default function MilestonesScreen() {
 
       <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
         {/* Tier Progress Dashboard Card */}
-        <View style={[styles.tierProgressCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+        <View style={[styles.tierProgressCard, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
           <View style={styles.progressTopRow}>
             <View>
-              <Text style={[styles.progressTitle, { color: colors.textPrimary }]}>
+              <Text style={[styles.progressTitle, { color: colors.onSurface }]}>
                 {AGE_TIERS.find((t) => t.months === selectedAgeMonths)?.label} Developmental Stage
               </Text>
-              <Text style={[styles.progressSubtitle, { color: colors.textMuted }]}>
+              <Text style={[styles.progressSubtitle, { color: colors.onSurfaceVariant }]}>
                 {tierStats.achieved} of {tierStats.total} milestones achieved
               </Text>
             </View>
-            <View style={[styles.percentBadge, { backgroundColor: colors.primaryLight }]}>
-              <Text style={[styles.percentText, { color: colors.primaryDark }]}>{tierStats.percent}%</Text>
+            <View style={[styles.percentBadge, { backgroundColor: colors.primaryContainer }]}>
+              <Text style={[styles.percentText, { color: colors.primary }]}>{tierStats.percent}%</Text>
             </View>
           </View>
 
@@ -226,12 +227,12 @@ export default function MilestonesScreen() {
             const isInProgress = status === 'in_progress';
 
             return (
-              <View key={item.id} style={[styles.milestoneCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+              <View key={item.id} style={[styles.milestoneCard, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
                 <View style={styles.cardTop}>
                   <View style={styles.cardHeaderLeft}>
                     {getCategoryBadge(item.category)}
                     {record?.achievedDate && (
-                      <Text style={[styles.achievedDateText, { color: colors.textMuted }]}>• Met at {record.achievedDate}</Text>
+                      <Text style={[styles.achievedDateText, { color: colors.onSurfaceVariant }]}>• Met at {record.achievedDate}</Text>
                     )}
                   </View>
 
@@ -243,7 +244,7 @@ export default function MilestonesScreen() {
                         ? styles.statusAchieved
                         : isInProgress
                         ? styles.statusInProgress
-                        : [styles.statusNotYet, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }],
+                        : [styles.statusNotYet, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }],
                     ]}
                     onPress={() => handleToggleStatus(item.id)}
                     activeOpacity={0.8}
@@ -262,14 +263,14 @@ export default function MilestonesScreen() {
                           ? '#FFFFFF'
                           : isInProgress
                           ? '#FFFFFF'
-                          : colors.textMuted
+                          : colors.onSurfaceVariant
                       }
                     />
                     <Text
                       style={[
                         styles.statusToggleText,
                         (isAchieved || isInProgress) && { color: '#FFFFFF' },
-                        !isAchieved && !isInProgress && { color: colors.textSecondary },
+                        !isAchieved && !isInProgress && { color: colors.onSurfaceVariant },
                       ]}
                     >
                       {isAchieved
@@ -282,15 +283,15 @@ export default function MilestonesScreen() {
                 </View>
 
                 {/* Title & Description */}
-                <Text style={[styles.milestoneTitle, { color: colors.textPrimary }, isAchieved && styles.milestoneTitleDone]}>
+                <Text style={[styles.milestoneTitle, { color: colors.onSurface }, isAchieved && styles.milestoneTitleDone]}>
                   {item.title}
                 </Text>
-                <Text style={[styles.milestoneDesc, { color: colors.textSecondary }]}>{item.description}</Text>
+                <Text style={[styles.milestoneDesc, { color: colors.onSurfaceVariant }]}>{item.description}</Text>
 
                 {/* Red Flag Warning */}
                 {item.redFlagWarning && (
                   <View style={styles.redFlagBox}>
-                    <Ionicons name="medical" size={14} color={THEME.colors.danger} />
+                    <Ionicons name="medical" size={14} color={colors.error} />
                     <Text style={styles.redFlagText}>{item.redFlagWarning}</Text>
                   </View>
                 )}
@@ -301,7 +302,7 @@ export default function MilestonesScreen() {
                     style={styles.notesBox}
                     onPress={() => handleOpenNotes(item)}
                   >
-                    <Ionicons name="document-text-outline" size={14} color={THEME.colors.primary} />
+                    <Ionicons name="document-text-outline" size={14} color={colors.primary} />
                     <Text style={styles.notesSnippetText} numberOfLines={2}>
                       {`"${record.notes}"`}
                     </Text>
@@ -311,7 +312,7 @@ export default function MilestonesScreen() {
                     style={styles.addNoteBtn}
                     onPress={() => handleOpenNotes(item)}
                   >
-                    <Ionicons name="pencil-outline" size={14} color={THEME.colors.textMuted} />
+                    <Ionicons name="pencil-outline" size={14} color={colors.onSurfaceVariant} />
                     <Text style={styles.addNoteBtnText}>Add observations or milestone notes</Text>
                   </TouchableOpacity>
                 )}
@@ -330,14 +331,14 @@ export default function MilestonesScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Milestone Observations</Text>
               <TouchableOpacity onPress={() => setEditingMilestone(null)}>
-                <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
+                <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
               </TouchableOpacity>
             </View>
             <Text style={styles.modalMilestoneTitle}>{editingMilestone?.title}</Text>
             <TextInput
               style={styles.modalTextInput}
               placeholder="e.g. Liam held head steady for 3 minutes without assistance during tummy time"
-              placeholderTextColor={THEME.colors.textMuted}
+              placeholderTextColor={colors.onSurfaceVariant}
               multiline
               numberOfLines={4}
               value={noteInput}
@@ -361,311 +362,324 @@ export default function MilestonesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: THEME.colors.background,
-  },
-  tierSelectorWrapper: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.border,
-    paddingVertical: 10,
-  },
-  tierScroll: {
-    paddingHorizontal: 16,
-    gap: 8,
-  },
-  tierPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: THEME.radii.full,
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-  },
-  tierPillActive: {
-    backgroundColor: '#0F172A',
-    borderColor: '#0F172A',
-  },
-  tierPillText: {
-    fontSize: THEME.typography.sizes.xs,
-    fontWeight: '600',
-    color: THEME.colors.textSecondary,
-  },
-  tierPillTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-  },
-  body: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-  },
-  tierProgressCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-    marginBottom: 14,
-  },
-  progressTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  progressTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  progressSubtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
-    marginTop: 2,
-  },
-  percentBadge: {
-    backgroundColor: THEME.colors.primaryLight,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: THEME.radii.full,
-  },
-  percentText: {
-    fontSize: THEME.typography.sizes.sm,
-    fontWeight: '800',
-    color: THEME.colors.primaryDark,
-  },
-  progressTrack: {
-    height: 8,
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  progressBar: {
-    height: '100%',
-    backgroundColor: THEME.colors.primary,
-    borderRadius: 4,
-  },
-  categoryFilters: {
-    gap: 8,
-    marginBottom: 14,
-  },
-  filterChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.cardBackground,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-  },
-  filterChipActive: {
-    backgroundColor: THEME.colors.primaryLight,
-    borderColor: THEME.colors.primary,
-  },
-  filterChipText: {
-    fontSize: THEME.typography.sizes.xs,
-    fontWeight: '600',
-    color: THEME.colors.textSecondary,
-  },
-  filterChipTextActive: {
-    color: THEME.colors.primaryDark,
-    fontWeight: '700',
-  },
-  milestonesList: {
-    gap: 12,
-  },
-  milestoneCard: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
-  },
-  cardTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  cardHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  achievedDateText: {
-    fontSize: 11,
-    color: THEME.colors.textMuted,
-    fontWeight: '500',
-  },
-  statusToggleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: THEME.radii.full,
-  },
-  statusAchieved: {
-    backgroundColor: THEME.colors.success,
-  },
-  statusInProgress: {
-    backgroundColor: THEME.colors.warning,
-  },
-  statusNotYet: {
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-  },
-  statusToggleText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: THEME.colors.textSecondary,
-  },
-  milestoneTitle: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-    lineHeight: 20,
-    marginBottom: 4,
-  },
-  milestoneTitleDone: {
-    color: THEME.colors.textPrimary,
-  },
-  milestoneDesc: {
-    fontSize: THEME.typography.sizes.sm,
-    color: THEME.colors.textSecondary,
-    lineHeight: 19,
-    marginBottom: 8,
-  },
-  redFlagBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: THEME.colors.dangerLight,
-    padding: 8,
-    borderRadius: THEME.radii.md,
-    gap: 6,
-    marginBottom: 8,
-  },
-  redFlagText: {
-    fontSize: 11,
-    color: THEME.colors.danger,
-    fontWeight: '600',
-    flex: 1,
-  },
-  notesBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: THEME.colors.surfaceSubtle,
-    padding: 8,
-    borderRadius: THEME.radii.md,
-    gap: 6,
-  },
-  notesSnippetText: {
-    fontSize: 12,
-    color: THEME.colors.textSecondary,
-    fontStyle: 'italic',
-    flex: 1,
-  },
-  addNoteBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingTop: 4,
-  },
-  addNoteBtnText: {
-    fontSize: 12,
-    color: THEME.colors.textMuted,
-    fontWeight: '500',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  modalContent: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.xl,
-    padding: 20,
-    ...THEME.shadows.card,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  modalTitle: {
-    fontSize: THEME.typography.sizes.lg,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  modalMilestoneTitle: {
-    fontSize: THEME.typography.sizes.sm,
-    color: THEME.colors.primaryDark,
-    fontWeight: '600',
-    marginBottom: 12,
-  },
-  modalTextInput: {
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    borderRadius: THEME.radii.md,
-    padding: 12,
-    fontSize: THEME.typography.sizes.base,
-    color: THEME.colors.textPrimary,
-    height: 100,
-    textAlignVertical: 'top',
-    marginBottom: 16,
-  },
-  modalFooter: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  modalCancelBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.surfaceSubtle,
-  },
-  modalCancelText: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '600',
-    color: THEME.colors.textSecondary,
-  },
-  modalSaveBtn: {
-    flex: 2,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.primary,
-  },
-  modalSaveText: {
-    fontSize: THEME.typography.sizes.base,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  noChildNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: THEME.colors.primaryLight,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginHorizontal: 16,
-    marginTop: 10,
-    marginBottom: 6,
-    borderRadius: THEME.radii.md,
-    gap: 8,
-  },
-  noChildNoticeText: {
-    flex: 1,
-    fontSize: 12,
-    color: THEME.colors.primary,
-    fontWeight: '600',
-  },
-});
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    tierSelectorWrapper: {
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+      paddingVertical: 10,
+    },
+    tierScroll: {
+      paddingHorizontal: 16,
+      gap: 8,
+    },
+    tierPill: {
+      paddingHorizontal: 14,
+      paddingVertical: 7,
+      borderRadius: 9999,
+      backgroundColor: colors.surfaceVariant,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    tierPillActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    tierPillText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+    },
+    tierPillTextActive: {
+      color: '#FFFFFF',
+      fontWeight: '700',
+    },
+    body: {
+      flex: 1,
+      paddingHorizontal: 16,
+      paddingTop: 14,
+    },
+    tierProgressCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+      marginBottom: 14,
+    },
+    progressTopRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    progressTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    progressSubtitle: {
+      fontSize: 11,
+      color: colors.outline,
+      marginTop: 2,
+    },
+    percentBadge: {
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 9999,
+    },
+    percentText: {
+      fontSize: 13,
+      fontWeight: '800',
+      color: colors.primary,
+    },
+    progressTrack: {
+      height: 8,
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 4,
+      overflow: 'hidden',
+    },
+    progressBar: {
+      height: '100%',
+      backgroundColor: colors.primary,
+      borderRadius: 4,
+    },
+    categoryFilters: {
+      gap: 8,
+      marginBottom: 14,
+    },
+    filterChip: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 10,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    filterChipActive: {
+      backgroundColor: colors.primaryContainer,
+      borderColor: colors.primary,
+    },
+    filterChipText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+    },
+    filterChipTextActive: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    milestonesList: {
+      gap: 12,
+    },
+    milestoneCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    cardTop: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 10,
+    },
+    cardHeaderLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    achievedDateText: {
+      fontSize: 11,
+      color: colors.outline,
+      fontWeight: '500',
+    },
+    statusToggleBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 9999,
+    },
+    statusAchieved: {
+      backgroundColor: colors.success,
+    },
+    statusInProgress: {
+      backgroundColor: colors.warning,
+    },
+    statusNotYet: {
+      backgroundColor: colors.surfaceVariant,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    statusToggleText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.onSurfaceVariant,
+    },
+    milestoneTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+      lineHeight: 20,
+      marginBottom: 4,
+    },
+    milestoneTitleDone: {
+      color: colors.onSurface,
+    },
+    milestoneDesc: {
+      fontSize: 13,
+      color: colors.onSurfaceVariant,
+      lineHeight: 19,
+      marginBottom: 8,
+    },
+    redFlagBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.errorContainer,
+      padding: 8,
+      borderRadius: 10,
+      gap: 6,
+      marginBottom: 8,
+    },
+    redFlagText: {
+      fontSize: 11,
+      color: colors.error,
+      fontWeight: '600',
+      flex: 1,
+    },
+    notesBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surfaceVariant,
+      padding: 8,
+      borderRadius: 10,
+      gap: 6,
+    },
+    notesSnippetText: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      fontStyle: 'italic',
+      flex: 1,
+    },
+    addNoteBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingTop: 4,
+    },
+    addNoteBtnText: {
+      fontSize: 12,
+      color: colors.outline,
+      fontWeight: '500',
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+      justifyContent: 'center',
+      padding: 20,
+    },
+    modalContent: {
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      padding: 20,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.15,
+      shadowRadius: 10,
+      elevation: 5,
+    },
+    modalHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 8,
+    },
+    modalTitle: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    modalMilestoneTitle: {
+      fontSize: 13,
+      color: colors.primary,
+      fontWeight: '600',
+      marginBottom: 12,
+    },
+    modalTextInput: {
+      backgroundColor: colors.surfaceVariant,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      borderRadius: 10,
+      padding: 12,
+      fontSize: 15,
+      color: colors.onSurface,
+      height: 100,
+      textAlignVertical: 'top',
+      marginBottom: 16,
+    },
+    modalFooter: {
+      flexDirection: 'row',
+      gap: 12,
+    },
+    modalCancelBtn: {
+      flex: 1,
+      paddingVertical: 12,
+      alignItems: 'center',
+      borderRadius: 10,
+      backgroundColor: colors.surfaceVariant,
+    },
+    modalCancelText: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+    },
+    modalSaveBtn: {
+      flex: 2,
+      paddingVertical: 12,
+      alignItems: 'center',
+      borderRadius: 10,
+      backgroundColor: colors.primary,
+    },
+    modalSaveText: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    noChildNotice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      marginHorizontal: 16,
+      marginTop: 10,
+      marginBottom: 6,
+      borderRadius: 10,
+      gap: 8,
+    },
+    noChildNoticeText: {
+      flex: 1,
+      fontSize: 12,
+      color: colors.primary,
+      fontWeight: '600',
+    },
+  });

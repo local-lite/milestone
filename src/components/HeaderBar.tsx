@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { THEME, type ThemeColors } from '../constants/theme';
+import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
 import { ChildSwitcherModal } from './ChildSwitcherModal';
@@ -58,7 +58,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   <Text style={styles.childName} numberOfLines={1}>
                     {activeChild.name}
                   </Text>
-                  <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
+                  <Ionicons name="chevron-down" size={14} color={colors.onSurfaceVariant} />
                 </View>
                 <Text style={styles.childAge}>
                   {activeAge.formatted}
@@ -74,7 +74,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               <View
                 style={[
                   styles.avatar,
-                  { backgroundColor: colors.primaryLight },
+                  { backgroundColor: colors.primaryContainer },
                 ]}
               >
                 <Ionicons name="add" size={18} color={colors.primary} />
@@ -84,7 +84,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   <Text style={styles.childName} numberOfLines={1}>
                     Kinder Health
                   </Text>
-                  <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
+                  <Ionicons name="chevron-down" size={14} color={colors.onSurfaceVariant} />
                 </View>
                 <Text style={styles.childAge}>
                   + Add Child Profile
@@ -98,7 +98,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             </View>
           )}
 
-          {/* Right Action: Quick Profile / Settings Button */}
+          {/* Right Action: Profile / Settings */}
           <View style={styles.rightActions}>
             <TouchableOpacity
               style={styles.profileBtn}
@@ -115,7 +115,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   </Text>
                 </View>
               ) : (
-                <Ionicons name="person" size={18} color={colors.textPrimary} />
+                <Ionicons name="person" size={18} color={colors.onSurface} />
               )}
             </TouchableOpacity>
           </View>
@@ -130,12 +130,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     safeArea: {
-      backgroundColor: colors.cardBackground,
+      backgroundColor: colors.surface,
       borderBottomWidth: 1,
-      borderBottomColor: colors.border,
+      borderBottomColor: colors.outlineVariant,
     },
     container: {
       flexDirection: 'row',
@@ -143,7 +143,7 @@ const createStyles = (colors: ThemeColors) =>
       justifyContent: 'space-between',
       paddingHorizontal: 16,
       paddingVertical: 10,
-      backgroundColor: colors.cardBackground,
+      backgroundColor: colors.surface,
     },
     childSelector: {
       flexDirection: 'row',
@@ -152,8 +152,8 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
       paddingVertical: 4,
       paddingHorizontal: 8,
-      borderRadius: THEME.radii.lg,
-      backgroundColor: colors.surfaceSubtle,
+      borderRadius: 14,
+      backgroundColor: colors.surfaceVariant,
     },
     avatar: {
       width: 38,
@@ -177,23 +177,23 @@ const createStyles = (colors: ThemeColors) =>
       gap: 4,
     },
     childName: {
-      fontSize: THEME.typography.sizes.md,
+      fontSize: 17,
       fontWeight: '700',
-      color: colors.textPrimary,
+      color: colors.onSurface,
     },
     childAge: {
-      fontSize: THEME.typography.sizes.xs,
-      color: colors.textSecondary,
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
       fontWeight: '500',
     },
     headerTitle: {
-      fontSize: THEME.typography.sizes.lg,
+      fontSize: 20,
       fontWeight: '700',
-      color: colors.textPrimary,
+      color: colors.onSurface,
     },
     headerSubtitle: {
-      fontSize: THEME.typography.sizes.xs,
-      color: colors.textMuted,
+      fontSize: 12,
+      color: colors.outline,
     },
     rightActions: {
       flexDirection: 'row',
@@ -205,7 +205,7 @@ const createStyles = (colors: ThemeColors) =>
       height: 36,
       borderRadius: 18,
       overflow: 'hidden',
-      backgroundColor: colors.surfaceSubtle,
+      backgroundColor: colors.surfaceVariant,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1.5,

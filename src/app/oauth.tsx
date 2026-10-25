@@ -1,17 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { View, ActivityIndicator, Text, StyleSheet } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
-import { THEME } from '../constants/theme';
+import { useAppTheme, type AppThemeColors } from '../constants/theme';
 
 export default function OAuthCallbackScreen() {
   const router = useRouter();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   useEffect(() => {
-    // If opened in a web popup, maybeCompleteAuthSession sends URL to opener and closes popup
     WebBrowser.maybeCompleteAuthSession();
 
-    // In case of full page redirect in same window, navigate back to app root
     const timer = setTimeout(() => {
       router.replace('/(tabs)');
     }, 800);
@@ -21,24 +21,25 @@ export default function OAuthCallbackScreen() {
 
   return (
     <View style={styles.container}>
-      <ActivityIndicator size="large" color={THEME.colors.primary} />
+      <ActivityIndicator size="large" color={colors.primary} />
       <Text style={styles.text}>Completing secure sign in...</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: THEME.colors.background,
-    padding: 24,
-  },
-  text: {
-    marginTop: 16,
-    fontSize: THEME.typography.sizes.sm,
-    color: THEME.colors.textSecondary,
-    fontWeight: '600',
-  },
-});
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.background,
+      padding: 24,
+    },
+    text: {
+      marginTop: 16,
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      fontWeight: '600',
+    },
+  });

@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 
 interface StatCardProps {
@@ -27,23 +26,32 @@ export const StatCard: React.FC<StatCardProps> = ({
 }) => {
   const { colors } = useTheme();
   const effectiveIconColor = iconColor || colors.primary;
-  const effectiveIconBgColor = iconBgColor || colors.primaryLight;
+  const effectiveIconBgColor = iconBgColor || colors.primaryContainer;
 
   const content = (
-    <View style={[styles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }, style]}>
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.outlineVariant,
+        },
+        style,
+      ]}
+    >
       <View style={styles.topRow}>
         <View style={[styles.iconContainer, { backgroundColor: effectiveIconBgColor }]}>
           <Ionicons name={iconName} size={20} color={effectiveIconColor} />
         </View>
-        <Text style={[styles.title, { color: colors.textSecondary }]} numberOfLines={1}>
+        <Text style={[styles.title, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
           {title}
         </Text>
       </View>
-      <Text style={[styles.value, { color: colors.textPrimary }]} numberOfLines={1}>
+      <Text style={[styles.value, { color: colors.onSurface }]} numberOfLines={1}>
         {value}
       </Text>
       {subtitle ? (
-        <Text style={[styles.subtitle, { color: colors.textMuted }]} numberOfLines={1}>
+        <Text style={[styles.subtitle, { color: colors.outline }]} numberOfLines={1}>
           {subtitle}
         </Text>
       ) : null}
@@ -66,12 +74,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   card: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderRadius: THEME.radii.lg,
+    borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: THEME.colors.border,
-    ...THEME.shadows.subtle,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
   },
   topRow: {
     flexDirection: 'row',
@@ -82,26 +92,23 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 32,
     height: 32,
-    borderRadius: THEME.radii.md,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     flex: 1,
   },
   value: {
-    fontSize: THEME.typography.sizes.xl,
+    fontSize: 24,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
   },
   subtitle: {
     marginTop: 4,
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
+    fontSize: 11,
   },
 });

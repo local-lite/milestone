@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../constants/theme';
+import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { Medication } from '../types';
 import { DatePickerField } from './DatePickerField';
@@ -26,7 +26,8 @@ const ROUTES: Medication['route'][] = ['Oral', 'Drops', 'Topical', 'Inhaler', 'O
 
 export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
-  const { addMedication } = useApp();
+  const { addMedication, colors } = useApp();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [name, setName] = useState('');
   const [dosage, setDosage] = useState('');
   const [frequency, setFrequency] = useState('');
@@ -70,7 +71,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
               <Text style={styles.subtitle}>Track dosage schedule & ongoing prescriptions</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
+              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -80,7 +81,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Amoxicillin, Vitamin D3, Tylenol"
-                placeholderTextColor={THEME.colors.textMuted}
+                placeholderTextColor={colors.onSurfaceVariant}
                 value={name}
                 onChangeText={setName}
               />
@@ -91,7 +92,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
               <TextInput
                 style={styles.input}
                 placeholder="e.g. 5 ml, 250 mg, 1 drop"
-                placeholderTextColor={THEME.colors.textMuted}
+                placeholderTextColor={colors.onSurfaceVariant}
                 value={dosage}
                 onChangeText={setDosage}
               />
@@ -122,7 +123,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Twice daily with meals, Every 6 hours as needed"
-                placeholderTextColor={THEME.colors.textMuted}
+                placeholderTextColor={colors.onSurfaceVariant}
                 value={frequency}
                 onChangeText={setFrequency}
               />
@@ -133,7 +134,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Ear infection, Teething pain, Daily vitamin"
-                placeholderTextColor={THEME.colors.textMuted}
+                placeholderTextColor={colors.onSurfaceVariant}
                 value={reason}
                 onChangeText={setReason}
               />
@@ -150,7 +151,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder="e.g. Shake bottle well. Keep refrigerated. Finish entire 10-day course."
-                placeholderTextColor={THEME.colors.textMuted}
+                placeholderTextColor={colors.onSurfaceVariant}
                 multiline
                 numberOfLines={2}
                 value={notes}
@@ -177,16 +178,17 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.6)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderTopLeftRadius: THEME.radii.xl,
-    borderTopRightRadius: THEME.radii.xl,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     maxHeight: '90%',
     paddingBottom: Platform.OS === 'ios' ? 28 : 16,
   },
@@ -196,16 +198,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.border,
+    borderBottomColor: colors.outlineVariant,
   },
   title: {
-    fontSize: THEME.typography.sizes.lg,
+    fontSize: 18,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   subtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
+    fontSize: 11,
+    color: colors.onSurfaceVariant,
     marginTop: 2,
   },
   closeBtn: {
@@ -219,22 +221,22 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   label: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
     marginBottom: 6,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
   input: {
-    backgroundColor: THEME.colors.surfaceSubtle,
+    backgroundColor: colors.surfaceVariant,
     borderWidth: 1,
-    borderColor: THEME.colors.border,
-    borderRadius: THEME.radii.md,
+    borderColor: colors.outlineVariant,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: THEME.typography.sizes.base,
-    color: THEME.colors.textPrimary,
+    fontSize: 14,
+    color: colors.onSurface,
   },
   routeRow: {
     flexDirection: 'row',
@@ -244,22 +246,22 @@ const styles = StyleSheet.create({
   routeChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: THEME.radii.full,
-    backgroundColor: THEME.colors.surfaceSubtle,
+    borderRadius: 9999,
+    backgroundColor: colors.surfaceVariant,
     borderWidth: 1,
-    borderColor: THEME.colors.border,
+    borderColor: colors.outlineVariant,
   },
   routeChipActive: {
-    backgroundColor: THEME.colors.primaryLight,
-    borderColor: THEME.colors.primary,
+    backgroundColor: colors.primaryContainer,
+    borderColor: colors.primary,
   },
   routeChipText: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   routeChipTextActive: {
-    color: THEME.colors.primaryDark,
+    color: colors.primary,
   },
   textArea: {
     height: 60,
@@ -270,33 +272,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: THEME.colors.border,
+    borderTopColor: colors.outlineVariant,
     gap: 12,
   },
   cancelBtn: {
     flex: 1,
     paddingVertical: 14,
     alignItems: 'center',
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.surfaceSubtle,
+    borderRadius: 12,
+    backgroundColor: colors.surfaceVariant,
   },
   cancelBtnText: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: 14,
     fontWeight: '600',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   saveBtn: {
     flex: 2,
     paddingVertical: 14,
     alignItems: 'center',
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.primary,
+    borderRadius: 12,
+    backgroundColor: colors.primary,
   },
   saveBtnDisabled: {
     opacity: 0.5,
   },
   saveBtnText: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: 14,
     fontWeight: '700',
     color: '#FFFFFF',
   },

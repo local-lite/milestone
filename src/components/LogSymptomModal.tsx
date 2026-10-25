@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../constants/theme';
+import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { SymptomLog } from '../types';
 import { DateTimePickerField } from './DatePickerField';
@@ -34,7 +34,8 @@ const SYMPTOM_TYPES: SymptomLog['symptomType'][] = [
 
 export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
-  const { addSymptomLog } = useApp();
+  const { addSymptomLog, colors } = useApp();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [timestamp, setTimestamp] = useState(new Date().toISOString());
   const [symptomType, setSymptomType] = useState<SymptomLog['symptomType']>('Fever');
   const [severity, setSeverity] = useState<SymptomLog['severity']>('Mild');
@@ -71,7 +72,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
               <Text style={styles.subtitle}>Track child illnesses, fever & discomfort</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
+              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -134,7 +135,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. 38.5 (or 101.3°F)"
-                  placeholderTextColor={THEME.colors.textMuted}
+                  placeholderTextColor={colors.onSurfaceVariant}
                   keyboardType="decimal-pad"
                   value={temperatureC}
                   onChangeText={setTemperatureC}
@@ -148,7 +149,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder="e.g. Flushed cheeks, irritable before sleep. Administered infant Tylenol."
-                placeholderTextColor={THEME.colors.textMuted}
+                placeholderTextColor={colors.onSurfaceVariant}
                 multiline
                 numberOfLines={3}
                 value={notes}
@@ -171,16 +172,17 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.6)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderTopLeftRadius: THEME.radii.xl,
-    borderTopRightRadius: THEME.radii.xl,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     maxHeight: '85%',
     paddingBottom: Platform.OS === 'ios' ? 28 : 16,
   },
@@ -190,16 +192,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.border,
+    borderBottomColor: colors.outlineVariant,
   },
   title: {
-    fontSize: THEME.typography.sizes.lg,
+    fontSize: 18,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   subtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
+    fontSize: 11,
+    color: colors.onSurfaceVariant,
     marginTop: 2,
   },
   closeBtn: {
@@ -213,9 +215,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   label: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
     marginBottom: 6,
     textTransform: 'uppercase',
   },
@@ -227,57 +229,57 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: THEME.radii.full,
-    backgroundColor: THEME.colors.surfaceSubtle,
+    borderRadius: 9999,
+    backgroundColor: colors.surfaceVariant,
     borderWidth: 1,
-    borderColor: THEME.colors.border,
+    borderColor: colors.outlineVariant,
   },
   chipActive: {
-    backgroundColor: THEME.colors.primaryLight,
-    borderColor: THEME.colors.primary,
+    backgroundColor: colors.primaryContainer,
+    borderColor: colors.primary,
   },
   chipText: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   chipTextActive: {
-    color: THEME.colors.primaryDark,
+    color: colors.primary,
   },
   segmentContainer: {
     flexDirection: 'row',
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.md,
+    backgroundColor: colors.surfaceVariant,
+    borderRadius: 12,
     padding: 3,
   },
   segmentBtn: {
     flex: 1,
     paddingVertical: 8,
     alignItems: 'center',
-    borderRadius: THEME.radii.sm,
+    borderRadius: 8,
   },
   segmentBtnActive: {
-    backgroundColor: THEME.colors.cardBackground,
-    ...THEME.shadows.subtle,
+    backgroundColor: colors.surface,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
   },
   segmentText: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '500',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   segmentTextActive: {
     fontWeight: '700',
-    color: THEME.colors.primaryDark,
+    color: colors.primary,
   },
   input: {
-    backgroundColor: THEME.colors.surfaceSubtle,
+    backgroundColor: colors.surfaceVariant,
     borderWidth: 1,
-    borderColor: THEME.colors.border,
-    borderRadius: THEME.radii.md,
+    borderColor: colors.outlineVariant,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: THEME.typography.sizes.base,
-    color: THEME.colors.textPrimary,
+    fontSize: 14,
+    color: colors.onSurface,
   },
   textArea: {
     height: 70,
@@ -288,30 +290,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: THEME.colors.border,
+    borderTopColor: colors.outlineVariant,
     gap: 12,
   },
   cancelBtn: {
     flex: 1,
     paddingVertical: 14,
     alignItems: 'center',
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.surfaceSubtle,
+    borderRadius: 12,
+    backgroundColor: colors.surfaceVariant,
   },
   cancelBtnText: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: 14,
     fontWeight: '600',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   saveBtn: {
     flex: 2,
     paddingVertical: 14,
     alignItems: 'center',
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.primary,
+    borderRadius: 12,
+    backgroundColor: colors.primary,
   },
   saveBtnText: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: 14,
     fontWeight: '700',
     color: '#FFFFFF',
   },

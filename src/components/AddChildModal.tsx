@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -12,7 +12,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../constants/theme';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
 import { Child, Gender } from '../types';
 import { DatePickerField } from './DatePickerField';
 
@@ -50,6 +51,8 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
   onSubmit,
   initialData,
 }) => {
+  const { colors } = useApp();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const [name, setName] = useState(initialData?.name || '');
   const [birthDate, setBirthDate] = useState(
@@ -99,7 +102,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
               <Text style={styles.subtitle}>Enter birth and pediatric health details</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={THEME.colors.textSecondary} />
+              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -110,7 +113,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Liam Alexander"
-                placeholderTextColor={THEME.colors.textMuted}
+                placeholderTextColor={colors.onSurfaceVariant}
                 value={name}
                 onChangeText={setName}
               />
@@ -180,7 +183,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
                 <TextInput
                   style={styles.input}
                   placeholder="e.g. O+, A-"
-                  placeholderTextColor={THEME.colors.textMuted}
+                  placeholderTextColor={colors.onSurfaceVariant}
                   value={bloodType}
                   onChangeText={setBloodType}
                 />
@@ -192,7 +195,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Penicillin, Peanuts, Eggs"
-                placeholderTextColor={THEME.colors.textMuted}
+                placeholderTextColor={colors.onSurfaceVariant}
                 value={allergiesText}
                 onChangeText={setAllergiesText}
               />
@@ -204,7 +207,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Dr. Sarah Mitchell"
-                placeholderTextColor={THEME.colors.textMuted}
+                placeholderTextColor={colors.onSurfaceVariant}
                 value={pediatricianName}
                 onChangeText={setPediatricianName}
               />
@@ -215,7 +218,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
               <TextInput
                 style={styles.input}
                 placeholder="e.g. +1 (555) 019-2831"
-                placeholderTextColor={THEME.colors.textMuted}
+                placeholderTextColor={colors.onSurfaceVariant}
                 keyboardType="phone-pad"
                 value={pediatricianPhone}
                 onChangeText={setPediatricianPhone}
@@ -253,16 +256,17 @@ export const AddChildModal: React.FC<AddChildModalProps> = (props) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.6)',
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderTopLeftRadius: THEME.radii.xl,
-    borderTopRightRadius: THEME.radii.xl,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     maxHeight: '90%',
     paddingBottom: Platform.OS === 'ios' ? 28 : 16,
   },
@@ -272,16 +276,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.border,
+    borderBottomColor: colors.outlineVariant,
   },
   title: {
-    fontSize: THEME.typography.sizes.lg,
+    fontSize: 18,
     fontWeight: '700',
-    color: THEME.colors.textPrimary,
+    color: colors.onSurface,
   },
   subtitle: {
-    fontSize: THEME.typography.sizes.xs,
-    color: THEME.colors.textMuted,
+    fontSize: 11,
+    color: colors.onSurfaceVariant,
     marginTop: 2,
   },
   closeBtn: {
@@ -299,47 +303,47 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   label: {
-    fontSize: THEME.typography.sizes.xs,
+    fontSize: 11,
     fontWeight: '600',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
     marginBottom: 6,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
   input: {
-    backgroundColor: THEME.colors.surfaceSubtle,
+    backgroundColor: colors.surfaceVariant,
     borderWidth: 1,
-    borderColor: THEME.colors.border,
-    borderRadius: THEME.radii.md,
+    borderColor: colors.outlineVariant,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: THEME.typography.sizes.base,
-    color: THEME.colors.textPrimary,
+    fontSize: 14,
+    color: colors.onSurface,
   },
   segmentContainer: {
     flexDirection: 'row',
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.md,
+    backgroundColor: colors.surfaceVariant,
+    borderRadius: 12,
     padding: 3,
   },
   segmentBtn: {
     flex: 1,
     paddingVertical: 8,
     alignItems: 'center',
-    borderRadius: THEME.radii.sm,
+    borderRadius: 8,
   },
   segmentBtnActive: {
-    backgroundColor: THEME.colors.cardBackground,
-    ...THEME.shadows.subtle,
+    backgroundColor: colors.surface,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
   },
   segmentText: {
-    fontSize: THEME.typography.sizes.sm,
+    fontSize: 12,
     fontWeight: '500',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   segmentTextActive: {
     fontWeight: '700',
-    color: THEME.colors.primaryDark,
+    color: colors.primary,
   },
   colorRow: {
     flexDirection: 'row',
@@ -362,33 +366,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: THEME.colors.border,
+    borderTopColor: colors.outlineVariant,
     gap: 12,
   },
   cancelBtn: {
     flex: 1,
     paddingVertical: 14,
     alignItems: 'center',
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.surfaceSubtle,
+    borderRadius: 12,
+    backgroundColor: colors.surfaceVariant,
   },
   cancelBtnText: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: 14,
     fontWeight: '600',
-    color: THEME.colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   saveBtn: {
     flex: 2,
     paddingVertical: 14,
     alignItems: 'center',
-    borderRadius: THEME.radii.md,
-    backgroundColor: THEME.colors.primary,
+    borderRadius: 12,
+    backgroundColor: colors.primary,
   },
   saveBtnDisabled: {
     opacity: 0.5,
   },
   saveBtnText: {
-    fontSize: THEME.typography.sizes.base,
+    fontSize: 14,
     fontWeight: '700',
     color: '#FFFFFF',
   },

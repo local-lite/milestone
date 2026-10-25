@@ -1,16 +1,17 @@
-import React, { useState, useMemo } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Platform,
-  Modal,
-  ViewStyle,
-} from 'react-native';
 import { DateTimePicker, type DateTimePickerChangeEvent } from '@expo/ui/community/datetime-picker';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '../constants/theme';
+import React, { useMemo, useState } from 'react';
+import {
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
+import type { AppThemeColors } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export interface DatePickerFieldProps {
   label?: string;
@@ -37,6 +38,9 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   placeholder = 'Select date',
   showNowButton = true,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   // activePickerMode: which native picker is open ('date' or 'time')
   const [activePickerMode, setActivePickerMode] = useState<'date' | 'time' | null>(null);
 
@@ -137,7 +141,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
         {label && <Text style={styles.label}>{label}</Text>}
         {mode === 'datetime' && showNowButton && !disabled && (
           <TouchableOpacity onPress={handleSetNow} style={styles.nowBadge} activeOpacity={0.7}>
-            <Ionicons name="refresh-outline" size={12} color={THEME.colors.primary} />
+            <Ionicons name="refresh-outline" size={12} color={colors.primary} />
             <Text style={styles.nowText}>Set to Now</Text>
           </TouchableOpacity>
         )}
@@ -152,11 +156,11 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
             onPress={() => !disabled && setActivePickerMode('date')}
             activeOpacity={0.7}
           >
-            <Ionicons name="calendar-outline" size={17} color={THEME.colors.primary} />
+            <Ionicons name="calendar-outline" size={17} color={colors.primary} />
             <Text style={[styles.valueText, !value && styles.placeholderText]} numberOfLines={1}>
               {formattedDate}
             </Text>
-            <Ionicons name="chevron-down" size={13} color={THEME.colors.textMuted} />
+            <Ionicons name="chevron-down" size={13} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
 
           {/* Time Selector Pill */}
@@ -165,11 +169,11 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
             onPress={() => !disabled && setActivePickerMode('time')}
             activeOpacity={0.7}
           >
-            <Ionicons name="time-outline" size={17} color={THEME.colors.teal} />
+            <Ionicons name="time-outline" size={17} color={colors.tertiary} />
             <Text style={styles.valueText} numberOfLines={1}>
               {formattedTime}
             </Text>
-            <Ionicons name="chevron-down" size={13} color={THEME.colors.textMuted} />
+            <Ionicons name="chevron-down" size={13} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
         </View>
       ) : (
@@ -182,12 +186,12 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
           <Ionicons
             name={mode === 'time' ? 'time-outline' : 'calendar-outline'}
             size={18}
-            color={THEME.colors.primary}
+            color={colors.primary}
           />
           <Text style={[styles.valueText, !value && styles.placeholderText]}>
             {mode === 'time' ? formattedTime : formattedDate}
           </Text>
-          <Ionicons name="chevron-down" size={14} color={THEME.colors.textMuted} />
+          <Ionicons name="chevron-down" size={14} color={colors.onSurfaceVariant} />
         </TouchableOpacity>
       )}
 
@@ -202,7 +206,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
           minimumDate={activePickerMode === 'date' ? minimumDate : undefined}
           onValueChange={handlePickerChange}
           onDismiss={handleDismiss}
-          accentColor={THEME.colors.primary}
+          accentColor={colors.primary}
         />
       )}
 
@@ -234,7 +238,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
                     maximumDate={activePickerMode === 'date' ? maximumDate : undefined}
                     minimumDate={activePickerMode === 'date' ? minimumDate : undefined}
                     onValueChange={handlePickerChange}
-                    accentColor={THEME.colors.primary}
+                    accentColor={colors.primary}
                   />
                 )}
               </View>
@@ -261,108 +265,113 @@ export const DateTimePickerField = DatePickerField;
 export const DatePicker = DatePickerField;
 export default DatePickerField;
 
-const styles = StyleSheet.create({
-  wrapper: {
-    marginBottom: 16,
-  },
-  labelRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  label: {
-    fontSize: THEME.typography.sizes.xs,
-    fontWeight: '600',
-    color: THEME.colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
-  },
-  nowBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    backgroundColor: THEME.colors.primaryLight,
-    borderRadius: THEME.radii.full,
-  },
-  nowText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.colors.primaryDark,
-  },
-  dualPickerRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  dualBox: {
-    flex: 1,
-  },
-  inputBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.colors.border,
-    borderRadius: THEME.radii.md,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    gap: 8,
-  },
-  inputBoxDisabled: {
-    opacity: 0.5,
-  },
-  valueText: {
-    flex: 1,
-    fontSize: THEME.typography.sizes.sm,
-    color: THEME.colors.textPrimary,
-    fontWeight: '600',
-  },
-  placeholderText: {
-    color: THEME.colors.textMuted,
-    fontWeight: '400',
-  },
-  iosModalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.5)',
-    justifyContent: 'flex-end',
-  },
-  iosPickerContainer: {
-    backgroundColor: THEME.colors.cardBackground,
-    borderTopLeftRadius: THEME.radii.xl,
-    borderTopRightRadius: THEME.radii.xl,
-    paddingBottom: 30,
-    ...THEME.shadows.card,
-  },
-  iosPickerHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.colors.border,
-  },
-  iosPickerTitle: {
-    fontSize: THEME.typography.sizes.md,
-    fontWeight: '700',
-    color: THEME.colors.textPrimary,
-  },
-  iosDoneBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: THEME.colors.primary,
-    borderRadius: THEME.radii.md,
-  },
-  iosDoneText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  iosPickerWrapper: {
-    padding: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const createStyles = (colors: AppThemeColors) =>
+  StyleSheet.create({
+    wrapper: {
+      marginBottom: 16,
+    },
+    labelRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 6,
+    },
+    label: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+      textTransform: 'uppercase',
+      letterSpacing: 0.3,
+    },
+    nowBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      backgroundColor: colors.primaryContainer,
+      borderRadius: 9999,
+    },
+    nowText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.primary,
+    },
+    dualPickerRow: {
+      flexDirection: 'row',
+      gap: 10,
+    },
+    dualBox: {
+      flex: 1,
+    },
+    inputBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surfaceVariant,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 11,
+      gap: 8,
+    },
+    inputBoxDisabled: {
+      opacity: 0.5,
+    },
+    valueText: {
+      flex: 1,
+      fontSize: 13,
+      color: colors.onSurface,
+      fontWeight: '600',
+    },
+    placeholderText: {
+      color: colors.outline,
+      fontWeight: '400',
+    },
+    iosModalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+      justifyContent: 'flex-end',
+    },
+    iosPickerContainer: {
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      paddingBottom: 30,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.15,
+      shadowRadius: 10,
+      elevation: 5,
+    },
+    iosPickerHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 20,
+      paddingVertical: 14,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+    },
+    iosPickerTitle: {
+      fontSize: 17,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    iosDoneBtn: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      backgroundColor: colors.primary,
+      borderRadius: 10,
+    },
+    iosDoneText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    iosPickerWrapper: {
+      padding: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
