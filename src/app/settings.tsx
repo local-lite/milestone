@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackupVaultModal } from '../components/BackupVaultModal';
 import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
+import { MedicalReportModal } from '../components/MedicalReportModal';
 import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -40,6 +41,7 @@ export default function SettingsScreen() {
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
   const [heightUnit, setHeightUnit] = useState<'cm' | 'in'>('cm');
   const [tempUnit, setTempUnit] = useState<'C' | 'F'>('C');
@@ -253,6 +255,38 @@ export default function SettingsScreen() {
                 <Text style={styles.manageBtnText}>Switch</Text>
               </TouchableOpacity>
             </View>
+
+            {/* Generate Full Medical Report PDF */}
+            <TouchableOpacity
+              style={[
+                styles.reportActionCard,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.outlineVariant,
+                },
+              ]}
+              onPress={() => setIsReportModalOpen(true)}
+              activeOpacity={0.75}
+            >
+              <View style={[styles.reportIconBox, { backgroundColor: colors.primaryContainer }]}>
+                <Ionicons name="document-text" size={22} color={colors.primary} />
+              </View>
+              <View style={styles.reportTextCol}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text style={[styles.reportTitle, { color: colors.onSurface }]}>
+                    Export Medical Record (PDF)
+                  </Text>
+                  <View style={styles.badgeSuccess}>
+                    <Text style={styles.badgeSuccessText}>Doctor Ready</Text>
+                  </View>
+                </View>
+                <Text style={[styles.reportSubtitle, { color: colors.onSurfaceVariant }]}>
+                  Generate clinical summary report with vitals, vaccines, medications &amp; CDC milestones
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+            </TouchableOpacity>
+
             <Text style={styles.sectionHint}>
               Managing {childrenList.length} {childrenList.length === 1 ? 'child profile' : 'children profiles'} in family account.
             </Text>
@@ -562,6 +596,12 @@ export default function SettingsScreen() {
       <BackupVaultModal
         visible={isVaultModalOpen}
         onClose={() => setIsVaultModalOpen(false)}
+      />
+
+      {/* Pediatric Medical Report PDF Modal */}
+      <MedicalReportModal
+        visible={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
       />
     </View>
   );
@@ -997,5 +1037,34 @@ const createStyles = (colors: AppThemeColors) =>
       fontSize: 10,
       fontWeight: '700',
       color: colors.onSurfaceVariant,
+    },
+    reportActionCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 10,
+      padding: 12,
+      borderRadius: 14,
+      borderWidth: 1,
+    },
+    reportIconBox: {
+      width: 42,
+      height: 42,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    reportTextCol: {
+      flex: 1,
+      paddingRight: 8,
+    },
+    reportTitle: {
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    reportSubtitle: {
+      fontSize: 11,
+      lineHeight: 15,
+      marginTop: 2,
     },
   });

@@ -16,6 +16,7 @@ import { LogGrowthModal } from '../../components/LogGrowthModal';
 import { LogMedicationModal } from '../../components/LogMedicationModal';
 import { LogVisitModal } from '../../components/LogVisitModal';
 import { AddChildModal } from '../../components/AddChildModal';
+import { MedicalReportModal } from '../../components/MedicalReportModal';
 import { StatCard } from '../../components/StatCard';
 import { MILESTONES_CATALOG } from '../../constants/milestonesData';
 import type { AppThemeColors } from '../../constants/theme';
@@ -42,6 +43,7 @@ export default function DashboardScreen() {
   const [medModalOpen, setMedModalOpen] = useState(false);
   const [visitModalOpen, setVisitModalOpen] = useState(false);
   const [addChildModalOpen, setAddChildModalOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
 
   // Compute milestone statistics
   const totalMilestones = MILESTONES_CATALOG.length;
@@ -161,6 +163,24 @@ export default function DashboardScreen() {
                 <Text style={styles.heroStatLabel}>Latest Weight</Text>
               </View>
             </View>
+
+            {/* Export Full Clinical PDF Report */}
+            <TouchableOpacity
+              style={[styles.heroReportBtn, { backgroundColor: colors.surfaceVariant }]}
+              onPress={() => setReportModalOpen(true)}
+              activeOpacity={0.75}
+            >
+              <View style={styles.heroReportBtnLeft}>
+                <Ionicons name="document-text" size={16} color={colors.primary} />
+                <Text style={[styles.heroReportBtnText, { color: colors.onSurface }]}>
+                  Export Full Medical Record (PDF)
+                </Text>
+              </View>
+              <View style={[styles.heroReportBadge, { backgroundColor: colors.primaryContainer }]}>
+                <Text style={[styles.heroReportBadgeText, { color: colors.primary }]}>Doctor Ready</Text>
+                <Ionicons name="arrow-forward" size={12} color={colors.primary} style={{ marginLeft: 3 }} />
+              </View>
+            </TouchableOpacity>
           </View>
         )}
 
@@ -391,6 +411,10 @@ export default function DashboardScreen() {
           addChild(childData);
           setAddChildModalOpen(false);
         }}
+      />
+      <MedicalReportModal
+        visible={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
       />
     </View>
   );
@@ -752,5 +776,35 @@ const createStyles = (colors: AppThemeColors) =>
       fontSize: 12,
       fontWeight: '700',
       color: colors.onPrimary,
+    },
+    heroReportBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: 12,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      borderRadius: 12,
+    },
+    heroReportBtnLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      flex: 1,
+    },
+    heroReportBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+    },
+    heroReportBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 9999,
+    },
+    heroReportBadgeText: {
+      fontSize: 10,
+      fontWeight: '700',
     },
   });
