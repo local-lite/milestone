@@ -19,7 +19,19 @@ import { useApp } from '../context/AppContext';
 export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { activeChild, activeAge, resetToSampleData, childrenList, currentUser, isSignedIn, signOut } = useApp();
+  const {
+    activeChild,
+    activeAge,
+    resetToSampleData,
+    childrenList,
+    currentUser,
+    isSignedIn,
+    signOut,
+    themeMode,
+    setThemeMode,
+    isDark,
+    colors,
+  } = useApp();
 
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
@@ -64,12 +76,21 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.background,
+          paddingTop: insets.top,
+          paddingBottom: Math.max(insets.bottom, 16),
+        },
+      ]}
+    >
       {/* Top Header Bar */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
         <View style={styles.headerTitleCol}>
-          <Text style={styles.headerTitle}>Settings & Preferences</Text>
-          <Text style={styles.headerSubtitle}>Database, units & pediatric guidelines</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Settings & Preferences</Text>
+          <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>Appearance, database, units & guidelines</Text>
         </View>
         <TouchableOpacity
           style={styles.backBtn}
@@ -77,15 +98,98 @@ export default function SettingsScreen() {
           activeOpacity={0.7}
           accessibilityLabel="Back"
         >
-          <Ionicons name="arrow-back" size={22} color={THEME.colors.textPrimary} />
+          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
 
+        {/* Appearance & Theme Mode (Device, Light, Dark) */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Appearance & Theme</Text>
+          <View style={[styles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+            <View style={styles.row}>
+              <View style={styles.rowLabelCol}>
+                <Ionicons
+                  name={themeMode === 'dark' ? 'moon' : themeMode === 'light' ? 'sunny' : 'phone-portrait-outline'}
+                  size={20}
+                  color={colors.primary}
+                  style={styles.rowIcon}
+                />
+                <View>
+                  <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Interface Theme</Text>
+                  <Text style={[styles.rowSubtitle, { color: colors.textMuted }]}>
+                    {themeMode === 'device'
+                      ? `Follows device setting (${isDark ? 'Dark Mode' : 'Light Mode'})`
+                      : themeMode === 'dark'
+                      ? 'Dark Theme (Night clinical slate)'
+                      : 'Light Theme (Day medical clean)'}
+                  </Text>
+                </View>
+              </View>
+              <View style={[styles.segmentedCtrl, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
+                <TouchableOpacity
+                  style={[
+                    styles.segmentBtn,
+                    themeMode === 'device' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
+                  ]}
+                  onPress={() => setThemeMode('device')}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.segmentText,
+                      { color: colors.textSecondary },
+                      themeMode === 'device' && [styles.segmentTextActive, { color: colors.primary }],
+                    ]}
+                  >
+                    Device
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.segmentBtn,
+                    themeMode === 'light' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
+                  ]}
+                  onPress={() => setThemeMode('light')}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.segmentText,
+                      { color: colors.textSecondary },
+                      themeMode === 'light' && [styles.segmentTextActive, { color: colors.primary }],
+                    ]}
+                  >
+                    Light
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.segmentBtn,
+                    themeMode === 'dark' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
+                  ]}
+                  onPress={() => setThemeMode('dark')}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.segmentText,
+                      { color: colors.textSecondary },
+                      themeMode === 'dark' && [styles.segmentTextActive, { color: colors.primary }],
+                    ]}
+                  >
+                    Dark
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </View>
+
         {/* Account & Cloud Backup */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account & Cloud Backup</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Account & Cloud Backup</Text>
           {isSignedIn && currentUser ? (
             <View style={styles.card}>
               <View style={styles.accountRow}>

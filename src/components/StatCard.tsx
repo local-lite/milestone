@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 interface StatCardProps {
   title: string;
@@ -19,26 +20,30 @@ export const StatCard: React.FC<StatCardProps> = ({
   value,
   subtitle,
   iconName,
-  iconColor = THEME.colors.primary,
-  iconBgColor = THEME.colors.primaryLight,
+  iconColor,
+  iconBgColor,
   onPress,
   style,
 }) => {
+  const { colors } = useTheme();
+  const effectiveIconColor = iconColor || colors.primary;
+  const effectiveIconBgColor = iconBgColor || colors.primaryLight;
+
   const content = (
-    <View style={[styles.card, style]}>
+    <View style={[styles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }, style]}>
       <View style={styles.topRow}>
-        <View style={[styles.iconContainer, { backgroundColor: iconBgColor }]}>
-          <Ionicons name={iconName} size={20} color={iconColor} />
+        <View style={[styles.iconContainer, { backgroundColor: effectiveIconBgColor }]}>
+          <Ionicons name={iconName} size={20} color={effectiveIconColor} />
         </View>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={[styles.title, { color: colors.textSecondary }]} numberOfLines={1}>
           {title}
         </Text>
       </View>
-      <Text style={styles.value} numberOfLines={1}>
+      <Text style={[styles.value, { color: colors.textPrimary }]} numberOfLines={1}>
         {value}
       </Text>
       {subtitle ? (
-        <Text style={styles.subtitle} numberOfLines={1}>
+        <Text style={[styles.subtitle, { color: colors.textMuted }]} numberOfLines={1}>
           {subtitle}
         </Text>
       ) : null}
@@ -63,7 +68,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: THEME.colors.cardBackground,
     borderRadius: THEME.radii.lg,
-    padding: 14,
+    padding: 12,
     borderWidth: 1,
     borderColor: THEME.colors.border,
     ...THEME.shadows.subtle,
@@ -71,8 +76,8 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
     gap: 8,
+    marginBottom: 8,
   },
   iconContainer: {
     width: 32,
@@ -93,9 +98,9 @@ const styles = StyleSheet.create({
     fontSize: THEME.typography.sizes.xl,
     fontWeight: '700',
     color: THEME.colors.textPrimary,
-    marginBottom: 2,
   },
   subtitle: {
+    marginTop: 4,
     fontSize: THEME.typography.sizes.xs,
     color: THEME.colors.textMuted,
   },

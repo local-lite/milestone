@@ -1,25 +1,30 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { THEME } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { colors, isDark } = useTheme();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: THEME.colors.primary,
-        tabBarInactiveTintColor: THEME.colors.textMuted,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
-          borderTopColor: THEME.colors.border,
+          backgroundColor: colors.cardBackground,
+          borderTopColor: colors.border,
           borderTopWidth: 1,
           height: 58 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 8,
-          ...THEME.shadows.card,
+          shadowColor: isDark ? '#000000' : '#0F172A',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: isDark ? 0.35 : 0.06,
+          shadowRadius: 10,
+          elevation: 3,
         },
         tabBarLabelStyle: {
           fontSize: 11,
@@ -35,7 +40,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'pulse' : 'pulse-outline'}
               size={22}
-              color={focused ? THEME.colors.primary : THEME.colors.textMuted}
+              color={focused ? colors.primary : colors.textMuted}
             />
           ),
         }}
@@ -48,7 +53,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'ribbon' : 'ribbon-outline'}
               size={22}
-              color={focused ? THEME.colors.primary : THEME.colors.textMuted}
+              color={focused ? colors.primary : colors.textMuted}
             />
           ),
         }}
@@ -61,7 +66,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'shield-checkmark' : 'shield-checkmark-outline'}
               size={22}
-              color={focused ? THEME.colors.primary : THEME.colors.textMuted}
+              color={focused ? colors.primary : colors.textMuted}
             />
           ),
         }}
@@ -74,7 +79,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'medkit' : 'medkit-outline'}
               size={22}
-              color={focused ? THEME.colors.primary : THEME.colors.textMuted}
+              color={focused ? colors.primary : colors.textMuted}
             />
           ),
         }}
@@ -87,7 +92,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'calendar' : 'calendar-outline'}
               size={22}
-              color={focused ? THEME.colors.primary : THEME.colors.textMuted}
+              color={focused ? colors.primary : colors.textMuted}
             />
           ),
         }}

@@ -1,40 +1,154 @@
+import { Appearance } from 'react-native';
+
+export type ThemeMode = 'device' | 'light' | 'dark';
+export type ColorScheme = 'light' | 'dark';
+
+export const LIGHT_COLORS = {
+  // Medical-grade sleek slate palette
+  background: '#F8FAFC',
+  cardBackground: '#FFFFFF',
+  surfaceSubtle: '#F1F5F9',
+  surfaceMuted: '#E2E8F0',
+
+  // High contrast slate typography
+  textPrimary: '#0F172A',
+  textSecondary: '#475569',
+  textMuted: '#94A3B8',
+  textInverted: '#FFFFFF',
+
+  // Medical Accent Colors
+  primary: '#0284C7', // Clinical Sky Blue
+  primaryDark: '#0369A1',
+  primaryLight: '#E0F2FE',
+
+  teal: '#0D9488', // Pediatric Teal
+  tealLight: '#CCFBF1',
+
+  success: '#16A34A', // Healthy Green
+  successLight: '#DCFCE7',
+
+  warning: '#D97706', // Alert Amber
+  warningLight: '#FEF3C7',
+
+  danger: '#E11D48', // High alert Rose
+  dangerLight: '#FFE4E6',
+
+  purple: '#7C3AED',
+  purpleLight: '#F3E8FF',
+
+  border: '#E2E8F0',
+  borderStrong: '#CBD5E1',
+  divider: '#EDF2F7',
+};
+
+export const DARK_COLORS: typeof LIGHT_COLORS = {
+  // Deep medical slate dark palette
+  background: '#0B1120',
+  cardBackground: '#1E293B',
+  surfaceSubtle: '#151F32',
+  surfaceMuted: '#334155',
+
+  // High-contrast clean white & readable slate typography
+  textPrimary: '#F8FAFC',
+  textSecondary: '#94A3B8',
+  textMuted: '#64748B',
+  textInverted: '#0F172A',
+
+  // Clinical accents tuned for dark contrast
+  primary: '#38BDF8',
+  primaryDark: '#0284C7',
+  primaryLight: '#082F49',
+
+  teal: '#2DD4BF',
+  tealLight: '#134E4A',
+
+  success: '#4ADE80',
+  successLight: '#14532D',
+
+  warning: '#FBBF24',
+  warningLight: '#78350F',
+
+  danger: '#FB7185',
+  dangerLight: '#881337',
+
+  purple: '#C084FC',
+  purpleLight: '#581C87',
+
+  border: '#2A364F',
+  borderStrong: '#475569',
+  divider: '#1E293B',
+};
+
+export type ThemeColors = typeof LIGHT_COLORS;
+
+let currentActiveThemeColors: ThemeColors =
+  Appearance.getColorScheme() === 'dark' ? DARK_COLORS : LIGHT_COLORS;
+
+export function setActiveThemeColors(colors: ThemeColors) {
+  currentActiveThemeColors = colors;
+}
+
+export function getActiveThemeColors(): ThemeColors {
+  return currentActiveThemeColors;
+}
+
+export const getTheme = (scheme: ColorScheme = 'light') => {
+  const isDark = scheme === 'dark';
+  const colors = isDark ? DARK_COLORS : LIGHT_COLORS;
+
+  return {
+    isDark,
+    colors,
+    typography: {
+      fontFamily: {
+        sans: 'System',
+      },
+      sizes: {
+        xs: 11,
+        sm: 13,
+        base: 15,
+        md: 17,
+        lg: 20,
+        xl: 24,
+        xxl: 30,
+      },
+    },
+    radii: {
+      sm: 6,
+      md: 10,
+      lg: 14,
+      xl: 20,
+      full: 9999,
+    },
+    shadows: {
+      subtle: {
+        shadowColor: isDark ? '#000000' : '#0F172A',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: isDark ? 0.3 : 0.04,
+        shadowRadius: 6,
+        elevation: 2,
+      },
+      card: {
+        shadowColor: isDark ? '#000000' : '#0F172A',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: isDark ? 0.4 : 0.06,
+        shadowRadius: 10,
+        elevation: 3,
+      },
+      hover: {
+        shadowColor: isDark ? '#000000' : '#0F172A',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: isDark ? 0.5 : 0.1,
+        shadowRadius: 16,
+        elevation: 5,
+      },
+    },
+  };
+};
+
 export const THEME = {
-  colors: {
-    // Medical-grade sleek slate palette
-    background: '#F8FAFC',
-    cardBackground: '#FFFFFF',
-    surfaceSubtle: '#F1F5F9',
-    surfaceMuted: '#E2E8F0',
-    
-    // High contrast slate typography
-    textPrimary: '#0F172A',
-    textSecondary: '#475569',
-    textMuted: '#94A3B8',
-    textInverted: '#FFFFFF',
-
-    // Medical Accent Colors
-    primary: '#0284C7', // Clinical Sky Blue
-    primaryDark: '#0369A1',
-    primaryLight: '#E0F2FE',
-
-    teal: '#0D9488', // Pediatric Teal
-    tealLight: '#CCFBF1',
-    
-    success: '#16A34A', // Healthy Green
-    successLight: '#DCFCE7',
-    
-    warning: '#D97706', // Alert Amber
-    warningLight: '#FEF3C7',
-    
-    danger: '#E11D48', // High alert Rose
-    dangerLight: '#FFE4E6',
-
-    purple: '#7C3AED',
-    purpleLight: '#F3E8FF',
-
-    border: '#E2E8F0',
-    borderStrong: '#CBD5E1',
-    divider: '#EDF2F7',
+  get colors() {
+    return currentActiveThemeColors;
   },
   typography: {
     fontFamily: {
@@ -57,27 +171,30 @@ export const THEME = {
     xl: 20,
     full: 9999,
   },
-  shadows: {
-    subtle: {
-      shadowColor: '#0F172A',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.04,
-      shadowRadius: 6,
-      elevation: 2,
-    },
-    card: {
-      shadowColor: '#0F172A',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.06,
-      shadowRadius: 10,
-      elevation: 3,
-    },
-    hover: {
-      shadowColor: '#0F172A',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.1,
-      shadowRadius: 16,
-      elevation: 5,
-    },
+  get shadows() {
+    const isDark = currentActiveThemeColors === DARK_COLORS;
+    return {
+      subtle: {
+        shadowColor: isDark ? '#000000' : '#0F172A',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: isDark ? 0.3 : 0.04,
+        shadowRadius: 6,
+        elevation: 2,
+      },
+      card: {
+        shadowColor: isDark ? '#000000' : '#0F172A',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: isDark ? 0.4 : 0.06,
+        shadowRadius: 10,
+        elevation: 3,
+      },
+      hover: {
+        shadowColor: isDark ? '#000000' : '#0F172A',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: isDark ? 0.5 : 0.1,
+        shadowRadius: 16,
+        elevation: 5,
+      },
+    };
   },
 };

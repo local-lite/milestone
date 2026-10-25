@@ -5,6 +5,7 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { THEME } from '../constants/theme';
 import { useApp } from '../context/AppContext';
+import { useTheme } from '../context/ThemeContext';
 import { ChildSwitcherModal } from './ChildSwitcherModal';
 
 interface HeaderBarProps {
@@ -21,6 +22,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { activeChild, activeAge, currentUser } = useApp();
+  const { colors } = useTheme();
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
 
   return (
@@ -29,6 +31,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         style={[
           styles.safeArea,
           {
+            backgroundColor: colors.cardBackground,
+            borderBottomColor: colors.border,
             paddingTop: insets.top,
             paddingLeft: insets.left,
             paddingRight: insets.right,
@@ -38,67 +42,67 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         <View style={styles.container}>
           {showChildSelector && activeChild ? (
             <TouchableOpacity
-              style={styles.childSelector}
+              style={[styles.childSelector, { backgroundColor: colors.surfaceSubtle }]}
               onPress={() => setIsSwitcherOpen(true)}
               activeOpacity={0.7}
             >
               <View
                 style={[
                   styles.avatar,
-                  { backgroundColor: activeChild.avatarColor || THEME.colors.primary },
+                  { backgroundColor: activeChild.avatarColor || colors.primary },
                 ]}
               >
                 <Text style={styles.avatarText}>{activeChild.name.charAt(0)}</Text>
               </View>
               <View style={styles.childMeta}>
                 <View style={styles.nameRow}>
-                  <Text style={styles.childName} numberOfLines={1}>
+                  <Text style={[styles.childName, { color: colors.textPrimary }]} numberOfLines={1}>
                     {activeChild.name}
                   </Text>
-                  <Ionicons name="chevron-down" size={14} color={THEME.colors.textSecondary} />
+                  <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
                 </View>
-                <Text style={styles.childAge}>
+                <Text style={[styles.childAge, { color: colors.textSecondary }]}>
                   {activeAge.formatted}
                 </Text>
               </View>
             </TouchableOpacity>
           ) : showChildSelector && !activeChild ? (
             <TouchableOpacity
-              style={styles.childSelector}
+              style={[styles.childSelector, { backgroundColor: colors.surfaceSubtle }]}
               onPress={() => setIsSwitcherOpen(true)}
               activeOpacity={0.7}
             >
               <View
                 style={[
                   styles.avatar,
-                  { backgroundColor: THEME.colors.primaryLight },
+                  { backgroundColor: colors.primaryLight },
                 ]}
               >
-                <Ionicons name="add" size={18} color={THEME.colors.primary} />
+                <Ionicons name="add" size={18} color={colors.primary} />
               </View>
               <View style={styles.childMeta}>
                 <View style={styles.nameRow}>
-                  <Text style={styles.childName} numberOfLines={1}>
+                  <Text style={[styles.childName, { color: colors.textPrimary }]} numberOfLines={1}>
                     Kinder Health
                   </Text>
-                  <Ionicons name="chevron-down" size={14} color={THEME.colors.textSecondary} />
+                  <Ionicons name="chevron-down" size={14} color={colors.textSecondary} />
                 </View>
-                <Text style={styles.childAge}>
+                <Text style={[styles.childAge, { color: colors.textSecondary }]}>
                   + Add Child Profile
                 </Text>
               </View>
             </TouchableOpacity>
           ) : (
             <View>
-              <Text style={styles.headerTitle}>{title || 'Kinder Health'}</Text>
-              {subtitle && <Text style={styles.headerSubtitle}>{subtitle}</Text>}
+              <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{title || 'Kinder Health'}</Text>
+              {subtitle && <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>{subtitle}</Text>}
             </View>
           )}
 
           {/* Right Action: Quick Allergy Alert or Switcher Button */}
           <View style={styles.rightActions}>
             <TouchableOpacity
-              style={styles.profileBtn}
+              style={[styles.profileBtn, { backgroundColor: colors.surfaceSubtle, borderColor: colors.primary }]}
               onPress={() => router.push('/settings')}
               activeOpacity={0.7}
               accessibilityLabel="User Profile & Settings"
@@ -106,13 +110,13 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               {currentUser?.picture ? (
                 <Image source={{ uri: currentUser.picture }} style={styles.profileAvatar} />
               ) : currentUser?.name ? (
-                <View style={styles.profileInitialWrap}>
+                <View style={[styles.profileInitialWrap, { backgroundColor: colors.primary }]}>
                   <Text style={styles.profileInitialText}>
                     {currentUser.name.charAt(0).toUpperCase()}
                   </Text>
                 </View>
               ) : (
-                <Ionicons name="person" size={18} color={THEME.colors.textPrimary} />
+                <Ionicons name="person" size={18} color={colors.textPrimary} />
               )}
             </TouchableOpacity>
           </View>

@@ -1,5 +1,7 @@
 import { AccessProvider, MilestoneAccessEvaluator } from '../access';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useTheme } from './ThemeContext';
+import { ThemeMode, ThemeColors } from '../constants/theme';
 import {
   gitHubAuthClient,
   googleAuthClient,
@@ -112,6 +114,12 @@ interface AppContextValue {
   signInAsDemoUser: () => Promise<AppUser>;
   signOut: () => Promise<void>;
 
+  // Theme & Appearance
+  themeMode: ThemeMode;
+  setThemeMode: (mode: ThemeMode) => void;
+  isDark: boolean;
+  colors: ThemeColors;
+
   // Backward-compatibility aliases
   googleUser: GoogleUser | null;
   isGoogleSignedIn: boolean;
@@ -123,6 +131,9 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Theme & Appearance
+  const themeContext = useTheme();
+
   // Multi-Provider Auth State (Google, Microsoft, GitHub, Demo)
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
@@ -472,6 +483,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       signInAsDemoUser,
       signOut,
 
+      // Theme & Appearance
+      themeMode: themeContext.themeMode,
+      setThemeMode: themeContext.setThemeMode,
+      isDark: themeContext.isDark,
+      colors: themeContext.colors,
+
       // Backward-compat aliases
       googleUser,
       isGoogleSignedIn: !!currentUser && currentUser.provider === 'google',
@@ -518,6 +535,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       resetToSampleData,
       currentUser,
       authError,
+      themeContext.themeMode,
+      themeContext.setThemeMode,
+      themeContext.isDark,
+      themeContext.colors,
       signInWithGoogle,
       signInWithMicrosoft,
       signInWithOneDrive,

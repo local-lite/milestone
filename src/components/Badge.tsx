@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 import { THEME } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export type BadgeVariant = 'primary' | 'success' | 'warning' | 'danger' | 'teal' | 'neutral' | 'purple';
 
@@ -19,23 +20,25 @@ export const Badge: React.FC<BadgeProps> = ({
   style,
   textStyle,
 }) => {
+  const { colors: themeColors } = useTheme();
+
   const getColors = () => {
     switch (variant) {
       case 'success':
-        return { bg: THEME.colors.successLight, text: THEME.colors.success };
+        return { bg: themeColors.successLight, text: themeColors.success };
       case 'warning':
-        return { bg: THEME.colors.warningLight, text: THEME.colors.warning };
+        return { bg: themeColors.warningLight, text: themeColors.warning };
       case 'danger':
-        return { bg: THEME.colors.dangerLight, text: THEME.colors.danger };
+        return { bg: themeColors.dangerLight, text: themeColors.danger };
       case 'teal':
-        return { bg: THEME.colors.tealLight, text: THEME.colors.teal };
+        return { bg: themeColors.tealLight, text: themeColors.teal };
       case 'purple':
-        return { bg: THEME.colors.purpleLight, text: THEME.colors.purple };
+        return { bg: themeColors.purpleLight, text: themeColors.purple };
       case 'neutral':
-        return { bg: THEME.colors.surfaceSubtle, text: THEME.colors.textSecondary };
+        return { bg: themeColors.surfaceSubtle, text: themeColors.textSecondary };
       case 'primary':
       default:
-        return { bg: THEME.colors.primaryLight, text: THEME.colors.primaryDark };
+        return { bg: themeColors.primaryLight, text: themeColors.primaryDark };
     }
   };
 
@@ -60,8 +63,7 @@ export const Badge: React.FC<BadgeProps> = ({
           styles.text,
           {
             color: colors.text,
-            fontSize: isSm ? 10 : 12,
-            fontWeight: '600',
+            fontSize: isSm ? 10 : THEME.typography.sizes.xs,
           },
           textStyle,
         ]}
@@ -75,11 +77,11 @@ export const Badge: React.FC<BadgeProps> = ({
 const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: {
-    letterSpacing: 0.2,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
 });

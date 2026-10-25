@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
 import { AppProvider, useApp } from '../context/AppContext';
+import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { THEME } from '../constants/theme';
 
 // Prevent native splash screen from hiding before assets/initial state are ready
@@ -76,13 +77,25 @@ function NavigationGate() {
   );
 }
 
+function RootApp() {
+  const { isDark, colors } = useTheme();
+
+  return (
+    <View style={[styles.rootContainer, { backgroundColor: colors.background }]}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <NavigationGate />
+    </View>
+  );
+}
+
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AppProvider>
-        <StatusBar style="dark" />
-        <NavigationGate />
-      </AppProvider>
+      <ThemeProvider>
+        <AppProvider>
+          <RootApp />
+        </AppProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

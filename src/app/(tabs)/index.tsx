@@ -33,6 +33,8 @@ export default function DashboardScreen() {
     doctorVisits,
     currentUser,
     addChild,
+    colors,
+    isDark,
   } = useApp();
 
   const [growthModalOpen, setGrowthModalOpen] = useState(false);
@@ -104,20 +106,20 @@ export default function DashboardScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <HeaderBar />
 
       <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Top Hero Banner */}
         {!activeChild ? (
-          <View style={styles.emptyHeroCard}>
-            <View style={styles.emptyHeroIconBadge}>
-              <Ionicons name="sparkles" size={26} color={THEME.colors.primary} />
+          <View style={[styles.emptyHeroCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+            <View style={[styles.emptyHeroIconBadge, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons name="sparkles" size={26} color={colors.primary} />
             </View>
-            <Text style={styles.emptyHeroTitle}>
+            <Text style={[styles.emptyHeroTitle, { color: colors.textPrimary }]}>
               Welcome, {currentUser?.name?.split(' ')[0] || 'Parent'}!
             </Text>
-            <Text style={styles.emptyHeroDesc}>
+            <Text style={[styles.emptyHeroDesc, { color: colors.textSecondary }]}>
               Your private clinical health vault is active. Add your child profile to begin tracking CDC developmental milestones, ACIP vaccination timelines, and pediatric vitals.
             </Text>
             <TouchableOpacity
@@ -163,51 +165,51 @@ export default function DashboardScreen() {
 
         {/* Quick Action Buttons */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Quick Actions</Text>
         </View>
         <View style={styles.actionsGrid}>
           <TouchableOpacity
-            style={styles.actionBtn}
+            style={[styles.actionBtn, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
             onPress={() => handleQuickAction(() => setGrowthModalOpen(true))}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.primaryLight }]}>
-              <Ionicons name="scale-outline" size={20} color={THEME.colors.primary} />
+            <View style={[styles.actionIconBox, { backgroundColor: colors.primaryLight }]}>
+              <Ionicons name="scale-outline" size={20} color={colors.primary} />
             </View>
-            <Text style={styles.actionBtnText}>Log Vitals</Text>
+            <Text style={[styles.actionBtnText, { color: colors.textSecondary }]}>Log Vitals</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.actionBtn}
+            style={[styles.actionBtn, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
             onPress={() => handleQuickAction(() => setMedModalOpen(true))}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.tealLight }]}>
-              <Ionicons name="medkit-outline" size={20} color={THEME.colors.teal} />
+            <View style={[styles.actionIconBox, { backgroundColor: colors.tealLight }]}>
+              <Ionicons name="medkit-outline" size={20} color={colors.teal} />
             </View>
-            <Text style={styles.actionBtnText}>Add Med</Text>
+            <Text style={[styles.actionBtnText, { color: colors.textSecondary }]}>Add Med</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.actionBtn}
+            style={[styles.actionBtn, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
             onPress={() => handleQuickAction(() => setVisitModalOpen(true))}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.purpleLight }]}>
-              <Ionicons name="calendar-outline" size={20} color={THEME.colors.purple} />
+            <View style={[styles.actionIconBox, { backgroundColor: colors.purpleLight }]}>
+              <Ionicons name="calendar-outline" size={20} color={colors.purple} />
             </View>
-            <Text style={styles.actionBtnText}>Log Visit</Text>
+            <Text style={[styles.actionBtnText, { color: colors.textSecondary }]}>Log Visit</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.actionBtn}
+            style={[styles.actionBtn, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
             onPress={() => router.push('/(tabs)/milestones')}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: THEME.colors.successLight }]}>
-              <Ionicons name="ribbon-outline" size={20} color={THEME.colors.success} />
+            <View style={[styles.actionIconBox, { backgroundColor: colors.successLight }]}>
+              <Ionicons name="ribbon-outline" size={20} color={colors.success} />
             </View>
-            <Text style={styles.actionBtnText}>Milestones</Text>
+            <Text style={[styles.actionBtnText, { color: colors.textSecondary }]}>Milestones</Text>
           </TouchableOpacity>
         </View>
 
