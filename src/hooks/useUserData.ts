@@ -12,7 +12,7 @@ import {
 } from '../constants/seedData';
 import { getSyncClient, setActiveDatabaseUser } from '../db';
 import { clearAndReseedDb, loadAppDataFromDb, seedInitialDb } from '../db/syncHelpers';
-import { ChildMilestoneRecord, ChildRole, ChildToothRecord, ChildVaccineRecord } from '../types';
+import { ChildRole } from '../types';
 
 import { useChildren } from './useChildren';
 import { useDoctorVisits } from './useDoctorVisits';
