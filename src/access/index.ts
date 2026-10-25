@@ -1,54 +1,92 @@
-import { AccessGuard, defineAccessRules } from 'local-lite/access';
+import { createAccessControl, type AccessEvaluator } from 'native-access-control';
 import { ChildRole } from '../types';
 
-export interface AppAccessUser {
-  id: string;
-  email?: string;
-  role: ChildRole;
+export type AppResource =
+  | 'children'
+  | 'milestones'
+  | 'vaccines'
+  | 'medications'
+  | 'growth'
+  | 'teeth'
+  | 'visits'
+  | 'symptoms';
+
+export type AppAction = 'create' | 'read' | 'update' | 'delete' | 'manage';
+
+export interface AppAccessContext {
+  userId?: string;
+  childId?: string;
+  record?: any;
 }
 
+export type MilestoneAccessEvaluator = AccessEvaluator<
+  ChildRole,
+  AppResource,
+  AppAction,
+  AppAccessContext
+>;
+
 /**
- * Access Control Policies for Kinder Milestone Tracker
+ * Access Control Suite for Kinder Milestone Tracker
+ * Built with native-access-control (zero-overhead, type-safe RBAC/ABAC).
  * Governs what Parents (Owners), Caregivers (Editors), and Pediatricians (Viewers) can do.
  */
-export const appAccessPolicy = defineAccessRules<AppAccessUser>((rules, user) => {
-  if (!user) {
-    // Unauthenticated user
-    return;
-  }
+export const accessControl = createAccessControl<
+  ChildRole,
+  AppResource,
+  AppAction,
+  AppAccessContext
+>({
+  policies: {
+    // 1. Owner (Parent / Primary Guardian): Full unrestricted management
+    owner: ['*'],
 
-  // 1. Owner (Parent / Primary Guardian): Full unrestricted management
-  if (user.role === 'owner') {
-    rules.can('manage', 'all');
-    return;
-  }
+    // 2. Editor (Caregiver, Co-parent, Nanny):
+    // Can read everything and log daily care (meds, milestones, growth, teeth, visits, symptoms).
+    // CANNOT delete child profile or delete critical medical milestones/vaccines.
+    editor: [
+      '*:read',
+      'milestones:create',
+      'milestones:update',
+      'vaccines:create',
+      'vaccines:update',
+      'medications:*',
+      'growth:*',
+      'teeth:*',
+      'visits:*',
+      'symptoms:*',
+      { action: 'delete', resource: 'children', effect: 'deny' },
+      { action: 'delete', resource: 'milestones', effect: 'deny' },
+      { action: 'delete', resource: 'vaccines', effect: 'deny' },
+    ],
 
-  // 2. Editor (Caregiver, Co-parent, Nanny):
-  // Can read everything and log daily care (meds, milestones, growth, teeth, visits, symptoms).
-  // CANNOT delete child profile or delete critical medical milestones/vaccines.
-  if (user.role === 'editor') {
-    rules.can('read', 'all');
-    rules.can(['create', 'update'], [
-      'milestones',
-      'vaccines',
-      'medications',
-      'growth',
-      'teeth',
-      'visits',
-      'symptoms',
-    ]);
-    rules.cannot('delete', 'children');
-    rules.cannot('delete', ['milestones', 'vaccines']);
-    return;
-  }
+    // 3. Viewer (Pediatrician, Grandparent, Family member):
+    // Read-only access to clinical charts, growth, milestones, and vaccines.
+    // Cannot modify or delete any child data.
+    viewer: ['*:read'],
+  },
 
-  // 3. Viewer (Pediatrician, Grandparent, Family member):
-  // Read-only access to clinical charts, growth, milestones, and vaccines.
-  // Cannot modify or delete any child data.
-  if (user.role === 'viewer') {
-    rules.can('read', 'all');
-    rules.cannot(['create', 'update', 'delete'], 'all');
-  }
+  // Role inheritance: Owner inherits editor permissions, editor inherits viewer permissions
+  roleHierarchy: {
+    owner: ['editor'],
+    editor: ['viewer'],
+  },
+
+  // Owners automatically bypass all checks
+  superRoles: ['owner'],
 });
 
-export { AccessGuard };
+export const {
+  AccessProvider,
+  useAccess,
+  Can,
+  Cannot,
+  Protect,
+  createRoleGuard,
+  scopeRecords,
+  engine: accessEngine,
+} = accessControl;
+
+// Reusable role-specific guard components for screens and controls
+export const OwnerOnly = createRoleGuard('owner');
+export const EditorOrOwner = createRoleGuard(['owner', 'editor']);

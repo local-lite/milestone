@@ -1,5 +1,4 @@
-import { AccessGuard } from 'local-lite/access';
-import { AccessProvider } from 'local-lite/access/react';
+import { AccessProvider, MilestoneAccessEvaluator } from '../access';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   gitHubAuthClient,
@@ -51,11 +50,12 @@ interface AppContextValue {
   updateChild: (id: string, updates: Partial<Child>) => void;
   deleteChild: (id: string) => void;
 
-  // Access Control & RBAC (local-lite/access)
-  accessGuard: AccessGuard;
+  // Access Control & RBAC (native-access-control)
+  accessGuard: MilestoneAccessEvaluator;
   activeRole: ChildRole;
-  can: (action: string, subject: string, record?: any) => boolean;
-  cannot: (action: string, subject: string, record?: any) => boolean;
+  can: (action: string, subject: string, context?: any) => boolean;
+  cannot: (action: string, subject: string, context?: any) => boolean;
+  hasRole: (role: ChildRole | ChildRole[] | string) => boolean;
 
   // Milestones
   milestoneRecords: ChildMilestoneRecord[];
@@ -143,6 +143,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     activeRole,
     can,
     cannot,
+    hasRole,
     milestoneRecords,
     setMilestoneStatus,
     vaccineRecords,
@@ -435,6 +436,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeRole,
       can,
       cannot,
+      hasRole,
       milestoneRecords,
       setMilestoneStatus,
       vaccineRecords,
@@ -492,6 +494,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeRole,
       can,
       cannot,
+      hasRole,
       milestoneRecords,
       setMilestoneStatus,
       vaccineRecords,
@@ -527,7 +530,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   return (
     <AppContext.Provider value={value}>
-      <AccessProvider guard={accessGuard}>{children}</AccessProvider>
+      <AccessProvider roles={[activeRole]} isSuperUser={activeRole === 'owner'}>
+        {children}
+      </AccessProvider>
     </AppContext.Provider>
   );
 };

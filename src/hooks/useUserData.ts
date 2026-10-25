@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { appAccessPolicy } from '../access';
+import { accessEngine, MilestoneAccessEvaluator } from '../access';
 import {
   INITIAL_CHILD,
   INITIAL_GROWTH_RECORDS,
@@ -57,14 +57,13 @@ export function useUserData(
   const activeChildId = childrenHook.activeChild?.id ?? null;
   const activeRole: ChildRole = childrenHook.activeChild?.role || 'owner';
 
-  // Access Control Guard from local-lite/access
-  const accessGuard = useMemo(() => {
-    return appAccessPolicy.createGuard({
-      id: currentUser?.id || 'guest',
-      email: currentUser?.email,
-      role: activeRole,
-    });
-  }, [currentUser, activeRole]);
+  // Access Control Evaluator from native-access-control
+  const accessGuard: MilestoneAccessEvaluator = useMemo(() => {
+    return accessEngine.buildEvaluator(
+      [activeRole],
+      activeRole === 'owner'
+    );
+  }, [activeRole]);
 
   const milestonesHook = useMilestones(activeChildId, safePersist);
   const vaccinesHook = useVaccines(activeChildId, safePersist);
@@ -225,13 +224,12 @@ export function useUserData(
     addChild: childrenHook.addChild,
     updateChild: childrenHook.updateChild,
     deleteChild: childrenHook.deleteChild,
-    // Access Control (local-lite/access)
+    // Access Control (native-access-control)
     accessGuard,
     activeRole,
-    can: (action: string, subject: string, record?: any) =>
-      accessGuard.can(action as any, subject as any, record),
-    cannot: (action: string, subject: string, record?: any) =>
-      accessGuard.cannot(action as any, subject as any, record),
+    can: accessGuard.can,
+    cannot: accessGuard.cannot,
+    hasRole: accessGuard.hasRole,
     // Milestones
     milestoneRecords: milestonesHook.milestoneRecords,
     setMilestoneStatus: milestonesHook.setMilestoneStatus,
