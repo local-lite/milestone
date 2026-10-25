@@ -50,6 +50,7 @@ export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
     // 1. Insert initial child
     await client.insert('children', {
       ...INITIAL_CHILD,
+      isActive: 1,
       allergies: JSON.stringify(INITIAL_CHILD.allergies || []),
     });
 
@@ -139,6 +140,7 @@ export async function loadAppDataFromDb(client: LocalFirstClient): Promise<Loade
   // 1. Children
   const childrenList: Child[] = existingChildren.map((c: any) => ({
     ...c,
+    isActive: Boolean(c.isActive),
     allergies: Array.isArray(c.allergies)
       ? c.allergies
       : typeof c.allergies === 'string'
@@ -240,6 +242,7 @@ export async function clearAndReseedDb(client: LocalFirstClient): Promise<void> 
 export async function persistInsertChild(client: LocalFirstClient, child: Child): Promise<void> {
   await client.insert('children', {
     ...child,
+    isActive: child.isActive ? 1 : 0,
     allergies: JSON.stringify(child.allergies || []),
   });
 }
@@ -253,7 +256,20 @@ export async function persistUpdateChild(
   if (updates.allergies) {
     payload.allergies = JSON.stringify(updates.allergies);
   }
+  if (updates.isActive !== undefined) {
+    payload.isActive = updates.isActive ? 1 : 0;
+  }
   await client.update('children', id, payload);
+}
+
+export async function persistSetActiveChild(client: LocalFirstClient, activeId: string): Promise<void> {
+  const allChildren = await client.findMany<Child>('children');
+  for (const child of allChildren) {
+    const shouldBeActive = child.id === activeId ? 1 : 0;
+    if ((child.isActive ? 1 : 0) !== shouldBeActive) {
+      await client.update('children', child.id, { isActive: shouldBeActive });
+    }
+  }
 }
 
 export async function persistDeleteChild(client: LocalFirstClient, id: string): Promise<void> {

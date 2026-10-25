@@ -10,7 +10,6 @@ import {
   INITIAL_VISITS,
 } from '../constants/seedData';
 import { getSyncClient, setActiveDatabaseUser } from '../db';
-import { getStoredActiveChildId, setStoredActiveChildId } from '../db/storage';
 import { clearAndReseedDb, loadAppDataFromDb, seedInitialDb } from '../db/syncHelpers';
 
 import { useChildren } from './useChildren';
@@ -52,7 +51,7 @@ export function useUserData(
   );
 
   // Domain sub-hooks
-  const childrenHook = useChildren(safePersist, currentUser?.id);
+  const childrenHook = useChildren(safePersist);
   const activeChildId = childrenHook.activeChild?.id ?? null;
 
   const milestonesHook = useMilestones(activeChildId, safePersist);
@@ -118,12 +117,8 @@ export function useUserData(
           visitsHook.setVisitsList(loaded.visitsList);
           symptomsHook.setSymptomsList(loaded.symptomsList);
 
-          const storedActiveId = await getStoredActiveChildId(user.id);
-          if (storedActiveId && loaded.childrenList.some((c) => c.id === storedActiveId)) {
-            childrenHook.setActiveChildIdState(storedActiveId);
-          } else {
-            childrenHook.setActiveChildIdState(loaded.childrenList[0].id);
-          }
+          const activeChild = loaded.childrenList.find((c) => c.isActive) || loaded.childrenList[0];
+          childrenHook.setActiveChildIdState(activeChild.id);
         } else {
           // Fresh user account with no child profiles yet
           childrenHook.clearChildren();
@@ -190,8 +185,6 @@ export function useUserData(
       teethHook.setTeethByChild(INITIAL_TEETH_RECORDS);
       visitsHook.setVisitsList(INITIAL_VISITS);
       symptomsHook.setSymptomsList(INITIAL_SYMPTOMS);
-
-      await setStoredActiveChildId(INITIAL_CHILD.id, currentUser?.id);
     } catch (err) {
       console.error('Failed to reset to sample data:', err);
     } finally {

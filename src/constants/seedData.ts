@@ -20,6 +20,7 @@ export const INITIAL_CHILD: Child = {
   pediatricianClinic: 'St. Jude Pediatric Wellness Center',
   emergencyContact: 'Emma Alexander (Mother): +1 (555) 987-6543',
   avatarColor: '#0284C7',
+  isActive: true,
 };
 
 export const INITIAL_MILESTONE_RECORDS: Record<string, ChildMilestoneRecord[]> = {

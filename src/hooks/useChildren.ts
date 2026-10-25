@@ -1,39 +1,55 @@
 import { useState, useCallback, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { Child } from '../types';
-import { persistInsertChild, persistUpdateChild, persistDeleteChild } from '../db/syncHelpers';
-import { setStoredActiveChildId } from '../db/storage';
+import {
+  persistInsertChild,
+  persistUpdateChild,
+  persistDeleteChild,
+  persistSetActiveChild,
+} from '../db/syncHelpers';
 
 export type SafePersistFn = (fn: (client: any) => Promise<any>) => void;
 
-export function useChildren(safePersist: SafePersistFn, userId?: string) {
+export function useChildren(safePersist: SafePersistFn) {
   const [childrenList, setChildrenList] = useState<Child[]>([]);
   const [activeChildId, setActiveChildIdState] = useState<string>('');
 
   const activeChild = useMemo(() => {
     if (!childrenList || childrenList.length === 0) return null;
-    return childrenList.find((c) => c.id === activeChildId) || childrenList[0] || null;
+    return childrenList.find((c) => c.id === activeChildId) || childrenList.find((c) => c.isActive) || childrenList[0] || null;
   }, [childrenList, activeChildId]);
 
   const setActiveChildId = useCallback(
     (id: string) => {
       setActiveChildIdState(id);
+      setChildrenList((prev) =>
+        prev.map((c) => ({
+          ...c,
+          isActive: c.id === id,
+        }))
+      );
       if (id) {
-        setStoredActiveChildId(id, userId);
+        safePersist((client) => persistSetActiveChild(client, id));
       }
     },
-    [userId]
+    [safePersist]
   );
 
   const addChild = useCallback(
     (data: Omit<Child, 'id'>) => {
-      const newChild: Child = { ...data, id: uuidv4() };
-      setChildrenList((prev) => [...prev, newChild]);
-      setActiveChildId(newChild.id);
-      safePersist((client) => persistInsertChild(client, newChild));
+      const newChild: Child = { ...data, id: uuidv4(), isActive: true };
+      setChildrenList((prev) => [
+        ...prev.map((c) => ({ ...c, isActive: false })),
+        newChild,
+      ]);
+      setActiveChildIdState(newChild.id);
+      safePersist(async (client) => {
+        await persistSetActiveChild(client, newChild.id);
+        await persistInsertChild(client, newChild);
+      });
       return newChild;
     },
-    [setActiveChildId, safePersist]
+    [safePersist]
   );
 
   const updateChild = useCallback(
@@ -50,13 +66,16 @@ export function useChildren(safePersist: SafePersistFn, userId?: string) {
         const filtered = prev.filter((c) => c.id !== id);
         if (id === activeChildId) {
           const nextActive = filtered.length > 0 ? filtered[0].id : '';
-          setActiveChildId(nextActive);
+          setActiveChildIdState(nextActive);
+          if (nextActive) {
+            safePersist((client) => persistSetActiveChild(client, nextActive));
+          }
         }
         return filtered;
       });
       safePersist((client) => persistDeleteChild(client, id));
     },
-    [activeChildId, setActiveChildId, safePersist]
+    [activeChildId, safePersist]
   );
 
   const clearChildren = useCallback(() => {

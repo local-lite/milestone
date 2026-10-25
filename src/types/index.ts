@@ -12,6 +12,7 @@ export interface Child {
   pediatricianClinic?: string;
   emergencyContact?: string;
   avatarColor: string;
+  isActive?: boolean;
 }
 
 export type MilestoneCategory = 'motor' | 'cognitive' | 'language' | 'social';
