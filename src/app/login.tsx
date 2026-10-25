@@ -37,8 +37,7 @@ export default function LoginScreen() {
       let message = rawMessage || 'Could not complete Google Sign-In. You may try again or use another provider.';
 
       if (rawMessage.toLowerCase().includes('client_secret is missing')) {
-        message =
-          'Client Secret missing';
+        message = 'Client Secret missing';
       }
 
       Alert.alert(
@@ -60,7 +59,7 @@ export default function LoginScreen() {
     if (!process.env.EXPO_PUBLIC_MICROSOFT_CLIENT_ID) {
       Alert.alert(
         'Microsoft OAuth Not Configured',
-        'Microsoft / OneDrive sign-in requires EXPO_PUBLIC_MICROSOFT_CLIENT_ID in your .env file.\n\nPlease sign in with Google or explore using the Demo Account.',
+        'Microsoft sign-in requires EXPO_PUBLIC_MICROSOFT_CLIENT_ID in your .env file.\n\nPlease sign in with Google or explore using the Demo Account.',
         [
           { text: 'Use Demo Account', onPress: handleDemoSignIn },
           { text: 'OK', style: 'cancel' },
@@ -75,7 +74,7 @@ export default function LoginScreen() {
     } catch (err: any) {
       Alert.alert(
         'Sign In Failed',
-        err?.message || 'Could not complete Microsoft / OneDrive Sign-In. Please check your credentials and try again.'
+        err?.message || 'Could not complete Microsoft Sign-In. Please check your credentials and try again.'
       );
     } finally {
       setLoadingProvider(null);
@@ -89,7 +88,7 @@ export default function LoginScreen() {
     ) {
       Alert.alert(
         'GitHub OAuth Not Configured',
-        'GitHub OAuth requires EXPO_PUBLIC_GITHUB_CLIENT_ID and EXPO_PUBLIC_GITHUB_CLIENT_SECRET (or token exchange proxy) in your .env file.\n\nPlease sign in with Google or explore using the Demo Account.',
+        'GitHub OAuth requires EXPO_PUBLIC_GITHUB_CLIENT_ID and EXPO_PUBLIC_GITHUB_CLIENT_SECRET in your .env file.\n\nPlease sign in with Google or explore using the Demo Account.',
         [
           { text: 'Use Demo Account', onPress: handleDemoSignIn },
           { text: 'OK', style: 'cancel' },
@@ -133,173 +132,158 @@ export default function LoginScreen() {
         {
           backgroundColor: colors.background,
           paddingTop: insets.top,
-          paddingBottom: Math.max(insets.bottom, 20),
+          paddingBottom: Math.max(insets.bottom, 16),
         },
       ]}
     >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        bounces={false}
       >
-        {/* Brand Hero */}
-        <View style={styles.heroSection}>
+        {/* Brand Header */}
+        <View style={styles.topSection}>
+          <View style={[styles.heroIconBadge, { backgroundColor: colors.primaryContainer }]}>
+            <Ionicons name="heart" size={36} color={colors.primary} />
+          </View>
           <Text style={[styles.appTitle, { color: colors.onSurface }]}>Kinder Health</Text>
           <Text style={[styles.appTagline, { color: colors.onSurfaceVariant }]}>
-            Pediatric Development & Clinical Health Surveillance
+            Pediatric Health & Developmental Milestones
           </Text>
-        </View>
 
-        {/* Feature Highlights Card */}
-        <View style={[styles.featuresCard, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
-          <View style={styles.featureItem}>
-            <View style={[styles.featureIconWrap, { backgroundColor: colors.successContainer }]}>
-              <Ionicons name="shield-checkmark" size={20} color={colors.success} />
-            </View>
-            <View style={styles.featureTextCol}>
-              <Text style={[styles.featureTitle, { color: colors.onSurface }]}>On-Device Privacy & Cloud Backup</Text>
-              <Text style={[styles.featureDesc, { color: colors.onSurfaceVariant }]}>
-                Pediatric records remain secure on your device. When Cloud Backup is activated, database copies are archived directly into your selected cloud storage.
-              </Text>
-
-            </View>
-          </View>
-
-          <View style={styles.featureDivider} />
-
-          <View style={styles.featureItem}>
-            <View style={[styles.featureIconWrap, { backgroundColor: colors.primaryContainer }]}>
-              <Ionicons name="ribbon-outline" size={20} color={colors.primary} />
-            </View>
-            <View style={styles.featureTextCol}>
-              <Text style={styles.featureTitle}>CDC & AAP Milestone Tracking</Text>
-              <Text style={styles.featureDesc}>
-                12 age tiers (2 months to 5 years, including 30-month tier) with pediatric red-flag developmental indicators.
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.featureDivider} />
-
-          <View style={styles.featureItem}>
-            <View style={[styles.featureIconWrap, { backgroundColor: colors.warningContainer }]}>
-              <Ionicons name="medkit-outline" size={20} color={colors.warning} />
-            </View>
-            <View style={styles.featureTextCol}>
-              <Text style={styles.featureTitle}>ACIP & WHO Vaccine Schedules</Text>
-              <Text style={styles.featureDesc}>
-                Complete childhood immunizations with automatic dose timelines and reminder logs.
-              </Text>
-            </View>
+          {/* Minimal Trust Badge */}
+          <View style={[styles.trustBadge, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}>
+            <Ionicons name="shield-checkmark" size={14} color={colors.primary} style={{ marginRight: 6 }} />
+            <Text style={[styles.trustBadgeText, { color: colors.onSurfaceVariant }]}>
+              Private • On-Device Storage • CDC Guidelines
+            </Text>
           </View>
         </View>
 
-        {/* Error Notice */}
+        {/* Auth Error Banner if applicable */}
         {authError && (
-          <View style={styles.errorBanner}>
+          <View style={[styles.errorBanner, { backgroundColor: colors.errorContainer }]}>
             <Ionicons name="alert-circle" size={18} color={colors.error} />
-            <Text style={styles.errorText}>
+            <Text style={[styles.errorText, { color: colors.error }]}>
               {authError.message || 'Authentication error. Please try again.'}
             </Text>
           </View>
         )}
 
         {/* Sign In Actions */}
-        <View style={styles.actionsSection}>
-          <TouchableOpacity
-            style={[styles.primaryGoogleBtn, isAnyLoading && styles.btnDisabled]}
-            onPress={handleGoogleSignIn}
-            disabled={isAnyLoading}
-            activeOpacity={0.8}
-            accessibilityLabel="Sign in with Google"
-          >
-            {loadingProvider === 'google' ? (
-              <ActivityIndicator size="small" color={colors.onPrimary} />
-            ) : (
-              <>
-                <View style={styles.providerIconBg}>
-                  <Ionicons name="logo-google" size={18} color={colors.primary} />
-                </View>
-                <Text style={styles.primaryGoogleBtnText}>Sign in with Google</Text>
-              </>
-            )}
-          </TouchableOpacity>
+        <View style={styles.bottomSection}>
+          <View style={styles.actionsCard}>
+            {/* Primary Google Sign In */}
+            <TouchableOpacity
+              style={[
+                styles.primaryGoogleBtn,
+                { backgroundColor: colors.primary },
+                isAnyLoading && styles.btnDisabled,
+              ]}
+              onPress={handleGoogleSignIn}
+              disabled={isAnyLoading}
+              activeOpacity={0.85}
+              accessibilityLabel="Sign in with Google"
+            >
+              {loadingProvider === 'google' ? (
+                <ActivityIndicator size="small" color={colors.onPrimary} />
+              ) : (
+                <>
+                  <View style={styles.providerIconBg}>
+                    <Ionicons name="logo-google" size={18} color={colors.primary} />
+                  </View>
+                  <Text style={[styles.primaryGoogleBtnText, { color: colors.onPrimary }]}>
+                    Continue with Google
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
 
-          {/* Sign In with Microsoft / OneDrive */}
-          <TouchableOpacity
-            style={[styles.microsoftBtn, isAnyLoading && styles.btnDisabled]}
-            onPress={handleMicrosoftSignIn}
-            disabled={isAnyLoading}
-            activeOpacity={0.8}
-            accessibilityLabel="Sign in with Microsoft or OneDrive"
-          >
-            {loadingProvider === 'microsoft' ? (
-              <ActivityIndicator size="small" color={colors.onPrimary} />
-            ) : (
-              <>
-                <View style={styles.providerIconBg}>
-                  <Ionicons name="logo-windows" size={17} color="#0F6CBD" />
-                </View>
-                <Text style={styles.microsoftBtnText}>Sign in with Microsoft / OneDrive</Text>
-              </>
-            )}
-          </TouchableOpacity>
+            {/* Microsoft Sign In (Full Width) */}
+            <TouchableOpacity
+              style={[
+                styles.providerBtn,
+                { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+                isAnyLoading && styles.btnDisabled,
+              ]}
+              onPress={handleMicrosoftSignIn}
+              disabled={isAnyLoading}
+              activeOpacity={0.8}
+              accessibilityLabel="Sign in with Microsoft"
+            >
+              {loadingProvider === 'microsoft' ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <>
+                  <Ionicons name="logo-windows" size={18} color="#0F6CBD" style={{ marginRight: 10 }} />
+                  <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
+                    Continue with Microsoft
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
 
-          {/* Sign In with GitHub */}
-          <TouchableOpacity
-            style={[styles.githubBtn, isAnyLoading && styles.btnDisabled]}
-            onPress={handleGitHubSignIn}
-            disabled={isAnyLoading}
-            activeOpacity={0.8}
-            accessibilityLabel="Sign in with GitHub"
-          >
-            {loadingProvider === 'github' ? (
-              <ActivityIndicator size="small" color={colors.onPrimary} />
-            ) : (
-              <>
-                <View style={styles.providerIconBg}>
-                  <Ionicons name="logo-github" size={18} color="#24292F" />
-                </View>
-                <Text style={styles.githubBtnText}>Sign in with GitHub</Text>
-              </>
-            )}
-          </TouchableOpacity>
+            {/* GitHub Sign In (Full Width) */}
+            <TouchableOpacity
+              style={[
+                styles.providerBtn,
+                { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+                isAnyLoading && styles.btnDisabled,
+              ]}
+              onPress={handleGitHubSignIn}
+              disabled={isAnyLoading}
+              activeOpacity={0.8}
+              accessibilityLabel="Sign in with GitHub"
+            >
+              {loadingProvider === 'github' ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <>
+                  <Ionicons name="logo-github" size={19} color={colors.onSurface} style={{ marginRight: 10 }} />
+                  <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
+                    Continue with GitHub
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
 
-          {/* Or Divider */}
-          <View style={styles.orDividerRow}>
-            <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
-            <Text style={[styles.orText, { color: colors.onSurfaceVariant }]}>OR OFFLINE ACCESS</Text>
-            <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
+            {/* Subtle Divider */}
+            <View style={styles.orDividerRow}>
+              <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
+              <Text style={[styles.orText, { color: colors.onSurfaceVariant }]}>or</Text>
+              <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
+            </View>
+
+            {/* Demo Parent / Reviewer Access */}
+            <TouchableOpacity
+              style={[
+                styles.demoBtn,
+                { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant },
+                isAnyLoading && styles.btnDisabled,
+              ]}
+              onPress={handleDemoSignIn}
+              disabled={isAnyLoading}
+              activeOpacity={0.75}
+              accessibilityLabel="Explore with Demo Profile"
+            >
+              {isDemoSigningIn ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <>
+                  <Ionicons name="person-circle-outline" size={18} color={colors.onSurface} style={{ marginRight: 8 }} />
+                  <Text style={[styles.demoBtnText, { color: colors.onSurface }]}>Explore Demo Profile</Text>
+                </>
+              )}
+            </TouchableOpacity>
           </View>
 
-          {/* Quick Demo Access (for reviewers / offline testing) */}
-          <TouchableOpacity
-            style={[
-              styles.demoBtn,
-              { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant },
-              isAnyLoading && styles.btnDisabled,
-            ]}
-            onPress={handleDemoSignIn}
-            disabled={isAnyLoading}
-            activeOpacity={0.7}
-            accessibilityLabel="Explore as Demo Parent"
-          >
-            {isDemoSigningIn ? (
-              <ActivityIndicator size="small" color={colors.primary} />
-            ) : (
-              <>
-                <Ionicons name="person-circle-outline" size={20} color={colors.onSurface} style={{ marginRight: 6 }} />
-                <Text style={[styles.demoBtnText, { color: colors.onSurface }]}>Explore with Demo Parent</Text>
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-
-        {/* Disclaimer / Notice */}
-        <View style={styles.footerNote}>
-          <Ionicons name="lock-closed" size={13} color={colors.onSurfaceVariant} style={{ marginRight: 4 }} />
-          <Text style={styles.footerNoteText}>
-            Sign in is required to initialize your personal SQLite clinical vault.
-          </Text>
+          {/* Footer Privacy Note */}
+          <View style={styles.footerNote}>
+            <Ionicons name="lock-closed-outline" size={12} color={colors.onSurfaceVariant} style={{ marginRight: 5 }} />
+            <Text style={[styles.footerNoteText, { color: colors.onSurfaceVariant }]}>
+              Clinical data is encrypted and saved locally on your device
+            </Text>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -310,102 +294,86 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colors.background,
     },
     scrollContent: {
       flexGrow: 1,
-      paddingHorizontal: 20,
-      paddingTop: 24,
-      paddingBottom: 24,
+      paddingHorizontal: 24,
+      paddingVertical: 24,
       justifyContent: 'center',
     },
-    heroSection: {
+    topSection: {
       alignItems: 'center',
-      marginBottom: 28,
+      marginBottom: 24,
+    },
+    heroIconBadge: {
+      width: 64,
+      height: 64,
+      borderRadius: 20,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 12,
+      shadowColor: colors.primary,
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.15,
+      shadowRadius: 8,
+      elevation: 3,
     },
     appTitle: {
-      fontSize: 28,
+      fontSize: 26,
       fontWeight: '800',
-      color: colors.onSurface,
       letterSpacing: -0.5,
+      textAlign: 'center',
     },
     appTagline: {
-      fontSize: 12,
-      color: colors.onSurfaceVariant,
+      fontSize: 13,
       textAlign: 'center',
-      marginTop: 6,
-      maxWidth: 290,
-      lineHeight: 20,
+      marginTop: 4,
+      maxWidth: 280,
+      lineHeight: 18,
     },
-    featuresCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 16,
-      borderWidth: 1,
-      borderColor: colors.outlineVariant,
-      paddingHorizontal: 16,
-      paddingVertical: 8,
-      marginBottom: 24,
-      shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
-    },
-    featureItem: {
+    trustBadge: {
       flexDirection: 'row',
-      alignItems: 'flex-start',
-      paddingVertical: 12,
-    },
-    featureIconWrap: {
-      width: 38,
-      height: 38,
-      borderRadius: 12,
       alignItems: 'center',
-      justifyContent: 'center',
-      marginRight: 14,
-      marginTop: 2,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 20,
+      borderWidth: 1,
+      marginTop: 14,
     },
-    featureTextCol: {
-      flex: 1,
-    },
-    featureTitle: {
-      fontSize: 12,
-      fontWeight: '700',
-      color: colors.onSurface,
-    },
-    featureDesc: {
-      fontSize: 12,
-      color: colors.onSurfaceVariant,
-      marginTop: 2,
-      lineHeight: 17,
-    },
-    featureDivider: {
-      height: 1,
-      backgroundColor: colors.outlineVariant,
+    trustBadgeText: {
+      fontSize: 11,
+      fontWeight: '600',
     },
     errorBanner: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: colors.errorContainer,
-      borderRadius: 12,
+      borderRadius: 14,
       padding: 12,
       marginBottom: 16,
-      gap: 8,
+      gap: 10,
     },
     errorText: {
-      fontSize: 12,
-      color: colors.error,
+      fontSize: 13,
       flex: 1,
       fontWeight: '600',
     },
-    actionsSection: {
+    bottomSection: {
+      paddingBottom: 0,
+    },
+    actionsCard: {
       gap: 12,
-      marginBottom: 16,
     },
     primaryGoogleBtn: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: colors.primary,
-      paddingVertical: 13,
+      paddingVertical: 14,
       borderRadius: 16,
-      shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 6,
+      elevation: 2,
     },
     providerIconBg: {
       width: 26,
@@ -417,37 +385,25 @@ const createStyles = (colors: AppThemeColors) =>
       marginRight: 10,
     },
     primaryGoogleBtnText: {
-      fontSize: 12,
+      fontSize: 15,
       fontWeight: '700',
-      color: colors.onPrimary,
     },
-    microsoftBtn: {
+    providerBtn: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: '#0F6CBD',
-      paddingVertical: 13,
+      paddingVertical: 14,
       borderRadius: 16,
-      shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+      borderWidth: 1,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.03,
+      shadowRadius: 3,
+      elevation: 1,
     },
-    microsoftBtnText: {
-      fontSize: 12,
-      fontWeight: '700',
-      color: '#FFFFFF',
-    },
-    githubBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: '#24292F',
-      paddingVertical: 13,
-      borderRadius: 16,
-      shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
-    },
-    githubBtnText: {
-      fontSize: 12,
-      fontWeight: '700',
-      color: '#FFFFFF',
+    providerBtnText: {
+      fontSize: 14,
+      fontWeight: '600',
     },
     orDividerRow: {
       flexDirection: 'row',
@@ -457,29 +413,25 @@ const createStyles = (colors: AppThemeColors) =>
     orLine: {
       flex: 1,
       height: 1,
-      backgroundColor: colors.outlineVariant,
     },
     orText: {
-      fontSize: 10,
-      fontWeight: '700',
-      color: colors.onSurfaceVariant,
-      marginHorizontal: 10,
+      fontSize: 12,
+      fontWeight: '500',
+      marginHorizontal: 12,
+      textTransform: 'uppercase',
       letterSpacing: 0.5,
     },
     demoBtn: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: colors.surface,
       paddingVertical: 13,
-      borderRadius: 16,
-      borderWidth: 1.5,
-      borderColor: colors.outlineVariant,
+      borderRadius: 14,
+      borderWidth: 1,
     },
     demoBtnText: {
-      fontSize: 12,
-      fontWeight: '700',
-      color: colors.onSurface,
+      fontSize: 13,
+      fontWeight: '600',
     },
     btnDisabled: {
       opacity: 0.6,
@@ -488,11 +440,11 @@ const createStyles = (colors: AppThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      marginTop: 8,
+      marginTop: 18,
     },
     footerNoteText: {
       fontSize: 11,
-      color: colors.onSurfaceVariant,
+      fontWeight: '500',
       textAlign: 'center',
     },
   });
