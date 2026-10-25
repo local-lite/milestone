@@ -2,10 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo } from 'react';
 import {
   Modal,
+  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -58,15 +58,19 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({ visible, onClose }) => {
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-            <View
-              style={[
-                styles.sheet,
-                { paddingBottom: Math.max(insets.bottom + 16, 28) },
-              ]}
-            >
+      <View style={styles.overlay}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Close theme picker backdrop"
+        />
+        <View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom + 16, 28) },
+          ]}
+        >
               {/* Header */}
               <View style={styles.header}>
                 <View style={styles.headerTextCol}>
@@ -130,10 +134,8 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({ visible, onClose }) => {
                   );
                 })}
               </View>
-            </View>
-          </TouchableWithoutFeedback>
         </View>
-      </TouchableWithoutFeedback>
+      </View>
     </Modal>
   );
 };

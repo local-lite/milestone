@@ -9,6 +9,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -56,11 +57,17 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({ visible, onClose
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.overlay}
       >
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Close growth modal backdrop"
+        />
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.header}>
             <View>
@@ -72,7 +79,16 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({ visible, onClose
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            style={styles.body}
+            contentContainerStyle={styles.bodyContent}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={true}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+            overScrollMode="never"
+            bounces={true}
+          >
             <DatePickerField
               label="Measurement Date & Time"
               mode="datetime"
@@ -188,8 +204,12 @@ const createStyles = (colors: AppThemeColors) =>
     padding: 6,
   },
   body: {
+    flexShrink: 1,
+  },
+  bodyContent: {
     paddingHorizontal: 20,
     paddingTop: 16,
+    paddingBottom: 24,
   },
   fieldGroup: {
     marginBottom: 16,

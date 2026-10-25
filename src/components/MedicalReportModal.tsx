@@ -4,11 +4,11 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -106,37 +106,46 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-            <View
-              style={[
-                styles.sheet,
-                { paddingBottom: Math.max(insets.bottom + 16, 28) },
-              ]}
+      <View style={styles.overlay}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Close medical report modal"
+        />
+        <View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom + 16, 28) },
+          ]}
+        >
+          {/* Header */}
+          <View style={styles.header}>
+            <View style={styles.headerTextCol}>
+              <Text style={styles.title}>Generate Medical Dossier</Text>
+              <Text style={styles.subtitle}>
+                Export full pediatric clinical report in styled PDF
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={onClose}
+              style={styles.closeBtn}
+              accessibilityLabel="Close medical report modal"
             >
-              {/* Header */}
-              <View style={styles.header}>
-                <View style={styles.headerTextCol}>
-                  <Text style={styles.title}>Generate Medical Dossier</Text>
-                  <Text style={styles.subtitle}>
-                    Export full pediatric clinical report in styled PDF
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  onPress={onClose}
-                  style={styles.closeBtn}
-                  accessibilityLabel="Close medical report modal"
-                >
-                  <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
-                </TouchableOpacity>
-              </View>
+              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+            </TouchableOpacity>
+          </View>
 
-              <ScrollView
-                style={styles.scrollList}
-                contentContainerStyle={styles.scrollContent}
-                showsVerticalScrollIndicator={false}
-              >
+          <ScrollView
+            style={styles.scrollList}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={true}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+            overScrollMode="never"
+            bounces={true}
+          >
                 {/* Child Summary Hero Card */}
                 <View style={styles.heroCard}>
                   <View
@@ -279,11 +288,9 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
                     </>
                   )}
                 </TouchableOpacity>
-              </View>
             </View>
-          </TouchableWithoutFeedback>
         </View>
-      </TouchableWithoutFeedback>
+      </View>
     </Modal>
   );
 };

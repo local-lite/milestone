@@ -4,12 +4,12 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
   Text,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -182,48 +182,57 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-            <View
-              style={[
-                styles.sheet,
-                { paddingBottom: Math.max(insets.bottom + 16, 28) },
-              ]}
-            >
-              {/* Header */}
-              <View style={styles.header}>
-                <View style={styles.headerTextCol}>
-                  <Text style={styles.title}>Cloud Backup & Vault</Text>
-                  <Text style={styles.subtitle}>
-                    Archive Data snapshots to your cloud drive
-                  </Text>
-                </View>
-                <View style={styles.headerActions}>
-                  <TouchableOpacity
-                    onPress={loadBackups}
-                    style={styles.iconBtn}
-                    accessibilityLabel="Refresh backups"
-                    disabled={isLoading}
-                  >
-                    <Ionicons name="refresh" size={20} color={colors.onSurfaceVariant} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={onClose}
-                    style={styles.iconBtn}
-                    accessibilityLabel="Close vault modal"
-                  >
-                    <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              {/* Scrollable Body */}
-              <ScrollView
-                style={styles.scrollList}
-                contentContainerStyle={styles.scrollContent}
-                showsVerticalScrollIndicator={false}
+      <View style={styles.overlay}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Close vault modal backdrop"
+        />
+        <View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom + 16, 28) },
+          ]}
+        >
+          {/* Header */}
+          <View style={styles.header}>
+            <View style={styles.headerTextCol}>
+              <Text style={styles.title}>Cloud Backup & Vault</Text>
+              <Text style={styles.subtitle}>
+                Archive Data snapshots to your cloud drive
+              </Text>
+            </View>
+            <View style={styles.headerActions}>
+              <TouchableOpacity
+                onPress={loadBackups}
+                style={styles.iconBtn}
+                accessibilityLabel="Refresh backups"
+                disabled={isLoading}
               >
+                <Ionicons name="refresh" size={20} color={colors.onSurfaceVariant} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={onClose}
+                style={styles.iconBtn}
+                accessibilityLabel="Close vault modal"
+              >
+                <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Scrollable Body */}
+          <ScrollView
+            style={styles.scrollList}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={true}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+            overScrollMode="never"
+            bounces={true}
+          >
                 {/* 1. Activation Switch Card */}
                 <View style={styles.card}>
                   <View style={styles.switchRow}>
@@ -475,12 +484,9 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
                       : 'Disclaimer: When backup is activated, a database of your data is automatically created and saved in your selected cloud storage (Google Drive or Microsoft OneDrive).'}
                   </Text>
                 </View>
-              </ScrollView>
-
-            </View>
-          </TouchableWithoutFeedback>
+            </ScrollView>
         </View>
-      </TouchableWithoutFeedback>
+      </View>
     </Modal>
   );
 };

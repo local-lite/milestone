@@ -7,7 +7,7 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
-  TouchableWithoutFeedback,
+  Pressable,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -99,28 +99,41 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
         transparent
         onRequestClose={onClose}
       >
-        <TouchableWithoutFeedback onPress={onClose}>
-          <View style={styles.overlay}>
-            <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-              <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-                {/* Drag handle */}
-                <View style={styles.handleBar} />
+        <View style={styles.overlay}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Close switch child backdrop"
+          />
+          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+            {/* Drag handle */}
+            <View style={styles.handleBar} />
 
-                {/* Header */}
-                <View style={styles.header}>
-                  <View style={styles.headerTextCol}>
-                    <Text style={styles.title}>Switch Child</Text>
-                    <Text style={styles.subtitle}>
-                      Select a profile or add a new family member
-                    </Text>
-                  </View>
-                  <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-                    <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
-                  </TouchableOpacity>
-                </View>
+            {/* Header */}
+            <View style={styles.header}>
+              <View style={styles.headerTextCol}>
+                <Text style={styles.title}>Switch Child</Text>
+                <Text style={styles.subtitle}>
+                  Select a profile or add a new family member
+                </Text>
+              </View>
+              <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+              </TouchableOpacity>
+            </View>
 
-                {/* Children List */}
-                <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+            {/* Children List */}
+            <ScrollView
+              style={styles.body}
+              contentContainerStyle={styles.bodyContent}
+              keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled={true}
+              scrollEventThrottle={16}
+              showsVerticalScrollIndicator={false}
+              overScrollMode="never"
+              bounces={true}
+            >
                   {childrenList.length === 0 ? (
                     <View style={styles.emptyListWrap}>
                       <Ionicons name="people-outline" size={44} color={colors.outline} />
@@ -193,9 +206,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                   </TouchableOpacity>
                 </ScrollView>
               </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
+        </View>
       </Modal>
 
       {/* Add / Edit Child Modal */}
@@ -224,11 +235,15 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
         transparent
         onRequestClose={() => setMenuChild(null)}
       >
-        <TouchableWithoutFeedback onPress={() => setMenuChild(null)}>
-          <View style={styles.actionMenuOverlay}>
-            <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-              <View style={[styles.actionMenuSheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-                {menuChild && (
+        <View style={styles.actionMenuOverlay}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setMenuChild(null)}
+            accessibilityRole="button"
+            accessibilityLabel="Close menu backdrop"
+          />
+          <View style={[styles.actionMenuSheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+            {menuChild && (
                   <>
                     <View style={styles.actionMenuHeader}>
                       <View
@@ -309,9 +324,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                   </>
                 )}
               </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
+        </View>
       </Modal>
     </>
   );
@@ -372,8 +385,12 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 6,
     },
     body: {
+      flexShrink: 1,
+    },
+    bodyContent: {
       paddingHorizontal: 20,
       paddingTop: 16,
+      paddingBottom: 24,
     },
     childItem: {
       flexDirection: 'row',

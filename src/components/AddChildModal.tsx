@@ -9,6 +9,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -92,21 +93,36 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.overlay}
     >
-        <View style={[styles.sheetContainer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-          {/* Header */}
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.title}>
-                {initialData ? 'Edit Child Profile' : 'Add Child Profile'}
-              </Text>
-              <Text style={styles.subtitle}>Enter birth and pediatric health details</Text>
-            </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
-            </TouchableOpacity>
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={onClose}
+        accessibilityRole="button"
+        accessibilityLabel="Close add child modal backdrop"
+      />
+      <View style={[styles.sheetContainer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.title}>
+              {initialData ? 'Edit Child Profile' : 'Add Child Profile'}
+            </Text>
+            <Text style={styles.subtitle}>Enter birth and pediatric health details</Text>
           </View>
+          <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+          </TouchableOpacity>
+        </View>
 
-          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          style={styles.body}
+          contentContainerStyle={styles.bodyContent}
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled={true}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          overScrollMode="never"
+          bounces={true}
+        >
             {/* Child Name */}
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>{"Child's Full Name *"}</Text>
@@ -292,8 +308,12 @@ const createStyles = (colors: AppThemeColors) =>
     padding: 6,
   },
   body: {
+    flexShrink: 1,
+  },
+  bodyContent: {
     paddingHorizontal: 20,
     paddingTop: 16,
+    paddingBottom: 24,
   },
   fieldGroup: {
     marginBottom: 16,
