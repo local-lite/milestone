@@ -1,4 +1,4 @@
-import Storage from 'expo-sqlite/kv-store';
+import * as SecureStore from 'expo-secure-store';
 import type { ThemeMode } from '../constants/theme';
 
 export type WeightUnit = 'kg' | 'lbs';
@@ -35,130 +35,107 @@ export const DEFAULT_SETTINGS: AppSettings = {
   activeChildId: null,
 };
 
+function readSecureSetting(key: string): string | null {
+  try {
+    return SecureStore.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSecureSetting(key: string, value: string): void {
+  try {
+    SecureStore.setItem(key, value, {
+      keychainAccessible: SecureStore.WHEN_UNLOCKED,
+    });
+  } catch (err) {
+    console.warn(`Failed to save secure setting "${key}":`, err);
+  }
+}
+
 /**
- * Synchronous getters backed by expo-sqlite/kv-store (instant zero-flicker startup)
+ * Synchronous getters backed by expo-secure-store
  */
 export function getThemeModeSync(): ThemeMode {
-  try {
-    const val = Storage.getItemSync(SETTINGS_KEYS.THEME_MODE);
-    if (val === 'light' || val === 'dark' || val === 'device') {
-      return val as ThemeMode;
-    }
-  } catch {
-    // Non-fatal fallback
+  const val = readSecureSetting(SETTINGS_KEYS.THEME_MODE);
+  if (val === 'light' || val === 'dark' || val === 'device') {
+    return val as ThemeMode;
   }
   return DEFAULT_SETTINGS.themeMode;
 }
 
 export function setThemeModeSync(mode: ThemeMode): void {
-  try {
-    Storage.setItemSync(SETTINGS_KEYS.THEME_MODE, mode);
-  } catch (err) {
-    console.warn('Failed to save theme mode to kv-store:', err);
-  }
+  writeSecureSetting(SETTINGS_KEYS.THEME_MODE, mode);
 }
 
 export function getWeightUnitSync(): WeightUnit {
-  try {
-    const val = Storage.getItemSync(SETTINGS_KEYS.WEIGHT_UNIT);
-    if (val === 'kg' || val === 'lbs') return val;
-  } catch {}
+  const val = readSecureSetting(SETTINGS_KEYS.WEIGHT_UNIT);
+  if (val === 'kg' || val === 'lbs') return val;
   return DEFAULT_SETTINGS.weightUnit;
 }
 
 export function setWeightUnitSync(unit: WeightUnit): void {
-  try {
-    Storage.setItemSync(SETTINGS_KEYS.WEIGHT_UNIT, unit);
-  } catch (err) {
-    console.warn('Failed to save weight unit to kv-store:', err);
-  }
+  writeSecureSetting(SETTINGS_KEYS.WEIGHT_UNIT, unit);
 }
 
 export function getHeightUnitSync(): HeightUnit {
-  try {
-    const val = Storage.getItemSync(SETTINGS_KEYS.HEIGHT_UNIT);
-    if (val === 'cm' || val === 'in') return val;
-  } catch {}
+  const val = readSecureSetting(SETTINGS_KEYS.HEIGHT_UNIT);
+  if (val === 'cm' || val === 'in') return val;
   return DEFAULT_SETTINGS.heightUnit;
 }
 
 export function setHeightUnitSync(unit: HeightUnit): void {
-  try {
-    Storage.setItemSync(SETTINGS_KEYS.HEIGHT_UNIT, unit);
-  } catch (err) {
-    console.warn('Failed to save height unit to kv-store:', err);
-  }
+  writeSecureSetting(SETTINGS_KEYS.HEIGHT_UNIT, unit);
 }
 
 export function getTempUnitSync(): TemperatureUnit {
-  try {
-    const val = Storage.getItemSync(SETTINGS_KEYS.TEMP_UNIT);
-    if (val === 'C' || val === 'F') return val;
-  } catch {}
+  const val = readSecureSetting(SETTINGS_KEYS.TEMP_UNIT);
+  if (val === 'C' || val === 'F') return val;
   return DEFAULT_SETTINGS.tempUnit;
 }
 
 export function setTempUnitSync(unit: TemperatureUnit): void {
-  try {
-    Storage.setItemSync(SETTINGS_KEYS.TEMP_UNIT, unit);
-  } catch (err) {
-    console.warn('Failed to save temp unit to kv-store:', err);
-  }
+  writeSecureSetting(SETTINGS_KEYS.TEMP_UNIT, unit);
 }
 
 export function getDoseRemindersSync(): boolean {
-  try {
-    const val = Storage.getItemSync(SETTINGS_KEYS.DOSE_REMINDERS);
-    if (val !== null) return val === 'true';
-  } catch {}
+  const val = readSecureSetting(SETTINGS_KEYS.DOSE_REMINDERS);
+  if (val !== null) return val === 'true';
   return DEFAULT_SETTINGS.doseReminders;
 }
 
 export function setDoseRemindersSync(enabled: boolean): void {
-  try {
-    Storage.setItemSync(SETTINGS_KEYS.DOSE_REMINDERS, enabled ? 'true' : 'false');
-  } catch (err) {
-    console.warn('Failed to save dose reminders to kv-store:', err);
-  }
+  writeSecureSetting(SETTINGS_KEYS.DOSE_REMINDERS, enabled ? 'true' : 'false');
 }
 
 export function getMilestoneRemindersSync(): boolean {
-  try {
-    const val = Storage.getItemSync(SETTINGS_KEYS.MILESTONE_REMINDERS);
-    if (val !== null) return val === 'true';
-  } catch {}
+  const val = readSecureSetting(SETTINGS_KEYS.MILESTONE_REMINDERS);
+  if (val !== null) return val === 'true';
   return DEFAULT_SETTINGS.milestoneReminders;
 }
 
 export function setMilestoneRemindersSync(enabled: boolean): void {
-  try {
-    Storage.setItemSync(SETTINGS_KEYS.MILESTONE_REMINDERS, enabled ? 'true' : 'false');
-  } catch (err) {
-    console.warn('Failed to save milestone reminders to kv-store:', err);
-  }
+  writeSecureSetting(SETTINGS_KEYS.MILESTONE_REMINDERS, enabled ? 'true' : 'false');
 }
 
 export function getActiveChildIdSync(): string | null {
-  try {
-    return Storage.getItemSync(SETTINGS_KEYS.ACTIVE_CHILD_ID);
-  } catch {}
-  return null;
+  return readSecureSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID);
 }
 
 export function setActiveChildIdSync(childId: string | null): void {
   try {
     if (childId) {
-      Storage.setItemSync(SETTINGS_KEYS.ACTIVE_CHILD_ID, childId);
+      writeSecureSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID, childId);
     } else {
-      Storage.removeItemSync(SETTINGS_KEYS.ACTIVE_CHILD_ID);
+      SecureStore.deleteItemAsync(SETTINGS_KEYS.ACTIVE_CHILD_ID).catch(() => {});
     }
   } catch (err) {
-    console.warn('Failed to save active child id to kv-store:', err);
+    console.warn('Failed to save active child id to SecureStore:', err);
   }
 }
 
 /**
- * Retrieve all user settings synchronously from kv-store
+ * Retrieve all user settings synchronously from SecureStore
  */
 export function getAllSettingsSync(): AppSettings {
   return {

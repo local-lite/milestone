@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import AsyncStorage from 'expo-sqlite/kv-store';
+import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import {
   GitHubAuthClient,
@@ -30,7 +30,7 @@ export const GITHUB_CLIENT_ID =
 const storage = {
   getItem: async (key: string) => {
     try {
-      const val = await AsyncStorage.getItem(key);
+      const val = await SecureStore.getItemAsync(key);
       return val ? JSON.parse(val) : null;
     } catch {
       return null;
@@ -38,16 +38,18 @@ const storage = {
   },
   setItem: async (key: string, value: unknown) => {
     try {
-      await AsyncStorage.setItem(key, JSON.stringify(value));
+      await SecureStore.setItemAsync(key, JSON.stringify(value), {
+        keychainAccessible: SecureStore.WHEN_UNLOCKED,
+      });
     } catch (err) {
-      console.warn('Failed to persist auth key:', key, err);
+      console.warn('Failed to securely persist auth key in SecureStore:', key, err);
     }
   },
   removeItem: async (key: string) => {
     try {
-      await AsyncStorage.removeItem(key);
+      await SecureStore.deleteItemAsync(key);
     } catch (err) {
-      console.warn('Failed to remove auth key:', key, err);
+      console.warn('Failed to remove secure auth key from SecureStore:', key, err);
     }
   },
 };

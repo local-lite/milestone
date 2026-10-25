@@ -1,4 +1,4 @@
-import AsyncStorage from 'expo-sqlite/kv-store';
+import * as SecureStore from 'expo-secure-store';
 import { type CloudBackupFile } from 'local-lite/backups';
 
 import { googleAuthClient, microsoftAuthClient } from '../auth';
@@ -6,7 +6,6 @@ import { getSyncClient } from '../db';
 
 export type { CloudBackupFile };
 export type DriveProvider = 'google' | 'onedrive';
-
 
 export interface BackupPreferences {
   isEnabled: boolean;
@@ -20,10 +19,27 @@ const STORAGE_KEY_PROVIDER = 'kinder_backup_drive_provider';
 const STORAGE_KEY_LAST_TIME = 'kinder_backup_last_time';
 const STORAGE_KEY_LAST_FILE = 'kinder_backup_last_file';
 
+async function getSecurePref(key: string): Promise<string | null> {
+  try {
+    return await SecureStore.getItemAsync(key);
+  } catch {
+    return null;
+  }
+}
+
+async function setSecurePref(key: string, value: string): Promise<void> {
+  try {
+    await SecureStore.setItemAsync(key, value, {
+      keychainAccessible: SecureStore.WHEN_UNLOCKED,
+    });
+  } catch (err) {
+    console.warn(`Failed to save secure backup pref "${key}":`, err);
+  }
+}
+
 export const googleDriveBackupClient = googleAuthClient.createDriveBackupClient();
 
 export const oneDriveBackupClient = microsoftAuthClient.createOneDriveBackupClient();
-
 
 export function getBackupClient(provider: DriveProvider) {
   return provider === 'onedrive' ? oneDriveBackupClient : googleDriveBackupClient;
@@ -32,10 +48,10 @@ export function getBackupClient(provider: DriveProvider) {
 export async function getBackupPreferences(): Promise<BackupPreferences> {
   try {
     const [enabledStr, providerStr, lastTime, lastFile] = await Promise.all([
-      AsyncStorage.getItem(STORAGE_KEY_ENABLED),
-      AsyncStorage.getItem(STORAGE_KEY_PROVIDER),
-      AsyncStorage.getItem(STORAGE_KEY_LAST_TIME),
-      AsyncStorage.getItem(STORAGE_KEY_LAST_FILE),
+      getSecurePref(STORAGE_KEY_ENABLED),
+      getSecurePref(STORAGE_KEY_PROVIDER),
+      getSecurePref(STORAGE_KEY_LAST_TIME),
+      getSecurePref(STORAGE_KEY_LAST_FILE),
     ]);
 
     const isEnabled = enabledStr === 'true';
@@ -60,11 +76,11 @@ export async function getBackupPreferences(): Promise<BackupPreferences> {
 }
 
 export async function setBackupEnabled(enabled: boolean): Promise<void> {
-  await AsyncStorage.setItem(STORAGE_KEY_ENABLED, enabled ? 'true' : 'false');
+  await setSecurePref(STORAGE_KEY_ENABLED, enabled ? 'true' : 'false');
 }
 
 export async function setDriveProvider(provider: DriveProvider): Promise<void> {
-  await AsyncStorage.setItem(STORAGE_KEY_PROVIDER, provider);
+  await setSecurePref(STORAGE_KEY_PROVIDER, provider);
 }
 
 export async function createCloudBackup(
@@ -98,8 +114,8 @@ export async function createCloudBackup(
 
   const nowIso = new Date().toISOString();
   await Promise.all([
-    AsyncStorage.setItem(STORAGE_KEY_LAST_TIME, nowIso),
-    AsyncStorage.setItem(STORAGE_KEY_LAST_FILE, fileName),
+    setSecurePref(STORAGE_KEY_LAST_TIME, nowIso),
+    setSecurePref(STORAGE_KEY_LAST_FILE, fileName),
   ]);
 
   return { fileName, timestamp: nowIso };

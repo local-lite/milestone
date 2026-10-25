@@ -164,7 +164,7 @@ interface AppContextValue {
   restoreBackup: (fileIdOrName: string) => Promise<void>;
   deleteBackup: (fileIdOrName: string) => Promise<void>;
 
-  // Simple Settings & Units (expo-sqlite/kv-store)
+  // Simple Settings & Units (expo-secure-store)
   weightUnit: WeightUnit;
   setWeightUnit: (unit: WeightUnit) => void;
   heightUnit: HeightUnit;
@@ -204,7 +204,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
 
-  // Simple App Settings (expo-sqlite/kv-store)
+  // Simple App Settings (expo-secure-store)
   const [weightUnit, setWeightUnitState] = useState<WeightUnit>(() => getWeightUnitSync());
   const [heightUnit, setHeightUnitState] = useState<HeightUnit>(() => getHeightUnitSync());
   const [tempUnit, setTempUnitState] = useState<TemperatureUnit>(() => getTempUnitSync());
@@ -663,7 +663,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       restoreBackup,
       deleteBackup,
 
-      // Simple Settings (expo-sqlite/kv-store)
+      // Simple Settings (expo-secure-store)
       weightUnit,
       setWeightUnit,
       heightUnit,
