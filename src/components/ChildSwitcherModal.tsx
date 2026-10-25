@@ -14,7 +14,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { useApp, computeAge } from '../context/AppContext';
 import { AddChildModal } from './AddChildModal';
-import { ShareChildModal } from './ShareChildModal';
 import { Child } from '../types';
 
 interface ChildSwitcherModalProps {
@@ -40,8 +39,6 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingChild, setEditingChild] = useState<Child | null>(null);
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  const [sharingChild, setSharingChild] = useState<Child | null>(null);
   const [menuChild, setMenuChild] = useState<Child | null>(null);
 
   const handleSelectChild = (id: string) => {
@@ -307,28 +304,6 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                         </TouchableOpacity>
                       )}
 
-                      <TouchableOpacity
-                        style={styles.actionMenuItem}
-                        onPress={() => {
-                          const childToShare = menuChild;
-                          setMenuChild(null);
-                          setSharingChild(childToShare);
-                          setIsShareModalOpen(true);
-                        }}
-                        activeOpacity={0.7}
-                      >
-                        <View style={[styles.actionMenuIconWrap, { backgroundColor: '#F0FDF4' }]}>
-                          <Ionicons name="people-outline" size={18} color="#16A34A" />
-                        </View>
-                        <View style={styles.actionMenuTextCol}>
-                          <Text style={styles.actionMenuItemTitle}>Share & Collaborators</Text>
-                          <Text style={styles.actionMenuItemDesc}>
-                            Manage family, caregiver, or doctor access
-                          </Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={16} color={THEME.colors.textMuted} />
-                      </TouchableOpacity>
-
                       {can('delete', 'children') && (
                         <TouchableOpacity
                           style={[styles.actionMenuItem, styles.actionMenuItemDestructive]}
@@ -361,16 +336,6 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
           </View>
         </TouchableWithoutFeedback>
       </Modal>
-
-      {/* Share Child Modal */}
-      <ShareChildModal
-        visible={isShareModalOpen}
-        child={sharingChild}
-        onClose={() => {
-          setIsShareModalOpen(false);
-          setSharingChild(null);
-        }}
-      />
     </>
   );
 };

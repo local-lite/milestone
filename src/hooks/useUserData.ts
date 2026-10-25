@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { appAccessPolicy } from '../access';
-import { ChildRole } from '../types';
 import {
   INITIAL_CHILD,
   INITIAL_GROWTH_RECORDS,
@@ -13,6 +12,7 @@ import {
 } from '../constants/seedData';
 import { getSyncClient, setActiveDatabaseUser } from '../db';
 import { clearAndReseedDb, loadAppDataFromDb, seedInitialDb } from '../db/syncHelpers';
+import { ChildMilestoneRecord, ChildRole, ChildToothRecord, ChildVaccineRecord } from '../types';
 
 import { useChildren } from './useChildren';
 import { useDoctorVisits } from './useDoctorVisits';
@@ -129,7 +129,8 @@ export function useUserData(
           visitsHook.setVisitsList(loaded.visitsList);
           symptomsHook.setSymptomsList(loaded.symptomsList);
 
-          const activeChild = loaded.childrenList.find((c) => c.isActive) || loaded.childrenList[0];
+          const activeChild =
+            loaded.childrenList.find((c) => c.isActive) || loaded.childrenList[0];
           childrenHook.setActiveChildIdState(activeChild.id);
         } else {
           // Fresh user account with no child profiles yet
@@ -224,10 +225,6 @@ export function useUserData(
     addChild: childrenHook.addChild,
     updateChild: childrenHook.updateChild,
     deleteChild: childrenHook.deleteChild,
-    shareChild: childrenHook.shareChild,
-    removeShare: childrenHook.removeShare,
-    updateShareRole: childrenHook.updateShareRole,
-    setChildActiveRole: childrenHook.setChildActiveRole,
     // Access Control (local-lite/access)
     accessGuard,
     activeRole,

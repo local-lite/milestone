@@ -15,7 +15,14 @@ import { useApp } from '../context/AppContext';
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
-  const { signInWithGoogle, signInWithMicrosoft, signInWithGitHub, signInAsDemoUser, isLoadingAuth, authError } = useApp();
+  const {
+    signInWithGoogle,
+    signInWithMicrosoft,
+    signInWithGitHub,
+    signInAsDemoUser,
+    isLoadingAuth,
+    authError,
+  } = useApp();
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
   const [isDemoSigningIn, setIsDemoSigningIn] = useState(false);
 
@@ -29,12 +36,7 @@ export default function LoginScreen() {
 
       if (rawMessage.toLowerCase().includes('client_secret is missing')) {
         message =
-          'Google Cloud Console requires a Client Secret for "Web application" clients.\n\n' +
-          'To fix this:\n' +
-          '1. In Google Cloud Console (APIs & Services > Credentials), copy your Web Client Secret.\n' +
-          '2. Add EXPO_PUBLIC_GOOGLE_CLIENT_SECRET=<your-client-secret> to your .env.local file.\n' +
-          '3. Restart the Expo server.\n\n' +
-          'Or use the Demo Account to test immediately.';
+          'Client Secret missing';
       }
 
       Alert.alert(
@@ -42,9 +44,9 @@ export default function LoginScreen() {
         message,
         rawMessage.toLowerCase().includes('client_secret is missing')
           ? [
-              { text: 'Use Demo Account', onPress: handleDemoSignIn },
-              { text: 'OK', style: 'cancel' },
-            ]
+            { text: 'Use Demo Account', onPress: handleDemoSignIn },
+            { text: 'OK', style: 'cancel' },
+          ]
           : [{ text: 'OK' }]
       );
     } finally {
@@ -270,7 +272,7 @@ export default function LoginScreen() {
             ) : (
               <>
                 <Ionicons name="person-circle-outline" size={20} color={THEME.colors.textPrimary} style={{ marginRight: 6 }} />
-                <Text style={styles.demoBtnText}>Explore with Demo Account</Text>
+                <Text style={styles.demoBtnText}>Explore with Demo Parent</Text>
               </>
             )}
           </TouchableOpacity>

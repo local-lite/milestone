@@ -1,31 +1,30 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { AccessGuard } from 'local-lite/access';
+import { AccessProvider } from 'local-lite/access/react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  gitHubAuthClient,
+  googleAuthClient,
+  microsoftAuthClient,
+  type GitHubUser,
+  type GoogleUser,
+  type MicrosoftUser,
+} from '../auth';
+import { useUserData } from '../hooks';
 import {
   Child,
   ChildMilestoneRecord,
-  MilestoneStatus,
-  ChildVaccineRecord,
-  VaccineStatus,
-  Medication,
-  GrowthRecord,
-  ChildToothRecord,
-  ToothPosition,
-  DoctorVisit,
-  SymptomLog,
   ChildRole,
-  ChildShare,
+  ChildToothRecord,
+  ChildVaccineRecord,
+  DoctorVisit,
+  GrowthRecord,
+  Medication,
+  MilestoneStatus,
+  SymptomLog,
+  ToothPosition,
+  VaccineStatus,
 } from '../types';
-import { computeAge, AgeBreakdown } from '../utils/age';
-import {
-  googleAuthClient,
-  microsoftAuthClient,
-  gitHubAuthClient,
-  type GoogleUser,
-  type MicrosoftUser,
-  type GitHubUser,
-} from '../auth';
-import { useUserData } from '../hooks';
-import { AccessProvider } from 'local-lite/access/react';
-import { AccessGuard } from 'local-lite/access';
+import { AgeBreakdown, computeAge } from '../utils/age';
 
 export type AuthProviderType = 'google' | 'microsoft' | 'github' | 'demo';
 
@@ -51,10 +50,6 @@ interface AppContextValue {
   addChild: (childData: Omit<Child, 'id'>) => Child;
   updateChild: (id: string, updates: Partial<Child>) => void;
   deleteChild: (id: string) => void;
-  shareChild: (childId: string, email: string, role?: ChildRole) => ChildShare;
-  removeShare: (childId: string, shareId: string) => void;
-  updateShareRole: (childId: string, shareId: string, newRole: ChildRole) => void;
-  setChildActiveRole: (childId: string, role: ChildRole) => void;
 
   // Access Control & RBAC (local-lite/access)
   accessGuard: AccessGuard;
@@ -144,10 +139,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addChild,
     updateChild,
     deleteChild,
-    shareChild,
-    removeShare,
-    updateShareRole,
-    setChildActiveRole,
     accessGuard,
     activeRole,
     can,
@@ -440,10 +431,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addChild,
       updateChild,
       deleteChild,
-      shareChild,
-      removeShare,
-      updateShareRole,
-      setChildActiveRole,
       accessGuard,
       activeRole,
       can,
@@ -501,10 +488,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addChild,
       updateChild,
       deleteChild,
-      shareChild,
-      removeShare,
-      updateShareRole,
-      setChildActiveRole,
       accessGuard,
       activeRole,
       can,

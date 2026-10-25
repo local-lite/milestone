@@ -78,94 +78,6 @@ export function useChildren(safePersist: SafePersistFn) {
     [activeChildId, safePersist]
   );
 
-  const shareChild = useCallback(
-    (childId: string, email: string, role: Child['role'] = 'viewer') => {
-      const newShare = {
-        id: uuidv4(),
-        childId,
-        email: email.trim(),
-        role: role || 'viewer',
-        invitedAt: new Date().toISOString().split('T')[0],
-      };
-
-      setChildrenList((prev) =>
-        prev.map((c) => {
-          if (c.id !== childId) return c;
-          const currentShares = c.shares || [];
-          return {
-            ...c,
-            shares: [...currentShares, newShare],
-          };
-        })
-      );
-
-      safePersist(async (client) => {
-        const child = childrenList.find((c) => c.id === childId);
-        const currentShares = child?.shares || [];
-        await persistUpdateChild(client, childId, {
-          shares: [...currentShares, newShare],
-        });
-      });
-
-      return newShare;
-    },
-    [childrenList, safePersist]
-  );
-
-  const removeShare = useCallback(
-    (childId: string, shareId: string) => {
-      setChildrenList((prev) =>
-        prev.map((c) => {
-          if (c.id !== childId) return c;
-          return {
-            ...c,
-            shares: (c.shares || []).filter((s) => s.id !== shareId),
-          };
-        })
-      );
-
-      safePersist(async (client) => {
-        const child = childrenList.find((c) => c.id === childId);
-        const updatedShares = (child?.shares || []).filter((s) => s.id !== shareId);
-        await persistUpdateChild(client, childId, { shares: updatedShares });
-      });
-    },
-    [childrenList, safePersist]
-  );
-
-  const updateShareRole = useCallback(
-    (childId: string, shareId: string, newRole: Child['role']) => {
-      setChildrenList((prev) =>
-        prev.map((c) => {
-          if (c.id !== childId) return c;
-          return {
-            ...c,
-            shares: (c.shares || []).map((s) => (s.id === shareId ? { ...s, role: newRole || 'viewer' } : s)),
-          };
-        })
-      );
-
-      safePersist(async (client) => {
-        const child = childrenList.find((c) => c.id === childId);
-        const updatedShares = (child?.shares || []).map((s) =>
-          s.id === shareId ? { ...s, role: newRole || 'viewer' } : s
-        );
-        await persistUpdateChild(client, childId, { shares: updatedShares });
-      });
-    },
-    [childrenList, safePersist]
-  );
-
-  const setChildActiveRole = useCallback(
-    (childId: string, role: Child['role']) => {
-      setChildrenList((prev) =>
-        prev.map((c) => (c.id === childId ? { ...c, role: role || 'owner' } : c))
-      );
-      safePersist((client) => persistUpdateChild(client, childId, { role: role || 'owner' }));
-    },
-    [safePersist]
-  );
-
   const clearChildren = useCallback(() => {
     setChildrenList([]);
     setActiveChildIdState('');
@@ -181,10 +93,6 @@ export function useChildren(safePersist: SafePersistFn) {
     addChild,
     updateChild,
     deleteChild,
-    shareChild,
-    removeShare,
-    updateShareRole,
-    setChildActiveRole,
     clearChildren,
   };
 }
