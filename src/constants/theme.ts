@@ -33,7 +33,7 @@ export const lightTheme = {
     onSurface: '#0F172A',
 
     surfaceVariant: '#F1F5F9',
-    onSurfaceVariant: '#64748B',
+    onSurfaceVariant: '#94A3B8',
 
     outline: '#CBD5E1',
     outlineVariant: '#E2E8F0',
