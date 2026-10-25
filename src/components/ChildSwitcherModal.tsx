@@ -138,39 +138,6 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                                   <Text style={styles.activePillText}>Active</Text>
                                 </View>
                               )}
-                              <View
-                                style={[
-                                  styles.roleBadge,
-                                  {
-                                    backgroundColor:
-                                      (child.role || 'owner') === 'owner'
-                                        ? '#E0F2FE'
-                                        : (child.role || 'owner') === 'editor'
-                                        ? '#DCFCE7'
-                                        : '#F3E8FF',
-                                  },
-                                ]}
-                              >
-                                <Text
-                                  style={[
-                                    styles.roleBadgeText,
-                                    {
-                                      color:
-                                        (child.role || 'owner') === 'owner'
-                                          ? '#0369A1'
-                                          : (child.role || 'owner') === 'editor'
-                                          ? '#15803D'
-                                          : '#7E22CE',
-                                    },
-                                  ]}
-                                >
-                                  {(child.role || 'owner') === 'owner'
-                                    ? '👑 Parent'
-                                    : (child.role || 'owner') === 'editor'
-                                    ? '🩺 Caregiver'
-                                    : '👁️ Doctor'}
-                                </Text>
-                              </View>
                             </View>
                             <Text style={styles.childAge}>
                               {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {age.formatted} • Born {child.birthDate}
@@ -265,11 +232,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                           {menuChild.name}
                         </Text>
                         <Text style={styles.actionMenuSubtitle}>
-                          {(menuChild.role || 'owner') === 'owner'
-                            ? '👑 Primary Parent (Owner)'
-                            : (menuChild.role || 'owner') === 'editor'
-                            ? '🩺 Caregiver (Editor)'
-                            : '👁️ Doctor (Viewer)'}
+                          {computeAge(menuChild.birthDate).formatted} • Born {menuChild.birthDate}
                         </Text>
                       </View>
                       <TouchableOpacity
@@ -443,16 +406,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
     color: '#FFF',
-  },
-  roleBadge: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: THEME.radii.full,
-    marginLeft: 2,
-  },
-  roleBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
   },
   childAge: {
     fontSize: THEME.typography.sizes.xs,
