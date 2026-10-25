@@ -381,7 +381,7 @@ export default function HealthScreen() {
                   <Ionicons name="scale-outline" size={36} color={THEME.colors.textMuted} />
                   <Text style={styles.emptyCardTitle}>No Growth Records</Text>
                   <Text style={styles.emptyCardSubtitle}>
-                    Log your child's weight, height, and head circumference to monitor their physical development over time.
+                    Log your child&apos;s weight, height, and head circumference to monitor their physical development over time.
                   </Text>
                 </View>
               ) : (
