@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
+import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 
@@ -28,13 +29,12 @@ export default function SettingsScreen() {
     isSignedIn,
     signOut,
     themeMode,
-    setThemeMode,
-    isDark,
     colors,
   } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
+  const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
   const [heightUnit, setHeightUnit] = useState<'cm' | 'in'>('cm');
   const [tempUnit, setTempUnit] = useState<'C' | 'F'>('C');
@@ -222,11 +222,15 @@ export default function SettingsScreen() {
           </View>
         )}
 
-        {/* Appearance & Theme Mode (Device, Light, Dark) */}
+        {/* Appearance & Theme Mode (Opens Modal) */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>Appearance & Theme</Text>
+          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>Application Settings</Text>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
-            <View style={styles.row}>
+            <TouchableOpacity
+              style={styles.row}
+              onPress={() => setIsThemeModalOpen(true)}
+              activeOpacity={0.7}
+            >
               <View style={styles.rowLabelCol}>
                 <Ionicons
                   name={themeMode === 'dark' ? 'moon' : themeMode === 'light' ? 'sunny' : 'phone-portrait-outline'}
@@ -238,70 +242,20 @@ export default function SettingsScreen() {
                   <Text style={[styles.rowTitle, { color: colors.onSurface }]}>Interface Theme</Text>
                   <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]}>
                     {themeMode === 'device'
-                      ? `Follows device setting (${isDark ? 'Dark Mode' : 'Light Mode'})`
+                      ? 'System Mode (Match phone)'
                       : themeMode === 'dark'
-                        ? 'Dark Theme (Night clinical slate)'
-                        : 'Light Theme (Day medical clean)'}
+                        ? 'Dark Mode (Always dark)'
+                        : 'Light Mode (Always light)'}
                   </Text>
                 </View>
               </View>
-              <View style={[styles.segmentedCtrl, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}>
-                <TouchableOpacity
-                  style={[
-                    styles.segmentBtn,
-                    themeMode === 'device' && [styles.segmentBtnActive, { backgroundColor: colors.surface }],
-                  ]}
-                  onPress={() => setThemeMode('device')}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.segmentText,
-                      { color: colors.onSurfaceVariant },
-                      themeMode === 'device' && [styles.segmentTextActive, { color: colors.primary }],
-                    ]}
-                  >
-                    Device
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.segmentBtn,
-                    themeMode === 'light' && [styles.segmentBtnActive, { backgroundColor: colors.surface }],
-                  ]}
-                  onPress={() => setThemeMode('light')}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.segmentText,
-                      { color: colors.onSurfaceVariant },
-                      themeMode === 'light' && [styles.segmentTextActive, { color: colors.primary }],
-                    ]}
-                  >
-                    Light
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.segmentBtn,
-                    themeMode === 'dark' && [styles.segmentBtnActive, { backgroundColor: colors.surface }],
-                  ]}
-                  onPress={() => setThemeMode('dark')}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.segmentText,
-                      { color: colors.onSurfaceVariant },
-                      themeMode === 'dark' && [styles.segmentTextActive, { color: colors.primary }],
-                    ]}
-                  >
-                    Dark
-                  </Text>
-                </TouchableOpacity>
+              <View style={styles.themeSelectorSummaryRow}>
+                <Text style={[styles.themeSelectorSummaryText, { color: colors.primary }]}>
+                  {themeMode === 'device' ? 'System' : themeMode === 'dark' ? 'Dark' : 'Light'}
+                </Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
               </View>
-            </View>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -536,6 +490,12 @@ export default function SettingsScreen() {
         visible={isSwitcherOpen}
         onClose={() => setIsSwitcherOpen(false)}
       />
+
+      {/* Theme Picker Modal */}
+      <ThemeModal
+        visible={isThemeModalOpen}
+        onClose={() => setIsThemeModalOpen(false)}
+      />
     </View>
   );
 }
@@ -696,6 +656,15 @@ const createStyles = (colors: AppThemeColors) =>
   divider: {
     height: 1,
     backgroundColor: colors.outlineVariant,
+  },
+  themeSelectorSummaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  themeSelectorSummaryText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
   segmentedCtrl: {
     flexDirection: 'row',
