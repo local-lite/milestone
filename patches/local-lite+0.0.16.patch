@@ -1,0 +1,17 @@
+diff --git a/node_modules/local-lite/dist/core/client.js b/node_modules/local-lite/dist/core/client.js
+index b8a5e81..537e24a 100644
+--- a/node_modules/local-lite/dist/core/client.js
++++ b/node_modules/local-lite/dist/core/client.js
+@@ -1007,7 +1007,11 @@ class LocalFirstClient {
+                     for (const [table, rows] of Object.entries(parsed.tables)) {
+                         const safeTable = (0, sql_js_1.escapeIdentifier)(table);
+                         if (Array.isArray(rows) && rows.length > 0) {
+-                            await this.schemaManager.ensureTable(tx, table, rows[0]);
++                            for (const row of rows) {
++                                if (row && typeof row === 'object') {
++                                    await this.schemaManager.ensureColumns(tx, table, row, this.primaryKey);
++                                }
++                            }
+                             await tx.execute(`DELETE FROM ${safeTable}`);
+                             for (const row of rows) {
+                                 const cols = Object.keys(row);

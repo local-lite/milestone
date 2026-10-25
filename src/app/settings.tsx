@@ -281,9 +281,6 @@ export default function SettingsScreen() {
                   <Text style={[styles.reportTitle, { color: colors.onSurface }]}>
                     Export Medical Record (PDF)
                   </Text>
-                  <View style={styles.badgeSuccess}>
-                    <Text style={styles.badgeSuccessText}>Doctor Ready</Text>
-                  </View>
                 </View>
                 <Text style={[styles.reportSubtitle, { color: colors.onSurfaceVariant }]}>
                   Generate clinical summary report with vitals, vaccines, medications &amp; CDC milestones
