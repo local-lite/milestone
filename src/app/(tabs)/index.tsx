@@ -10,12 +10,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { AddChildModal } from '../../components/AddChildModal';
 import { Badge } from '../../components/Badge';
 import { HeaderBar } from '../../components/HeaderBar';
 import { LogGrowthModal } from '../../components/LogGrowthModal';
 import { LogMedicationModal } from '../../components/LogMedicationModal';
 import { LogVisitModal } from '../../components/LogVisitModal';
-import { AddChildModal } from '../../components/AddChildModal';
 import { MedicalReportModal } from '../../components/MedicalReportModal';
 import { StatCard } from '../../components/StatCard';
 import { MILESTONES_CATALOG } from '../../constants/milestonesData';
@@ -177,7 +177,6 @@ export default function DashboardScreen() {
                 </Text>
               </View>
               <View style={[styles.heroReportBadge, { backgroundColor: colors.primaryContainer }]}>
-                <Text style={[styles.heroReportBadgeText, { color: colors.primary }]}>Doctor Ready</Text>
                 <Ionicons name="arrow-forward" size={12} color={colors.primary} style={{ marginLeft: 3 }} />
               </View>
             </TouchableOpacity>
@@ -237,53 +236,53 @@ export default function DashboardScreen() {
         {/* Clinical Priority Alert (Due Vaccines) */}
         {activeChild ? (
           nextVaccineDef ? (
-          <TouchableOpacity
-            style={[
-              styles.alertBanner,
-              nextVaccineDef.isDelayed && styles.alertBannerDelayed,
-            ]}
-            onPress={() => router.push('/(tabs)/vaccines')}
-            activeOpacity={0.8}
-          >
-            <View style={styles.alertIconCol}>
-              <Ionicons
-                name={nextVaccineDef.isDelayed ? 'alert-circle' : 'calendar'}
-                size={24}
-                color={nextVaccineDef.isDelayed ? colors.error : colors.warning}
-              />
-            </View>
-            <View style={styles.alertContent}>
-              <View style={styles.alertTopRow}>
-                <Text
-                  style={[
-                    styles.alertHeaderLabel,
-                    nextVaccineDef.isDelayed && styles.alertHeaderLabelDelayed,
-                  ]}
-                  numberOfLines={1}
-                >
-                  {nextVaccineDef.isDelayed ? 'Overdue Immunization' : 'Vaccine Due Now'}
-                </Text>
-                <Badge
-                  label={nextVaccineDef.isDelayed ? 'Delayed' : 'Due Now'}
-                  variant={nextVaccineDef.isDelayed ? 'danger' : 'warning'}
-                  size="sm"
+            <TouchableOpacity
+              style={[
+                styles.alertBanner,
+                nextVaccineDef.isDelayed && styles.alertBannerDelayed,
+              ]}
+              onPress={() => router.push('/(tabs)/vaccines')}
+              activeOpacity={0.8}
+            >
+              <View style={styles.alertIconCol}>
+                <Ionicons
+                  name={nextVaccineDef.isDelayed ? 'alert-circle' : 'calendar'}
+                  size={24}
+                  color={nextVaccineDef.isDelayed ? colors.error : colors.warning}
                 />
               </View>
-              <Text style={styles.alertTitle} numberOfLines={2}>
-                {nextVaccineDef.name}
-              </Text>
-              <Text style={styles.alertDesc}>
-                Dose {nextVaccineDef.doseNumber} of {nextVaccineDef.totalDoses} • Target: {nextVaccineDef.dueAgeLabel}
-              </Text>
+              <View style={styles.alertContent}>
+                <View style={styles.alertTopRow}>
+                  <Text
+                    style={[
+                      styles.alertHeaderLabel,
+                      nextVaccineDef.isDelayed && styles.alertHeaderLabelDelayed,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {nextVaccineDef.isDelayed ? 'Overdue Immunization' : 'Vaccine Due Now'}
+                  </Text>
+                  <Badge
+                    label={nextVaccineDef.isDelayed ? 'Delayed' : 'Due Now'}
+                    variant={nextVaccineDef.isDelayed ? 'danger' : 'warning'}
+                    size="sm"
+                  />
+                </View>
+                <Text style={styles.alertTitle} numberOfLines={2}>
+                  {nextVaccineDef.name}
+                </Text>
+                <Text style={styles.alertDesc}>
+                  Dose {nextVaccineDef.doseNumber} of {nextVaccineDef.totalDoses} • Target: {nextVaccineDef.dueAgeLabel}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.healthyBanner}>
+              <Ionicons name="checkmark-circle" size={22} color={colors.success} />
+              <Text style={styles.healthyBannerText}>All scheduled vaccinations are up to date</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
-          </TouchableOpacity>
-        ) : (
-          <View style={styles.healthyBanner}>
-            <Ionicons name="checkmark-circle" size={22} color={colors.success} />
-            <Text style={styles.healthyBannerText}>All scheduled vaccinations are up to date</Text>
-          </View>
-        )) : null}
+          )) : null}
 
         {/* 2x2 Key Metric Dashboard Cards */}
         <View style={styles.sectionHeader}>
