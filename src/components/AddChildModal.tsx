@@ -359,7 +359,7 @@ const createStyles = (colors: AppThemeColors) =>
   },
   colorDotSelected: {
     borderWidth: 3,
-    borderColor: '#0F172A',
+    borderColor: colors.onSurface,
   },
   footer: {
     flexDirection: 'row',

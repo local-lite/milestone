@@ -166,8 +166,8 @@ export default function LoginScreen() {
           <View style={styles.featureDivider} />
 
           <View style={styles.featureItem}>
-            <View style={[styles.featureIconWrap, { backgroundColor: '#E0F2FE' }]}>
-              <Ionicons name="ribbon-outline" size={20} color="#0369A1" />
+            <View style={[styles.featureIconWrap, { backgroundColor: colors.primaryContainer }]}>
+              <Ionicons name="ribbon-outline" size={20} color={colors.primary} />
             </View>
             <View style={styles.featureTextCol}>
               <Text style={styles.featureTitle}>CDC & AAP Milestone Tracking</Text>
@@ -180,8 +180,8 @@ export default function LoginScreen() {
           <View style={styles.featureDivider} />
 
           <View style={styles.featureItem}>
-            <View style={[styles.featureIconWrap, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="medkit-outline" size={20} color="#B45309" />
+            <View style={[styles.featureIconWrap, { backgroundColor: colors.warningContainer }]}>
+              <Ionicons name="medkit-outline" size={20} color={colors.warning} />
             </View>
             <View style={styles.featureTextCol}>
               <Text style={styles.featureTitle}>ACIP & WHO Vaccine Schedules</Text>

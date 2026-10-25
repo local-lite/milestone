@@ -711,7 +711,7 @@ const createStyles = (colors: AppThemeColors) =>
     borderRadius: 8,
   },
   segmentBtnActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
   },
   segmentText: {
@@ -744,7 +744,7 @@ const createStyles = (colors: AppThemeColors) =>
     lineHeight: 17,
   },
   badgeSuccess: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: colors.successContainer,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 9999,
@@ -752,10 +752,10 @@ const createStyles = (colors: AppThemeColors) =>
   badgeSuccessText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#15803D',
+    color: colors.onSuccessContainer,
   },
   badgePrimary: {
-    backgroundColor: '#E0F2FE',
+    backgroundColor: colors.primaryContainer,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 9999,
@@ -763,10 +763,10 @@ const createStyles = (colors: AppThemeColors) =>
   badgePrimaryText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#0369A1',
+    color: colors.onPrimaryContainer,
   },
   badgeInfo: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.warningContainer,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 9999,
@@ -774,7 +774,7 @@ const createStyles = (colors: AppThemeColors) =>
   badgeInfoText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#B45309',
+    color: colors.onWarningContainer,
   },
   storageInfoRow: {
     flexDirection: 'row',
@@ -804,7 +804,7 @@ const createStyles = (colors: AppThemeColors) =>
     marginTop: 1,
   },
   badgeActive: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: colors.successContainer,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 9999,
@@ -812,7 +812,7 @@ const createStyles = (colors: AppThemeColors) =>
   badgeActiveText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#15803D',
+    color: colors.onSuccessContainer,
   },
   actionRow: {
     flexDirection: 'row',

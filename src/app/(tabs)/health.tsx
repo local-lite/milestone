@@ -668,8 +668,8 @@ export default function HealthScreen() {
                       <Ionicons name="arrow-down-circle-outline" size={18} color={colors.tertiary} />
                       <Text style={styles.archTitle}>Lower Jaw (Mandible)</Text>
                     </View>
-                    <View style={[styles.archBadge, { backgroundColor: '#CCFBF1' }]}>
-                      <Text style={[styles.archBadgeText, { color: '#0F766E' }]}>
+                    <View style={styles.archBadge}>
+                      <Text style={styles.archBadgeText}>
                         {lowerEruptedCount} / 10 Erupted
                       </Text>
                     </View>

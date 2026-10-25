@@ -5,7 +5,6 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
-import { useTheme } from '../context/ThemeContext';
 import { ChildSwitcherModal } from './ChildSwitcherModal';
 
 interface HeaderBarProps {
@@ -21,8 +20,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { activeChild, activeAge, currentUser } = useApp();
-  const { colors } = useTheme();
+  const { activeChild, activeAge, currentUser, colors } = useApp();
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -150,10 +148,6 @@ const createStyles = (colors: AppThemeColors) =>
       alignItems: 'center',
       gap: 10,
       flex: 1,
-      paddingVertical: 4,
-      paddingHorizontal: 8,
-      borderRadius: 14,
-      backgroundColor: colors.surfaceVariant,
     },
     avatar: {
       width: 38,
@@ -182,7 +176,7 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     childAge: {
-      fontSize: 12,
+      fontSize: 11,
       color: colors.onSurfaceVariant,
       fontWeight: '500',
     },
@@ -192,8 +186,8 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     headerSubtitle: {
-      fontSize: 12,
-      color: colors.outline,
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
     },
     rightActions: {
       flexDirection: 'row',
