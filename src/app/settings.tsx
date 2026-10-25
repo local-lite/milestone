@@ -157,7 +157,7 @@ export default function SettingsScreen() {
                   </View>
                   <Text style={styles.accountEmail}>{currentUser.email}</Text>
                   <Text style={styles.accountDetails}>
-                    {currentUser.provider === 'microsoft' ? 'Microsoft Identity Platform • OneDrive Sync Active' : currentUser.provider === 'github' ? 'GitHub OAuth • Developer Identity Active' : currentUser.provider === 'google' ? 'Google OAuth 2.0 PKCE • Drive Sync Active' : 'Offline Demonstration Vault'}
+                    {currentUser.provider === 'microsoft' ? 'Microsoft Identity Platform' : currentUser.provider === 'github' ? 'GitHub OAuth' : currentUser.provider === 'google' ? 'Google OAuth 2.0' : 'Offline Demonstration Vault'}
                   </Text>
                 </View>
               </View>
