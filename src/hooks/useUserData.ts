@@ -22,6 +22,7 @@ import { useMilestones } from './useMilestones';
 import { useSymptoms } from './useSymptoms';
 import { useTeeth } from './useTeeth';
 import { useVaccines } from './useVaccines';
+import { getActiveChildIdSync } from '../services/settingsService';
 
 export interface UserIdentifiable {
   id: string;
@@ -128,8 +129,11 @@ export function useUserData(
           visitsHook.setVisitsList(loaded.visitsList);
           symptomsHook.setSymptomsList(loaded.symptomsList);
 
+          const persistedChildId = getActiveChildIdSync();
           const activeChild =
-            loaded.childrenList.find((c) => c.isActive) || loaded.childrenList[0];
+            (persistedChildId && loaded.childrenList.find((c) => c.id === persistedChildId)) ||
+            loaded.childrenList.find((c) => c.isActive) ||
+            loaded.childrenList[0];
           childrenHook.setActiveChildIdState(activeChild.id);
         } else {
           // Fresh user account with no child profiles yet

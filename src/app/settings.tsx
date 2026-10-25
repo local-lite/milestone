@@ -35,6 +35,16 @@ export default function SettingsScreen() {
     isBackupEnabled,
     driveProvider,
     lastBackupTime,
+    weightUnit,
+    setWeightUnit,
+    heightUnit,
+    setHeightUnit,
+    tempUnit,
+    setTempUnit,
+    doseReminders,
+    setDoseReminders,
+    milestoneReminders,
+    setMilestoneReminders,
   } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -42,11 +52,6 @@ export default function SettingsScreen() {
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
-  const [heightUnit, setHeightUnit] = useState<'cm' | 'in'>('cm');
-  const [tempUnit, setTempUnit] = useState<'C' | 'F'>('C');
-  const [doseReminders, setDoseReminders] = useState(true);
-  const [milestoneReminders, setMilestoneReminders] = useState(true);
 
   const handleSignOut = () => {
     Alert.alert(

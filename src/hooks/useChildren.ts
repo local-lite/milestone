@@ -7,12 +7,13 @@ import {
   persistDeleteChild,
   persistSetActiveChild,
 } from '../db/syncHelpers';
+import { getActiveChildIdSync, setActiveChildIdSync } from '../services/settingsService';
 
 export type SafePersistFn = (fn: (client: any) => Promise<any>) => void;
 
 export function useChildren(safePersist: SafePersistFn) {
   const [childrenList, setChildrenList] = useState<Child[]>([]);
-  const [activeChildId, setActiveChildIdState] = useState<string>('');
+  const [activeChildId, setActiveChildIdState] = useState<string>(() => getActiveChildIdSync() || '');
 
   const activeChild = useMemo(() => {
     if (!childrenList || childrenList.length === 0) return null;
@@ -22,6 +23,7 @@ export function useChildren(safePersist: SafePersistFn) {
   const setActiveChildId = useCallback(
     (id: string) => {
       setActiveChildIdState(id);
+      setActiveChildIdSync(id);
       setChildrenList((prev) =>
         prev.map((c) => ({
           ...c,
@@ -43,6 +45,7 @@ export function useChildren(safePersist: SafePersistFn) {
         newChild,
       ]);
       setActiveChildIdState(newChild.id);
+      setActiveChildIdSync(newChild.id);
       safePersist(async (client) => {
         await persistSetActiveChild(client, newChild.id);
         await persistInsertChild(client, newChild);

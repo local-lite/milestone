@@ -36,7 +36,24 @@ import {
   type CloudBackupFile,
   type DriveProvider,
 } from '../services/backupService';
+import {
+  getWeightUnitSync,
+  setWeightUnitSync,
+  getHeightUnitSync,
+  setHeightUnitSync,
+  getTempUnitSync,
+  setTempUnitSync,
+  getDoseRemindersSync,
+  setDoseRemindersSync,
+  getMilestoneRemindersSync,
+  setMilestoneRemindersSync,
+  type WeightUnit,
+  type HeightUnit,
+  type TemperatureUnit,
+} from '../services/settingsService';
 import { AgeBreakdown, computeAge } from '../utils/age';
+
+export type { WeightUnit, HeightUnit, TemperatureUnit };
 
 export type AuthProviderType = 'google' | 'microsoft' | 'github' | 'demo';
 
@@ -147,6 +164,18 @@ interface AppContextValue {
   restoreBackup: (fileIdOrName: string) => Promise<void>;
   deleteBackup: (fileIdOrName: string) => Promise<void>;
 
+  // Simple Settings & Units (expo-sqlite/kv-store)
+  weightUnit: WeightUnit;
+  setWeightUnit: (unit: WeightUnit) => void;
+  heightUnit: HeightUnit;
+  setHeightUnit: (unit: HeightUnit) => void;
+  tempUnit: TemperatureUnit;
+  setTempUnit: (unit: TemperatureUnit) => void;
+  doseReminders: boolean;
+  setDoseReminders: (enabled: boolean) => void;
+  milestoneReminders: boolean;
+  setMilestoneReminders: (enabled: boolean) => void;
+
   // Backward-compatibility aliases
   googleUser: GoogleUser | null;
   isGoogleSignedIn: boolean;
@@ -174,6 +203,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [lastBackupFileName, setLastBackupFileName] = useState<string | null>(null);
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
+
+  // Simple App Settings (expo-sqlite/kv-store)
+  const [weightUnit, setWeightUnitState] = useState<WeightUnit>(() => getWeightUnitSync());
+  const [heightUnit, setHeightUnitState] = useState<HeightUnit>(() => getHeightUnitSync());
+  const [tempUnit, setTempUnitState] = useState<TemperatureUnit>(() => getTempUnitSync());
+  const [doseReminders, setDoseRemindersState] = useState<boolean>(() => getDoseRemindersSync());
+  const [milestoneReminders, setMilestoneRemindersState] = useState<boolean>(() => getMilestoneRemindersSync());
+
+  const setWeightUnit = useCallback((unit: WeightUnit) => {
+    setWeightUnitState(unit);
+    setWeightUnitSync(unit);
+  }, []);
+
+  const setHeightUnit = useCallback((unit: HeightUnit) => {
+    setHeightUnitState(unit);
+    setHeightUnitSync(unit);
+  }, []);
+
+  const setTempUnit = useCallback((unit: TemperatureUnit) => {
+    setTempUnitState(unit);
+    setTempUnitSync(unit);
+  }, []);
+
+  const setDoseReminders = useCallback((enabled: boolean) => {
+    setDoseRemindersState(enabled);
+    setDoseRemindersSync(enabled);
+  }, []);
+
+  const setMilestoneReminders = useCallback((enabled: boolean) => {
+    setMilestoneRemindersState(enabled);
+    setMilestoneRemindersSync(enabled);
+  }, []);
 
   // Hook controlling user-scoped clinical SQLite data
   const {
@@ -602,6 +663,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       restoreBackup,
       deleteBackup,
 
+      // Simple Settings (expo-sqlite/kv-store)
+      weightUnit,
+      setWeightUnit,
+      heightUnit,
+      setHeightUnit,
+      tempUnit,
+      setTempUnit,
+      doseReminders,
+      setDoseReminders,
+      milestoneReminders,
+      setMilestoneReminders,
+
       // Backward-compat aliases
       googleUser,
       isGoogleSignedIn: !!currentUser && currentUser.provider === 'google',
@@ -672,6 +745,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       fetchBackupsList,
       restoreBackup,
       deleteBackup,
+      weightUnit,
+      setWeightUnit,
+      heightUnit,
+      setHeightUnit,
+      tempUnit,
+      setTempUnit,
+      doseReminders,
+      setDoseReminders,
+      milestoneReminders,
+      setMilestoneReminders,
     ]
   );
 
