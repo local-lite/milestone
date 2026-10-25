@@ -96,9 +96,9 @@ export default function HealthScreen() {
       <View style={styles.subTabWrapper}>
         <View style={styles.subTabs}>
           {[
-            { id: 'meds', label: 'Medications & Drugs', icon: 'medkit-outline' },
-            { id: 'growth', label: 'Growth & Vitals', icon: 'scale-outline' },
-            { id: 'teeth', label: 'Teeth Chart', icon: 'happy-outline' },
+            { id: 'meds', label: 'Medications', icon: 'medkit-outline' },
+            { id: 'growth', label: 'Growth', icon: 'scale-outline' },
+            { id: 'teeth', label: 'Teeth', icon: 'happy-outline' },
           ].map((t) => {
             const isSelected = activeSubTab === t.id;
             return (
@@ -106,13 +106,18 @@ export default function HealthScreen() {
                 key={t.id}
                 style={[styles.subTabBtn, isSelected && styles.subTabBtnActive]}
                 onPress={() => setActiveSubTab(t.id as any)}
+                activeOpacity={0.7}
               >
                 <Ionicons
                   name={t.icon as any}
                   size={15}
                   color={isSelected ? THEME.colors.primaryDark : THEME.colors.textSecondary}
                 />
-                <Text style={[styles.subTabText, isSelected && styles.subTabTextActive]}>
+                <Text
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                  style={[styles.subTabText, isSelected && styles.subTabTextActive]}
+                >
                   {t.label}
                 </Text>
               </TouchableOpacity>
@@ -367,38 +372,51 @@ export default function HealthScreen() {
               </View>
 
               <View style={styles.teethGrid}>
-                {PRIMARY_TEETH.filter((t) => t.jaw === 'upper').map((tooth) => {
-                  const record = teethRecords.find((r) => r.toothId === tooth.id);
-                  const isErupted = !!record?.isErupted;
+                {[0, 5].map((startIndex) => (
+                  <View key={`upper-row-${startIndex}`} style={styles.teethRow}>
+                    {PRIMARY_TEETH.filter((t) => t.jaw === 'upper')
+                      .slice(startIndex, startIndex + 5)
+                      .map((tooth) => {
+                        const record = teethRecords.find((r) => r.toothId === tooth.id);
+                        const isErupted = !!record?.isErupted;
 
-                  return (
-                    <TouchableOpacity
-                      key={tooth.id}
-                      style={[styles.toothItem, isErupted && styles.toothItemErupted]}
-                      onPress={() => handleToothPress(tooth.id, tooth.name)}
-                      activeOpacity={0.7}
-                    >
-                      <View style={[styles.toothIconWrap, isErupted && styles.toothIconWrapErupted]}>
-                        <Ionicons
-                          name="happy"
-                          size={18}
-                          color={isErupted ? '#FFFFFF' : THEME.colors.textMuted}
-                        />
-                      </View>
-                      <Text style={[styles.toothName, isErupted && styles.toothNameErupted]} numberOfLines={2}>
-                        {tooth.name.replace('Upper ', '').replace(' (Left)', ' (L)').replace(' (Right)', ' (R)')}
-                      </Text>
-                      <Text style={styles.toothWindow}>
-                        {tooth.typicalEruptionMonthRange[0]}–{tooth.typicalEruptionMonthRange[1]} mo
-                      </Text>
-                      {isErupted && (
-                        <View style={styles.eruptedPill}>
-                          <Text style={styles.eruptedPillText}>Erupted</Text>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  );
-                })}
+                        return (
+                          <TouchableOpacity
+                            key={tooth.id}
+                            style={[styles.toothItem, isErupted && styles.toothItemErupted]}
+                            onPress={() => handleToothPress(tooth.id, tooth.name)}
+                            activeOpacity={0.7}
+                          >
+                            <View style={[styles.toothIconWrap, isErupted && styles.toothIconWrapErupted]}>
+                              <Ionicons
+                                name="happy"
+                                size={15}
+                                color={isErupted ? '#FFFFFF' : THEME.colors.textMuted}
+                              />
+                            </View>
+                            <Text style={[styles.toothName, isErupted && styles.toothNameErupted]} numberOfLines={2}>
+                              {tooth.name
+                                .replace(/^(Upper|Lower) /, '')
+                                .replace('Lateral Incisor', 'Lat. Inc.')
+                                .replace('Central Incisor', 'Cen. Inc.')
+                                .replace(' (Left)', ' (L)')
+                                .replace(' (Right)', ' (R)')}
+                            </Text>
+                            <Text style={styles.toothWindow} numberOfLines={1}>
+                              {tooth.typicalEruptionMonthRange[0]}–{tooth.typicalEruptionMonthRange[1]}m
+                            </Text>
+                            {isErupted ? (
+                              <View style={styles.eruptedPill}>
+                                <Text style={styles.eruptedPillText}>Erupted</Text>
+                              </View>
+                            ) : (
+                              <View style={styles.notEruptedPlaceholder} />
+                            )}
+                          </TouchableOpacity>
+                        );
+                      })}
+                  </View>
+                ))}
               </View>
             </View>
 
@@ -410,38 +428,51 @@ export default function HealthScreen() {
               </View>
 
               <View style={styles.teethGrid}>
-                {PRIMARY_TEETH.filter((t) => t.jaw === 'lower').map((tooth) => {
-                  const record = teethRecords.find((r) => r.toothId === tooth.id);
-                  const isErupted = !!record?.isErupted;
+                {[0, 5].map((startIndex) => (
+                  <View key={`lower-row-${startIndex}`} style={styles.teethRow}>
+                    {PRIMARY_TEETH.filter((t) => t.jaw === 'lower')
+                      .slice(startIndex, startIndex + 5)
+                      .map((tooth) => {
+                        const record = teethRecords.find((r) => r.toothId === tooth.id);
+                        const isErupted = !!record?.isErupted;
 
-                  return (
-                    <TouchableOpacity
-                      key={tooth.id}
-                      style={[styles.toothItem, isErupted && styles.toothItemErupted]}
-                      onPress={() => handleToothPress(tooth.id, tooth.name)}
-                      activeOpacity={0.7}
-                    >
-                      <View style={[styles.toothIconWrap, isErupted && styles.toothIconWrapErupted]}>
-                        <Ionicons
-                          name="happy"
-                          size={18}
-                          color={isErupted ? '#FFFFFF' : THEME.colors.textMuted}
-                        />
-                      </View>
-                      <Text style={[styles.toothName, isErupted && styles.toothNameErupted]} numberOfLines={2}>
-                        {tooth.name.replace('Lower ', '').replace(' (Left)', ' (L)').replace(' (Right)', ' (R)')}
-                      </Text>
-                      <Text style={styles.toothWindow}>
-                        {tooth.typicalEruptionMonthRange[0]}–{tooth.typicalEruptionMonthRange[1]} mo
-                      </Text>
-                      {isErupted && (
-                        <View style={styles.eruptedPill}>
-                          <Text style={styles.eruptedPillText}>Erupted</Text>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  );
-                })}
+                        return (
+                          <TouchableOpacity
+                            key={tooth.id}
+                            style={[styles.toothItem, isErupted && styles.toothItemErupted]}
+                            onPress={() => handleToothPress(tooth.id, tooth.name)}
+                            activeOpacity={0.7}
+                          >
+                            <View style={[styles.toothIconWrap, isErupted && styles.toothIconWrapErupted]}>
+                              <Ionicons
+                                name="happy"
+                                size={15}
+                                color={isErupted ? '#FFFFFF' : THEME.colors.textMuted}
+                              />
+                            </View>
+                            <Text style={[styles.toothName, isErupted && styles.toothNameErupted]} numberOfLines={2}>
+                              {tooth.name
+                                .replace(/^(Upper|Lower) /, '')
+                                .replace('Lateral Incisor', 'Lat. Inc.')
+                                .replace('Central Incisor', 'Cen. Inc.')
+                                .replace(' (Left)', ' (L)')
+                                .replace(' (Right)', ' (R)')}
+                            </Text>
+                            <Text style={styles.toothWindow} numberOfLines={1}>
+                              {tooth.typicalEruptionMonthRange[0]}–{tooth.typicalEruptionMonthRange[1]}m
+                            </Text>
+                            {isErupted ? (
+                              <View style={styles.eruptedPill}>
+                                <Text style={styles.eruptedPillText}>Erupted</Text>
+                              </View>
+                            ) : (
+                              <View style={styles.notEruptedPlaceholder} />
+                            )}
+                          </TouchableOpacity>
+                        );
+                      })}
+                  </View>
+                ))}
               </View>
             </View>
           </View>
@@ -485,18 +516,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
+    gap: 4,
     paddingVertical: 8,
+    paddingHorizontal: 4,
     borderRadius: THEME.radii.sm,
+    minWidth: 0,
   },
   subTabBtnActive: {
     backgroundColor: THEME.colors.cardBackground,
     ...THEME.shadows.subtle,
   },
   subTabText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: THEME.colors.textSecondary,
+    flexShrink: 1,
+    textAlign: 'center',
   },
   subTabTextActive: {
     color: THEME.colors.primaryDark,
@@ -832,61 +867,73 @@ const styles = StyleSheet.create({
     color: THEME.colors.textPrimary,
   },
   teethGrid: {
+    gap: 6,
+  },
+  teethRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
+    gap: 4,
   },
   toothItem: {
-    width: '31%',
+    flex: 1,
+    minWidth: 0,
     backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.md,
-    padding: 8,
+    borderRadius: THEME.radii.sm,
+    paddingVertical: 6,
+    paddingHorizontal: 2,
     alignItems: 'center',
+    justifyContent: 'space-between',
     borderWidth: 1,
     borderColor: THEME.colors.border,
+    minHeight: 92,
   },
   toothItemErupted: {
     backgroundColor: '#F0FDF4',
     borderColor: '#86EFAC',
   },
   toothIconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     backgroundColor: THEME.colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   toothIconWrapErupted: {
     backgroundColor: THEME.colors.success,
   },
   toothName: {
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: '600',
     color: THEME.colors.textPrimary,
     textAlign: 'center',
-    height: 26,
+    lineHeight: 12,
+    height: 24,
   },
   toothNameErupted: {
     color: '#15803D',
   },
   toothWindow: {
-    fontSize: 9,
+    fontSize: 8.5,
     color: THEME.colors.textMuted,
-    marginTop: 2,
+    marginTop: 1,
+    textAlign: 'center',
   },
   eruptedPill: {
     backgroundColor: THEME.colors.successLight,
-    paddingHorizontal: 5,
+    paddingHorizontal: 3,
     paddingVertical: 1,
-    borderRadius: 4,
-    marginTop: 4,
+    borderRadius: 3,
+    marginTop: 2,
   },
   eruptedPillText: {
-    fontSize: 8,
+    fontSize: 7.5,
     fontWeight: '700',
     color: THEME.colors.success,
+  },
+  notEruptedPlaceholder: {
+    height: 12,
+    marginTop: 2,
   },
   noChildNotice: {
     flexDirection: 'row',
