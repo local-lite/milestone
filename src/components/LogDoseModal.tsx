@@ -25,7 +25,7 @@ interface LogDoseModalProps {
 export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication, onClose }) => {
   const { logMedicationDose, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const [doseTime, setDoseTime] = useState(new Date().toISOString());
+  const [doseTime, setDoseTime] = useState(() => new Date().toISOString());
   const [givenBy, setGivenBy] = useState('Parent');
   const [notes, setNotes] = useState('');
 

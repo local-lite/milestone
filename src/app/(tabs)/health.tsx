@@ -321,7 +321,7 @@ export default function HealthScreen() {
                                     },
                                   ]}
                                 >
-                                  {schedule.isOverdue ? 'Due: ' : 'Next alarm: '}
+                                  {schedule.statusLabel}
                                   {schedule.nextDoseDisplay}
                                 </Text>
                               </View>
@@ -787,12 +787,16 @@ export default function HealthScreen() {
 
       {/* Modals */}
       <LogGrowthModal visible={growthModalOpen} onClose={() => setGrowthModalOpen(false)} />
-      <LogMedicationModal visible={medModalOpen} onClose={() => setMedModalOpen(false)} />
-      <LogDoseModal
-        visible={!!selectedDoseMed}
-        medication={selectedDoseMed}
-        onClose={() => setSelectedDoseMed(null)}
-      />
+      {medModalOpen && (
+        <LogMedicationModal visible={medModalOpen} onClose={() => setMedModalOpen(false)} />
+      )}
+      {selectedDoseMed && (
+        <LogDoseModal
+          visible={!!selectedDoseMed}
+          medication={selectedDoseMed}
+          onClose={() => setSelectedDoseMed(null)}
+        />
+      )}
     </View>
   );
 }

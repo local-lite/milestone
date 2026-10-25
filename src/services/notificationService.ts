@@ -165,14 +165,34 @@ export async function sendMilestoneActivationNudge(
 
 export interface MedicationScheduleInfo {
   intervalHours: number | null;
+  dueTime: Date;
   nextDoseTime: Date;
   nextDoseDisplay: string;
   isOverdue: boolean;
+  statusLabel: string;
+}
+
+function formatScheduleTime(date: Date, referenceDate: Date): string {
+  const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  const refDay = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate()).getTime();
+  const targetDay = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const diffDays = Math.round((targetDay - refDay) / (24 * 3600 * 1000));
+
+  if (diffDays === 0) {
+    return `Today at ${timeStr}`;
+  } else if (diffDays === 1) {
+    return `Tomorrow at ${timeStr}`;
+  } else if (diffDays === -1) {
+    return `Yesterday at ${timeStr}`;
+  } else {
+    const monthStr = date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    return `${monthStr} at ${timeStr}`;
+  }
 }
 
 /**
- * Parse medication frequency (e.g. "Every 4 hours", "Twice daily", "q6h")
- * and compute the next scheduled dose timestamp based on lastDoseTime or current time.
+ * Parse medication frequency (e.g. "Every 4 hours", "Every 4–6 hours", "Twice daily", "q6h")
+ * and compute the actual due dose timestamp and the next scheduled alarm timestamp.
  */
 export function parseMedicationSchedule(
   med: Medication,
@@ -181,8 +201,10 @@ export function parseMedicationSchedule(
   const clean = (med.frequency || '').toLowerCase().trim();
   const refTime = referenceDate.getTime();
 
-  // Match: "every 4 hours", "every 4 hrs", "every 4h", "q4h", "4 hours"
-  const hourlyMatch = clean.match(/(?:every|q)?\s*(\d+)\s*(?:hours?|hrs?|h)\b/i) || clean.match(/every\s*(\d+)\s*$/i);
+  // Match: "every 4 hours", "every 4–6 hours", "every 4 to 6 hours", "every 4 hrs", "every 4h", "q4h", "4 hours"
+  const hourlyMatch =
+    clean.match(/(?:every|q)?\s*(\d+)(?:\s*(?:–|-|to)\s*(\d+))?\s*(?:hours?|hrs?|h)\b/i) ||
+    clean.match(/every\s*(\d+)\s*$/i);
   let intervalHours: number | null = null;
 
   if (hourlyMatch) {
@@ -198,21 +220,28 @@ export function parseMedicationSchedule(
     intervalHours = 6;
   }
 
-  let nextTimestamp: number;
+  let dueTimestamp: number;
+  let nextAlarmTimestamp: number;
   let isOverdue = false;
 
   if (intervalHours) {
     if (med.lastDoseTime) {
       const lastTime = new Date(med.lastDoseTime).getTime();
-      let candidate = lastTime + intervalHours * 3600 * 1000;
-      if (candidate <= refTime) {
+      const firstDue = lastTime + intervalHours * 3600 * 1000;
+      dueTimestamp = firstDue;
+
+      if (firstDue <= refTime) {
         isOverdue = true;
-        // Project forward in intervals so the upcoming reminder is in the future
-        while (candidate <= refTime) {
-          candidate += intervalHours * 3600 * 1000;
+        // Project forward only for future notification trigger
+        let futureCandidate = firstDue;
+        while (futureCandidate <= refTime) {
+          futureCandidate += intervalHours * 3600 * 1000;
         }
+        nextAlarmTimestamp = futureCandidate;
+      } else {
+        isOverdue = false;
+        nextAlarmTimestamp = firstDue;
       }
-      nextTimestamp = candidate;
     } else {
       // No dose logged yet: anchor from med.startDate datetime
       let anchorTime: number;
@@ -229,17 +258,25 @@ export function parseMedicationSchedule(
 
       if (anchorTime > refTime) {
         // First dose time is scheduled in the future
-        nextTimestamp = anchorTime;
+        dueTimestamp = anchorTime;
+        nextAlarmTimestamp = anchorTime;
+        isOverdue = false;
       } else {
-        // Started in the past today: next dose is anchor + interval (e.g. 10am + 4h = 14:00)
-        let candidate = anchorTime + intervalHours * 3600 * 1000;
-        if (candidate <= refTime) {
+        // Started today: next dose is anchor + interval (e.g. 10am + 4h = 14:00)
+        const firstDue = anchorTime + intervalHours * 3600 * 1000;
+        dueTimestamp = firstDue;
+
+        if (firstDue <= refTime) {
           isOverdue = true;
-          while (candidate <= refTime) {
-            candidate += intervalHours * 3600 * 1000;
+          let futureCandidate = firstDue;
+          while (futureCandidate <= refTime) {
+            futureCandidate += intervalHours * 3600 * 1000;
           }
+          nextAlarmTimestamp = futureCandidate;
+        } else {
+          isOverdue = false;
+          nextAlarmTimestamp = firstDue;
         }
-        nextTimestamp = candidate;
       }
     }
   } else {
@@ -256,22 +293,54 @@ export function parseMedicationSchedule(
 
     const candidate = new Date(referenceDate);
     candidate.setHours(targetHour, targetMinute, 0, 0);
-    if (candidate.getTime() <= refTime) {
-      candidate.setDate(candidate.getDate() + 1);
+
+    if (med.lastDoseTime) {
+      const lastDoseDate = new Date(med.lastDoseTime);
+      const isTakenToday = lastDoseDate.toDateString() === referenceDate.toDateString();
+      if (isTakenToday) {
+        candidate.setDate(candidate.getDate() + 1);
+        dueTimestamp = candidate.getTime();
+        nextAlarmTimestamp = candidate.getTime();
+        isOverdue = false;
+      } else {
+        dueTimestamp = candidate.getTime();
+        if (candidate.getTime() <= refTime) {
+          isOverdue = true;
+          const nextDay = new Date(candidate);
+          nextDay.setDate(nextDay.getDate() + 1);
+          nextAlarmTimestamp = nextDay.getTime();
+        } else {
+          nextAlarmTimestamp = candidate.getTime();
+          isOverdue = false;
+        }
+      }
+    } else {
+      dueTimestamp = candidate.getTime();
+      if (candidate.getTime() <= refTime) {
+        isOverdue = true;
+        const nextDay = new Date(candidate);
+        nextDay.setDate(nextDay.getDate() + 1);
+        nextAlarmTimestamp = nextDay.getTime();
+      } else {
+        nextAlarmTimestamp = candidate.getTime();
+        isOverdue = false;
+      }
     }
-    nextTimestamp = candidate.getTime();
   }
 
-  const nextDoseTime = new Date(nextTimestamp);
-  const timeStr = nextDoseTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-  const isToday = nextDoseTime.toDateString() === referenceDate.toDateString();
-  const nextDoseDisplay = isToday ? `Today at ${timeStr}` : `Tomorrow at ${timeStr}`;
+  const dueTime = new Date(dueTimestamp);
+  const nextDoseTime = new Date(nextAlarmTimestamp);
+  const displayDate = isOverdue ? dueTime : nextDoseTime;
+  const nextDoseDisplay = formatScheduleTime(displayDate, referenceDate);
+  const statusLabel = isOverdue ? 'Overdue: ' : 'Next alarm: ';
 
   return {
     intervalHours,
+    dueTime,
     nextDoseTime,
     nextDoseDisplay,
     isOverdue,
+    statusLabel,
   };
 }
 
