@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Alert,
   Image,
@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackupVaultModal } from '../components/BackupVaultModal';
 import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
 import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
@@ -30,11 +31,15 @@ export default function SettingsScreen() {
     signOut,
     themeMode,
     colors,
+    isBackupEnabled,
+    driveProvider,
+    lastBackupTime,
   } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
+  const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const [weightUnit, setWeightUnit] = useState<'kg' | 'lbs'>('kg');
   const [heightUnit, setHeightUnit] = useState<'cm' | 'in'>('cm');
   const [tempUnit, setTempUnit] = useState<'C' | 'F'>('C');
@@ -76,6 +81,21 @@ export default function SettingsScreen() {
     );
   };
 
+  const formattedLastBackup = useMemo(() => {
+    if (!lastBackupTime) return 'Never';
+    try {
+      return new Date(lastBackupTime).toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return lastBackupTime;
+    }
+  }, [lastBackupTime]);
+
+
   return (
     <View
       style={[
@@ -104,9 +124,9 @@ export default function SettingsScreen() {
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Account & Cloud Backup */}
+        {/* Account & Identity */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>Account & Cloud Backup</Text>
+          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>Account & Identity</Text>
           {isSignedIn && currentUser ? (
             <View style={styles.card}>
               <View style={styles.accountRow}>
@@ -130,7 +150,7 @@ export default function SettingsScreen() {
                   </View>
                   <Text style={styles.accountEmail}>{currentUser.email}</Text>
                   <Text style={styles.accountDetails}>
-                    {currentUser.provider === 'microsoft' ? 'Microsoft Identity Platform • OneDrive Backup Active' : currentUser.provider === 'github' ? 'GitHub OAuth • Developer Identity Active' : currentUser.provider === 'google' ? 'Google OAuth 2.0 PKCE • Drive Backup Active' : 'Offline Demonstration Vault'}
+                    {currentUser.provider === 'microsoft' ? 'Microsoft Identity Platform • OneDrive Sync Active' : currentUser.provider === 'github' ? 'GitHub OAuth • Developer Identity Active' : currentUser.provider === 'google' ? 'Google OAuth 2.0 PKCE • Drive Sync Active' : 'Offline Demonstration Vault'}
                   </Text>
                 </View>
               </View>
@@ -166,6 +186,45 @@ export default function SettingsScreen() {
             </View>
           )}
         </View>
+
+        {/* Cloud Backup & Database Vault */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>Cloud Backup & Database Vault</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+            <TouchableOpacity
+              style={styles.row}
+              onPress={() => setIsVaultModalOpen(true)}
+              activeOpacity={0.7}
+            >
+              <View style={styles.rowLabelCol}>
+                <Ionicons
+                  name={isBackupEnabled ? 'cloud-done' : 'cloud-outline'}
+                  size={20}
+                  color={isBackupEnabled ? colors.primary : colors.onSurfaceVariant}
+                  style={styles.rowIcon}
+                />
+                <View style={{ flex: 1, paddingRight: 8 }}>
+                  <Text style={[styles.rowTitle, { color: colors.onSurface }]}>Cloud Backup & Vault</Text>
+                  <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
+                    {isBackupEnabled
+                      ? `Active • ${driveProvider === 'onedrive' ? 'OneDrive' : 'Google Drive'} • ${formattedLastBackup}`
+                      : 'Disabled • Tap to configure and archive'}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.themeSelectorSummaryRow}>
+                <View style={isBackupEnabled ? styles.badgeActive : styles.badgeInactive}>
+                  <Text style={isBackupEnabled ? styles.badgeActiveText : styles.badgeInactiveText}>
+                    {isBackupEnabled ? 'Active' : 'Off'}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} style={{ marginLeft: 6 }} />
+              </View>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+
 
         {/* Child Profile Quick Card */}
         {activeChild ? (
@@ -496,427 +555,445 @@ export default function SettingsScreen() {
         visible={isThemeModalOpen}
         onClose={() => setIsThemeModalOpen(false)}
       />
+
+      {/* Cloud Database Vault Modal */}
+      <BackupVaultModal
+        visible={isVaultModalOpen}
+        onClose={() => setIsVaultModalOpen(false)}
+      />
     </View>
   );
 }
 
+
 const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.outlineVariant,
-  },
-  backBtn: {
-    padding: 8,
-    marginRight: 6,
-    borderRadius: 9999,
-  },
-  headerTitleCol: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.onSurface,
-  },
-  headerSubtitle: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 1,
-  },
-  doneBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: colors.surfaceVariant,
-    borderRadius: 9999,
-  },
-  doneBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  section: {
-    marginBottom: 20,
-  },
-  sectionTitle: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.onSurfaceVariant,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 8,
-    marginLeft: 4,
-  },
-  sectionHint: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 6,
-    marginLeft: 4,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.outlineVariant,
-    paddingHorizontal: 16,
-    paddingVertical: 4,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
-  },
-  childCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    padding: 14,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
-  },
-  avatar: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  avatarText: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.onPrimary,
-  },
-  childMeta: {
-    flex: 1,
-  },
-  childName: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.onSurface,
-  },
-  childAgeText: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-  },
-  pediatricianText: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-  },
-  manageBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    backgroundColor: colors.primaryContainer,
-  },
-  manageBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-  },
-  rowLabelCol: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    paddingRight: 12,
-  },
-  rowIcon: {
-    marginRight: 12,
-  },
-  rowTitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.onSurface,
-  },
-  rowSubtitle: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 1,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.outlineVariant,
-  },
-  themeSelectorSummaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  themeSelectorSummaryText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  segmentedCtrl: {
-    flexDirection: 'row',
-    backgroundColor: colors.surfaceVariant,
-    borderRadius: 12,
-    padding: 2,
-    borderWidth: 1,
-    borderColor: colors.outlineVariant,
-  },
-  segmentBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  segmentBtnActive: {
-    backgroundColor: colors.surface,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
-  },
-  segmentText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.onSurfaceVariant,
-  },
-  segmentTextActive: {
-    color: colors.primary,
-  },
-  standardItem: {
-    paddingVertical: 12,
-  },
-  standardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-  standardTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.onSurface,
-    flex: 1,
-    paddingRight: 8,
-  },
-  standardDesc: {
-    fontSize: 12,
-    color: colors.onSurfaceVariant,
-    lineHeight: 17,
-  },
-  badgeSuccess: {
-    backgroundColor: colors.successContainer,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 9999,
-  },
-  badgeSuccessText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.onSuccessContainer,
-  },
-  badgePrimary: {
-    backgroundColor: colors.primaryContainer,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 9999,
-  },
-  badgePrimaryText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.onPrimaryContainer,
-  },
-  badgeInfo: {
-    backgroundColor: colors.warningContainer,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 9999,
-  },
-  badgeInfoText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.onWarningContainer,
-  },
-  storageInfoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  storageIconWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: colors.primaryContainer,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  storageTextCol: {
-    flex: 1,
-  },
-  storageName: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.onSurface,
-  },
-  storageDetails: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 1,
-  },
-  badgeActive: {
-    backgroundColor: colors.successContainer,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 9999,
-  },
-  badgeActiveText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.onSuccessContainer,
-  },
-  actionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    gap: 10,
-  },
-  actionTextCol: {
-    flex: 1,
-  },
-  actionTitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.onSurface,
-  },
-  actionSubtitle: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 1,
-  },
-  disclaimerCard: {
-    backgroundColor: colors.surfaceVariant,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.outlineVariant,
-    padding: 16,
-  },
-  privacyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 6,
-  },
-  privacyTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.onSurface,
-  },
-  privacyBody: {
-    fontSize: 12,
-    color: colors.onSurfaceVariant,
-    lineHeight: 18,
-  },
-  disclaimerDivider: {
-    height: 1,
-    backgroundColor: colors.outlineVariant,
-    marginVertical: 10,
-  },
-  disclaimerNotice: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    lineHeight: 16,
-    fontStyle: 'italic',
-  },
-  versionText: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    textAlign: 'center',
-    marginTop: 14,
-    marginBottom: 20,
-  },
-  accountRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-  },
-  accountAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    marginRight: 12,
-  },
-  accountInitialWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  accountInitialText: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.onPrimary,
-  },
-  accountInfoCol: {
-    flex: 1,
-  },
-  accountNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  accountName: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.onSurface,
-  },
-  accountEmail: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-  },
-  accountDetails: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-  },
-  guestBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-  },
-  googleIconBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: colors.primaryContainer,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  guestTextCol: {
-    flex: 1,
-  },
-  guestTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.onSurface,
-  },
-  guestSubtitle: {
-    fontSize: 12,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-    lineHeight: 16,
-  },
-});
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant,
+    },
+    backBtn: {
+      padding: 8,
+      marginRight: 6,
+      borderRadius: 9999,
+    },
+    headerTitleCol: {
+      flex: 1,
+    },
+    headerTitle: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    headerSubtitle: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 1,
+    },
+    doneBtn: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 9999,
+    },
+    doneBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.primary,
+    },
+    content: {
+      flex: 1,
+      paddingHorizontal: 16,
+      paddingTop: 16,
+    },
+    section: {
+      marginBottom: 20,
+    },
+    sectionTitle: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.onSurfaceVariant,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+      marginBottom: 8,
+      marginLeft: 4,
+    },
+    sectionHint: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 6,
+      marginLeft: 4,
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      paddingHorizontal: 16,
+      paddingVertical: 4,
+      shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
+    },
+    childCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      padding: 14,
+      shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
+    },
+    avatar: {
+      width: 46,
+      height: 46,
+      borderRadius: 23,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    avatarText: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: colors.onPrimary,
+    },
+    childMeta: {
+      flex: 1,
+    },
+    childName: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    childAgeText: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    pediatricianText: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    manageBtn: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 9999,
+      backgroundColor: colors.primaryContainer,
+    },
+    manageBtnText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.primary,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: 12,
+    },
+    rowLabelCol: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flex: 1,
+      paddingRight: 12,
+    },
+    rowIcon: {
+      marginRight: 12,
+    },
+    rowTitle: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.onSurface,
+    },
+    rowSubtitle: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 1,
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.outlineVariant,
+    },
+    themeSelectorSummaryRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    themeSelectorSummaryText: {
+      fontSize: 13,
+      fontWeight: '600',
+    },
+    segmentedCtrl: {
+      flexDirection: 'row',
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 12,
+      padding: 2,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    segmentBtn: {
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 8,
+    },
+    segmentBtnActive: {
+      backgroundColor: colors.surface,
+      shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
+    },
+    segmentText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+    },
+    segmentTextActive: {
+      color: colors.primary,
+    },
+    standardItem: {
+      paddingVertical: 12,
+    },
+    standardHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 4,
+    },
+    standardTitle: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onSurface,
+      flex: 1,
+      paddingRight: 8,
+    },
+    standardDesc: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      lineHeight: 17,
+    },
+    badgeSuccess: {
+      backgroundColor: colors.successContainer,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 9999,
+    },
+    badgeSuccessText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.onSuccessContainer,
+    },
+    badgePrimary: {
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 9999,
+    },
+    badgePrimaryText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.onPrimaryContainer,
+    },
+    badgeInfo: {
+      backgroundColor: colors.warningContainer,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 9999,
+    },
+    badgeInfoText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.onWarningContainer,
+    },
+    storageInfoRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 12,
+    },
+    storageIconWrap: {
+      width: 42,
+      height: 42,
+      borderRadius: 12,
+      backgroundColor: colors.primaryContainer,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    storageTextCol: {
+      flex: 1,
+    },
+    storageName: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    storageDetails: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 1,
+    },
+    badgeActive: {
+      backgroundColor: colors.successContainer,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 9999,
+    },
+    badgeActiveText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.onSuccessContainer,
+    },
+    actionRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 12,
+      gap: 10,
+    },
+    actionTextCol: {
+      flex: 1,
+    },
+    actionTitle: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.onSurface,
+    },
+    actionSubtitle: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 1,
+    },
+    disclaimerCard: {
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      padding: 16,
+    },
+    privacyRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginBottom: 6,
+    },
+    privacyTitle: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    privacyBody: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      lineHeight: 18,
+    },
+    disclaimerDivider: {
+      height: 1,
+      backgroundColor: colors.outlineVariant,
+      marginVertical: 10,
+    },
+    disclaimerNotice: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      lineHeight: 16,
+      fontStyle: 'italic',
+    },
+    versionText: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      textAlign: 'center',
+      marginTop: 14,
+      marginBottom: 20,
+    },
+    accountRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 14,
+    },
+    accountAvatar: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      marginRight: 12,
+    },
+    accountInitialWrap: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    accountInitialText: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.onPrimary,
+    },
+    accountInfoCol: {
+      flex: 1,
+    },
+    accountNameRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    accountName: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    accountEmail: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    accountDetails: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    guestBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 14,
+    },
+    googleIconBadge: {
+      width: 44,
+      height: 44,
+      borderRadius: 12,
+      backgroundColor: colors.primaryContainer,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    guestTextCol: {
+      flex: 1,
+    },
+    guestTitle: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    guestSubtitle: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+      lineHeight: 16,
+    },
+    badgeInactive: {
+      backgroundColor: colors.surfaceVariant,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 9999,
+    },
+    badgeInactiveText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.onSurfaceVariant,
+    },
+  });

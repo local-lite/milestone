@@ -25,6 +25,17 @@ import {
   ToothPosition,
   VaccineStatus,
 } from '../types';
+import {
+  createCloudBackup,
+  deleteCloudBackup,
+  getBackupPreferences,
+  listCloudBackups,
+  restoreCloudBackup,
+  setBackupEnabled,
+  setDriveProvider,
+  type CloudBackupFile,
+  type DriveProvider,
+} from '../services/backupService';
 import { AgeBreakdown, computeAge } from '../utils/age';
 
 export type AuthProviderType = 'google' | 'microsoft' | 'github' | 'demo';
@@ -39,9 +50,10 @@ export interface AppUser {
 
 // Re-export utility functions, types, and hooks for component consumers
 export { computeAge, useUserData };
-export type { AgeBreakdown };
+export type { AgeBreakdown, CloudBackupFile, DriveProvider };
 
 interface AppContextValue {
+
   isLoading: boolean;
   childrenList: Child[];
   activeChild: Child | null;
@@ -121,6 +133,20 @@ interface AppContextValue {
   theme: AppTheme;
   colors: AppThemeColors;
 
+  // Cloud Backup & Drive Sync (.db database vault)
+  isBackupEnabled: boolean;
+  driveProvider: DriveProvider;
+  lastBackupTime: string | null;
+  lastBackupFileName: string | null;
+  isBackingUp: boolean;
+  isRestoring: boolean;
+  toggleBackupEnabled: (enabled: boolean) => Promise<void>;
+  changeDriveProvider: (provider: DriveProvider) => Promise<void>;
+  triggerBackup: () => Promise<{ fileName: string; timestamp: string }>;
+  fetchBackupsList: () => Promise<CloudBackupFile[]>;
+  restoreBackup: (fileIdOrName: string) => Promise<void>;
+  deleteBackup: (fileIdOrName: string) => Promise<void>;
+
   // Backward-compatibility aliases
   googleUser: GoogleUser | null;
   isGoogleSignedIn: boolean;
@@ -140,6 +166,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<Error | null>(null);
   const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
+
+  // Cloud Backup State (.db database vault)
+  const [isBackupEnabled, setIsBackupEnabled] = useState(false);
+  const [driveProvider, setDriveProviderState] = useState<DriveProvider>('google');
+  const [lastBackupTime, setLastBackupTime] = useState<string | null>(null);
+  const [lastBackupFileName, setLastBackupFileName] = useState<string | null>(null);
+  const [isBackingUp, setIsBackingUp] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
 
   // Hook controlling user-scoped clinical SQLite data
   const {
@@ -178,7 +212,70 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toggleSymptomResolved,
     resetToSampleData,
     clearUserData,
+    reloadUserData,
   } = useUserData(currentUser, isLoadingAuth);
+
+  useEffect(() => {
+    let isMounted = true;
+    getBackupPreferences().then((prefs) => {
+      if (isMounted) {
+        setIsBackupEnabled(prefs.isEnabled);
+        setDriveProviderState(prefs.driveProvider);
+        setLastBackupTime(prefs.lastBackupTime);
+        setLastBackupFileName(prefs.lastBackupFileName);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const toggleBackupEnabled = useCallback(async (enabled: boolean) => {
+    setIsBackupEnabled(enabled);
+    await setBackupEnabled(enabled);
+  }, []);
+
+  const changeDriveProvider = useCallback(async (provider: DriveProvider) => {
+    setDriveProviderState(provider);
+    await setDriveProvider(provider);
+  }, []);
+
+  const triggerBackup = useCallback(async () => {
+    setIsBackingUp(true);
+    try {
+      const result = await createCloudBackup(currentUser?.id, driveProvider);
+      setLastBackupTime(result.timestamp);
+      setLastBackupFileName(result.fileName);
+      return result;
+    } finally {
+      setIsBackingUp(false);
+    }
+  }, [currentUser?.id, driveProvider]);
+
+  const fetchBackupsList = useCallback(async () => {
+    return await listCloudBackups(driveProvider);
+  }, [driveProvider]);
+
+  const restoreBackup = useCallback(
+    async (fileIdOrName: string) => {
+      setIsRestoring(true);
+      try {
+        await restoreCloudBackup(fileIdOrName, currentUser?.id, driveProvider);
+        await reloadUserData();
+      } finally {
+        setIsRestoring(false);
+      }
+    },
+    [currentUser?.id, driveProvider, reloadUserData]
+  );
+
+  const deleteBackup = useCallback(
+    async (fileIdOrName: string) => {
+      await deleteCloudBackup(fileIdOrName, driveProvider);
+    },
+    [driveProvider]
+  );
+
 
   useEffect(() => {
     let isMounted = true;
@@ -491,6 +588,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       theme: themeContext.theme,
       colors: themeContext.colors,
 
+      // Cloud Backup & Vault
+      isBackupEnabled,
+      driveProvider,
+      lastBackupTime,
+      lastBackupFileName,
+      isBackingUp,
+      isRestoring,
+      toggleBackupEnabled,
+      changeDriveProvider,
+      triggerBackup,
+      fetchBackupsList,
+      restoreBackup,
+      deleteBackup,
+
       // Backward-compat aliases
       googleUser,
       isGoogleSignedIn: !!currentUser && currentUser.provider === 'google',
@@ -549,6 +660,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       signInAsDemoUser,
       signOut,
       googleUser,
+      isBackupEnabled,
+      driveProvider,
+      lastBackupTime,
+      lastBackupFileName,
+      isBackingUp,
+      isRestoring,
+      toggleBackupEnabled,
+      changeDriveProvider,
+      triggerBackup,
+      fetchBackupsList,
+      restoreBackup,
+      deleteBackup,
     ]
   );
 

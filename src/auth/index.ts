@@ -142,7 +142,12 @@ const googleFetch: typeof fetch = async (input, init) => {
 export const googleAuthClient = new GoogleAuthClient({
   clientId: GOOGLE_CLIENT_ID,
   redirectUri: getRedirectUri(),
-  scopes: ['openid', 'email', 'profile'],
+  scopes: [
+    'openid',
+    'email',
+    'profile',
+    'https://www.googleapis.com/auth/drive.file',
+  ],
   tokenStore: createGoogleAuthTokenStore(storage, 'kinder-milestone-auth'),
   authorize: authorizeOAuth,
   fetch: googleFetch,
