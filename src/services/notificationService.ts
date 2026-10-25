@@ -32,7 +32,6 @@ export async function setupNotificationChannels(): Promise<void> {
       importance: AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: '#208AEF',
-      sound: 'default',
     });
 
     await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNELS.MILESTONES, {
@@ -41,14 +40,12 @@ export async function setupNotificationChannels(): Promise<void> {
       importance: AndroidImportance.DEFAULT,
       vibrationPattern: [0, 200, 200, 200],
       lightColor: '#10B981',
-      sound: 'default',
     });
 
     await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNELS.GENERAL, {
       name: 'General Health Alerts',
       description: 'General updates and surveillance tips',
       importance: AndroidImportance.DEFAULT,
-      sound: 'default',
     });
   } catch (error) {
     console.warn('[NotificationService] Error creating notification channels:', error);
