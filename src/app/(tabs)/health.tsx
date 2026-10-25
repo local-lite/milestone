@@ -18,6 +18,7 @@ import { LogMedicationModal } from '../../components/LogMedicationModal';
 import { LogDoseModal } from '../../components/LogDoseModal';
 import { Medication, ToothPosition } from '../../types';
 import { computeAge } from '../../utils/age';
+import { parseMedicationSchedule } from '../../services/notificationService';
 
 // Generous non-overlapping coordinates along dental arch
 const UPPER_TEETH_COORDS = [
@@ -259,6 +260,8 @@ export default function HealthScreen() {
                       })
                       : null;
 
+                    const schedule = parseMedicationSchedule(med);
+
                     return (
                       <View
                         key={med.id}
@@ -292,13 +295,37 @@ export default function HealthScreen() {
                           <Text style={styles.medNotesText}>{`"${med.notes}"`}</Text>
                         ) : null}
 
-                        {/* Last Dose Info & Actions */}
+                        {/* Last Dose & Next Alarm Info */}
                         <View style={styles.medFooter}>
-                          <View style={styles.lastDoseBlock}>
-                            <Ionicons name="time-outline" size={14} color={colors.onSurfaceVariant} />
-                            <Text style={styles.lastDoseText}>
-                              {lastDoseStr ? `Last dose: ${lastDoseStr}` : 'No dose recorded yet'}
-                            </Text>
+                          <View style={{ flex: 1, paddingRight: 6 }}>
+                            <View style={styles.lastDoseBlock}>
+                              <Ionicons name="time-outline" size={13} color={colors.onSurfaceVariant} />
+                              <Text style={styles.lastDoseText}>
+                                {lastDoseStr ? `Last dose: ${lastDoseStr}` : 'No dose recorded yet'}
+                              </Text>
+                            </View>
+
+                            {med.isActive && (
+                              <View style={[styles.lastDoseBlock, { marginTop: 3 }]}>
+                                <Ionicons
+                                  name={schedule.isOverdue ? 'alert-circle' : 'alarm-outline'}
+                                  size={13}
+                                  color={schedule.isOverdue ? colors.warning : colors.primary}
+                                />
+                                <Text
+                                  style={[
+                                    styles.lastDoseText,
+                                    {
+                                      color: schedule.isOverdue ? colors.warning : colors.primary,
+                                      fontWeight: '600',
+                                    },
+                                  ]}
+                                >
+                                  {schedule.isOverdue ? 'Due: ' : 'Next alarm: '}
+                                  {schedule.nextDoseDisplay}
+                                </Text>
+                              </View>
+                            )}
                           </View>
 
                           <View style={styles.medActionsRow}>

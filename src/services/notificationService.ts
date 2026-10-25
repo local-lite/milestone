@@ -163,8 +163,120 @@ export async function sendMilestoneActivationNudge(
   });
 }
 
+export interface MedicationScheduleInfo {
+  intervalHours: number | null;
+  nextDoseTime: Date;
+  nextDoseDisplay: string;
+  isOverdue: boolean;
+}
+
 /**
- * Schedule repeating daily dose reminders for all active medications
+ * Parse medication frequency (e.g. "Every 4 hours", "Twice daily", "q6h")
+ * and compute the next scheduled dose timestamp based on lastDoseTime or current time.
+ */
+export function parseMedicationSchedule(
+  med: Medication,
+  referenceDate: Date = new Date()
+): MedicationScheduleInfo {
+  const clean = (med.frequency || '').toLowerCase().trim();
+  const refTime = referenceDate.getTime();
+
+  // Match: "every 4 hours", "every 4 hrs", "every 4h", "q4h", "4 hours"
+  const hourlyMatch = clean.match(/(?:every|q)?\s*(\d+)\s*(?:hours?|hrs?|h)\b/i) || clean.match(/every\s*(\d+)\s*$/i);
+  let intervalHours: number | null = null;
+
+  if (hourlyMatch) {
+    const val = parseInt(hourlyMatch[1], 10);
+    if (val > 0 && val <= 48) {
+      intervalHours = val;
+    }
+  } else if (clean.includes('twice') || clean.includes('bid') || clean.includes('every 12')) {
+    intervalHours = 12;
+  } else if (clean.includes('3 times') || clean.includes('three times') || clean.includes('tid') || clean.includes('every 8')) {
+    intervalHours = 8;
+  } else if (clean.includes('4 times') || clean.includes('four times') || clean.includes('qid') || clean.includes('every 6')) {
+    intervalHours = 6;
+  }
+
+  let nextTimestamp: number;
+  let isOverdue = false;
+
+  if (intervalHours) {
+    if (med.lastDoseTime) {
+      const lastTime = new Date(med.lastDoseTime).getTime();
+      let candidate = lastTime + intervalHours * 3600 * 1000;
+      if (candidate <= refTime) {
+        isOverdue = true;
+        // Project forward in intervals so the upcoming reminder is in the future
+        while (candidate <= refTime) {
+          candidate += intervalHours * 3600 * 1000;
+        }
+      }
+      nextTimestamp = candidate;
+    } else {
+      // No dose logged yet: anchor from med.startDate datetime
+      let anchorTime: number;
+      if (med.startDate) {
+        const parsedStart = new Date(med.startDate);
+        if (!isNaN(parsedStart.getTime())) {
+          anchorTime = parsedStart.getTime();
+        } else {
+          anchorTime = refTime;
+        }
+      } else {
+        anchorTime = refTime;
+      }
+
+      if (anchorTime > refTime) {
+        // First dose time is scheduled in the future
+        nextTimestamp = anchorTime;
+      } else {
+        // Started in the past today: next dose is anchor + interval (e.g. 10am + 4h = 14:00)
+        let candidate = anchorTime + intervalHours * 3600 * 1000;
+        if (candidate <= refTime) {
+          isOverdue = true;
+          while (candidate <= refTime) {
+            candidate += intervalHours * 3600 * 1000;
+          }
+        }
+        nextTimestamp = candidate;
+      }
+    }
+  } else {
+    // Default once-daily schedule: use startDate hour/minute or default to 9:00 AM
+    let targetHour = 9;
+    let targetMinute = 0;
+    if (med.startDate) {
+      const parsedStart = new Date(med.startDate);
+      if (!isNaN(parsedStart.getTime()) && med.startDate.includes('T')) {
+        targetHour = parsedStart.getHours();
+        targetMinute = parsedStart.getMinutes();
+      }
+    }
+
+    const candidate = new Date(referenceDate);
+    candidate.setHours(targetHour, targetMinute, 0, 0);
+    if (candidate.getTime() <= refTime) {
+      candidate.setDate(candidate.getDate() + 1);
+    }
+    nextTimestamp = candidate.getTime();
+  }
+
+  const nextDoseTime = new Date(nextTimestamp);
+  const timeStr = nextDoseTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  const isToday = nextDoseTime.toDateString() === referenceDate.toDateString();
+  const nextDoseDisplay = isToday ? `Today at ${timeStr}` : `Tomorrow at ${timeStr}`;
+
+  return {
+    intervalHours,
+    nextDoseTime,
+    nextDoseDisplay,
+    isOverdue,
+  };
+}
+
+/**
+ * Schedule dose reminders based on each active medication's frequency and last dose time
  */
 export async function scheduleMedicationReminders(
   activeMedications: Medication[],
@@ -182,25 +294,63 @@ export async function scheduleMedicationReminders(
     const child = childName ? childName.trim() : 'your child';
 
     for (const med of activeList) {
-      // Parse scheduled times or default to 9:00 AM daily
-      const scheduledHour = 9;
-      const scheduledMinute = 0;
+      const schedule = parseMedicationSchedule(med);
 
-      await Notifications.scheduleNotificationAsync({
-        identifier: `medication-dose-${med.id}`,
-        content: {
-          title: `💊 Dose Reminder: ${med.name}`,
-          body: `Time for ${child}'s dose: ${med.dosage || 'Prescribed dose'} (${med.frequency || 'Daily'}).`,
-          data: { url: '/(tabs)/health', type: 'medication', medicationId: med.id },
-          sound: 'default',
-        },
-        trigger: {
-          type: SchedulableTriggerInputTypes.DAILY,
-          hour: scheduledHour,
-          minute: scheduledMinute,
-          channelId: NOTIFICATION_CHANNELS.MEDICATIONS,
-        },
-      });
+      if (schedule.intervalHours) {
+        // 1. Schedule exact upcoming dose reminder
+        await Notifications.scheduleNotificationAsync({
+          identifier: `medication-dose-${med.id}-next`,
+          content: {
+            title: `💊 Dose Reminder: ${med.name}`,
+            body: `Time for ${child}'s dose: ${med.dosage || 'Prescribed dose'} (${med.frequency}).`,
+            data: { url: '/(tabs)/health', type: 'medication', medicationId: med.id },
+            sound: 'default',
+          },
+          trigger: {
+            type: SchedulableTriggerInputTypes.DATE,
+            date: schedule.nextDoseTime,
+            channelId: NOTIFICATION_CHANNELS.MEDICATIONS,
+          },
+        });
+
+        // 2. Pre-schedule subsequent sequential dose reminders (e.g. +4h, +8h, +12h)
+        for (let i = 1; i <= 3; i++) {
+          const subsequentDate = new Date(
+            schedule.nextDoseTime.getTime() + i * schedule.intervalHours * 3600 * 1000
+          );
+          await Notifications.scheduleNotificationAsync({
+            identifier: `medication-dose-${med.id}-seq-${i}`,
+            content: {
+              title: `💊 Dose Reminder: ${med.name}`,
+              body: `Time for ${child}'s dose: ${med.dosage || 'Prescribed dose'} (${med.frequency}).`,
+              data: { url: '/(tabs)/health', type: 'medication', medicationId: med.id },
+              sound: 'default',
+            },
+            trigger: {
+              type: SchedulableTriggerInputTypes.DATE,
+              date: subsequentDate,
+              channelId: NOTIFICATION_CHANNELS.MEDICATIONS,
+            },
+          });
+        }
+      } else {
+        // Standard daily recurring schedule at 9:00 AM
+        await Notifications.scheduleNotificationAsync({
+          identifier: `medication-dose-${med.id}-daily`,
+          content: {
+            title: `💊 Dose Reminder: ${med.name}`,
+            body: `Time for ${child}'s dose: ${med.dosage || 'Prescribed dose'} (${med.frequency || 'Daily'}).`,
+            data: { url: '/(tabs)/health', type: 'medication', medicationId: med.id },
+            sound: 'default',
+          },
+          trigger: {
+            type: SchedulableTriggerInputTypes.DAILY,
+            hour: schedule.nextDoseTime.getHours(),
+            minute: schedule.nextDoseTime.getMinutes(),
+            channelId: NOTIFICATION_CHANNELS.MEDICATIONS,
+          },
+        });
+      }
     }
   } catch (error) {
     console.warn('[NotificationService] Error scheduling medication reminders:', error);

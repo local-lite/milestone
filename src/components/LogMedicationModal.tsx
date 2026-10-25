@@ -34,7 +34,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
   const [frequency, setFrequency] = useState('');
   const [route, setRoute] = useState<Medication['route']>('Oral');
   const [reason, setReason] = useState('');
-  const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+  const [startDate, setStartDate] = useState(() => new Date().toISOString());
   const [notes, setNotes] = useState('');
 
   const handleSave = () => {
@@ -55,6 +55,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
     setDosage('');
     setFrequency('');
     setReason('');
+    setStartDate(new Date().toISOString());
     setNotes('');
     onClose();
   };
@@ -135,10 +136,27 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Frequency</Text>
+              <Text style={styles.label}>Frequency & Dose Interval</Text>
+              <View style={[styles.routeRow, { marginBottom: 8 }]}>
+                {['Every 4 hours', 'Every 6 hours', 'Every 8 hours', 'Twice daily', 'Once daily', 'As needed'].map((preset) => {
+                  const isSelected = frequency.toLowerCase() === preset.toLowerCase();
+                  return (
+                    <TouchableOpacity
+                      key={preset}
+                      style={[styles.routeChip, isSelected && styles.routeChipActive]}
+                      onPress={() => setFrequency(preset)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={[styles.routeChipText, isSelected && styles.routeChipTextActive]}>
+                        {preset}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
               <TextInput
                 style={styles.input}
-                placeholder="e.g. Twice daily with meals, Every 6 hours as needed"
+                placeholder="e.g. Every 4 hours, Twice daily with meals"
                 placeholderTextColor={colors.onSurfaceVariant}
                 value={frequency}
                 onChangeText={setFrequency}
@@ -157,7 +175,8 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
             </View>
 
             <DatePickerField
-              label="Start Date"
+              label="Start Date & Time (First Dose)"
+              mode="datetime"
               value={startDate}
               onChange={(str) => setStartDate(str)}
             />
