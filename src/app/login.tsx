@@ -306,17 +306,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 28,
   },
-  brandBadge: {
-    width: 76,
-    height: 76,
-    borderRadius: 24,
-    backgroundColor: THEME.colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-    ...THEME.shadows.card,
-  },
-  appTitle: {
+appTitle: {
     fontSize: 28,
     fontWeight: '800',
     color: THEME.colors.textPrimary,

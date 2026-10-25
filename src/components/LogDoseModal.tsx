@@ -136,20 +136,7 @@ const styles = StyleSheet.create({
   body: {
     padding: 20,
   },
-  infoBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: THEME.colors.primaryLight,
-    padding: 12,
-    borderRadius: THEME.radii.md,
-    marginBottom: 16,
-  },
-  infoText: {
-    fontSize: THEME.typography.sizes.sm,
-    color: THEME.colors.primaryDark,
-  },
-  fieldGroup: {
+fieldGroup: {
     marginBottom: 14,
   },
   label: {
