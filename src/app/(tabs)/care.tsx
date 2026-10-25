@@ -25,6 +25,8 @@ export default function CareScreen() {
     toggleSymptomResolved,
     can,
     cannot,
+    colors,
+    isDark,
   } = useApp();
 
   const [activeSection, setActiveSection] = useState<'visits' | 'symptoms'>('visits');
@@ -61,12 +63,12 @@ export default function CareScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <HeaderBar />
 
       {!activeChild && (
         <View style={styles.noChildNotice}>
-          <Ionicons name="information-circle-outline" size={18} color={THEME.colors.primary} />
+          <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
           <Text style={styles.noChildNoticeText}>
             Add a child profile in the header or dashboard to log pediatrician visits and symptom observations.
           </Text>
@@ -74,21 +76,25 @@ export default function CareScreen() {
       )}
 
       {/* Segmented Section Switcher */}
-      <View style={styles.sectionTabWrapper}>
-        <View style={styles.sectionTabs}>
+      <View style={[styles.sectionTabWrapper, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
+        <View style={[styles.sectionTabs, { backgroundColor: colors.surfaceSubtle }]}>
           <TouchableOpacity
-            style={[styles.tabBtn, activeSection === 'visits' && styles.tabBtnActive]}
+            style={[
+              styles.tabBtn,
+              activeSection === 'visits' && [styles.tabBtnActive, { backgroundColor: colors.cardBackground }],
+            ]}
             onPress={() => setActiveSection('visits')}
           >
             <Ionicons
               name="calendar-outline"
               size={16}
-              color={activeSection === 'visits' ? THEME.colors.primaryDark : THEME.colors.textSecondary}
+              color={activeSection === 'visits' ? colors.primary : colors.textSecondary}
             />
             <Text
               style={[
                 styles.tabBtnText,
-                activeSection === 'visits' && styles.tabBtnTextActive,
+                { color: colors.textSecondary },
+                activeSection === 'visits' && [styles.tabBtnTextActive, { color: colors.primary }],
               ]}
             >
               Pediatric Visits ({doctorVisits.length})
@@ -96,18 +102,22 @@ export default function CareScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.tabBtn, activeSection === 'symptoms' && styles.tabBtnActive]}
+            style={[
+              styles.tabBtn,
+              activeSection === 'symptoms' && [styles.tabBtnActive, { backgroundColor: colors.cardBackground }],
+            ]}
             onPress={() => setActiveSection('symptoms')}
           >
             <Ionicons
               name="pulse-outline"
               size={16}
-              color={activeSection === 'symptoms' ? THEME.colors.primaryDark : THEME.colors.textSecondary}
+              color={activeSection === 'symptoms' ? colors.primary : colors.textSecondary}
             />
             <Text
               style={[
                 styles.tabBtnText,
-                activeSection === 'symptoms' && styles.tabBtnTextActive,
+                { color: colors.textSecondary },
+                activeSection === 'symptoms' && [styles.tabBtnTextActive, { color: colors.primary }],
               ]}
             >
               Symptom Diary ({symptomLogs.length})

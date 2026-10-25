@@ -103,90 +103,6 @@ export default function SettingsScreen() {
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-
-        {/* Appearance & Theme Mode (Device, Light, Dark) */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Appearance & Theme</Text>
-          <View style={[styles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-            <View style={styles.row}>
-              <View style={styles.rowLabelCol}>
-                <Ionicons
-                  name={themeMode === 'dark' ? 'moon' : themeMode === 'light' ? 'sunny' : 'phone-portrait-outline'}
-                  size={20}
-                  color={colors.primary}
-                  style={styles.rowIcon}
-                />
-                <View>
-                  <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Interface Theme</Text>
-                  <Text style={[styles.rowSubtitle, { color: colors.textMuted }]}>
-                    {themeMode === 'device'
-                      ? `Follows device setting (${isDark ? 'Dark Mode' : 'Light Mode'})`
-                      : themeMode === 'dark'
-                      ? 'Dark Theme (Night clinical slate)'
-                      : 'Light Theme (Day medical clean)'}
-                  </Text>
-                </View>
-              </View>
-              <View style={[styles.segmentedCtrl, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
-                <TouchableOpacity
-                  style={[
-                    styles.segmentBtn,
-                    themeMode === 'device' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
-                  ]}
-                  onPress={() => setThemeMode('device')}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.segmentText,
-                      { color: colors.textSecondary },
-                      themeMode === 'device' && [styles.segmentTextActive, { color: colors.primary }],
-                    ]}
-                  >
-                    Device
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.segmentBtn,
-                    themeMode === 'light' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
-                  ]}
-                  onPress={() => setThemeMode('light')}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.segmentText,
-                      { color: colors.textSecondary },
-                      themeMode === 'light' && [styles.segmentTextActive, { color: colors.primary }],
-                    ]}
-                  >
-                    Light
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.segmentBtn,
-                    themeMode === 'dark' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
-                  ]}
-                  onPress={() => setThemeMode('dark')}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.segmentText,
-                      { color: colors.textSecondary },
-                      themeMode === 'dark' && [styles.segmentTextActive, { color: colors.primary }],
-                    ]}
-                  >
-                    Dark
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </View>
-
         {/* Account & Cloud Backup */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Account & Cloud Backup</Text>
@@ -304,6 +220,89 @@ export default function SettingsScreen() {
             </View>
           </View>
         )}
+
+        {/* Appearance & Theme Mode (Device, Light, Dark) */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Appearance & Theme</Text>
+          <View style={[styles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+            <View style={styles.row}>
+              <View style={styles.rowLabelCol}>
+                <Ionicons
+                  name={themeMode === 'dark' ? 'moon' : themeMode === 'light' ? 'sunny' : 'phone-portrait-outline'}
+                  size={20}
+                  color={colors.primary}
+                  style={styles.rowIcon}
+                />
+                <View>
+                  <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Interface Theme</Text>
+                  <Text style={[styles.rowSubtitle, { color: colors.textMuted }]}>
+                    {themeMode === 'device'
+                      ? `Follows device setting (${isDark ? 'Dark Mode' : 'Light Mode'})`
+                      : themeMode === 'dark'
+                        ? 'Dark Theme (Night clinical slate)'
+                        : 'Light Theme (Day medical clean)'}
+                  </Text>
+                </View>
+              </View>
+              <View style={[styles.segmentedCtrl, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }]}>
+                <TouchableOpacity
+                  style={[
+                    styles.segmentBtn,
+                    themeMode === 'device' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
+                  ]}
+                  onPress={() => setThemeMode('device')}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.segmentText,
+                      { color: colors.textSecondary },
+                      themeMode === 'device' && [styles.segmentTextActive, { color: colors.primary }],
+                    ]}
+                  >
+                    Device
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.segmentBtn,
+                    themeMode === 'light' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
+                  ]}
+                  onPress={() => setThemeMode('light')}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.segmentText,
+                      { color: colors.textSecondary },
+                      themeMode === 'light' && [styles.segmentTextActive, { color: colors.primary }],
+                    ]}
+                  >
+                    Light
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.segmentBtn,
+                    themeMode === 'dark' && [styles.segmentBtnActive, { backgroundColor: colors.cardBackground }],
+                  ]}
+                  onPress={() => setThemeMode('dark')}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.segmentText,
+                      { color: colors.textSecondary },
+                      themeMode === 'dark' && [styles.segmentTextActive, { color: colors.primary }],
+                    ]}
+                  >
+                    Dark
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </View>
 
         {/* Units & Measurements */}
         <View style={styles.section}>

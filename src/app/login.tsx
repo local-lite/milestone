@@ -22,6 +22,8 @@ export default function LoginScreen() {
     signInAsDemoUser,
     isLoadingAuth,
     authError,
+    colors,
+    isDark,
   } = useApp();
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
   const [isDemoSigningIn, setIsDemoSigningIn] = useState(false);
@@ -125,28 +127,37 @@ export default function LoginScreen() {
   const isAnyLoading = isLoadingAuth || isDemoSigningIn || loadingProvider !== null;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 20) }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.background,
+          paddingTop: insets.top,
+          paddingBottom: Math.max(insets.bottom, 20),
+        },
+      ]}
+    >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         {/* Brand Hero */}
         <View style={styles.heroSection}>
-          <Text style={styles.appTitle}>Kinder Health</Text>
-          <Text style={styles.appTagline}>
+          <Text style={[styles.appTitle, { color: colors.textPrimary }]}>Kinder Health</Text>
+          <Text style={[styles.appTagline, { color: colors.textMuted }]}>
             Pediatric Development & Clinical Health Surveillance
           </Text>
         </View>
 
         {/* Feature Highlights Card */}
-        <View style={styles.featuresCard}>
+        <View style={[styles.featuresCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
           <View style={styles.featureItem}>
-            <View style={[styles.featureIconWrap, { backgroundColor: '#DCFCE7' }]}>
-              <Ionicons name="shield-checkmark" size={20} color="#15803D" />
+            <View style={[styles.featureIconWrap, { backgroundColor: colors.successLight }]}>
+              <Ionicons name="shield-checkmark" size={20} color={colors.success} />
             </View>
             <View style={styles.featureTextCol}>
-              <Text style={styles.featureTitle}>100% On-Device Privacy</Text>
-              <Text style={styles.featureDesc}>
+              <Text style={[styles.featureTitle, { color: colors.textPrimary }]}>100% On-Device Privacy</Text>
+              <Text style={[styles.featureDesc, { color: colors.textSecondary }]}>
                 All pediatric vitals, medication logs, and records live strictly on your device inside SQLite.
               </Text>
             </View>
@@ -254,25 +265,29 @@ export default function LoginScreen() {
 
           {/* Or Divider */}
           <View style={styles.orDividerRow}>
-            <View style={styles.orLine} />
-            <Text style={styles.orText}>OR OFFLINE ACCESS</Text>
-            <View style={styles.orLine} />
+            <View style={[styles.orLine, { backgroundColor: colors.border }]} />
+            <Text style={[styles.orText, { color: colors.textMuted }]}>OR OFFLINE ACCESS</Text>
+            <View style={[styles.orLine, { backgroundColor: colors.border }]} />
           </View>
 
           {/* Quick Demo Access (for reviewers / offline testing) */}
           <TouchableOpacity
-            style={[styles.demoBtn, isAnyLoading && styles.btnDisabled]}
+            style={[
+              styles.demoBtn,
+              { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+              isAnyLoading && styles.btnDisabled,
+            ]}
             onPress={handleDemoSignIn}
             disabled={isAnyLoading}
             activeOpacity={0.7}
             accessibilityLabel="Explore as Demo Parent"
           >
             {isDemoSigningIn ? (
-              <ActivityIndicator size="small" color={THEME.colors.primary} />
+              <ActivityIndicator size="small" color={colors.primary} />
             ) : (
               <>
-                <Ionicons name="person-circle-outline" size={20} color={THEME.colors.textPrimary} style={{ marginRight: 6 }} />
-                <Text style={styles.demoBtnText}>Explore with Demo Parent</Text>
+                <Ionicons name="person-circle-outline" size={20} color={colors.textPrimary} style={{ marginRight: 6 }} />
+                <Text style={[styles.demoBtnText, { color: colors.textPrimary }]}>Explore with Demo Parent</Text>
               </>
             )}
           </TouchableOpacity>

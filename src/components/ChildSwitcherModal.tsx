@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   actionMenuSheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: THEME.colors.cardBackground,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingTop: 16,

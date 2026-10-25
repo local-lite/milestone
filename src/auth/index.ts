@@ -1,17 +1,16 @@
-import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import AsyncStorage from 'expo-sqlite/kv-store';
+import * as WebBrowser from 'expo-web-browser';
 import {
-  GoogleAuthClient,
-  createGoogleAuthTokenStore,
-  type GoogleUser,
-  MicrosoftAuthClient,
-  createMicrosoftAuthTokenStore,
-  type MicrosoftUser,
-  type OneDriveUser,
   GitHubAuthClient,
+  GoogleAuthClient,
+  MicrosoftAuthClient,
   createGitHubAuthTokenStore,
+  createGoogleAuthTokenStore,
+  createMicrosoftAuthTokenStore,
   type GitHubUser,
+  type GoogleUser,
+  type MicrosoftUser,
 } from 'local-lite/auth';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -169,4 +168,5 @@ export const gitHubAuthClient = new GitHubAuthClient({
   authorize: authorizeOAuth,
 });
 
-export type { GoogleUser, MicrosoftUser, OneDriveUser, GitHubUser };
+export type { GitHubUser, GoogleUser, MicrosoftUser };
+

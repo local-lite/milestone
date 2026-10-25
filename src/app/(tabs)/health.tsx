@@ -63,6 +63,8 @@ export default function HealthScreen() {
     deleteMedication,
     can,
     cannot,
+    colors,
+    isDark,
   } = useApp();
 
   const [activeSubTab, setActiveSubTab] = useState<'meds' | 'growth' | 'teeth'>('meds');
@@ -133,12 +135,12 @@ export default function HealthScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <HeaderBar />
 
       {!activeChild && (
         <View style={styles.noChildNotice}>
-          <Ionicons name="information-circle-outline" size={18} color={THEME.colors.primary} />
+          <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
           <Text style={styles.noChildNoticeText}>
             Add a child profile in the header or dashboard to log medications, vitals, and teeth.
           </Text>
@@ -146,8 +148,8 @@ export default function HealthScreen() {
       )}
 
       {/* Segmented Sub-Tab Switcher */}
-      <View style={styles.subTabWrapper}>
-        <View style={styles.subTabs}>
+      <View style={[styles.subTabWrapper, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
+        <View style={[styles.subTabs, { backgroundColor: colors.surfaceSubtle }]}>
           {[
             { id: 'meds', label: 'Medications', icon: 'medkit-outline' },
             { id: 'growth', label: 'Growth', icon: 'scale-outline' },
@@ -157,19 +159,26 @@ export default function HealthScreen() {
             return (
               <TouchableOpacity
                 key={t.id}
-                style={[styles.subTabBtn, isSelected && styles.subTabBtnActive]}
+                style={[
+                  styles.subTabBtn,
+                  isSelected && [styles.subTabBtnActive, { backgroundColor: colors.cardBackground }],
+                ]}
                 onPress={() => setActiveSubTab(t.id as any)}
                 activeOpacity={0.7}
               >
                 <Ionicons
                   name={t.icon as any}
                   size={15}
-                  color={isSelected ? THEME.colors.primaryDark : THEME.colors.textSecondary}
+                  color={isSelected ? colors.primary : colors.textSecondary}
                 />
                 <Text
                   numberOfLines={1}
                   ellipsizeMode="tail"
-                  style={[styles.subTabText, isSelected && styles.subTabTextActive]}
+                  style={[
+                    styles.subTabText,
+                    { color: colors.textSecondary },
+                    isSelected && [styles.subTabTextActive, { color: colors.primary }],
+                  ]}
                 >
                   {t.label}
                 </Text>

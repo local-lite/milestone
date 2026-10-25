@@ -81,6 +81,70 @@ export const DARK_COLORS: typeof LIGHT_COLORS = {
 
 export type ThemeColors = typeof LIGHT_COLORS;
 
+import { MD3LightTheme, MD3DarkTheme, type MD3Theme } from 'react-native-paper';
+
+export const PaperLightTheme: MD3Theme = {
+  ...MD3LightTheme,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: LIGHT_COLORS.primary,
+    onPrimary: '#FFFFFF',
+    primaryContainer: LIGHT_COLORS.primaryLight,
+    onPrimaryContainer: LIGHT_COLORS.primaryDark,
+    background: LIGHT_COLORS.background,
+    onBackground: LIGHT_COLORS.textPrimary,
+    surface: LIGHT_COLORS.cardBackground,
+    onSurface: LIGHT_COLORS.textPrimary,
+    surfaceVariant: LIGHT_COLORS.surfaceSubtle,
+    onSurfaceVariant: LIGHT_COLORS.textSecondary,
+    outline: LIGHT_COLORS.border,
+    outlineVariant: LIGHT_COLORS.divider,
+    error: LIGHT_COLORS.danger,
+    errorContainer: LIGHT_COLORS.dangerLight,
+    onError: '#FFFFFF',
+    elevation: {
+      ...MD3LightTheme.colors.elevation,
+      level0: 'transparent',
+      level1: LIGHT_COLORS.cardBackground,
+      level2: LIGHT_COLORS.surfaceSubtle,
+      level3: LIGHT_COLORS.cardBackground,
+    },
+  },
+};
+
+export const PaperDarkTheme: MD3Theme = {
+  ...MD3DarkTheme,
+  colors: {
+    ...MD3DarkTheme.colors,
+    primary: DARK_COLORS.primary,
+    onPrimary: '#0F172A',
+    primaryContainer: DARK_COLORS.primaryLight,
+    onPrimaryContainer: '#E0F2FE',
+    background: DARK_COLORS.background,
+    onBackground: DARK_COLORS.textPrimary,
+    surface: DARK_COLORS.cardBackground,
+    onSurface: DARK_COLORS.textPrimary,
+    surfaceVariant: DARK_COLORS.surfaceSubtle,
+    onSurfaceVariant: DARK_COLORS.textSecondary,
+    outline: DARK_COLORS.border,
+    outlineVariant: DARK_COLORS.divider,
+    error: DARK_COLORS.danger,
+    errorContainer: DARK_COLORS.dangerLight,
+    onError: '#FFFFFF',
+    elevation: {
+      ...MD3DarkTheme.colors.elevation,
+      level0: 'transparent',
+      level1: DARK_COLORS.cardBackground,
+      level2: DARK_COLORS.surfaceSubtle,
+      level3: '#243247',
+    },
+  },
+};
+
+export function getPaperTheme(scheme: ColorScheme = 'light'): MD3Theme {
+  return scheme === 'dark' ? PaperDarkTheme : PaperLightTheme;
+}
+
 let currentActiveThemeColors: ThemeColors =
   Appearance.getColorScheme() === 'dark' ? DARK_COLORS : LIGHT_COLORS;
 
@@ -95,10 +159,12 @@ export function getActiveThemeColors(): ThemeColors {
 export const getTheme = (scheme: ColorScheme = 'light') => {
   const isDark = scheme === 'dark';
   const colors = isDark ? DARK_COLORS : LIGHT_COLORS;
+  const paperTheme = isDark ? PaperDarkTheme : PaperLightTheme;
 
   return {
     isDark,
     colors,
+    paperTheme,
     typography: {
       fontFamily: {
         sans: 'System',

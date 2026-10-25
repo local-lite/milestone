@@ -16,7 +16,7 @@ import { AdministerVaccineModal } from '../../components/AdministerVaccineModal'
 import { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from '../../types';
 
 export default function VaccinesScreen() {
-  const { activeChild, activeAge, vaccineRecords } = useApp();
+  const { activeChild, activeAge, vaccineRecords, colors, isDark } = useApp();
 
   const [activeTab, setActiveTab] = useState<'all' | 'due' | 'completed' | 'upcoming'>('all');
   const [selectedVaccine, setSelectedVaccine] = useState<VaccineDefinition | null>(null);
@@ -98,12 +98,12 @@ export default function VaccinesScreen() {
   }, [selectedVaccine, vaccineRecords]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <HeaderBar />
 
       {!activeChild && (
         <View style={styles.noChildNotice}>
-          <Ionicons name="information-circle-outline" size={18} color={THEME.colors.primary} />
+          <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
           <Text style={styles.noChildNoticeText}>
             Add a child profile in the header or dashboard to view personalized immunization schedules.
           </Text>
@@ -112,16 +112,16 @@ export default function VaccinesScreen() {
 
       <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
         {/* Immunization Progress Card */}
-        <View style={styles.summaryCard}>
+        <View style={[styles.summaryCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
           <View style={styles.summaryTopRow}>
             <View>
-              <Text style={styles.summaryTitle}>CDC / WHO Immunization Schedule</Text>
-              <Text style={styles.summarySubtitle}>
+              <Text style={[styles.summaryTitle, { color: colors.textPrimary }]}>CDC / WHO Immunization Schedule</Text>
+              <Text style={[styles.summarySubtitle, { color: colors.textMuted }]}>
                 {completedCount} of {totalCount} vaccinations administered
               </Text>
             </View>
-            <View style={styles.percentBadge}>
-              <Text style={styles.percentText}>{percentCompleted}%</Text>
+            <View style={[styles.percentBadge, { backgroundColor: colors.tealLight }]}>
+              <Text style={[styles.percentText, { color: colors.teal }]}>{percentCompleted}%</Text>
             </View>
           </View>
 

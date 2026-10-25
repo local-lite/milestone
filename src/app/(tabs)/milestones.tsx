@@ -18,7 +18,7 @@ import { AGE_TIERS, MILESTONES_CATALOG } from '../../constants/milestonesData';
 import { MilestoneCategory, MilestoneDefinition, MilestoneStatus } from '../../types';
 
 export default function MilestonesScreen() {
-  const { activeChild, activeAge, milestoneRecords, setMilestoneStatus, cannot } = useApp();
+  const { activeChild, activeAge, milestoneRecords, setMilestoneStatus, cannot, colors, isDark } = useApp();
 
   // Pick default age tier closest to active child's age
   const initialTier = useMemo(() => {
@@ -113,12 +113,12 @@ export default function MilestonesScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <HeaderBar />
 
       {!activeChild && (
         <View style={styles.noChildNotice}>
-          <Ionicons name="information-circle-outline" size={18} color={THEME.colors.primary} />
+          <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
           <Text style={styles.noChildNoticeText}>
             Add a child profile in the header or dashboard to record milestones.
           </Text>
@@ -126,7 +126,7 @@ export default function MilestonesScreen() {
       )}
 
       {/* Horizontally Scrollable Age Tier Pills */}
-      <View style={styles.tierSelectorWrapper}>
+      <View style={[styles.tierSelectorWrapper, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -137,10 +137,20 @@ export default function MilestonesScreen() {
             return (
               <TouchableOpacity
                 key={tier.months}
-                style={[styles.tierPill, isSelected && styles.tierPillActive]}
+                style={[
+                  styles.tierPill,
+                  { backgroundColor: colors.surfaceSubtle },
+                  isSelected && [styles.tierPillActive, { backgroundColor: colors.primary }],
+                ]}
                 onPress={() => setSelectedAgeMonths(tier.months)}
               >
-                <Text style={[styles.tierPillText, isSelected && styles.tierPillTextActive]}>
+                <Text
+                  style={[
+                    styles.tierPillText,
+                    { color: colors.textSecondary },
+                    isSelected && styles.tierPillTextActive,
+                  ]}
+                >
                   {tier.label}
                 </Text>
               </TouchableOpacity>
@@ -151,18 +161,18 @@ export default function MilestonesScreen() {
 
       <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
         {/* Tier Progress Dashboard Card */}
-        <View style={styles.tierProgressCard}>
+        <View style={[styles.tierProgressCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
           <View style={styles.progressTopRow}>
             <View>
-              <Text style={styles.progressTitle}>
+              <Text style={[styles.progressTitle, { color: colors.textPrimary }]}>
                 {AGE_TIERS.find((t) => t.months === selectedAgeMonths)?.label} Developmental Stage
               </Text>
-              <Text style={styles.progressSubtitle}>
+              <Text style={[styles.progressSubtitle, { color: colors.textMuted }]}>
                 {tierStats.achieved} of {tierStats.total} milestones achieved
               </Text>
             </View>
-            <View style={styles.percentBadge}>
-              <Text style={styles.percentText}>{tierStats.percent}%</Text>
+            <View style={[styles.percentBadge, { backgroundColor: colors.primaryLight }]}>
+              <Text style={[styles.percentText, { color: colors.primaryDark }]}>{tierStats.percent}%</Text>
             </View>
           </View>
 
@@ -216,12 +226,12 @@ export default function MilestonesScreen() {
             const isInProgress = status === 'in_progress';
 
             return (
-              <View key={item.id} style={styles.milestoneCard}>
+              <View key={item.id} style={[styles.milestoneCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
                 <View style={styles.cardTop}>
                   <View style={styles.cardHeaderLeft}>
                     {getCategoryBadge(item.category)}
                     {record?.achievedDate && (
-                      <Text style={styles.achievedDateText}>• Met at {record.achievedDate}</Text>
+                      <Text style={[styles.achievedDateText, { color: colors.textMuted }]}>• Met at {record.achievedDate}</Text>
                     )}
                   </View>
 
@@ -233,7 +243,7 @@ export default function MilestonesScreen() {
                         ? styles.statusAchieved
                         : isInProgress
                         ? styles.statusInProgress
-                        : styles.statusNotYet,
+                        : [styles.statusNotYet, { backgroundColor: colors.surfaceSubtle, borderColor: colors.border }],
                     ]}
                     onPress={() => handleToggleStatus(item.id)}
                     activeOpacity={0.8}
@@ -252,13 +262,14 @@ export default function MilestonesScreen() {
                           ? '#FFFFFF'
                           : isInProgress
                           ? '#FFFFFF'
-                          : THEME.colors.textMuted
+                          : colors.textMuted
                       }
                     />
                     <Text
                       style={[
                         styles.statusToggleText,
                         (isAchieved || isInProgress) && { color: '#FFFFFF' },
+                        !isAchieved && !isInProgress && { color: colors.textSecondary },
                       ]}
                     >
                       {isAchieved
@@ -271,10 +282,10 @@ export default function MilestonesScreen() {
                 </View>
 
                 {/* Title & Description */}
-                <Text style={[styles.milestoneTitle, isAchieved && styles.milestoneTitleDone]}>
+                <Text style={[styles.milestoneTitle, { color: colors.textPrimary }, isAchieved && styles.milestoneTitleDone]}>
                   {item.title}
                 </Text>
-                <Text style={styles.milestoneDesc}>{item.description}</Text>
+                <Text style={[styles.milestoneDesc, { color: colors.textSecondary }]}>{item.description}</Text>
 
                 {/* Red Flag Warning */}
                 {item.redFlagWarning && (
