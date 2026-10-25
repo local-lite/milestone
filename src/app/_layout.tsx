@@ -6,8 +6,10 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
+import * as Notifications from 'expo-notifications';
 import { AppProvider, useApp } from '../context/AppContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
+import { setupNotificationChannels } from '../services/notificationService';
 
 // Prevent native splash screen from hiding before assets/initial state are ready
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -32,6 +34,33 @@ function NavigationGate() {
     }, 2000);
     return () => clearTimeout(timer);
   }, []);
+
+  // Set up Android notification channels early
+  useEffect(() => {
+    setupNotificationChannels();
+  }, []);
+
+  // Listen for user interaction with notifications to navigate to appropriate tab
+  useEffect(() => {
+    const handleResponse = (response: Notifications.NotificationResponse) => {
+      const url = response.notification.request.content.data?.url;
+      if (typeof url === 'string') {
+        router.push(url as any);
+        Notifications.clearLastNotificationResponse();
+      }
+    };
+
+    Notifications.getLastNotificationResponseAsync().then((response) => {
+      if (response) {
+        handleResponse(response);
+      }
+    });
+
+    const subscription = Notifications.addNotificationResponseReceivedListener(handleResponse);
+    return () => {
+      subscription.remove();
+    };
+  }, [router]);
 
   useEffect(() => {
     if (isLoadingAuth) return;

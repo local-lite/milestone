@@ -1,5 +1,6 @@
 import { AccessProvider, MilestoneAccessEvaluator } from '../access';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Alert } from 'react-native';
 import { useTheme } from './ThemeContext';
 import { type AppTheme, type AppThemeColors, type ThemeMode } from '../constants/theme';
 import {
@@ -51,6 +52,15 @@ import {
   type HeightUnit,
   type TemperatureUnit,
 } from '../services/settingsService';
+import {
+  cancelMedicationReminders,
+  cancelMilestoneCheckins,
+  requestNotificationPermissions,
+  scheduleMedicationReminders,
+  scheduleMilestoneCheckins,
+  sendMedicationActivationNudge,
+  sendMilestoneActivationNudge,
+} from '../services/notificationService';
 import { AgeBreakdown, computeAge } from '../utils/age';
 
 export type { WeightUnit, HeightUnit, TemperatureUnit };
@@ -172,9 +182,11 @@ interface AppContextValue {
   tempUnit: TemperatureUnit;
   setTempUnit: (unit: TemperatureUnit) => void;
   doseReminders: boolean;
-  setDoseReminders: (enabled: boolean) => void;
+  setDoseReminders: (enabled: boolean) => Promise<boolean>;
   milestoneReminders: boolean;
-  setMilestoneReminders: (enabled: boolean) => void;
+  setMilestoneReminders: (enabled: boolean) => Promise<boolean>;
+  triggerMedicationNudge: () => Promise<string | null>;
+  triggerMilestoneNudge: () => Promise<string | null>;
 
   // Backward-compatibility aliases
   googleUser: GoogleUser | null;
@@ -224,16 +236,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setTempUnit = useCallback((unit: TemperatureUnit) => {
     setTempUnitState(unit);
     setTempUnitSync(unit);
-  }, []);
-
-  const setDoseReminders = useCallback((enabled: boolean) => {
-    setDoseRemindersState(enabled);
-    setDoseRemindersSync(enabled);
-  }, []);
-
-  const setMilestoneReminders = useCallback((enabled: boolean) => {
-    setMilestoneRemindersState(enabled);
-    setMilestoneRemindersSync(enabled);
   }, []);
 
   // Hook controlling user-scoped clinical SQLite data
@@ -591,6 +593,83 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return computeAge(activeChild.birthDate);
   }, [activeChild]);
 
+  // Medication Dose Reminders Activation & Handling
+  const setDoseReminders = useCallback(
+    async (enabled: boolean): Promise<boolean> => {
+      if (enabled) {
+        const granted = await requestNotificationPermissions();
+        if (!granted) {
+          Alert.alert(
+            'Notifications Required',
+            'Please enable notifications in your device settings to receive daily medication dose alerts.'
+          );
+          return false;
+        }
+        setDoseRemindersState(true);
+        setDoseRemindersSync(true);
+        await scheduleMedicationReminders(medications, activeChild?.name);
+        await sendMedicationActivationNudge(medications, activeChild?.name);
+        return true;
+      } else {
+        setDoseRemindersState(false);
+        setDoseRemindersSync(false);
+        await cancelMedicationReminders();
+        return true;
+      }
+    },
+    [medications, activeChild?.name]
+  );
+
+  // Milestone Check-ins Activation & Handling
+  const setMilestoneReminders = useCallback(
+    async (enabled: boolean): Promise<boolean> => {
+      if (enabled) {
+        const granted = await requestNotificationPermissions();
+        if (!granted) {
+          Alert.alert(
+            'Notifications Required',
+            'Please enable notifications in your device settings to receive developmental milestone alerts.'
+          );
+          return false;
+        }
+        setMilestoneRemindersState(true);
+        setMilestoneRemindersSync(true);
+        await scheduleMilestoneCheckins(activeChild?.name, activeAge.formatted);
+        await sendMilestoneActivationNudge(activeChild?.name, activeAge.formatted);
+        return true;
+      } else {
+        setMilestoneRemindersState(false);
+        setMilestoneRemindersSync(false);
+        await cancelMilestoneCheckins();
+        return true;
+      }
+    },
+    [activeChild?.name, activeAge.formatted]
+  );
+
+  // Manual Nudge Triggers for preview or test
+  const triggerMedicationNudge = useCallback(async () => {
+    return sendMedicationActivationNudge(medications, activeChild?.name);
+  }, [medications, activeChild?.name]);
+
+  const triggerMilestoneNudge = useCallback(async () => {
+    return sendMilestoneActivationNudge(activeChild?.name, activeAge.formatted);
+  }, [activeChild?.name, activeAge.formatted]);
+
+  // Keep scheduled dose reminders in sync when medications or active child changes
+  useEffect(() => {
+    if (doseReminders) {
+      scheduleMedicationReminders(medications, activeChild?.name);
+    }
+  }, [doseReminders, medications, activeChild?.name]);
+
+  // Keep scheduled milestone checkins in sync when active child changes
+  useEffect(() => {
+    if (milestoneReminders) {
+      scheduleMilestoneCheckins(activeChild?.name, activeAge.formatted);
+    }
+  }, [milestoneReminders, activeChild?.name, activeAge.formatted]);
+
   const value = useMemo<AppContextValue>(
     () => ({
       isLoading: isLoadingAuth || isLoadingData,
@@ -674,6 +753,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setDoseReminders,
       milestoneReminders,
       setMilestoneReminders,
+      triggerMedicationNudge,
+      triggerMilestoneNudge,
 
       // Backward-compat aliases
       googleUser,
@@ -755,6 +836,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setDoseReminders,
       milestoneReminders,
       setMilestoneReminders,
+      triggerMedicationNudge,
+      triggerMilestoneNudge,
     ]
   );
 

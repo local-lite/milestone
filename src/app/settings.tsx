@@ -45,6 +45,8 @@ export default function SettingsScreen() {
     setDoseReminders,
     milestoneReminders,
     setMilestoneReminders,
+    triggerMedicationNudge,
+    triggerMilestoneNudge,
   } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -52,6 +54,26 @@ export default function SettingsScreen() {
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [isNudgingMed, setIsNudgingMed] = useState(false);
+  const [isNudgingMilestone, setIsNudgingMilestone] = useState(false);
+
+  const handleTestMedicationNudge = async () => {
+    setIsNudgingMed(true);
+    try {
+      await triggerMedicationNudge();
+    } finally {
+      setTimeout(() => setIsNudgingMed(false), 800);
+    }
+  };
+
+  const handleTestMilestoneNudge = async () => {
+    setIsNudgingMilestone(true);
+    try {
+      await triggerMilestoneNudge();
+    } finally {
+      setTimeout(() => setIsNudgingMilestone(false), 800);
+    }
+  };
 
   const handleSignOut = () => {
     Alert.alert(
@@ -441,38 +463,104 @@ export default function SettingsScreen() {
 
         {/* Reminders & Notifications */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Reminders & Alerts</Text>
-          <View style={styles.card}>
-            <View style={styles.row}>
-              <View style={styles.rowLabelCol}>
-                <Ionicons name="time-outline" size={20} color={colors.onSurface} style={styles.rowIcon} />
-                <View>
-                  <Text style={styles.rowTitle}>Medication Reminders</Text>
-                  <Text style={styles.rowSubtitle}>Daily dose notifications for active prescriptions</Text>
+          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>
+            Reminders & Alerts (Local Notifications)
+          </Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+            {/* Medication Reminders Row */}
+            <View style={{ paddingVertical: 10 }}>
+              <View style={styles.rowTop}>
+                <View style={styles.rowLabelCol}>
+                  <Ionicons name="time-outline" size={20} color={colors.primary} style={styles.rowIcon} />
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={[styles.rowTitle, { color: colors.onSurface }]}>Medication Reminders</Text>
+                    <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]}>
+                      {doseReminders
+                        ? 'Active • Daily dose alerts scheduled for 9:00 AM'
+                        : 'Daily dose notifications for active prescriptions'}
+                    </Text>
+                  </View>
                 </View>
+                <Switch
+                  value={doseReminders}
+                  onValueChange={(val) => {
+                    void setDoseReminders(val);
+                  }}
+                  trackColor={{ false: colors.outlineVariant, true: colors.primary }}
+                />
               </View>
-              <Switch
-                value={doseReminders}
-                onValueChange={setDoseReminders}
-                trackColor={{ false: colors.outlineVariant, true: colors.primary }}
-              />
+
+              {doseReminders && (
+                <View style={styles.nudgeActionRow}>
+                  <TouchableOpacity
+                    style={[styles.nudgeBtn, { backgroundColor: colors.primaryContainer }]}
+                    onPress={handleTestMedicationNudge}
+                    disabled={isNudgingMed}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons
+                      name={isNudgingMed ? 'checkmark-circle' : 'notifications'}
+                      size={14}
+                      color={colors.primary}
+                    />
+                    <Text style={[styles.nudgeBtnText, { color: colors.primary }]}>
+                      {isNudgingMed ? 'Nudge Sent!' : 'Send Test Nudge'}
+                    </Text>
+                  </TouchableOpacity>
+                  <Text style={[styles.nudgeHint, { color: colors.onSurfaceVariant }]}>
+                    Nudges you to verify active doses in Health tab
+                  </Text>
+                </View>
+              )}
             </View>
 
             <View style={styles.divider} />
 
-            <View style={styles.row}>
-              <View style={styles.rowLabelCol}>
-                <Ionicons name="ribbon-outline" size={20} color={colors.onSurface} style={styles.rowIcon} />
-                <View>
-                  <Text style={styles.rowTitle}>Milestone Check-ins</Text>
-                  <Text style={styles.rowSubtitle}>Age-tier developmental alerts</Text>
+            {/* Milestone Check-ins Row */}
+            <View style={{ paddingVertical: 10 }}>
+              <View style={styles.rowTop}>
+                <View style={styles.rowLabelCol}>
+                  <Ionicons name="ribbon-outline" size={20} color={colors.primary} style={styles.rowIcon} />
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={[styles.rowTitle, { color: colors.onSurface }]}>Milestone Check-ins</Text>
+                    <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]}>
+                      {milestoneReminders
+                        ? `Active • Weekly CDC surveillance alerts for ${activeChild?.name || 'child'}`
+                        : 'Age-tier developmental milestone checks'}
+                    </Text>
+                  </View>
                 </View>
+                <Switch
+                  value={milestoneReminders}
+                  onValueChange={(val) => {
+                    void setMilestoneReminders(val);
+                  }}
+                  trackColor={{ false: colors.outlineVariant, true: colors.primary }}
+                />
               </View>
-              <Switch
-                value={milestoneReminders}
-                onValueChange={setMilestoneReminders}
-                trackColor={{ false: colors.outlineVariant, true: colors.primary }}
-              />
+
+              {milestoneReminders && (
+                <View style={styles.nudgeActionRow}>
+                  <TouchableOpacity
+                    style={[styles.nudgeBtn, { backgroundColor: colors.primaryContainer }]}
+                    onPress={handleTestMilestoneNudge}
+                    disabled={isNudgingMilestone}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons
+                      name={isNudgingMilestone ? 'checkmark-circle' : 'notifications'}
+                      size={14}
+                      color={colors.primary}
+                    />
+                    <Text style={[styles.nudgeBtnText, { color: colors.primary }]}>
+                      {isNudgingMilestone ? 'Nudge Sent!' : 'Send Test Nudge'}
+                    </Text>
+                  </TouchableOpacity>
+                  <Text style={[styles.nudgeHint, { color: colors.onSurfaceVariant }]}>
+                    Nudges you to review age-tier milestone progress
+                  </Text>
+                </View>
+              )}
             </View>
           </View>
         </View>
@@ -577,7 +665,7 @@ export default function SettingsScreen() {
             </Text>
           </View>
           <Text style={styles.versionText}>
-            Kinder Health Tracker v1.0.0 • Expo SDK 58
+            Kinder Health Tracker v1.0.0
           </Text>
         </View>
       </ScrollView>
@@ -743,6 +831,34 @@ const createStyles = (colors: AppThemeColors) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingVertical: 12,
+    },
+    rowTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    nudgeActionRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 8,
+      paddingLeft: 32,
+      gap: 10,
+    },
+    nudgeBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 9999,
+    },
+    nudgeBtnText: {
+      fontSize: 11,
+      fontWeight: '700',
+    },
+    nudgeHint: {
+      fontSize: 11,
+      flex: 1,
     },
     rowLabelCol: {
       flexDirection: 'row',
