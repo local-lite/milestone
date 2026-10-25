@@ -100,11 +100,12 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
     }
   };
 
-  const handlePickerChange = (event: DateTimePickerChangeEvent, selectedDate?: Date) => {
+  const handlePickerChange = (event: DateTimePickerChangeEvent, date?: Date) => {
     if (Platform.OS === 'android') {
       setActivePickerMode(null);
     }
 
+    const selectedDate = date ?? (event?.nativeEvent?.timestamp ? new Date(event.nativeEvent.timestamp) : undefined);
     if (!selectedDate) return;
 
     const merged = new Date(dateValue);

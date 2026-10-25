@@ -25,7 +25,7 @@ export const appAccessPolicy = defineAccessRules<AppAccessUser>((rules, user) =>
 
   // 2. Editor (Caregiver, Co-parent, Nanny):
   // Can read everything and log daily care (meds, milestones, growth, teeth, visits, symptoms).
-  // CANNOT delete child profile or delete critical medical milestones/vaccines, CANNOT invite/remove shares.
+  // CANNOT delete child profile or delete critical medical milestones/vaccines.
   if (user.role === 'editor') {
     rules.can('read', 'all');
     rules.can(['create', 'update'], [
@@ -38,7 +38,6 @@ export const appAccessPolicy = defineAccessRules<AppAccessUser>((rules, user) =>
       'symptoms',
     ]);
     rules.cannot('delete', 'children');
-    rules.cannot('manage', 'shares');
     rules.cannot('delete', ['milestones', 'vaccines']);
     return;
   }
