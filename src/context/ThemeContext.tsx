@@ -1,22 +1,20 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
 import { Appearance, useColorScheme as useNativeColorScheme } from 'react-native';
+import { PaperProvider } from 'react-native-paper';
 import * as SQLite from 'expo-sqlite';
 import {
-  ColorScheme,
-  DARK_COLORS,
-  getTheme,
-  LIGHT_COLORS,
-  setActiveThemeColors,
-  ThemeColors,
-  ThemeMode,
+  darkTheme,
+  lightTheme,
+  type AppTheme,
+  type AppThemeColors,
+  type ThemeMode,
 } from '../constants/theme';
 
 export interface ThemeContextValue {
   themeMode: ThemeMode;
-  colorScheme: ColorScheme;
+  theme: AppTheme;
+  colors: AppThemeColors;
   isDark: boolean;
-  colors: ThemeColors;
-  theme: ReturnType<typeof getTheme>;
   setThemeMode: (mode: ThemeMode) => void;
 }
 
@@ -45,7 +43,7 @@ function loadPersistedThemeMode(): ThemeMode {
       }
     }
   } catch {
-    // Fallback to device preference
+    // Non-fatal fallback
   }
   return 'device';
 }
@@ -65,7 +63,8 @@ function savePersistedThemeMode(mode: ThemeMode) {
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const systemColorScheme = useNativeColorScheme();
+  const nativeScheme = useNativeColorScheme();
+  const systemScheme = nativeScheme ?? Appearance.getColorScheme() ?? 'light';
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() => loadPersistedThemeMode());
 
   const setThemeMode = (mode: ThemeMode) => {
@@ -73,34 +72,30 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     savePersistedThemeMode(mode);
   };
 
-  const activeColorScheme: ColorScheme = useMemo(() => {
-    if (themeMode === 'light') return 'light';
-    if (themeMode === 'dark') return 'dark';
-    return systemColorScheme === 'dark' ? 'dark' : 'light';
-  }, [themeMode, systemColorScheme]);
+  const isDark = useMemo(() => {
+    if (themeMode === 'light') return false;
+    if (themeMode === 'dark') return true;
+    return systemScheme === 'dark';
+  }, [themeMode, systemScheme]);
 
-  const isDark = activeColorScheme === 'dark';
-  const colors = isDark ? DARK_COLORS : LIGHT_COLORS;
-  const theme = useMemo(() => getTheme(activeColorScheme), [activeColorScheme]);
-
-  // Keep global THEME.colors in sync so any static/fallback readers also get current palette
-  useEffect(() => {
-    setActiveThemeColors(colors);
-  }, [colors]);
+  const theme: AppTheme = isDark ? darkTheme : lightTheme;
 
   const value: ThemeContextValue = useMemo(
     () => ({
       themeMode,
-      colorScheme: activeColorScheme,
-      isDark,
-      colors,
       theme,
+      colors: theme.colors,
+      isDark,
       setThemeMode,
     }),
-    [themeMode, activeColorScheme, isDark, colors, theme]
+    [themeMode, theme, isDark]
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>
+      <PaperProvider theme={theme}>{children}</PaperProvider>
+    </ThemeContext.Provider>
+  );
 };
 
 export const useTheme = (): ThemeContextValue => {

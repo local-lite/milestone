@@ -1,7 +1,7 @@
 import { AccessProvider, MilestoneAccessEvaluator } from '../access';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useTheme } from './ThemeContext';
-import { ThemeMode, ThemeColors } from '../constants/theme';
+import { type AppTheme, type AppThemeColors, type ThemeMode } from '../constants/theme';
 import {
   gitHubAuthClient,
   googleAuthClient,
@@ -114,11 +114,12 @@ interface AppContextValue {
   signInAsDemoUser: () => Promise<AppUser>;
   signOut: () => Promise<void>;
 
-  // Theme & Appearance
+  // Theme & Appearance (react-native-paper MD3)
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
   isDark: boolean;
-  colors: ThemeColors;
+  theme: AppTheme;
+  colors: AppThemeColors;
 
   // Backward-compatibility aliases
   googleUser: GoogleUser | null;
@@ -483,10 +484,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       signInAsDemoUser,
       signOut,
 
-      // Theme & Appearance
+      // Theme & Appearance (react-native-paper MD3)
       themeMode: themeContext.themeMode,
       setThemeMode: themeContext.setThemeMode,
       isDark: themeContext.isDark,
+      theme: themeContext.theme,
       colors: themeContext.colors,
 
       // Backward-compat aliases
@@ -538,6 +540,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       themeContext.themeMode,
       themeContext.setThemeMode,
       themeContext.isDark,
+      themeContext.theme,
       themeContext.colors,
       signInWithGoogle,
       signInWithMicrosoft,

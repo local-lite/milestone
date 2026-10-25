@@ -15,6 +15,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function NavigationGate() {
   const { isSignedIn, isLoadingAuth } = useApp();
+  const { colors } = useTheme();
   const segments = useSegments();
   const router = useRouter();
 
@@ -50,8 +51,13 @@ function NavigationGate() {
   }, [isSignedIn, isLoadingAuth, segments, router]);
 
   return (
-    <View style={styles.rootContainer}>
-      <Stack screenOptions={{ headerShown: false }}>
+    <View style={[styles.rootContainer, { backgroundColor: colors.background }]}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
         <Stack.Screen name="login" options={{ headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
@@ -64,13 +70,13 @@ function NavigationGate() {
       </Stack>
 
       {isLoadingAuth && (
-        <View style={styles.splashOverlay}>
-          <View style={styles.splashBadge}>
+        <View style={[styles.splashOverlay, { backgroundColor: colors.background }]}>
+          <View style={[styles.splashBadge, { backgroundColor: colors.primary }]}>
             <Ionicons name="heart" size={36} color="#FFFFFF" />
           </View>
-          <Text style={styles.splashTitle}>Kinder Health</Text>
-          <Text style={styles.splashSubtitle}>Pediatric Development & Health Surveillance</Text>
-          <ActivityIndicator size="small" color={THEME.colors.primary} style={styles.spinner} />
+          <Text style={[styles.splashTitle, { color: colors.textPrimary }]}>Kinder Health</Text>
+          <Text style={[styles.splashSubtitle, { color: colors.textSecondary }]}>Pediatric Development & Health Surveillance</Text>
+          <ActivityIndicator size="small" color={colors.primary} style={styles.spinner} />
         </View>
       )}
     </View>
