@@ -71,7 +71,7 @@ function NavigationGate() {
       {isLoadingAuth && (
         <View style={[styles.splashOverlay, { backgroundColor: colors.background }]}>
           <View style={[styles.splashBadge, { backgroundColor: colors.primary }]}>
-            <Ionicons name="heart" size={36} color="#FFFFFF" />
+            <Ionicons name="heart" size={36} color={colors.onPrimary} />
           </View>
           <Text style={[styles.splashTitle, { color: colors.onSurface }]}>Kinder Health</Text>
           <Text style={[styles.splashSubtitle, { color: colors.onSurfaceVariant }]}>Pediatric Development & Health Surveillance</Text>

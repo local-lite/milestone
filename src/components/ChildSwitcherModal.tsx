@@ -400,7 +400,7 @@ const createStyles = (colors: AppThemeColors) =>
     avatarText: {
       fontSize: 18,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     childInfo: {
       flex: 1,
@@ -424,7 +424,7 @@ const createStyles = (colors: AppThemeColors) =>
     activePillText: {
       fontSize: 10,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     childAge: {
       fontSize: 12,
@@ -520,7 +520,7 @@ const createStyles = (colors: AppThemeColors) =>
     actionMenuAvatarText: {
       fontSize: 16,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     actionMenuTitle: {
       fontSize: 16,

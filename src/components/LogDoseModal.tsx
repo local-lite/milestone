@@ -89,7 +89,7 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
               <Text style={styles.cancelBtnText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.confirmBtn} onPress={handleSave}>
-              <Ionicons name="checkmark-circle" size={18} color="#FFF" />
+              <Ionicons name="checkmark-circle" size={18} color={colors.onPrimary} />
               <Text style={styles.confirmBtnText}>Record Dose</Text>
             </TouchableOpacity>
           </View>
@@ -191,6 +191,6 @@ fieldGroup: {
   confirmBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: colors.onPrimary,
   },
 });

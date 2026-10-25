@@ -315,6 +315,6 @@ const createStyles = (colors: AppThemeColors) =>
   saveBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: colors.onPrimary,
   },
 });

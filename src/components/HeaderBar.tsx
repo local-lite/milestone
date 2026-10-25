@@ -159,7 +159,7 @@ const createStyles = (colors: AppThemeColors) =>
     avatarText: {
       fontSize: 16,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     childMeta: {
       justifyContent: 'center',
@@ -219,6 +219,6 @@ const createStyles = (colors: AppThemeColors) =>
     profileInitialText: {
       fontSize: 14,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
   });

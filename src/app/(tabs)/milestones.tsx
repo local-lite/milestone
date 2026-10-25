@@ -260,16 +260,16 @@ export default function MilestonesScreen() {
                       size={18}
                       color={
                         isAchieved
-                          ? '#FFFFFF'
+                          ? colors.onPrimary
                           : isInProgress
-                          ? '#FFFFFF'
+                          ? colors.onPrimary
                           : colors.onSurfaceVariant
                       }
                     />
                     <Text
                       style={[
                         styles.statusToggleText,
-                        (isAchieved || isInProgress) && { color: '#FFFFFF' },
+                        (isAchieved || isInProgress) && { color: colors.onPrimary },
                         !isAchieved && !isInProgress && { color: colors.onSurfaceVariant },
                       ]}
                     >
@@ -396,7 +396,7 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurfaceVariant,
     },
     tierPillTextActive: {
-      color: '#FFFFFF',
+      color: colors.onPrimary,
       fontWeight: '700',
     },
     body: {
@@ -662,7 +662,7 @@ const createStyles = (colors: AppThemeColors) =>
     modalSaveText: {
       fontSize: 15,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     noChildNotice: {
       flexDirection: 'row',

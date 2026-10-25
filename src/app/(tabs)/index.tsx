@@ -128,7 +128,7 @@ export default function DashboardScreen() {
               onPress={() => setAddChildModalOpen(true)}
               activeOpacity={0.8}
             >
-              <Ionicons name="add-circle" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+              <Ionicons name="add-circle" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
               <Text style={styles.emptyHeroBtnText}>Add Child Profile</Text>
             </TouchableOpacity>
           </View>
@@ -370,7 +370,7 @@ export default function DashboardScreen() {
                 onPress={handleCallDoctor}
                 activeOpacity={0.8}
               >
-                <Ionicons name="call" size={18} color="#FFFFFF" />
+                <Ionicons name="call" size={18} color={colors.onPrimary} />
                 <Text style={styles.callDoctorText}>Call</Text>
               </TouchableOpacity>
             )}
@@ -461,7 +461,7 @@ const createStyles = (colors: AppThemeColors) =>
     emptyHeroBtnText: {
       fontSize: 14,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     heroCard: {
       backgroundColor: colors.surface,
@@ -751,6 +751,6 @@ const createStyles = (colors: AppThemeColors) =>
     callDoctorText: {
       fontSize: 12,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
   });

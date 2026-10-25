@@ -212,7 +212,7 @@ export default function LoginScreen() {
             accessibilityLabel="Sign in with Google"
           >
             {loadingProvider === 'google' ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
               <>
                 <View style={styles.providerIconBg}>
@@ -232,7 +232,7 @@ export default function LoginScreen() {
             accessibilityLabel="Sign in with Microsoft or OneDrive"
           >
             {loadingProvider === 'microsoft' ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
               <>
                 <View style={styles.providerIconBg}>
@@ -252,7 +252,7 @@ export default function LoginScreen() {
             accessibilityLabel="Sign in with GitHub"
           >
             {loadingProvider === 'github' ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
               <>
                 <View style={styles.providerIconBg}>
@@ -418,7 +418,7 @@ appTitle: {
   primaryGoogleBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: colors.onPrimary,
   },
   microsoftBtn: {
     flexDirection: 'row',

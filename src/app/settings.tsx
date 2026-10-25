@@ -637,7 +637,7 @@ const createStyles = (colors: AppThemeColors) =>
   avatarText: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: colors.onPrimary,
   },
   childMeta: {
     flex: 1,
@@ -897,7 +897,7 @@ const createStyles = (colors: AppThemeColors) =>
   accountInitialText: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: colors.onPrimary,
   },
   accountInfoCol: {
     flex: 1,

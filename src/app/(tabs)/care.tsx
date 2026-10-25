@@ -152,7 +152,7 @@ export default function CareScreen() {
                 onPress={handleCallDoctor}
                 activeOpacity={0.8}
               >
-                <Ionicons name="call" size={15} color="#FFFFFF" />
+                <Ionicons name="call" size={15} color={colors.onPrimary} />
                 <Text style={styles.callDocBtnText}>Call Pediatrician</Text>
               </TouchableOpacity>
             )}
@@ -161,7 +161,7 @@ export default function CareScreen() {
               onPress={handleCallEmergency}
               activeOpacity={0.8}
             >
-              <Ionicons name="alert-circle" size={15} color="#FFFFFF" />
+              <Ionicons name="alert-circle" size={15} color={colors.onPrimary} />
               <Text style={styles.callEmgBtnText}>Emergency Contact</Text>
             </TouchableOpacity>
           </View>
@@ -180,7 +180,7 @@ export default function CareScreen() {
                   style={styles.addBtn}
                   onPress={() => setVisitModalOpen(true)}
                 >
-                  <Ionicons name="add" size={18} color="#FFFFFF" />
+                  <Ionicons name="add" size={18} color={colors.onPrimary} />
                   <Text style={styles.addBtnText}>Log Visit</Text>
                 </TouchableOpacity>
               ) : (
@@ -282,7 +282,7 @@ export default function CareScreen() {
                   style={[styles.addBtn, { backgroundColor: colors.error }]}
                   onPress={() => setSymptomModalOpen(true)}
                 >
-                  <Ionicons name="add" size={18} color="#FFFFFF" />
+                  <Ionicons name="add" size={18} color={colors.onPrimary} />
                   <Text style={styles.addBtnText}>Log Symptom</Text>
                 </TouchableOpacity>
               ) : (
@@ -493,7 +493,7 @@ const createStyles = (colors: AppThemeColors) =>
     callDocBtnText: {
       fontSize: 12,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     callEmgBtn: {
       flex: 1,
@@ -537,7 +537,7 @@ const createStyles = (colors: AppThemeColors) =>
     addBtnText: {
       fontSize: 12,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     emptyCard: {
       backgroundColor: colors.surface,

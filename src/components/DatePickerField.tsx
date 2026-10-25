@@ -367,7 +367,7 @@ const createStyles = (colors: AppThemeColors) =>
     iosDoneText: {
       fontSize: 13,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     iosPickerWrapper: {
       padding: 16,

@@ -169,7 +169,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
                         isSelected && styles.colorDotSelected,
                       ]}
                     >
-                      {isSelected && <Ionicons name="checkmark" size={16} color="#FFF" />}
+                      {isSelected && <Ionicons name="checkmark" size={16} color={colors.onPrimary} />}
                     </TouchableOpacity>
                   );
                 })}
@@ -394,6 +394,6 @@ const createStyles = (colors: AppThemeColors) =>
   saveBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: colors.onPrimary,
   },
 });

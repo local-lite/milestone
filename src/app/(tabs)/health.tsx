@@ -228,7 +228,7 @@ export default function HealthScreen() {
                     style={styles.addPrimaryBtn}
                     onPress={() => setMedModalOpen(true)}
                   >
-                    <Ionicons name="add" size={18} color="#FFFFFF" />
+                    <Ionicons name="add" size={18} color={colors.onPrimary} />
                     <Text style={styles.addPrimaryBtnText}>Add Med</Text>
                   </TouchableOpacity>
                 ) : (
@@ -316,7 +316,7 @@ export default function HealthScreen() {
                                 style={styles.giveDoseBtn}
                                 onPress={() => setSelectedDoseMed(med)}
                               >
-                                <Ionicons name="checkmark-circle" size={15} color="#FFFFFF" />
+                                <Ionicons name="checkmark-circle" size={15} color={colors.onPrimary} />
                                 <Text style={styles.giveDoseBtnText}>Log Dose</Text>
                               </TouchableOpacity>
                             )}
@@ -351,7 +351,7 @@ export default function HealthScreen() {
                   style={styles.addPrimaryBtn}
                   onPress={() => setGrowthModalOpen(true)}
                 >
-                  <Ionicons name="add" size={18} color="#FFFFFF" />
+                  <Ionicons name="add" size={18} color={colors.onPrimary} />
                   <Text style={styles.addPrimaryBtnText}>Log Vitals</Text>
                 </TouchableOpacity>
               </View>
@@ -540,7 +540,7 @@ export default function HealthScreen() {
                           <Ionicons
                             name="happy"
                             size={20}
-                            color={isErupted ? '#FFFFFF' : colors.onSurfaceVariant}
+                            color={isErupted ? colors.onPrimary : colors.onSurfaceVariant}
                           />
                         </View>
                         <View style={{ flex: 1 }}>
@@ -564,7 +564,7 @@ export default function HealthScreen() {
                         <Ionicons
                           name={isErupted ? 'close-circle-outline' : 'checkmark-circle-outline'}
                           size={16}
-                          color={isErupted ? colors.error : '#FFFFFF'}
+                          color={isErupted ? colors.error : colors.onPrimary}
                         />
                         <Text style={[styles.toggleEruptBtnText, isErupted && styles.toggleEruptBtnTextRemove]}>
                           {isErupted ? 'Remove' : 'Mark Erupted'}
@@ -873,7 +873,7 @@ const createStyles = (colors: AppThemeColors) =>
     addPrimaryBtnText: {
       fontSize: 12,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     emptyCard: {
       backgroundColor: colors.surface,
@@ -1006,7 +1006,7 @@ const createStyles = (colors: AppThemeColors) =>
     giveDoseBtnText: {
       fontSize: 11,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     growthSummaryRow: {
       flexDirection: 'row',
@@ -1302,7 +1302,7 @@ const createStyles = (colors: AppThemeColors) =>
     toggleEruptBtnText: {
       fontSize: 11,
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: colors.onPrimary,
     },
     toggleEruptBtnTextRemove: {
       color: colors.error,
