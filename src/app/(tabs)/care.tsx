@@ -522,8 +522,9 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     sectionSubtitle: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant,
     },
     addBtn: {
       flexDirection: 'row',
@@ -613,9 +614,9 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 8,
     },
     detailLabel: {
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: '700',
-      color: colors.outline,
+      color: colors.onSurfaceVariant,
       textTransform: 'uppercase',
       letterSpacing: 0.3,
     },
@@ -699,9 +700,9 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.successContainer,
     },
     resolveToggleText: {
-      fontSize: 11,
-      color: colors.outline,
-      fontWeight: '500',
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      fontWeight: '600',
     },
     tempBadge: {
       flexDirection: 'row',
@@ -727,8 +728,9 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 6,
     },
     symptomTime: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant,
     },
     noChildNotice: {
       flexDirection: 'row',

@@ -429,8 +429,9 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     progressSubtitle: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant,
       marginTop: 2,
     },
     percentBadge: {
@@ -507,8 +508,8 @@ const createStyles = (colors: AppThemeColors) =>
       gap: 6,
     },
     achievedDateText: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
       fontWeight: '500',
     },
     statusToggleBtn: {
@@ -588,8 +589,8 @@ const createStyles = (colors: AppThemeColors) =>
     },
     addNoteBtnText: {
       fontSize: 12,
-      color: colors.outline,
-      fontWeight: '500',
+      color: colors.onSurfaceVariant,
+      fontWeight: '600',
     },
     modalOverlay: {
       flex: 1,

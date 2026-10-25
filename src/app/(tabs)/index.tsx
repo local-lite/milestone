@@ -572,8 +572,9 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     sectionSubtitle: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant,
     },
     actionsGrid: {
       flexDirection: 'row',
@@ -700,8 +701,9 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     cardSectionSubtitle: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant,
     },
     viewAllText: {
       fontSize: 11,
@@ -733,9 +735,10 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     medDose: {
-      fontSize: 11,
-      color: colors.outline,
-      marginTop: 1,
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
     },
     doctorCard: {
       flexDirection: 'row',
@@ -759,8 +762,9 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 2,
     },
     doctorPhone: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant,
       marginTop: 2,
     },
     callDoctorBtn: {

@@ -51,7 +51,7 @@ export const StatCard: React.FC<StatCardProps> = ({
         {value}
       </Text>
       {subtitle ? (
-        <Text style={[styles.subtitle, { color: colors.outline }]} numberOfLines={1}>
+        <Text style={[styles.subtitle, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
           {subtitle}
         </Text>
       ) : null}
@@ -109,6 +109,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     marginTop: 4,
-    fontSize: 11,
+    fontSize: 12,
+    fontWeight: '500',
   },
 });

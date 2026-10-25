@@ -858,8 +858,9 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     sectionSubtitle: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant,
     },
     addPrimaryBtn: {
       flexDirection: 'row',
@@ -956,9 +957,10 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurfaceVariant,
     },
     medReasonText: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
       flex: 1,
+      fontWeight: '500',
     },
     medNotesText: {
       fontSize: 11,
@@ -981,8 +983,9 @@ const createStyles = (colors: AppThemeColors) =>
       flex: 1,
     },
     lastDoseText: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      fontWeight: '500',
     },
     medActionsRow: {
       flexDirection: 'row',
@@ -1027,8 +1030,8 @@ const createStyles = (colors: AppThemeColors) =>
       elevation: 2,
     },
     growthMetricLabel: {
-      fontSize: 10,
-      color: colors.outline,
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
       textTransform: 'uppercase',
       fontWeight: '600',
     },
@@ -1093,8 +1096,8 @@ const createStyles = (colors: AppThemeColors) =>
       fontWeight: '500',
     },
     growthNotesText: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
       marginTop: 3,
       fontStyle: 'italic',
     },
@@ -1129,8 +1132,9 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     teethBannerSubtitle: {
-      fontSize: 11,
-      color: colors.outline,
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant,
       marginTop: 2,
     },
     teethCountBadge: {
@@ -1171,9 +1175,9 @@ const createStyles = (colors: AppThemeColors) =>
       borderColor: colors.outlineVariant,
     },
     teethBreakdownChipLabel: {
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: '600',
-      color: colors.outline,
+      color: colors.onSurfaceVariant,
       textTransform: 'uppercase',
     },
     teethBreakdownChipVal: {
@@ -1276,14 +1280,15 @@ const createStyles = (colors: AppThemeColors) =>
       borderColor: colors.outlineVariant,
     },
     toothTypeBadgeText: {
-      fontSize: 8,
+      fontSize: 9,
       fontWeight: '700',
-      color: colors.outline,
+      color: colors.onSurfaceVariant,
     },
     selectedToothSub: {
-      fontSize: 10,
-      color: colors.outline,
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
       marginTop: 2,
+      fontWeight: '500',
     },
     toggleEruptBtn: {
       flexDirection: 'row',
@@ -1447,8 +1452,8 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     jawCenterSubLabel: {
-      fontSize: 9,
-      color: colors.outline,
+      fontSize: 10,
+      color: colors.onSurfaceVariant,
       textTransform: 'uppercase',
       letterSpacing: 0.8,
       fontWeight: '600',
@@ -1546,8 +1551,8 @@ const createStyles = (colors: AppThemeColors) =>
       borderWidth: 1.5,
     },
     jawLegendText: {
-      fontSize: 10,
-      color: colors.outline,
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
       fontWeight: '600',
     },
     noChildNotice: {

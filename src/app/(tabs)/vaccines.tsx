@@ -427,9 +427,10 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     doseMeta: {
-      fontSize: 11,
-      color: colors.outline,
-      marginTop: 1,
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
     },
     vaccineDesc: {
       fontSize: 12,

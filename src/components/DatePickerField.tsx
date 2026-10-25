@@ -325,7 +325,7 @@ const createStyles = (colors: AppThemeColors) =>
       fontWeight: '600',
     },
     placeholderText: {
-      color: colors.outline,
+      color: colors.onSurfaceVariant,
       fontWeight: '400',
     },
     iosModalOverlay: {

@@ -484,8 +484,8 @@ const createStyles = (colors: AppThemeColors) =>
     },
     resetBtnText: {
       fontSize: 12,
-      color: colors.outline,
-      fontWeight: '500',
+      color: colors.onSurfaceVariant,
+      fontWeight: '600',
     },
     emptyListWrap: {
       alignItems: 'center',
