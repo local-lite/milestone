@@ -27,7 +27,7 @@ export type MilestoneAccessEvaluator = AccessEvaluator<
 >;
 
 /**
- * Access Control Suite for Kinder Milestone Tracker
+ * Access Control Suite for Milestone Milestone Tracker
  * Built with native-access-control (zero-overhead, type-safe RBAC/ABAC).
  * Governs what Parents (Owners), Caregivers (Editors), and Pediatricians (Viewers) can do.
  */

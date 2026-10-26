@@ -146,7 +146,7 @@ export default function LoginScreen() {
           <View style={[styles.heroIconBadge, { backgroundColor: colors.primaryContainer }]}>
             <Ionicons name="heart" size={36} color={colors.primary} />
           </View>
-          <Text style={[styles.appTitle, { color: colors.onSurface }]}>Kinder Health</Text>
+          <Text style={[styles.appTitle, { color: colors.onSurface }]}>Milestone Health</Text>
           <Text style={[styles.appTagline, { color: colors.onSurfaceVariant }]}>
             Pediatric Health & Developmental Milestones
           </Text>

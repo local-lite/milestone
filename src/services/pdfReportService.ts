@@ -821,7 +821,7 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
   <!-- Legal & Confidentiality Footer -->
   <div class="report-footer">
     <div class="disclaimer-text">
-      <strong>CLINICAL NOTICE:</strong> This pediatric dossier is generated automatically via Kinder Health Tracker for personal health record keeping and developmental surveillance. It does not replace certified hospital medical records. All data remains encrypted and stored under the parent's control.
+      <strong>CLINICAL NOTICE:</strong> This pediatric dossier is generated automatically via Milestone Health Tracker for personal health record keeping and developmental surveillance. It does not replace certified hospital medical records. All data remains encrypted and stored under the parent's control.
     </div>
     <div class="signature-box">
       <div class="signature-line"></div>

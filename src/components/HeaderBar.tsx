@@ -80,7 +80,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               <View style={styles.childMeta}>
                 <View style={styles.nameRow}>
                   <Text style={styles.childName} numberOfLines={1}>
-                    Kinder Health
+                    Milestone Health
                   </Text>
                   <Ionicons name="chevron-down" size={14} color={colors.onSurfaceVariant} />
                 </View>
@@ -91,7 +91,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             </TouchableOpacity>
           ) : (
             <View>
-              <Text style={styles.headerTitle}>{title || 'Kinder Health'}</Text>
+              <Text style={styles.headerTitle}>{title || 'Milestone Health'}</Text>
               {subtitle && <Text style={styles.headerSubtitle}>{subtitle}</Text>}
             </View>
           )}

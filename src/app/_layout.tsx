@@ -102,7 +102,7 @@ function NavigationGate() {
           <View style={[styles.splashBadge, { backgroundColor: colors.primary }]}>
             <Ionicons name="heart" size={36} color={colors.onPrimary} />
           </View>
-          <Text style={[styles.splashTitle, { color: colors.onSurface }]}>Kinder Health</Text>
+          <Text style={[styles.splashTitle, { color: colors.onSurface }]}>Milestone Health</Text>
           <Text style={[styles.splashSubtitle, { color: colors.onSurfaceVariant }]}>Pediatric Development & Health Surveillance</Text>
           <ActivityIndicator size="small" color={colors.primary} style={styles.spinner} />
         </View>

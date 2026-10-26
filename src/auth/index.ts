@@ -150,7 +150,7 @@ export const googleAuthClient = new GoogleAuthClient({
     'profile',
     'https://www.googleapis.com/auth/drive.file',
   ],
-  tokenStore: createGoogleAuthTokenStore(storage, 'kinder-milestone-auth'),
+  tokenStore: createGoogleAuthTokenStore(storage, 'milestone-google-auth'),
   authorize: authorizeOAuth,
   fetch: googleFetch,
 });
@@ -159,7 +159,7 @@ export const microsoftAuthClient = new MicrosoftAuthClient({
   clientId: MICROSOFT_CLIENT_ID,
   redirectUri: getRedirectUri(),
   scopes: ['openid', 'profile', 'email', 'User.Read', 'Files.ReadWrite.AppFolder'],
-  tokenStore: createMicrosoftAuthTokenStore(storage, 'kinder-ms-auth'),
+  tokenStore: createMicrosoftAuthTokenStore(storage, 'milestone-ms-auth'),
   authorize: authorizeOAuth,
 });
 
@@ -171,7 +171,7 @@ export const gitHubAuthClient = new GitHubAuthClient({
   tokenExchangeUrl: process.env.EXPO_PUBLIC_GITHUB_TOKEN_EXCHANGE_URL,
   redirectUri: getRedirectUri(),
   scopes: ['read:user', 'user:email'],
-  tokenStore: createGitHubAuthTokenStore(storage, 'kinder-gh-auth'),
+  tokenStore: createGitHubAuthTokenStore(storage, 'milestone-gh-auth'),
   authorize: authorizeOAuth,
 });
 

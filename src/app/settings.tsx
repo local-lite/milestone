@@ -661,11 +661,11 @@ export default function SettingsScreen() {
             </Text>
             <View style={styles.disclaimerDivider} />
             <Text style={styles.disclaimerNotice}>
-              Kinder Health Tracker is intended for personal health record tracking and developmental surveillance. It does not provide medical diagnoses and is not a substitute for clinical advice from a board-certified pediatrician.
+              Milestone Health Tracker is intended for personal health record tracking and developmental surveillance. It does not provide medical diagnoses and is not a substitute for clinical advice from a board-certified pediatrician.
             </Text>
           </View>
           <Text style={styles.versionText}>
-            Kinder Health Tracker v1.0.0
+            Milestone Health Tracker v1.0.0
           </Text>
         </View>
       </ScrollView>
