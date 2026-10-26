@@ -2,7 +2,6 @@
   "expo": {
     "name": "Milestone",
     "slug": "milestone",
-    "owner": "georgechitechi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -10,7 +9,6 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.georgechitechi.milestone",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -22,8 +20,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false,
-      "package": "com.georgechitechi.milestone"
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "static",
@@ -71,7 +68,8 @@
       },
       "eas": {
         "projectId": "1c037225-baa0-4804-9098-0e3320383df9"
-      }
+      },
+      "owner": "georgechitechi"
     }
   }
 }
