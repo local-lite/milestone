@@ -11,7 +11,12 @@ import {
   INITIAL_VISITS,
 } from '../constants/seedData';
 import { getSyncClient, setActiveDatabaseUser } from '../db';
-import { clearAndReseedDb, loadAppDataFromDb, seedInitialDb } from '../db/syncHelpers';
+import {
+  clearAndReseedDb,
+  loadAppDataFromDb,
+  persistDeleteChild,
+  seedInitialDb,
+} from '../db/syncHelpers';
 import { ChildRole } from '../types';
 
 import { getActiveChildIdSync } from '../services/settingsService';
@@ -218,22 +223,41 @@ export function useUserData(
     symptomsHook,
   ]);
 
-  // Permanently remove every record from this user's local database.
+  // Remove every child profile; configured child relationships cascade its records.
   const clearDemoData = useCallback(async () => {
     setIsLoadingData(true);
     try {
       const client = await getSyncClient(currentUser?.id);
-      for (const table of ['children', 'milestones', 'vaccines', 'medications', 'growth', 'teeth', 'visits', 'symptoms']) {
-        await client.query(`DELETE FROM ${table};`);
+      const children = await client.findMany<{ id: string }>('children');
+      for (const child of children) {
+        await persistDeleteChild(client, child.id);
       }
-      clearUserData();
+
+      childrenHook.clearChildren();
+      milestonesHook.clearMilestones();
+      vaccinesHook.clearVaccines();
+      medicationsHook.clearMedications();
+      growthHook.clearGrowth();
+      teethHook.clearTeeth();
+      visitsHook.clearDoctorVisits();
+      symptomsHook.clearSymptoms();
     } catch (err) {
       console.error('Failed to clear demo data:', err);
       throw err;
     } finally {
       setIsLoadingData(false);
     }
-  }, [currentUser, clearUserData]);
+  }, [
+    currentUser,
+    childrenHook,
+    milestonesHook,
+    vaccinesHook,
+    medicationsHook,
+    growthHook,
+    teethHook,
+    visitsHook,
+    symptomsHook,
+  ]);
 
   return {
     isLoadingData,

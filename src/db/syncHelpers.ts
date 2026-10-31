@@ -1,4 +1,4 @@
-import { LocalFirstClient } from 'local-lite';
+import { LocalFirstClient, TransactionalClient } from 'local-lite';
 import {
   Child,
   ChildMilestoneRecord,
@@ -41,6 +41,65 @@ export const APP_TABLES = [
   'visits',
   'symptoms',
 ] as const;
+
+export type OnDeleteAction = 'cascade' | 'restrict' | 'setNull' | 'noAction';
+
+export interface DataRelationship {
+  parentTable: string;
+  childTable: string;
+  foreignKey: string;
+  onDelete: OnDeleteAction;
+}
+
+/** App-level relationship rules. local-lite does not apply these automatically. */
+export const DATA_RELATIONSHIPS: DataRelationship[] = [
+  { parentTable: 'children', childTable: 'milestones', foreignKey: 'childId', onDelete: 'cascade' },
+  { parentTable: 'children', childTable: 'vaccines', foreignKey: 'childId', onDelete: 'cascade' },
+  { parentTable: 'children', childTable: 'medications', foreignKey: 'childId', onDelete: 'cascade' },
+  { parentTable: 'children', childTable: 'growth', foreignKey: 'childId', onDelete: 'cascade' },
+  { parentTable: 'children', childTable: 'teeth', foreignKey: 'childId', onDelete: 'cascade' },
+  { parentTable: 'children', childTable: 'visits', foreignKey: 'childId', onDelete: 'cascade' },
+  { parentTable: 'children', childTable: 'symptoms', foreignKey: 'childId', onDelete: 'cascade' },
+];
+
+type DeletableClient = LocalFirstClient | TransactionalClient;
+
+async function deleteWithRelationships(
+  client: DeletableClient,
+  table: string,
+  id: string,
+  visited = new Set<string>()
+): Promise<void> {
+  const key = `${table}:${id}`;
+  if (visited.has(key)) return;
+  visited.add(key);
+
+  const relationships = DATA_RELATIONSHIPS.filter((relation) => relation.parentTable === table);
+  for (const relation of relationships) {
+    const relatedRows = await client.findMany<{ id: string } & Record<string, unknown>>(
+      relation.childTable,
+      { where: { [relation.foreignKey]: id } }
+    );
+
+    if (relatedRows.length === 0 || relation.onDelete === 'noAction') continue;
+    if (relation.onDelete === 'restrict') {
+      throw new Error(`Cannot delete ${table} record while ${relation.childTable} records still reference it.`);
+    }
+
+    if (relation.onDelete === 'setNull') {
+      for (const row of relatedRows) {
+        await client.update(relation.childTable, row.id, { [relation.foreignKey]: null });
+      }
+      continue;
+    }
+
+    for (const row of relatedRows) {
+      await deleteWithRelationships(client, relation.childTable, row.id, visited);
+    }
+  }
+
+  await client.delete(table, id);
+}
 
 /**
  * Populates initial sample records into SQLite via local-lite
@@ -276,7 +335,7 @@ export async function persistSetActiveChild(client: LocalFirstClient, activeId: 
 }
 
 export async function persistDeleteChild(client: LocalFirstClient, id: string): Promise<void> {
-  await client.delete('children', id);
+  await client.transaction((tx) => deleteWithRelationships(tx, 'children', id));
 }
 
 export async function persistMilestoneRecord(
