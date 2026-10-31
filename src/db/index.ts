@@ -1,4 +1,5 @@
 import { defineSyncConfig, createSyncClient, LocalFirstClient } from 'local-lite';
+import type { RelationshipDefinition } from 'local-lite';
 import * as SQLite from 'expo-sqlite';
 
 export const DEFAULT_DB_NAME = 'milestone.db';
@@ -28,6 +29,17 @@ export function getDatabaseName(userId?: string | null): string {
 
 const clientPromises = new Map<string, Promise<LocalFirstClient>>();
 
+/** Configure relationship delete behavior here; references targets the parent table's id. */
+export const APP_RELATIONSHIPS: RelationshipDefinition[] = [
+  { table: 'milestones', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'vaccines', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'medications', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'growth', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'teeth', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'visits', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'symptoms', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+];
+
 export function getSyncClient(userId?: string | null): Promise<LocalFirstClient> {
   const dbName = getDatabaseName(userId);
   let promise = clientPromises.get(dbName);
@@ -45,6 +57,7 @@ export function getSyncClient(userId?: string | null): Promise<LocalFirstClient>
         'visits',
         'symptoms',
       ],
+      relationships: APP_RELATIONSHIPS,
       autoSchema: true,
       localOnly: true,
       autoStart: false,
@@ -74,125 +87,3 @@ export function resetSyncClientCache(userId?: string | null): void {
     clientPromises.clear();
   }
 }
-
-/**
- * Patch LocalFirstClient.prototype.importDatabase to resolve an upstream bug where
- * rows[0] (an object) was passed as primaryKey string to ensureTable, triggering
- * "replace is not a function" -> "undefined is not a function".
- * This implementation properly calls ensureColumns for all snapshot rows and columns.
- */
-function patchLocalLiteImportDatabase(): void {
-  const proto = LocalFirstClient.prototype as any;
-  if (!proto || proto._importDatabasePatched) return;
-
-  proto.importDatabase = async function (data: Uint8Array): Promise<void> {
-    if (!data || data.length === 0) {
-      throw new Error('Cannot restore an empty database snapshot.');
-    }
-    await this.initialize();
-
-    if (typeof this.db?.importDatabase === 'function') {
-      await this.db.importDatabase(data);
-      this.schemaManager?.clearCache();
-      this.events?.emit('reset', { dropTables: false });
-      return;
-    }
-
-    // Check if data is raw SQLite binary (starts with "SQLite format 3\0")
-    const isSqlite =
-      data.length > 16 &&
-      data[0] === 0x53 &&
-      data[1] === 0x51 &&
-      data[2] === 0x4c &&
-      data[3] === 0x69 &&
-      data[4] === 0x74 &&
-      data[5] === 0x65 &&
-      data[6] === 0x20 &&
-      data[7] === 0x66 &&
-      data[8] === 0x6f &&
-      data[9] === 0x72 &&
-      data[10] === 0x6d &&
-      data[11] === 0x61 &&
-      data[12] === 0x74 &&
-      data[13] === 0x20 &&
-      data[14] === 0x33 &&
-      data[15] === 0x00;
-
-    if (isSqlite) {
-      if (typeof this.db?.load === 'function') {
-        await this.db.load(data);
-        this.schemaManager?.clearCache();
-        this.events?.emit('reset', { dropTables: false });
-        return;
-      }
-      throw new Error(
-        'Direct SQLite binary snapshot import requires an adapter with native import/load support.'
-      );
-    }
-
-    // Parse portable JSON backup snapshot
-    try {
-      const text = new TextDecoder().decode(data);
-      const parsed = JSON.parse(text);
-      if (parsed.tables && typeof parsed.tables === 'object') {
-        const primaryKey = this.primaryKey || 'id';
-        await this.db.transaction(async (tx: any) => {
-          for (const [table, rows] of Object.entries(parsed.tables)) {
-            const safeTable = `"${table.replace(/"/g, '""')}"`;
-            if (Array.isArray(rows) && rows.length > 0) {
-              // Ensure table and all columns from snapshot rows exist
-              for (const row of rows) {
-                if (row && typeof row === 'object') {
-                  if (typeof this.schemaManager?.ensureColumns === 'function') {
-                    await this.schemaManager.ensureColumns(tx, table, row, primaryKey);
-                  }
-                }
-              }
-
-              // Clear existing records before restoring snapshot data
-              await tx.execute(`DELETE FROM ${safeTable}`);
-
-              // Insert all snapshot rows with safe parameterization
-              for (const row of rows) {
-                if (!row || typeof row !== 'object') continue;
-                const cols = Object.keys(row as object);
-                if (cols.length === 0) continue;
-
-                const safeCols = cols.map((c) => `"${c.replace(/"/g, '""')}"`).join(', ');
-                const placeholders = cols.map(() => '?').join(', ');
-                const values = cols.map((c) => {
-                  const val = (row as any)[c];
-                  return val !== null && typeof val === 'object' && !(val instanceof Uint8Array)
-                    ? JSON.stringify(val)
-                    : val;
-                });
-
-                await tx.execute(
-                  `INSERT INTO ${safeTable} (${safeCols}) VALUES (${placeholders})`,
-                  values
-                );
-              }
-            } else {
-              try {
-                await tx.execute(`DELETE FROM ${safeTable}`);
-              } catch {
-                // Table may not exist yet
-              }
-            }
-          }
-        });
-
-        this.schemaManager?.clearCache();
-        this.events?.emit('reset', { dropTables: false });
-        return;
-      }
-    } catch (err: any) {
-      throw new Error(`Failed to import backup snapshot: ${err?.message || err}`);
-    }
-  };
-
-  proto._importDatabasePatched = true;
-}
-
-patchLocalLiteImportDatabase();
-

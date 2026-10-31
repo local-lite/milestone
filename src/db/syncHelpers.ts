@@ -1,4 +1,5 @@
-import { LocalFirstClient, TransactionalClient } from 'local-lite';
+import { LocalFirstClient } from 'local-lite';
+import type { BatchMutation } from 'local-lite';
 import {
   Child,
   ChildMilestoneRecord,
@@ -32,7 +33,6 @@ export interface LoadedAppData {
 }
 
 export const APP_TABLES = [
-  'children',
   'milestones',
   'vaccines',
   'medications',
@@ -40,98 +40,42 @@ export const APP_TABLES = [
   'teeth',
   'visits',
   'symptoms',
+  'children',
 ] as const;
-
-export type OnDeleteAction = 'cascade' | 'restrict' | 'setNull' | 'noAction';
-
-export interface DataRelationship {
-  parentTable: string;
-  childTable: string;
-  foreignKey: string;
-  onDelete: OnDeleteAction;
-}
-
-/** App-level relationship rules. local-lite does not apply these automatically. */
-export const DATA_RELATIONSHIPS: DataRelationship[] = [
-  { parentTable: 'children', childTable: 'milestones', foreignKey: 'childId', onDelete: 'cascade' },
-  { parentTable: 'children', childTable: 'vaccines', foreignKey: 'childId', onDelete: 'cascade' },
-  { parentTable: 'children', childTable: 'medications', foreignKey: 'childId', onDelete: 'cascade' },
-  { parentTable: 'children', childTable: 'growth', foreignKey: 'childId', onDelete: 'cascade' },
-  { parentTable: 'children', childTable: 'teeth', foreignKey: 'childId', onDelete: 'cascade' },
-  { parentTable: 'children', childTable: 'visits', foreignKey: 'childId', onDelete: 'cascade' },
-  { parentTable: 'children', childTable: 'symptoms', foreignKey: 'childId', onDelete: 'cascade' },
-];
-
-type DeletableClient = LocalFirstClient | TransactionalClient;
-
-async function deleteWithRelationships(
-  client: DeletableClient,
-  table: string,
-  id: string,
-  visited = new Set<string>()
-): Promise<void> {
-  const key = `${table}:${id}`;
-  if (visited.has(key)) return;
-  visited.add(key);
-
-  const relationships = DATA_RELATIONSHIPS.filter((relation) => relation.parentTable === table);
-  for (const relation of relationships) {
-    const relatedRows = await client.findMany<{ id: string } & Record<string, unknown>>(
-      relation.childTable,
-      { where: { [relation.foreignKey]: id } }
-    );
-
-    if (relatedRows.length === 0 || relation.onDelete === 'noAction') continue;
-    if (relation.onDelete === 'restrict') {
-      throw new Error(`Cannot delete ${table} record while ${relation.childTable} records still reference it.`);
-    }
-
-    if (relation.onDelete === 'setNull') {
-      for (const row of relatedRows) {
-        await client.update(relation.childTable, row.id, { [relation.foreignKey]: null });
-      }
-      continue;
-    }
-
-    for (const row of relatedRows) {
-      await deleteWithRelationships(client, relation.childTable, row.id, visited);
-    }
-  }
-
-  await client.delete(table, id);
-}
 
 /**
  * Populates initial sample records into SQLite via local-lite
  */
 export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
   try {
-    // 1. Insert initial child
-    await client.insert('children', {
+    const child = {
       ...INITIAL_CHILD,
       isActive: 1,
       role: INITIAL_CHILD.role || 'owner',
-      allergies: JSON.stringify(INITIAL_CHILD.allergies || []),
-    });
+    };
+    const mutations: BatchMutation[] = [{
+      tableName: 'children', rowId: child.id, operation: 'INSERT', payload: child,
+    }];
 
     // 2. Insert milestones
     const childId = INITIAL_CHILD.id;
     const initialMilestones = INITIAL_MILESTONE_RECORDS[childId] || [];
     for (const m of initialMilestones) {
-      await client.insert('milestones', {
+      const row = {
         id: `${childId}_${m.milestoneId}`,
         childId,
         milestoneId: m.milestoneId,
         status: m.status,
         achievedDate: m.achievedDate,
         notes: m.notes,
-      });
+      };
+      mutations.push({ tableName: 'milestones', rowId: row.id, operation: 'INSERT', payload: row });
     }
 
     // 3. Insert vaccines
     const initialVaccines = INITIAL_VACCINE_RECORDS[childId] || [];
     for (const v of initialVaccines) {
-      await client.insert('vaccines', {
+      const row = {
         id: `${childId}_${v.vaccineId}`,
         childId,
         vaccineId: v.vaccineId,
@@ -140,47 +84,44 @@ export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
         clinic: v.clinic,
         batchLot: v.batchLot,
         notes: v.notes,
-      });
+      };
+      mutations.push({ tableName: 'vaccines', rowId: row.id, operation: 'INSERT', payload: row });
     }
 
     // 4. Insert medications
     for (const med of INITIAL_MEDICATIONS) {
-      await client.insert('medications', {
-        ...med,
-        doseHistory: JSON.stringify(med.doseHistory || []),
-      });
+      mutations.push({ tableName: 'medications', rowId: med.id, operation: 'INSERT', payload: med });
     }
 
     // 5. Insert growth
     for (const g of INITIAL_GROWTH_RECORDS) {
-      await client.insert('growth', g);
+      mutations.push({ tableName: 'growth', rowId: g.id, operation: 'INSERT', payload: g });
     }
 
     // 6. Insert teeth
     const initialTeeth = INITIAL_TEETH_RECORDS[childId] || [];
     for (const t of initialTeeth) {
-      await client.insert('teeth', {
+      const row = {
         id: `${childId}_${t.toothId}`,
         childId,
         toothId: t.toothId,
         isErupted: t.isErupted ? 1 : 0,
         eruptedDate: t.eruptedDate,
         notes: t.notes,
-      });
+      };
+      mutations.push({ tableName: 'teeth', rowId: row.id, operation: 'INSERT', payload: row });
     }
 
     // 7. Insert visits
     for (const v of INITIAL_VISITS) {
-      await client.insert('visits', v);
+      mutations.push({ tableName: 'visits', rowId: v.id, operation: 'INSERT', payload: v });
     }
 
     // 8. Insert symptoms
     for (const s of INITIAL_SYMPTOMS) {
-      await client.insert('symptoms', {
-        ...s,
-        resolved: s.resolved ? 1 : 0,
-      });
+      mutations.push({ tableName: 'symptoms', rowId: s.id, operation: 'INSERT', payload: s });
     }
+    await client.batch(mutations);
   } catch (err) {
     console.error('Failed to seed SQLite:', err);
     throw err;
@@ -292,10 +233,31 @@ export async function loadAppDataFromDb(client: LocalFirstClient): Promise<Loade
  * Truncates all application tables in SQLite and re-seeds sample records
  */
 export async function clearAndReseedDb(client: LocalFirstClient): Promise<void> {
-  for (const table of APP_TABLES) {
-    await client.query(`DELETE FROM ${table};`);
-  }
-  await seedInitialDb(client);
+  await client.transaction(async (tx) => {
+    for (const table of APP_TABLES) {
+      const rows = await tx.findMany<{ id: string }>(table);
+      for (const row of rows) await tx.delete(table, row.id);
+    }
+    await tx.insert('children', {
+      ...INITIAL_CHILD,
+      isActive: true,
+      role: INITIAL_CHILD.role || 'owner',
+    });
+    const childId = INITIAL_CHILD.id;
+    for (const m of INITIAL_MILESTONE_RECORDS[childId] || []) {
+      await tx.insert('milestones', { id: `${childId}_${m.milestoneId}`, childId, ...m });
+    }
+    for (const v of INITIAL_VACCINE_RECORDS[childId] || []) {
+      await tx.insert('vaccines', { id: `${childId}_${v.vaccineId}`, childId, ...v });
+    }
+    for (const med of INITIAL_MEDICATIONS) await tx.insert('medications', med);
+    for (const row of INITIAL_GROWTH_RECORDS) await tx.insert('growth', row);
+    for (const t of INITIAL_TEETH_RECORDS[childId] || []) {
+      await tx.insert('teeth', { id: `${childId}_${t.toothId}`, childId, ...t });
+    }
+    for (const visit of INITIAL_VISITS) await tx.insert('visits', visit);
+    for (const symptom of INITIAL_SYMPTOMS) await tx.insert('symptoms', symptom);
+  });
 }
 
 // ----------------- Data Persistence Operations -----------------
@@ -326,16 +288,13 @@ export async function persistUpdateChild(
 
 export async function persistSetActiveChild(client: LocalFirstClient, activeId: string): Promise<void> {
   const allChildren = await client.findMany<Child>('children');
-  for (const child of allChildren) {
-    const shouldBeActive = child.id === activeId ? 1 : 0;
-    if ((child.isActive ? 1 : 0) !== shouldBeActive) {
-      await client.update('children', child.id, { isActive: shouldBeActive });
-    }
-  }
+  await client.updateMany('children', allChildren
+    .filter((child) => Boolean(child.isActive) !== (child.id === activeId))
+    .map((child) => ({ id: child.id, payload: { isActive: child.id === activeId } })));
 }
 
 export async function persistDeleteChild(client: LocalFirstClient, id: string): Promise<void> {
-  await client.transaction((tx) => deleteWithRelationships(tx, 'children', id));
+  await client.delete('children', id);
 }
 
 export async function persistMilestoneRecord(
@@ -344,7 +303,6 @@ export async function persistMilestoneRecord(
   record: ChildMilestoneRecord
 ): Promise<void> {
   const rowId = `${childId}_${record.milestoneId}`;
-  const existing = await client.findById('milestones', rowId);
   const payload = {
     id: rowId,
     childId,
@@ -354,11 +312,7 @@ export async function persistMilestoneRecord(
     notes: record.notes,
   };
 
-  if (existing) {
-    await client.update('milestones', rowId, payload);
-  } else {
-    await client.insert('milestones', payload);
-  }
+  await client.insert('milestones', rowId, payload);
 }
 
 export async function persistVaccineRecord(
@@ -367,7 +321,6 @@ export async function persistVaccineRecord(
   record: ChildVaccineRecord
 ): Promise<void> {
   const rowId = `${childId}_${record.vaccineId}`;
-  const existing = await client.findById('vaccines', rowId);
   const payload = {
     id: rowId,
     childId,
@@ -380,11 +333,7 @@ export async function persistVaccineRecord(
     notes: record.notes,
   };
 
-  if (existing) {
-    await client.update('vaccines', rowId, payload);
-  } else {
-    await client.insert('vaccines', payload);
-  }
+  await client.insert('vaccines', rowId, payload);
 }
 
 export async function persistInsertMedication(client: LocalFirstClient, med: Medication): Promise<void> {
@@ -424,7 +373,6 @@ export async function persistToothRecord(
   record: ChildToothRecord
 ): Promise<void> {
   const rowId = `${childId}_${record.toothId}`;
-  const existing = await client.findById('teeth', rowId);
   const payload = {
     id: rowId,
     childId,
@@ -434,11 +382,7 @@ export async function persistToothRecord(
     notes: record.notes,
   };
 
-  if (existing) {
-    await client.update('teeth', rowId, payload);
-  } else {
-    await client.insert('teeth', payload);
-  }
+  await client.insert('teeth', rowId, payload);
 }
 
 export async function persistInsertDoctorVisit(client: LocalFirstClient, visit: DoctorVisit): Promise<void> {

@@ -1,0 +1,214 @@
+diff --git a/node_modules/local-lite/dist/core/client.js b/node_modules/local-lite/dist/core/client.js
+index 4eedefa..c5228f5 100644
+--- a/node_modules/local-lite/dist/core/client.js
++++ b/node_modules/local-lite/dist/core/client.js
+@@ -106,6 +106,13 @@ class TransactionalClient {
+         this.queuedOutboxIds = queuedOutboxIds;
+     }
+     async mutate(tableName, rowId, operation, payload, options = {}) {
++        if (operation === 'DELETE') {
++            await this.deleteRelated(tableName, rowId, new Set(), options);
++            return;
++        }
++        await this.applyMutation(tableName, rowId, operation, payload, options);
++    }
++    async applyMutation(tableName, rowId, operation, payload, options = {}) {
+         const pk = options.primaryKey ?? this.parent.getPrimaryKey();
+         const timestamp = options.customTimestamp ?? Date.now();
+         await table_manager_js_1.TableManager.applyMutation(this.tx, tableName, rowId, operation, payload, pk, this.parent.localMutationOptions(timestamp));
+@@ -151,7 +158,41 @@ class TransactionalClient {
+         }
+     }
+     async delete(tableName, rowId, options = {}) {
+-        await this.mutate(tableName, rowId, 'DELETE', null, options);
++        await this.deleteRelated(tableName, rowId, new Set(), options);
++    }
++    async deleteRelated(tableName, rowId, visited, options = {}) {
++        const key = `${tableName}:${rowId}`;
++        if (visited.has(key))
++            return;
++        visited.add(key);
++        const relationships = this.parent.relationships.filter((relationship) => relationship.references === tableName);
++        for (const relationship of relationships) {
++            const relatedRows = await this.findMany(relationship.table, {
++                where: { [relationship.foreignKey]: rowId },
++            });
++            if (relatedRows.length === 0)
++                continue;
++            const action = relationship.onDelete ?? 'noAction';
++            if (action === 'restrict' || action === 'noAction') {
++                throw new Error(`Cannot delete ${tableName} record while ${relationship.table} records still reference it.`);
++            }
++            if (action === 'setNull') {
++                for (const row of relatedRows) {
++                    const childId = row[this.parent.getPrimaryKey()];
++                    if (childId !== undefined && childId !== null) {
++                        await this.update(relationship.table, String(childId), { [relationship.foreignKey]: null }, options);
++                    }
++                }
++                continue;
++            }
++            for (const row of relatedRows) {
++                const childId = row[this.parent.getPrimaryKey()];
++                if (childId !== undefined && childId !== null) {
++                    await this.deleteRelated(relationship.table, String(childId), visited, options);
++                }
++            }
++        }
++        await this.applyMutation(tableName, rowId, 'DELETE', null, options);
+     }
+     async findById(tableName, id, options) {
+         return executeFindById(this.tx, tableName, id, this.parent.getPrimaryKey(), (t, r) => this.parent.hydrateRow(t, r), options?.includeDeleted);
+@@ -192,6 +233,7 @@ class LocalFirstClient {
+     autoSchema;
+     coalesceOutbox;
+     tables;
++    relationships;
+     jsonColumns;
+     autoHydrateJSON;
+     /** Local column stamped on INSERT/UPDATE writes, or null when disabled. */
+@@ -217,6 +259,15 @@ class LocalFirstClient {
+         this.autoSchema = config.autoSchema ?? false;
+         this.coalesceOutbox = config.coalesceOutbox ?? true;
+         this.tables = config.tables ?? [];
++        this.relationships = config.relationships ?? [];
++        for (const relationship of this.relationships) {
++            if (!relationship.table || !relationship.foreignKey || !relationship.references) {
++                throw new TypeError('Each relationship requires table, foreignKey, and references.');
++            }
++            if (relationship.onDelete !== undefined && !['cascade', 'restrict', 'setNull', 'noAction'].includes(relationship.onDelete)) {
++                throw new TypeError(`Unsupported onDelete action: ${relationship.onDelete}`);
++            }
++        }
+         this.migrations = config.migrations ?? [];
+         this.schemaMigrations = normalizeSchemaMigrations(config.schemaMigrations ?? []);
+         this.autoStart = config.autoStart ?? true;
+@@ -486,6 +537,25 @@ class LocalFirstClient {
+      * to sync_outbox within the same database transaction.
+      */
+     async mutate(tableName, rowId, operation, payload, options = {}) {
++        if (operation === 'DELETE') {
++            if (options.tx) {
++                const queuedEvents = [];
++                const queuedOutboxIds = [];
++                const txClient = new TransactionalClient(this, options.tx, queuedEvents, queuedOutboxIds);
++                await txClient.delete(tableName, rowId, options);
++                for (const item of queuedEvents) {
++                    this.events.emit(item.tableName, item.event);
++                }
++                if (queuedOutboxIds.length > 0) {
++                    this.events.emit('sync_outbox', { operation: 'INSERT', rowId: 'batch' });
++                    this.syncWorker.schedulePush(20);
++                }
++            }
++            else {
++                await this.transaction((tx) => tx.delete(tableName, rowId, options));
++            }
++            return;
++        }
+         const pk = options.primaryKey ?? this.primaryKey;
+         const timestamp = options.customTimestamp ?? Date.now();
+         let affectedOutboxId;
+@@ -532,6 +602,7 @@ class LocalFirstClient {
+         const pendingOutboxOps = [];
+         let pendingOutboxMap;
+         const executeInTx = async (tx) => {
++            const txClient = new TransactionalClient(this, tx, queuedEvents, queuedOutboxIds);
+             if (this.coalesceOutbox && mutations.length > 1) {
+                 pendingOutboxMap = await outbox_store_js_1.OutboxStore.getActivePendingMap(tx);
+             }
+@@ -544,8 +615,16 @@ class LocalFirstClient {
+                         : (0, uuid_js_1.generateUUID)());
+                 generatedIds.push(rowId);
+                 const timestamp = m.customTimestamp ?? options.customTimestamp ?? Date.now();
+-                await table_manager_js_1.TableManager.applyMutation(tx, m.tableName, rowId, m.operation, payload, pk, this.localMutationOptions(timestamp));
+                 const skipOutbox = m.skipOutbox ?? options.skipOutbox ?? false;
++                if (m.operation === 'DELETE') {
++                    await txClient.delete(m.tableName, rowId, {
++                        primaryKey: pk,
++                        customTimestamp: timestamp,
++                        skipOutbox,
++                    });
++                    continue;
++                }
++                await table_manager_js_1.TableManager.applyMutation(tx, m.tableName, rowId, m.operation, payload, pk, this.localMutationOptions(timestamp));
+                 if (!skipOutbox) {
+                     if (this.coalesceOutbox && m.operation !== 'INSERT') {
+                         const outboxId = await this.recordOutboxMutation(tx, m.tableName, rowId, m.operation, payload, timestamp, pendingOutboxMap);
+diff --git a/node_modules/local-lite/dist/core/client.d.ts b/node_modules/local-lite/dist/core/client.d.ts
+index 06dc79b..342cf49 100644
+--- a/node_modules/local-lite/dist/core/client.d.ts
++++ b/node_modules/local-lite/dist/core/client.d.ts
+@@ -16,6 +16,13 @@ import { SearchManager } from '../search/index.js';
+ import { BlobStorageManager, type BlobStorageManagerOptions } from '../storage/index.js';
+ import { JobScheduler, type JobSchedulerOptions } from '../scheduler/index.js';
+ import { SessionManager, type SessionManagerOptions } from '../auth/session.js';
++export type OnDeleteAction = 'cascade' | 'restrict' | 'setNull' | 'noAction';
++export interface RelationshipDefinition {
++    table: string;
++    foreignKey: string;
++    references: string;
++    onDelete?: OnDeleteAction;
++}
+ export interface LocalFirstClientConfig {
+     local: LocalDBAdapter;
+     remote: RemoteDBAdapter;
+@@ -30,6 +37,7 @@ export interface LocalFirstClientConfig {
+     logLevel?: LogLevel;
+     autoSchema?: boolean;
+     tables?: string[];
++    relationships?: RelationshipDefinition[];
+     migrations?: string[];
+     schemaMigrations?: SchemaMigration[];
+     autoStart?: boolean;
+@@ -59,6 +67,8 @@ export declare class TransactionalClient {
+     private tx;
+     private queuedTableEvents;
+     private queuedOutboxIds;
++    private deleteRelated(tableName: string, rowId: string, visited: Set<string>, options?: MutateOptions): Promise<void>;
++    private applyMutation(tableName: string, rowId: string, operation: SyncOp, payload: Record<string, any> | null, options?: MutateOptions): Promise<void>;
+     constructor(parent: LocalFirstClient, tx: LocalTransaction, queuedTableEvents: Array<{
+         tableName: string;
+         event: TableChangeEvent;
+@@ -95,6 +105,7 @@ export declare class LocalFirstClient {
+     autoSchema: boolean;
+     coalesceOutbox: boolean;
+     tables: string[];
++    relationships: RelationshipDefinition[];
+     jsonColumns: Record<string, string[]>;
+     autoHydrateJSON: boolean;
+     /** Local column stamped on INSERT/UPDATE writes, or null when disabled. */
+diff --git a/node_modules/local-lite/dist/config/index.js b/node_modules/local-lite/dist/config/index.js
+index fcee316..62cef08 100644
+--- a/node_modules/local-lite/dist/config/index.js
++++ b/node_modules/local-lite/dist/config/index.js
+@@ -84,6 +84,7 @@ async function createSyncClient(config) {
+         logLevel: config.logLevel,
+         autoSchema,
+         tables: config.tables ?? [],
++        relationships: config.relationships ?? [],
+         migrations: config.migrations,
+         schemaMigrations: config.schemaMigrations,
+         autoStart: config.autoStart,
+diff --git a/node_modules/local-lite/dist/config/types.d.ts b/node_modules/local-lite/dist/config/types.d.ts
+index c992ff5..5b19fd8 100644
+--- a/node_modules/local-lite/dist/config/types.d.ts
++++ b/node_modules/local-lite/dist/config/types.d.ts
+@@ -1,6 +1,8 @@
+ import { LocalDBAdapter } from '../adapters/local/index.js';
+ import { RemoteDBAdapter } from '../adapters/remote/index.js';
+ import { ConflictResolver, ConflictStrategy, NetworkStatusProvider, RetryConfig, SchemaMigration } from '../core/types.js';
++import type { RelationshipDefinition } from '../core/client.js';
++export type { RelationshipDefinition } from '../core/client.js';
+ import { SyncLogger, CustomLogger, LogLevel } from '../utils/logger.js';
+ export interface SupabaseConfigOptions {
+     url?: string;
+@@ -83,6 +85,8 @@ export interface LocalLiteConfig {
+      * e.g. ['todos', 'notes']
+      */
+     tables?: string[];
++    /** Relationships whose configured onDelete action is applied by client.delete(). */
++    relationships?: RelationshipDefinition[];
+     /**
+      * Legacy idempotent SQL statements executed transactionally on every initialization.
+      * e.g. ["CREATE TABLE IF NOT EXISTS todos (id TEXT PRIMARY KEY, title TEXT);"]
