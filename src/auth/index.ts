@@ -175,5 +175,19 @@ export const gitHubAuthClient = new GitHubAuthClient({
   authorize: authorizeOAuth,
 });
 
+export type OAuthProvider = 'google' | 'microsoft' | 'github';
+
+/** Gets a current provider access token for the server-side Convex token exchange. */
+export function getOAuthAccessToken(provider: OAuthProvider): Promise<string> {
+  switch (provider) {
+    case 'google':
+      return googleAuthClient.getValidAccessToken();
+    case 'microsoft':
+      return microsoftAuthClient.getValidAccessToken();
+    case 'github':
+      return gitHubAuthClient.getValidAccessToken();
+  }
+}
+
 export type { GitHubUser, GoogleUser, MicrosoftUser };
 

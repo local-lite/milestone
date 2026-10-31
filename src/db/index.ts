@@ -1,5 +1,7 @@
 import { defineSyncConfig, createSyncClient, LocalFirstClient } from 'local-lite';
 import type { RelationshipDefinition } from 'local-lite';
+import { ConvexClient } from 'convex/browser';
+import { getOAuthAccessToken, type OAuthProvider } from '../auth';
 import * as SQLite from 'expo-sqlite';
 
 export const DEFAULT_DB_NAME = 'milestone.db';
@@ -40,11 +42,38 @@ export const APP_RELATIONSHIPS: RelationshipDefinition[] = [
   { table: 'symptoms', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
 ];
 
-export function getSyncClient(userId?: string | null): Promise<LocalFirstClient> {
+export function getSyncClient(
+  userId?: string | null,
+  authProvider?: OAuthProvider | 'demo'
+): Promise<LocalFirstClient> {
   const dbName = getDatabaseName(userId);
   let promise = clientPromises.get(dbName);
 
   if (!promise) {
+    const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
+    const convexAuthUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
+      (convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange'));
+    const canSync = Boolean(convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo');
+    const convexClient = canSync ? new ConvexClient(convexUrl!) : undefined;
+
+    // Let local-lite's Convex adapter authenticate its own push/pull requests.
+    // OAuth access tokens are exchanged server-side for short-lived Convex JWTs.
+    if (convexClient && authProvider && authProvider !== 'demo') {
+      convexClient.setAuth(async () => {
+        const accessToken = await getOAuthAccessToken(authProvider);
+        const response = await fetch(convexAuthUrl!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: authProvider, accessToken }),
+        });
+        const result = await response.json() as { token?: string; error?: string };
+        if (!response.ok || !result.token) {
+          throw new Error(result.error || 'Convex authentication failed.');
+        }
+        return result.token;
+      }, () => {});
+    }
+
     const config = defineSyncConfig({
       database: () => SQLite.openDatabaseAsync(dbName),
       tables: [
@@ -59,8 +88,15 @@ export function getSyncClient(userId?: string | null): Promise<LocalFirstClient>
       ],
       relationships: APP_RELATIONSHIPS,
       autoSchema: true,
-      localOnly: true,
-      autoStart: false,
+      localOnly: !canSync,
+      autoStart: canSync,
+      convex: convexClient ? {
+        client: convexClient,
+        pushMutation: 'sync:pushBatch',
+        pullQuery: 'sync:pullDeltas',
+        updatedAtColumn: 'updatedAt',
+        deletedColumn: 'deleted',
+      } : undefined,
       jsonColumns: {
         children: ['allergies'],
         medications: ['doseHistory'],
@@ -84,5 +120,19 @@ export function resetSyncClientCache(userId?: string | null): void {
     clientPromises.delete(dbName);
   } else {
     clientPromises.clear();
+  }
+}
+
+/** Stops this account's background sync before logout and removes its client cache. */
+export async function stopSyncClient(userId: string): Promise<void> {
+  const dbName = getDatabaseName(userId);
+  const clientPromise = clientPromises.get(dbName);
+  if (!clientPromise) return;
+
+  try {
+    const client = await clientPromise;
+    await client.close();
+  } finally {
+    clientPromises.delete(dbName);
   }
 }

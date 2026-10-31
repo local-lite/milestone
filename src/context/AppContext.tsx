@@ -308,14 +308,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const triggerBackup = useCallback(async () => {
     setIsBackingUp(true);
     try {
-      const result = await createCloudBackup(currentUser?.id, driveProvider);
+      const result = await createCloudBackup(currentUser?.id, driveProvider, currentUser?.provider);
       setLastBackupTime(result.timestamp);
       setLastBackupFileName(result.fileName);
       return result;
     } finally {
       setIsBackingUp(false);
     }
-  }, [currentUser?.id, driveProvider]);
+  }, [currentUser?.id, currentUser?.provider, driveProvider]);
 
   const fetchBackupsList = useCallback(async () => {
     return await listCloudBackups(driveProvider);
@@ -325,13 +325,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (fileIdOrName: string) => {
       setIsRestoring(true);
       try {
-        await restoreCloudBackup(fileIdOrName, currentUser?.id, driveProvider);
+        await restoreCloudBackup(fileIdOrName, currentUser?.id, driveProvider, currentUser?.provider);
         await reloadUserData();
       } finally {
         setIsRestoring(false);
       }
     },
-    [currentUser?.id, driveProvider, reloadUserData]
+    [currentUser?.id, currentUser?.provider, driveProvider, reloadUserData]
   );
 
   const deleteBackup = useCallback(

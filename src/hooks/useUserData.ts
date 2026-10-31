@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { LocalFirstClient } from 'local-lite';
+import type { OAuthProvider } from '../auth';
 import { accessEngine, MilestoneAccessEvaluator } from '../access';
 import {
   INITIAL_CHILD,
@@ -11,7 +12,7 @@ import {
   INITIAL_VACCINE_RECORDS,
   INITIAL_VISITS,
 } from '../constants/seedData';
-import { getSyncClient, setActiveDatabaseUser } from '../db';
+import { getActiveDatabaseUser, getSyncClient, setActiveDatabaseUser, stopSyncClient } from '../db';
 import {
   clearAndReseedDb,
   loadAppDataFromDb,
@@ -31,7 +32,7 @@ import { useVaccines } from './useVaccines';
 
 export interface UserIdentifiable {
   id: string;
-  provider?: string;
+  provider?: OAuthProvider | 'demo';
   name?: string;
   email?: string;
 }
@@ -49,7 +50,7 @@ export function useUserData(
   // Persistence callback scoped strictly to the current authenticated user's database
   const safePersist = useCallback(
     (fn: (client: LocalFirstClient) => Promise<unknown>) => {
-      getSyncClient(currentUser?.id)
+      getSyncClient(currentUser?.id, currentUser?.provider)
         .then(fn)
         .catch((err) => {
           console.warn('Database persistence skipped (running in-memory):', err?.message || err);
@@ -80,6 +81,9 @@ export function useUserData(
   const symptomsHook = useSymptoms(activeChildId, safePersist);
 
   const clearUserData = useCallback(() => {
+    if (currentUser?.id) void stopSyncClient(currentUser.id).catch((err) => {
+      console.warn('Could not stop account sync:', err);
+    });
     setActiveDatabaseUser(null);
     childrenHook.clearChildren();
     milestonesHook.clearMilestones();
@@ -99,6 +103,7 @@ export function useUserData(
     teethHook,
     visitsHook,
     symptomsHook,
+    currentUser,
   ]);
 
   const loadVaultForUser = useCallback(
@@ -109,10 +114,14 @@ export function useUserData(
       }
 
       setIsLoadingData(true);
+      const previousUserId = getActiveDatabaseUser();
+      if (previousUserId && previousUserId !== user.id) {
+        await stopSyncClient(previousUserId);
+      }
       setActiveDatabaseUser(user.id);
 
       try {
-        const client = await getSyncClient(user.id);
+        const client = await getSyncClient(user.id, user.provider);
 
         // If Demo account, initialize with sample dataset on first launch
         if (user.provider === 'demo') {
@@ -194,7 +203,7 @@ export function useUserData(
   const resetToSampleData = useCallback(async () => {
     setIsLoadingData(true);
     try {
-      const client = await getSyncClient(currentUser?.id);
+      const client = await getSyncClient(currentUser?.id, currentUser?.provider);
       await clearAndReseedDb(client);
 
       childrenHook.setChildrenList([INITIAL_CHILD]);
@@ -227,7 +236,7 @@ export function useUserData(
   const clearDemoData = useCallback(async () => {
     setIsLoadingData(true);
     try {
-      const client = await getSyncClient(currentUser?.id);
+      const client = await getSyncClient(currentUser?.id, currentUser?.provider);
       await client.transaction(async (tx) => {
         const children = await tx.findMany<{ id: string }>('children');
         for (const child of children) await tx.delete('children', child.id);

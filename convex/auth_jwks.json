@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kty": "RSA",
+      "n": "vPhDyRvqJnwjIpZhmJfbL8QjIqHcHj38_g9Q8IOvLFPHwpMios4_w29hf80lxHA4iRBeEVHXVzIFoOCkVvTYmbphaEGHl17tErFlV_oI4I1UA9qUSMBtNLSWbsA9caUc98Wc7PIDNgpqUrBAR4u2FucunOBLmvDk3F_QF6HSDFIi3RE0UVxLXP20-6Y28nzpd8SBYHC-j77kLBzhaNCGMm4B6xfGSgFcqNpiw6nC2HxlX5jwX5wqMqu8JdqcFHLIMpbYKmasTcwbTNlbfHlXr1YbRsAA6yly-jI3XPBVye2B1dKw3vr3BFKwnUjkCRYzIunRIS8seRL4WNTwy5IdMw",
+      "e": "AQAB",
+      "use": "sig",
+      "alg": "RS256",
+      "kid": "milestone-auth-1"
+    }
+  ]
+}

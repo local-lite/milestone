@@ -8,12 +8,16 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "convex:dev": "convex dev",
+    "convex:deploy": "convex deploy",
+    "convex:auth-key": "node scripts/generate-convex-auth-key.mjs",
     "postinstall": "patch-package"
   },
   "dependencies": {
     "@expo/ui": "~58.0.26",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-community/netinfo": "12.0.1",
+    "convex": "^1.49.0",
     "expo": "~58.0.21",
     "expo-constants": "~58.0.13",
     "expo-dev-client": "~58.0.18",
@@ -33,6 +37,7 @@
     "expo-symbols": "~58.0.4",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.0.7",
+    "jose": "^6.2.14",
     "local-lite": "^0.0.27",
     "native-access-control": "^0.0.2",
     "react": "19.3.0",
@@ -49,6 +54,7 @@
     "uuid": "^14.0.3"
   },
   "devDependencies": {
+    "@types/node": "^26.6.6",
     "@types/react": "~19.3.0",
     "@types/uuid": "^11.0.0",
     "@typescript-eslint/eslint-plugin": "^8.72.0",
