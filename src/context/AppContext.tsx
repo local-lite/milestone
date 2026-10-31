@@ -12,7 +12,7 @@ import {
   type MicrosoftUser,
 } from '../auth';
 import { useUserData } from '../hooks';
-import { DemoDataOverlay } from '../components/DemoDataOverlay';
+import { ProgressIndicator } from '../components/ProgressIndicator';
 import {
   Child,
   ChildMilestoneRecord,
@@ -209,7 +209,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<Error | null>(null);
   const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
-  const [demoDataOperation, setDemoDataOperation] = useState<'seeding' | 'clearing' | null>(null);
+  const [demoDataOperation, setDemoDataOperation] = useState<{
+    message: string;
+    progress: number;
+  } | null>(null);
 
   // Cloud Backup State (.db database vault)
   const [isBackupEnabled, setIsBackupEnabled] = useState(false);
@@ -283,18 +286,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   } = useUserData(currentUser, isLoadingAuth);
 
   const resetToSampleData = useCallback(async () => {
-    setDemoDataOperation('seeding');
+    setDemoDataOperation({ message: 'Preparing demo data', progress: 0 });
     try {
-      await resetSampleData();
+      await resetSampleData((message, progress) => {
+        setDemoDataOperation({ message, progress });
+      });
     } finally {
       setDemoDataOperation(null);
     }
   }, [resetSampleData]);
 
   const clearDemoData = useCallback(async () => {
-    setDemoDataOperation('clearing');
+    setDemoDataOperation({ message: 'Preparing to clear records', progress: 0 });
     try {
-      await clearDemoRecords();
+      await clearDemoRecords((message, progress) => {
+        setDemoDataOperation({ message, progress });
+      });
     } finally {
       setDemoDataOperation(null);
     }
@@ -870,7 +877,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       <AccessProvider roles={[activeRole]} isSuperUser={activeRole === 'owner'}>
         {children}
       </AccessProvider>
-      <DemoDataOverlay operation={demoDataOperation} colors={themeContext.colors} />
+      <ProgressIndicator
+        visible={demoDataOperation !== null}
+        message={demoDataOperation?.message}
+        progress={demoDataOperation?.progress}
+      />
     </AppContext.Provider>
   );
 };

@@ -206,12 +206,15 @@ export function useUserData(
   }, [currentUser, loadVaultForUser]);
 
   // Reset to sample clinical records
-  const resetToSampleData = useCallback(async () => {
+  const resetToSampleData = useCallback(async (onProgress?: (message: string, progress: number) => void) => {
     setIsLoadingData(true);
     try {
+      onProgress?.('Connecting to the local database', 10);
       const client = await getSyncClient(currentUser?.id, currentUser?.provider);
+      onProgress?.('Replacing existing records with the demo dataset', 35);
       await clearAndReseedDb(client);
 
+      onProgress?.('Refreshing the child profile and health records', 85);
       childrenHook.setChildrenList([INITIAL_CHILD]);
       childrenHook.setActiveChildIdState(INITIAL_CHILD.id);
       milestonesHook.setMilestonesByChild(INITIAL_MILESTONE_RECORDS);
@@ -221,6 +224,7 @@ export function useUserData(
       teethHook.setTeethByChild(INITIAL_TEETH_RECORDS);
       visitsHook.setVisitsList(INITIAL_VISITS);
       symptomsHook.setSymptomsList(INITIAL_SYMPTOMS);
+      onProgress?.('Demo data is ready', 100);
     } catch (err) {
       console.error('Failed to reset to sample data:', err);
     } finally {
@@ -239,17 +243,21 @@ export function useUserData(
   ]);
 
   // Remove every child profile; configured child relationships cascade its records.
-  const clearDemoData = useCallback(async () => {
+  const clearDemoData = useCallback(async (onProgress?: (message: string, progress: number) => void) => {
     setIsLoadingData(true);
     try {
+      onProgress?.('Connecting to the local database', 10);
       const client = await getSyncClient(currentUser?.id, currentUser?.provider);
+      onProgress?.('Finding child profiles and linked health records', 25);
       await client.transaction(async (tx) => {
         const children = await tx.findMany<{ id: string }>('children');
         const childIds = new Set(children.map((child) => child.id));
 
         // Explicitly remove related rows in this clear operation as well as
         // relying on configured cascades, so legacy/orphaned rows are cleared.
-        for (const relationship of APP_RELATIONSHIPS) {
+        for (const [index, relationship] of APP_RELATIONSHIPS.entries()) {
+          const progress = 30 + Math.round((index / APP_RELATIONSHIPS.length) * 50);
+          onProgress?.(`Removing ${relationship.table} records`, progress);
           const relatedRows = await tx.findMany<Record<string, unknown> & { id: string }>(
             relationship.table,
             { includeDeleted: true }
@@ -261,9 +269,11 @@ export function useUserData(
           }
         }
 
+        onProgress?.('Removing child profiles', 85);
         for (const child of children) await tx.delete('children', child.id);
       });
 
+      onProgress?.('Refreshing the app with the cleared data', 95);
       childrenHook.clearChildren();
       milestonesHook.clearMilestones();
       vaccinesHook.clearVaccines();
@@ -272,6 +282,7 @@ export function useUserData(
       teethHook.clearTeeth();
       visitsHook.clearDoctorVisits();
       symptomsHook.clearSymptoms();
+      onProgress?.('Demo data is cleared', 100);
     } catch (err) {
       console.error('Failed to clear demo data:', err);
       throw err;
