@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { LocalFirstClient } from 'local-lite';
 import { accessEngine, MilestoneAccessEvaluator } from '../access';
 import {
   INITIAL_CHILD,
@@ -14,7 +15,6 @@ import { getSyncClient, setActiveDatabaseUser } from '../db';
 import {
   clearAndReseedDb,
   loadAppDataFromDb,
-  persistDeleteChild,
   seedInitialDb,
 } from '../db/syncHelpers';
 import { ChildRole } from '../types';
@@ -48,7 +48,7 @@ export function useUserData(
 
   // Persistence callback scoped strictly to the current authenticated user's database
   const safePersist = useCallback(
-    (fn: (client: any) => Promise<any>) => {
+    (fn: (client: LocalFirstClient) => Promise<unknown>) => {
       getSyncClient(currentUser?.id)
         .then(fn)
         .catch((err) => {
@@ -228,10 +228,10 @@ export function useUserData(
     setIsLoadingData(true);
     try {
       const client = await getSyncClient(currentUser?.id);
-      const children = await client.findMany<{ id: string }>('children');
-      for (const child of children) {
-        await persistDeleteChild(client, child.id);
-      }
+      await client.transaction(async (tx) => {
+        const children = await tx.findMany<{ id: string }>('children');
+        for (const child of children) await tx.delete('children', child.id);
+      });
 
       childrenHook.clearChildren();
       milestonesHook.clearMilestones();

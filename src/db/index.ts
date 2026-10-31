@@ -65,7 +65,6 @@ export function getSyncClient(userId?: string | null): Promise<LocalFirstClient>
         children: ['allergies'],
         medications: ['doseHistory'],
       },
-      autoHydrateJSON: true,
     });
 
     promise = createSyncClient(config).catch((err) => {

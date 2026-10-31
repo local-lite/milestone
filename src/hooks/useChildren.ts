@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
+import type { LocalFirstClient } from 'local-lite';
 import { v4 as uuidv4 } from 'uuid';
 import { Child } from '../types';
 import {
@@ -9,7 +10,7 @@ import {
 } from '../db/syncHelpers';
 import { getActiveChildIdSync, setActiveChildIdSync } from '../services/settingsService';
 
-export type SafePersistFn = (fn: (client: any) => Promise<any>) => void;
+export type SafePersistFn = (fn: (client: LocalFirstClient) => Promise<unknown>) => void;
 
 export function useChildren(safePersist: SafePersistFn) {
   const [childrenList, setChildrenList] = useState<Child[]>([]);

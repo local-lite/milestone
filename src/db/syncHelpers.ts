@@ -50,7 +50,7 @@ export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
   try {
     const child = {
       ...INITIAL_CHILD,
-      isActive: 1,
+      isActive: true,
       role: INITIAL_CHILD.role || 'owner',
     };
     const mutations: BatchMutation[] = [{
@@ -105,7 +105,7 @@ export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
         id: `${childId}_${t.toothId}`,
         childId,
         toothId: t.toothId,
-        isErupted: t.isErupted ? 1 : 0,
+        isErupted: t.isErupted,
         eruptedDate: t.eruptedDate,
         notes: t.notes,
       };
@@ -245,15 +245,28 @@ export async function clearAndReseedDb(client: LocalFirstClient): Promise<void> 
     });
     const childId = INITIAL_CHILD.id;
     for (const m of INITIAL_MILESTONE_RECORDS[childId] || []) {
-      await tx.insert('milestones', { id: `${childId}_${m.milestoneId}`, childId, ...m });
+      await tx.insert('milestones', {
+        id: `${childId}_${m.milestoneId}`, childId,
+        milestoneId: m.milestoneId, status: m.status,
+        achievedDate: m.achievedDate, notes: m.notes,
+      });
     }
     for (const v of INITIAL_VACCINE_RECORDS[childId] || []) {
-      await tx.insert('vaccines', { id: `${childId}_${v.vaccineId}`, childId, ...v });
+      await tx.insert('vaccines', {
+        id: `${childId}_${v.vaccineId}`, childId,
+        vaccineId: v.vaccineId, status: v.status,
+        administeredDate: v.administeredDate, clinic: v.clinic,
+        batchLot: v.batchLot, notes: v.notes,
+      });
     }
     for (const med of INITIAL_MEDICATIONS) await tx.insert('medications', med);
     for (const row of INITIAL_GROWTH_RECORDS) await tx.insert('growth', row);
     for (const t of INITIAL_TEETH_RECORDS[childId] || []) {
-      await tx.insert('teeth', { id: `${childId}_${t.toothId}`, childId, ...t });
+      await tx.insert('teeth', {
+        id: `${childId}_${t.toothId}`, childId,
+        toothId: t.toothId, isErupted: t.isErupted,
+        eruptedDate: t.eruptedDate, notes: t.notes,
+      });
     }
     for (const visit of INITIAL_VISITS) await tx.insert('visits', visit);
     for (const symptom of INITIAL_SYMPTOMS) await tx.insert('symptoms', symptom);
@@ -265,9 +278,9 @@ export async function clearAndReseedDb(client: LocalFirstClient): Promise<void> 
 export async function persistInsertChild(client: LocalFirstClient, child: Child): Promise<void> {
   await client.insert('children', {
     ...child,
-    isActive: child.isActive ? 1 : 0,
+    isActive: child.isActive,
     role: child.role || 'owner',
-    allergies: JSON.stringify(child.allergies || []),
+    allergies: child.allergies || [],
   });
 }
 
@@ -278,10 +291,7 @@ export async function persistUpdateChild(
 ): Promise<void> {
   const payload: any = { ...updates };
   if (updates.allergies) {
-    payload.allergies = JSON.stringify(updates.allergies);
-  }
-  if (updates.isActive !== undefined) {
-    payload.isActive = updates.isActive ? 1 : 0;
+    payload.allergies = updates.allergies;
   }
   await client.update('children', id, payload);
 }
@@ -339,7 +349,7 @@ export async function persistVaccineRecord(
 export async function persistInsertMedication(client: LocalFirstClient, med: Medication): Promise<void> {
   await client.insert('medications', {
     ...med,
-    doseHistory: JSON.stringify(med.doseHistory || []),
+    doseHistory: med.doseHistory || [],
   });
 }
 
@@ -350,7 +360,7 @@ export async function persistUpdateMedication(
 ): Promise<void> {
   const payload: any = { ...updates };
   if (updates.doseHistory) {
-    payload.doseHistory = JSON.stringify(updates.doseHistory);
+    payload.doseHistory = updates.doseHistory;
   }
   await client.update('medications', id, payload);
 }
@@ -377,7 +387,7 @@ export async function persistToothRecord(
     id: rowId,
     childId,
     toothId: record.toothId,
-    isErupted: record.isErupted ? 1 : 0,
+    isErupted: record.isErupted,
     eruptedDate: record.eruptedDate,
     notes: record.notes,
   };
@@ -396,7 +406,7 @@ export async function persistDeleteDoctorVisit(client: LocalFirstClient, id: str
 export async function persistInsertSymptom(client: LocalFirstClient, log: SymptomLog): Promise<void> {
   await client.insert('symptoms', {
     ...log,
-    resolved: log.resolved ? 1 : 0,
+    resolved: log.resolved,
   });
 }
 
@@ -405,5 +415,5 @@ export async function persistUpdateSymptom(
   id: string,
   resolved: boolean
 ): Promise<void> {
-  await client.update('symptoms', id, { resolved: resolved ? 1 : 0 });
+  await client.update('symptoms', id, { resolved });
 }
