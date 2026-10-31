@@ -114,7 +114,7 @@ export default function SettingsScreen() {
   const handleClearDemoData = () => {
     Alert.alert(
       'Clear Demo Data',
-      'This permanently deletes all records in the current local profile. This cannot be undone.',
+      'This permanently deletes all records in the current profile, including any sample data. This cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -667,7 +667,6 @@ export default function SettingsScreen() {
               <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
             <View style={styles.divider} />
-
             <TouchableOpacity
               style={styles.actionRow}
               onPress={handleClearDemoData}

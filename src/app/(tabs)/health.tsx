@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../../constants/theme';
@@ -72,6 +73,18 @@ export default function HealthScreen() {
   const [activeSubTab, setActiveSubTab] = useState<'meds' | 'growth' | 'teeth'>('meds');
   const [activeJawTab, setActiveJawTab] = useState<'both' | 'upper' | 'lower'>('both');
   const [selectedToothId, setSelectedToothId] = useState<ToothPosition | null>(null);
+  const [recordSearch, setRecordSearch] = useState('');
+  const normalizedRecordSearch = recordSearch.trim().toLowerCase();
+  const filteredMedications = medications.filter((med) =>
+    [med.name, med.dosage, med.frequency, med.reason, med.route, med.notes]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(normalizedRecordSearch))
+  );
+  const filteredGrowthRecords = growthRecords.filter((record) =>
+    [record.date, record.notes, record.weightKg, record.heightCm, record.headCircumferenceCm]
+      .filter((value) => value !== null && value !== undefined)
+      .some((value) => String(value).toLowerCase().includes(normalizedRecordSearch))
+  );
 
   // Modals
   const [growthModalOpen, setGrowthModalOpen] = useState(false);
@@ -190,6 +203,22 @@ export default function HealthScreen() {
         </View>
       </View>
 
+      {(activeSubTab === 'meds' || activeSubTab === 'growth') && activeChild ? (
+        <View style={[styles.searchBox, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+          <Ionicons name="search-outline" size={18} color={colors.onSurfaceVariant} />
+          <TextInput
+            accessibilityLabel={`Search ${activeSubTab === 'meds' ? 'medications' : 'growth records'}`}
+            placeholder={activeSubTab === 'meds' ? 'Search medications' : 'Search measurements, dates, notes'}
+            placeholderTextColor={colors.onSurfaceVariant}
+            value={recordSearch}
+            onChangeText={setRecordSearch}
+            style={[styles.searchInput, { color: colors.onSurface }]}
+            returnKeyType="search"
+            clearButtonMode="while-editing"
+          />
+        </View>
+      ) : null}
+
       <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
         {/* ================= MEDICATIONS SUB-TAB ================= */}
         {activeSubTab === 'meds' && (
@@ -240,17 +269,17 @@ export default function HealthScreen() {
                 )}
               </View>
 
-              {medications.length === 0 ? (
+              {filteredMedications.length === 0 ? (
                 <View style={styles.emptyCard}>
                   <Ionicons name="medical-outline" size={36} color={colors.onSurfaceVariant} />
-                  <Text style={styles.emptyCardTitle}>No Medications Logged</Text>
+                  <Text style={styles.emptyCardTitle}>{normalizedRecordSearch ? 'No Matching Medications' : 'No Medications Logged'}</Text>
                   <Text style={styles.emptyCardSubtitle}>
-                    Track ongoing vitamins, antibiotics, allergy drops, or pain relief.
+                    {normalizedRecordSearch ? 'Try a different search term.' : 'Track ongoing vitamins, antibiotics, allergy drops, or pain relief.'}
                   </Text>
                 </View>
               ) : (
                 <View style={styles.cardsList}>
-                  {medications.map((med) => {
+                  {filteredMedications.map((med) => {
                     const lastDoseStr = med.lastDoseTime
                       ? new Date(med.lastDoseTime).toLocaleTimeString([], {
                         hour: '2-digit',
@@ -413,18 +442,19 @@ export default function HealthScreen() {
               )}
 
               {/* Growth History List or Empty State */}
-              {growthRecords.length === 0 ? (
+              {filteredGrowthRecords.length === 0 ? (
                 <View style={styles.emptyCard}>
                   <Ionicons name="scale-outline" size={36} color={colors.onSurfaceVariant} />
-                  <Text style={styles.emptyCardTitle}>No Growth Records</Text>
+                  <Text style={styles.emptyCardTitle}>{normalizedRecordSearch ? 'No Matching Measurements' : 'No Growth Records'}</Text>
                   <Text style={styles.emptyCardSubtitle}>
-                    Log your child&apos;s weight, height, and head circumference to monitor their physical development over time.
+                    {normalizedRecordSearch ? 'Try another date, measurement, or note.' : 'Log your child’s weight, height, and head circumference to monitor their physical development over time.'}
                   </Text>
                 </View>
               ) : (
                 <View style={styles.growthHistoryCard}>
                   <Text style={styles.historyCardTitle}>Measurement History</Text>
-                  {growthRecords.map((item, index) => {
+                  {filteredGrowthRecords.map((item) => {
+                    const index = growthRecords.findIndex((record) => record.id === item.id);
                     const isLatest = index === 0;
                     return (
                       <View key={item.id} style={styles.growthHistoryItem}>
@@ -813,6 +843,22 @@ const createStyles = (colors: AppThemeColors) =>
       borderBottomColor: colors.outlineVariant,
       paddingVertical: 10,
       paddingHorizontal: 16,
+    },
+    searchBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginHorizontal: 0,
+      marginTop: 4,
+      paddingHorizontal: 12,
+      minHeight: 44,
+      borderWidth: 1,
+      borderRadius: 0,
+    },
+    searchInput: {
+      flex: 1,
+      paddingVertical: 9,
+      fontSize: 14,
     },
     subTabs: {
       flexDirection: 'row',
