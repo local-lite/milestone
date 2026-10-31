@@ -1,8 +1,8 @@
-import { defineSyncConfig, createSyncClient, LocalFirstClient } from 'local-lite';
-import type { RelationshipDefinition } from 'local-lite';
 import { ConvexClient } from 'convex/browser';
-import { getOAuthAccessToken, type OAuthProvider } from '../auth';
 import * as SQLite from 'expo-sqlite';
+import type { RelationshipDefinition } from 'local-lite';
+import { createSyncClient, defineSyncConfig, LocalFirstClient } from 'local-lite';
+import { getOAuthAccessToken, type OAuthProvider } from '../auth';
 
 export const DEFAULT_DB_NAME = 'milestone.db';
 
@@ -90,6 +90,9 @@ export function getSyncClient(
       autoSchema: true,
       localOnly: !canSync,
       autoStart: canSync,
+      // Avoid local-lite's dynamic `require('react-native')` AppState probe,
+      // which Metro cannot resolve from this bundled client.
+      autoPauseOnBackground: false,
       convex: convexClient ? {
         client: convexClient,
         pushMutation: 'sync:pushBatch',

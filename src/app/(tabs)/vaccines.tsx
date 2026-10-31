@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
+import { EmptyState } from '../../components/EmptyState';
 import { Badge } from '../../components/Badge';
 import { VACCINES_CATALOG } from '../../constants/vaccinesData';
 import { AdministerVaccineModal } from '../../components/AdministerVaccineModal';
@@ -102,14 +103,8 @@ export default function VaccinesScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <HeaderBar />
 
-      {!activeChild && (
-        <View style={styles.noChildNotice}>
-          <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
-          <Text style={styles.noChildNoticeText}>
-            Add a child profile in the header or dashboard to view personalized immunization schedules.
-          </Text>
-        </View>
-      )}
+      {activeChild ? (
+        <>
 
       <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
         {/* Immunization Progress Card */}
@@ -260,6 +255,14 @@ export default function VaccinesScreen() {
           setSelectedVaccine(null);
         }}
       />
+        </>
+      ) : (
+        <EmptyState
+          icon="shield-checkmark-outline"
+          title="No child selected"
+          message="Add a child or select a profile from the header to view the vaccine schedule."
+        />
+      )}
     </View>
   );
 }
@@ -488,22 +491,32 @@ const createStyles = (colors: AppThemeColors) =>
       fontWeight: '600',
       color: colors.primary,
     },
-    noChildNotice: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: colors.primaryContainer,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      marginHorizontal: 16,
-      marginTop: 10,
-      marginBottom: 6,
-      borderRadius: 10,
-      gap: 8,
-    },
-    noChildNoticeText: {
+    emptyState: {
       flex: 1,
-      fontSize: 12,
-      color: colors.primary,
-      fontWeight: '600',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 32,
+      paddingBottom: 48,
+    },
+    emptyStateIcon: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primaryContainer,
+      marginBottom: 16,
+    },
+    emptyStateTitle: {
+      color: colors.onSurface,
+      fontSize: 18,
+      fontWeight: '700',
+      marginBottom: 6,
+    },
+    emptyStateMessage: {
+      color: colors.onSurfaceVariant,
+      fontSize: 14,
+      lineHeight: 20,
+      textAlign: 'center',
     },
   });

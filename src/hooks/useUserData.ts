@@ -12,7 +12,13 @@ import {
   INITIAL_VACCINE_RECORDS,
   INITIAL_VISITS,
 } from '../constants/seedData';
-import { getActiveDatabaseUser, getSyncClient, setActiveDatabaseUser, stopSyncClient } from '../db';
+import {
+  APP_RELATIONSHIPS,
+  getActiveDatabaseUser,
+  getSyncClient,
+  setActiveDatabaseUser,
+  stopSyncClient,
+} from '../db';
 import {
   clearAndReseedDb,
   loadAppDataFromDb,
@@ -239,6 +245,22 @@ export function useUserData(
       const client = await getSyncClient(currentUser?.id, currentUser?.provider);
       await client.transaction(async (tx) => {
         const children = await tx.findMany<{ id: string }>('children');
+        const childIds = new Set(children.map((child) => child.id));
+
+        // Explicitly remove related rows in this clear operation as well as
+        // relying on configured cascades, so legacy/orphaned rows are cleared.
+        for (const relationship of APP_RELATIONSHIPS) {
+          const relatedRows = await tx.findMany<Record<string, unknown> & { id: string }>(
+            relationship.table,
+            { includeDeleted: true }
+          );
+          for (const row of relatedRows) {
+            if (childIds.has(String(row[relationship.foreignKey]))) {
+              await tx.delete(relationship.table, row.id);
+            }
+          }
+        }
+
         for (const child of children) await tx.delete('children', child.id);
       });
 

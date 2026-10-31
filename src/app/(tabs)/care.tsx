@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
+import { EmptyState } from '../../components/EmptyState';
 import { Badge } from '../../components/Badge';
 import { LogVisitModal } from '../../components/LogVisitModal';
 import { LogSymptomModal } from '../../components/LogSymptomModal';
@@ -66,15 +67,8 @@ export default function CareScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <HeaderBar />
-
-      {!activeChild && (
-        <View style={styles.noChildNotice}>
-          <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
-          <Text style={styles.noChildNoticeText}>
-            Add a child profile in the header or dashboard to log pediatrician visits and symptom observations.
-          </Text>
-        </View>
-      )}
+      {activeChild ? (
+        <>
 
       {/* Segmented Section Switcher */}
       <View style={[styles.sectionTabWrapper, { backgroundColor: colors.surface, borderBottomColor: colors.outlineVariant }]}>
@@ -381,6 +375,10 @@ export default function CareScreen() {
 
         <View style={{ height: 40 }} />
       </ScrollView>
+        </>
+      ) : (
+        <EmptyState icon="person-add-outline" title="No child selected" message="Add or select a child profile to log pediatrician visits and symptom observations." />
+      )}
 
       {/* Modals */}
       <LogVisitModal visible={visitModalOpen} onClose={() => setVisitModalOpen(false)} />

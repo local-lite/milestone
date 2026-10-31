@@ -12,6 +12,7 @@ import {
   type MicrosoftUser,
 } from '../auth';
 import { useUserData } from '../hooks';
+import { DemoDataOverlay } from '../components/DemoDataOverlay';
 import {
   Child,
   ChildMilestoneRecord,
@@ -208,6 +209,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<Error | null>(null);
   const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
+  const [demoDataOperation, setDemoDataOperation] = useState<'seeding' | 'clearing' | null>(null);
 
   // Cloud Backup State (.db database vault)
   const [isBackupEnabled, setIsBackupEnabled] = useState(false);
@@ -274,11 +276,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     symptomLogs,
     addSymptomLog,
     toggleSymptomResolved,
-    resetToSampleData,
-    clearDemoData,
+    resetToSampleData: resetSampleData,
+    clearDemoData: clearDemoRecords,
     clearUserData,
     reloadUserData,
   } = useUserData(currentUser, isLoadingAuth);
+
+  const resetToSampleData = useCallback(async () => {
+    setDemoDataOperation('seeding');
+    try {
+      await resetSampleData();
+    } finally {
+      setDemoDataOperation(null);
+    }
+  }, [resetSampleData]);
+
+  const clearDemoData = useCallback(async () => {
+    setDemoDataOperation('clearing');
+    try {
+      await clearDemoRecords();
+    } finally {
+      setDemoDataOperation(null);
+    }
+  }, [clearDemoRecords]);
 
   useEffect(() => {
     let isMounted = true;
@@ -850,6 +870,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       <AccessProvider roles={[activeRole]} isSuperUser={activeRole === 'owner'}>
         {children}
       </AccessProvider>
+      <DemoDataOverlay operation={demoDataOperation} colors={themeContext.colors} />
     </AppContext.Provider>
   );
 };

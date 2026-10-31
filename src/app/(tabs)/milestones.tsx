@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
+import { EmptyState } from '../../components/EmptyState';
 import { Badge } from '../../components/Badge';
 import { AGE_TIERS, MILESTONES_CATALOG } from '../../constants/milestonesData';
 import { MilestoneCategory, MilestoneDefinition, MilestoneStatus } from '../../types';
@@ -117,14 +118,8 @@ export default function MilestonesScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <HeaderBar />
 
-      {!activeChild && (
-        <View style={styles.noChildNotice}>
-          <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
-          <Text style={styles.noChildNoticeText}>
-            Add a child profile in the header or dashboard to record milestones.
-          </Text>
-        </View>
-      )}
+      {activeChild ? (
+        <>
 
       {/* Horizontally Scrollable Age Tier Pills */}
       <View style={[styles.tierSelectorWrapper, { backgroundColor: colors.surface, borderBottomColor: colors.outlineVariant }]}>
@@ -358,6 +353,14 @@ export default function MilestonesScreen() {
           </View>
         </View>
       </Modal>
+        </>
+      ) : (
+        <EmptyState
+          icon="walk-outline"
+          title="No child selected"
+          message="Add a child or select a profile from the header to view milestones."
+        />
+      )}
     </View>
   );
 }
@@ -665,22 +668,32 @@ const createStyles = (colors: AppThemeColors) =>
       fontWeight: '700',
       color: colors.onPrimary,
     },
-    noChildNotice: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: colors.primaryContainer,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      marginHorizontal: 16,
-      marginTop: 10,
-      marginBottom: 6,
-      borderRadius: 10,
-      gap: 8,
-    },
-    noChildNoticeText: {
+    emptyState: {
       flex: 1,
-      fontSize: 12,
-      color: colors.primary,
-      fontWeight: '600',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 32,
+      paddingBottom: 48,
+    },
+    emptyStateIcon: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primaryContainer,
+      marginBottom: 16,
+    },
+    emptyStateTitle: {
+      color: colors.onSurface,
+      fontSize: 18,
+      fontWeight: '700',
+      marginBottom: 6,
+    },
+    emptyStateMessage: {
+      color: colors.onSurfaceVariant,
+      fontSize: 14,
+      lineHeight: 20,
+      textAlign: 'center',
     },
   });

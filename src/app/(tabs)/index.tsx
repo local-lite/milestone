@@ -32,7 +32,6 @@ export default function DashboardScreen() {
     medications,
     growthRecords,
     doctorVisits,
-    currentUser,
     addChild,
     colors,
   } = useApp();
@@ -114,27 +113,7 @@ export default function DashboardScreen() {
 
       <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Top Hero Banner */}
-        {!activeChild ? (
-          <View style={[styles.emptyHeroCard, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
-            <View style={[styles.emptyHeroIconBadge, { backgroundColor: colors.primaryContainer }]}>
-              <Ionicons name="sparkles" size={26} color={colors.primary} />
-            </View>
-            <Text style={[styles.emptyHeroTitle, { color: colors.onSurface }]}>
-              Welcome, {currentUser?.name?.split(' ')[0] || 'Parent'}!
-            </Text>
-            <Text style={[styles.emptyHeroDesc, { color: colors.onSurfaceVariant }]}>
-              Your private clinical health vault is active. Add your child profile to begin tracking CDC developmental milestones, ACIP vaccination timelines, and pediatric vitals.
-            </Text>
-            <TouchableOpacity
-              style={styles.emptyHeroBtn}
-              onPress={() => setAddChildModalOpen(true)}
-              activeOpacity={0.8}
-            >
-              <Ionicons name="add-circle" size={20} color={colors.onPrimary} style={{ marginRight: 8 }} />
-              <Text style={styles.emptyHeroBtnText}>Add Child Profile</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
+        {activeChild && (
           <View style={styles.heroCard}>
             <View style={styles.heroHeader}>
               <View>
