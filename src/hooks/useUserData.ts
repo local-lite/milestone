@@ -14,6 +14,7 @@ import { getSyncClient, setActiveDatabaseUser } from '../db';
 import { clearAndReseedDb, loadAppDataFromDb, seedInitialDb } from '../db/syncHelpers';
 import { ChildRole } from '../types';
 
+import { getActiveChildIdSync } from '../services/settingsService';
 import { useChildren } from './useChildren';
 import { useDoctorVisits } from './useDoctorVisits';
 import { useGrowth } from './useGrowth';
@@ -22,7 +23,6 @@ import { useMilestones } from './useMilestones';
 import { useSymptoms } from './useSymptoms';
 import { useTeeth } from './useTeeth';
 import { useVaccines } from './useVaccines';
-import { getActiveChildIdSync } from '../services/settingsService';
 
 export interface UserIdentifiable {
   id: string;
@@ -218,6 +218,23 @@ export function useUserData(
     symptomsHook,
   ]);
 
+  // Permanently remove every record from this user's local database.
+  const clearDemoData = useCallback(async () => {
+    setIsLoadingData(true);
+    try {
+      const client = await getSyncClient(currentUser?.id);
+      for (const table of ['children', 'milestones', 'vaccines', 'medications', 'growth', 'teeth', 'visits', 'symptoms']) {
+        await client.query(`DELETE FROM ${table};`);
+      }
+      clearUserData();
+    } catch (err) {
+      console.error('Failed to clear demo data:', err);
+      throw err;
+    } finally {
+      setIsLoadingData(false);
+    }
+  }, [currentUser, clearUserData]);
+
   return {
     isLoadingData,
     // Children
@@ -263,6 +280,7 @@ export function useUserData(
     toggleSymptomResolved: symptomsHook.toggleSymptomResolved,
     // Actions
     resetToSampleData,
+    clearDemoData,
     clearUserData,
     reloadUserData,
   };

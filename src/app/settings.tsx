@@ -26,6 +26,7 @@ export default function SettingsScreen() {
     activeChild,
     activeAge,
     resetToSampleData,
+    clearDemoData,
     childrenList,
     currentUser,
     isSignedIn,
@@ -104,6 +105,28 @@ export default function SettingsScreen() {
           onPress: async () => {
             await resetToSampleData();
             Alert.alert('Restored', 'Sample profile for Liam restored successfully.');
+          },
+        },
+      ]
+    );
+  };
+
+  const handleClearDemoData = () => {
+    Alert.alert(
+      'Clear Demo Data',
+      'This permanently deletes all records in the current local profile. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear Data',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await clearDemoData();
+              Alert.alert('Data Cleared', 'All records were removed from this profile.');
+            } catch {
+              Alert.alert('Unable to Clear Data', 'Please try again.');
+            }
           },
         },
       ]
@@ -622,7 +645,7 @@ export default function SettingsScreen() {
               <View style={styles.storageTextCol}>
                 <Text style={styles.storageName}>local-lite + expo-sqlite</Text>
                 <Text style={styles.storageDetails}>Database: milestone.db (SQLite 3)</Text>
-                <Text style={styles.storageDetails}>Mode: localOnly (Zero cloud dependency)</Text>
+                <Text style={styles.storageDetails}>Local database on this device</Text>
               </View>
               <View style={styles.badgeActive}>
                 <Text style={styles.badgeActiveText}>Active</Text>
@@ -638,8 +661,22 @@ export default function SettingsScreen() {
             >
               <Ionicons name="refresh-circle-outline" size={22} color={colors.warning} />
               <View style={styles.actionTextCol}>
-                <Text style={styles.actionTitle}>Restore Demo Dataset</Text>
+                <Text style={styles.actionTitle}>Seed Demo Data</Text>
                 <Text style={styles.actionSubtitle}>Reset SQLite database to Liam (14 mo) sample data</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+            </TouchableOpacity>
+            <View style={styles.divider} />
+
+            <TouchableOpacity
+              style={styles.actionRow}
+              onPress={handleClearDemoData}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="trash-outline" size={22} color={colors.error} />
+              <View style={styles.actionTextCol}>
+                <Text style={styles.actionTitle}>Clear Demo Data</Text>
+                <Text style={styles.actionSubtitle}>Delete all records from this local profile</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
@@ -656,8 +693,8 @@ export default function SettingsScreen() {
             </View>
             <Text style={styles.privacyBody}>
               {isBackupEnabled
-                ? `All pediatric records, medications, growth vitals, doctor visits, and photos remain on your device inside SQLite. Because Cloud Backup is activated, database snapshots are saved directly to your selected storage (${driveProvider === 'onedrive' ? 'Microsoft OneDrive' : 'Google Drive'}) in your personal cloud account.`
-                : 'All pediatric records, medications, growth vitals, doctor visits, and photos remain on your device inside SQLite. When Cloud Backup is activated, a database backup of your data is automatically saved to your selected storage (Google Drive or Microsoft OneDrive). No data is ever transmitted to external servers without your permission.'}
+                ? `Records are stored in this device's SQLite database. A full database snapshot, which may include sensitive child health information, is uploaded to your selected ${driveProvider === 'onedrive' ? 'Microsoft OneDrive' : 'Google Drive'} account only when you tap Back Up Now. Manage the copy and its access through that cloud provider.`
+                : 'Records are stored in this device’s SQLite database. Cloud backup is off. If you enable it, a full database snapshot may be uploaded to Google Drive or Microsoft OneDrive when you choose Back Up Now.'}
             </Text>
             <View style={styles.disclaimerDivider} />
             <Text style={styles.disclaimerNotice}>

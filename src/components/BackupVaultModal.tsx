@@ -246,7 +246,7 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
                     <View style={styles.switchTextCol}>
                       <Text style={styles.switchTitle}>Activate Cloud Backup</Text>
                       <Text style={styles.switchSubtitle}>
-                        Automatically archive SQLite .db records in your chosen drive
+                        Enable cloud backup options for your chosen drive. Backups are created when you tap Back Up Now.
                       </Text>
                     </View>
                     <Switch
@@ -468,7 +468,7 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
                       <Ionicons name="shield-checkmark-outline" size={28} color={colors.onSurfaceVariant} />
                       <Text style={styles.disabledPromptTitle}>Cloud Backup is Off</Text>
                       <Text style={styles.disabledPromptText}>
-                        Toggle the switch above to activate automatic or on-demand SQLite database (.db) exports to your Google Drive or Microsoft OneDrive.
+                        Turn this on to choose a drive and create a backup when you tap Back Up Now. Nothing is uploaded while this setting is off.
                       </Text>
                     </View>
                   </View>
@@ -480,8 +480,8 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
                   <Ionicons name="information-circle-outline" size={16} color={colors.primary} style={{ marginTop: 2 }} />
                   <Text style={styles.disclaimerBoxText}>
                     {isBackupEnabled
-                      ? `Disclaimer: Cloud Backup is activated. A copy of your database is stored in your selected ${driveLabel} storage under your personal cloud account. It is never shared with third parties.`
-                      : 'Disclaimer: When backup is activated, a database of your data is automatically created and saved in your selected cloud storage (Google Drive or Microsoft OneDrive).'}
+                      ? `Backups contain a copy of this profile's SQLite database, which may include sensitive child health information. A backup is uploaded to your selected ${driveLabel} account only when you tap Back Up Now. Manage access and deletion in that cloud account.`
+                      : 'Backups contain a copy of this profile’s SQLite database and may include sensitive child health information. No backup is uploaded unless you enable this feature and tap Back Up Now.'}
                   </Text>
                 </View>
             </ScrollView>

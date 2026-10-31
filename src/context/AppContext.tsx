@@ -138,6 +138,7 @@ interface AppContextValue {
 
   // Reset
   resetToSampleData: () => Promise<void>;
+  clearDemoData: () => Promise<void>;
 
   // Multi-Provider Auth (Google, Microsoft/OneDrive, GitHub, Demo)
   currentUser: AppUser | null;
@@ -274,6 +275,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addSymptomLog,
     toggleSymptomResolved,
     resetToSampleData,
+    clearDemoData,
     clearUserData,
     reloadUserData,
   } = useUserData(currentUser, isLoadingAuth);
@@ -707,6 +709,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addSymptomLog,
       toggleSymptomResolved,
       resetToSampleData,
+      clearDemoData,
 
       // Multi-Provider Auth
       currentUser,
@@ -800,6 +803,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addSymptomLog,
       toggleSymptomResolved,
       resetToSampleData,
+      clearDemoData,
       currentUser,
       authError,
       themeContext.themeMode,
