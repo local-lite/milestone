@@ -221,28 +221,9 @@ export default function SettingsScreen() {
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
               </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={styles.card}>
-              <View style={styles.guestBanner}>
-                <View style={styles.googleIconBadge}>
-                  <Ionicons name="cloud-done" size={24} color={colors.primary} />
-                </View>
-                <View style={styles.guestTextCol}>
-                  <Text style={styles.guestTitle}>Connect Cloud Account</Text>
-                  <Text style={styles.guestSubtitle}>
-                    Sign in with Google, Microsoft / OneDrive, or GitHub to sync and backup your pediatric profiles.
-                  </Text>
-                </View>
-              </View>
-            </View>
-          )}
-        </View>
 
-        {/* Cloud Backup & Database Vault */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>Cloud Backup & Database Vault</Text>
-          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+                <View style={styles.divider} />
+
             <TouchableOpacity
               style={styles.row}
               onPress={() => setIsVaultModalOpen(true)}
@@ -273,11 +254,24 @@ export default function SettingsScreen() {
                 <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} style={{ marginLeft: 6 }} />
               </View>
             </TouchableOpacity>
-          </View>
+            </View>
+          ) : (
+            <View style={styles.card}>
+              <View style={styles.guestBanner}>
+                <View style={styles.googleIconBadge}>
+                  <Ionicons name="cloud-done" size={24} color={colors.primary} />
+                </View>
+                <View style={styles.guestTextCol}>
+                  <Text style={styles.guestTitle}>Connect Cloud Account</Text>
+                  <Text style={styles.guestSubtitle}>
+                    Sign in with Google, Microsoft / OneDrive, or GitHub to sync and backup your pediatric profiles.
+                  </Text>
+                </View>
+              </View>
+            </View>
+          )}
         </View>
-
-
-
+        
         {/* Child Profile Quick Card */}
         {activeChild ? (
           <View style={styles.section}>
