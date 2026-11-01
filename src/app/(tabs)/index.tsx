@@ -272,8 +272,8 @@ export default function DashboardScreen() {
         <View style={styles.statsGrid}>
           <StatCard
             title="Development"
-            value={`${milestonePercent}%`}
-            subtitle={`${achievedMilestones} of ${totalMilestones} milestones`}
+            value={activeChild ? `${milestonePercent}%` : '—'}
+            subtitle={activeChild ? `${achievedMilestones} of ${totalMilestones} milestones` : 'No child selected'}
             iconName="ribbon-outline"
             iconColor={colors.primary}
             iconBgColor={colors.primaryContainer}
@@ -281,8 +281,8 @@ export default function DashboardScreen() {
           />
           <StatCard
             title="Vaccines"
-            value={`${completedVaccineCount}`}
-            subtitle={`${dueOrOverdueVaccines.length} pending / due`}
+            value={activeChild ? `${completedVaccineCount}` : '—'}
+            subtitle={activeChild ? `${dueOrOverdueVaccines.length} pending / due` : 'No child selected'}
             iconName="shield-checkmark-outline"
             iconColor={colors.tertiary}
             iconBgColor={colors.tertiaryContainer}
