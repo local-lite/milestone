@@ -881,6 +881,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         visible={demoDataOperation !== null}
         message={demoDataOperation?.message}
         progress={demoDataOperation?.progress}
+        colors={themeContext.colors}
       />
     </AppContext.Provider>
   );
