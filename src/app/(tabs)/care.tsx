@@ -16,6 +16,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Badge } from '../../components/Badge';
 import { LogVisitModal } from '../../components/LogVisitModal';
 import { LogSymptomModal } from '../../components/LogSymptomModal';
+import { formatDateTime } from '../../utils/transform';
 
 export default function CareScreen() {
   const {
@@ -298,7 +299,7 @@ export default function CareScreen() {
             ) : (
               <View style={styles.cardsList}>
                 {symptomLogs.map((log) => {
-                  const timeFormatted = new Date(log.timestamp).toLocaleString([], {
+                  const timeFormatted = formatDateTime(log.timestamp, {
                     month: 'short',
                     day: 'numeric',
                     hour: '2-digit',

@@ -15,6 +15,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp, type CloudBackupFile } from '../context/AppContext';
+import { formatDateTime } from '../utils/transform';
 
 interface BackupVaultModalProps {
   visible: boolean;
@@ -48,17 +49,7 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
 
   const formattedLastBackup = useMemo(() => {
     if (!lastBackupTime) return 'No backups created yet';
-    try {
-      return new Date(lastBackupTime).toLocaleString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return lastBackupTime;
-    }
+    return formatDateTime(lastBackupTime);
   }, [lastBackupTime]);
 
   const loadBackups = useCallback(async () => {
@@ -160,18 +151,7 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '';
-    try {
-      const d = new Date(dateStr);
-      return d.toLocaleDateString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return dateStr;
-    }
+    return formatDateTime(dateStr);
   };
 
   return (

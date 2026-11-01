@@ -19,6 +19,7 @@ import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { isCloudSyncConfigured } from '../db';
+import { formatDateTime } from '../utils/transform';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -137,16 +138,12 @@ export default function SettingsScreen() {
 
   const formattedLastBackup = useMemo(() => {
     if (!lastBackupTime) return 'Never';
-    try {
-      return new Date(lastBackupTime).toLocaleString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return lastBackupTime;
-    }
+    return formatDateTime(lastBackupTime, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   }, [lastBackupTime]);
 
 

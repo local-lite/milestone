@@ -17,6 +17,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Badge } from '../../components/Badge';
 import { AGE_TIERS, MILESTONES_CATALOG } from '../../constants/milestonesData';
 import { MilestoneCategory, MilestoneDefinition, MilestoneStatus } from '../../types';
+import { formatDateTime } from '../../utils/transform';
 
 export default function MilestonesScreen() {
   const { activeChild, activeAge, milestoneRecords, setMilestoneStatus, cannot, colors } = useApp();
@@ -227,7 +228,7 @@ export default function MilestonesScreen() {
                   <View style={styles.cardHeaderLeft}>
                     {getCategoryBadge(item.category)}
                     {record?.achievedDate && (
-                      <Text style={[styles.achievedDateText, { color: colors.onSurfaceVariant }]}>• Met at {record.achievedDate}</Text>
+                      <Text style={[styles.achievedDateText, { color: colors.onSurfaceVariant }]}>• Met at {formatDateTime(record.achievedDate)}</Text>
                     )}
                   </View>
 
