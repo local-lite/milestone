@@ -480,8 +480,8 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
                   <Ionicons name="information-circle-outline" size={16} color={colors.primary} style={{ marginTop: 2 }} />
                   <Text style={styles.disclaimerBoxText}>
                     {isBackupEnabled
-                      ? `Backups contain a copy of this profile's SQLite database, which may include sensitive child health information. A backup is uploaded to your selected ${driveLabel} account only when you tap Back Up Now. Manage access and deletion in that cloud account.`
-                      : 'Backups contain a copy of this profile’s SQLite database and may include sensitive child health information. No backup is uploaded unless you enable this feature and tap Back Up Now.'}
+                      ? `Backups contain a copy of this profile's SQLite database, which may include sensitive child health information. A backup is uploaded to your selected ${driveLabel} account only when you tap Back Up Now. Automatic Convex record sync is separate. Manage the backup copy and its access through that cloud provider.`
+                      : 'Backups contain a copy of this profile’s SQLite database and may include sensitive child health information. No Drive backup is uploaded unless you enable this feature and tap Back Up Now. Automatic Convex record sync is separate.'}
                   </Text>
                 </View>
             </ScrollView>

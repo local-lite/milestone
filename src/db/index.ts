@@ -31,6 +31,13 @@ export function getDatabaseName(userId?: string | null): string {
 
 const clientPromises = new Map<string, Promise<LocalFirstClient>>();
 
+export function isCloudSyncConfigured(authProvider?: OAuthProvider | 'demo' | null): boolean {
+  const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
+  const convexAuthUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
+    (convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange'));
+  return Boolean(convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo');
+}
+
 /** Configure relationship delete behavior here; references targets the parent table's id. */
 export const APP_RELATIONSHIPS: RelationshipDefinition[] = [
   { table: 'milestones', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
@@ -53,7 +60,7 @@ export function getSyncClient(
     const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
     const convexAuthUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
       (convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange'));
-    const canSync = Boolean(convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo');
+    const canSync = isCloudSyncConfigured(authProvider);
     const convexClient = canSync ? new ConvexClient(convexUrl!) : undefined;
 
     // Let local-lite's Convex adapter authenticate its own push/pull requests.
