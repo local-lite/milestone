@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
+import { EmptyState } from '../../components/EmptyState';
 import { Badge } from '../../components/Badge';
 import { PRIMARY_TEETH } from '../../constants/teethData';
 import { LogGrowthModal } from '../../components/LogGrowthModal';
@@ -152,15 +153,8 @@ export default function HealthScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <HeaderBar />
-
-      {!activeChild && (
-        <View style={styles.noChildNotice}>
-          <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
-          <Text style={styles.noChildNoticeText}>
-            Add a child profile in the header or dashboard to log medications, vitals, and teeth.
-          </Text>
-        </View>
-      )}
+      {activeChild ? (
+        <>
 
       {/* Segmented Sub-Tab Switcher */}
       <View style={[styles.subTabWrapper, { backgroundColor: colors.surface, borderBottomColor: colors.outlineVariant }]}>
@@ -814,6 +808,10 @@ export default function HealthScreen() {
 
         <View style={{ height: 40 }} />
       </ScrollView>
+        </>
+      ) : (
+        <EmptyState icon="person-add-outline" title="No child selected" message="Add or select a child profile to manage medications, growth, and teeth." />
+      )}
 
       {/* Modals */}
       <LogGrowthModal visible={growthModalOpen} onClose={() => setGrowthModalOpen(false)} />

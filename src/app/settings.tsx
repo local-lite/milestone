@@ -18,6 +18,8 @@ import { MedicalReportModal } from '../components/MedicalReportModal';
 import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
+import { isCloudSyncConfigured } from '../db';
+import { formatDateTime } from '../utils/transform';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -50,6 +52,7 @@ export default function SettingsScreen() {
     triggerMilestoneNudge,
   } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const isCloudSyncEnabled = isCloudSyncConfigured(currentUser?.provider);
 
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
@@ -79,7 +82,7 @@ export default function SettingsScreen() {
   const handleSignOut = () => {
     Alert.alert(
       'Sign Out',
-      'Are you sure you want to sign out? Your records will remain securely stored in your local vault.',
+      'Are you sure you want to sign out? Records remain in the local database, and the synced copy remains in your cloud account.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -135,16 +138,12 @@ export default function SettingsScreen() {
 
   const formattedLastBackup = useMemo(() => {
     if (!lastBackupTime) return 'Never';
-    try {
-      return new Date(lastBackupTime).toLocaleString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return lastBackupTime;
-    }
+    return formatDateTime(lastBackupTime, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   }, [lastBackupTime]);
 
 
@@ -221,28 +220,9 @@ export default function SettingsScreen() {
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
               </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={styles.card}>
-              <View style={styles.guestBanner}>
-                <View style={styles.googleIconBadge}>
-                  <Ionicons name="cloud-done" size={24} color={colors.primary} />
-                </View>
-                <View style={styles.guestTextCol}>
-                  <Text style={styles.guestTitle}>Connect Cloud Account</Text>
-                  <Text style={styles.guestSubtitle}>
-                    Sign in with Google, Microsoft / OneDrive, or GitHub to sync and backup your pediatric profiles.
-                  </Text>
-                </View>
-              </View>
-            </View>
-          )}
-        </View>
 
-        {/* Cloud Backup & Database Vault */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>Cloud Backup & Database Vault</Text>
-          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+                <View style={styles.divider} />
+
             <TouchableOpacity
               style={styles.row}
               onPress={() => setIsVaultModalOpen(true)}
@@ -273,11 +253,24 @@ export default function SettingsScreen() {
                 <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} style={{ marginLeft: 6 }} />
               </View>
             </TouchableOpacity>
-          </View>
+            </View>
+          ) : (
+            <View style={styles.card}>
+              <View style={styles.guestBanner}>
+                <View style={styles.googleIconBadge}>
+                  <Ionicons name="cloud-done" size={24} color={colors.primary} />
+                </View>
+                <View style={styles.guestTextCol}>
+                  <Text style={styles.guestTitle}>Connect Cloud Account</Text>
+                  <Text style={styles.guestSubtitle}>
+                    Sign in with Google, Microsoft / OneDrive, or GitHub to sync and backup your pediatric profiles.
+                  </Text>
+                </View>
+              </View>
+            </View>
+          )}
         </View>
-
-
-
+        
         {/* Child Profile Quick Card */}
         {activeChild ? (
           <View style={styles.section}>
@@ -634,9 +627,9 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* Local Storage & Engine */}
+        {/* Local Storage & Sync Engine */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Database & Local Storage</Text>
+          <Text style={styles.sectionTitle}>Data Storage & Sync</Text>
           <View style={styles.card}>
             <View style={styles.storageInfoRow}>
               <View style={styles.storageIconWrap}>
@@ -645,10 +638,15 @@ export default function SettingsScreen() {
               <View style={styles.storageTextCol}>
                 <Text style={styles.storageName}>local-lite + expo-sqlite</Text>
                 <Text style={styles.storageDetails}>Database: milestone.db (SQLite 3)</Text>
-                <Text style={styles.storageDetails}>Local database on this device</Text>
+                <Text style={styles.storageDetails}>Local database: SQLite on this device</Text>
+                <Text style={styles.storageDetails}>
+                  {isCloudSyncEnabled ? 'Automatic cloud sync: Convex' : 'Cloud sync: Off for this account'}
+                </Text>
               </View>
-              <View style={styles.badgeActive}>
-                <Text style={styles.badgeActiveText}>Active</Text>
+              <View style={isCloudSyncEnabled ? styles.badgeActive : styles.badgeInactive}>
+                <Text style={isCloudSyncEnabled ? styles.badgeActiveText : styles.badgeInactiveText}>
+                  {isCloudSyncEnabled ? 'Sync on' : 'Local only'}
+                </Text>
               </View>
             </View>
 
@@ -688,12 +686,14 @@ export default function SettingsScreen() {
           <View style={styles.disclaimerCard}>
             <View style={styles.privacyRow}>
               <Ionicons name="shield-checkmark" size={18} color={colors.success} />
-              <Text style={styles.privacyTitle}>On-Device Medical Privacy & Storage</Text>
+              <Text style={styles.privacyTitle}>Local Storage, Cloud Sync & Backup</Text>
             </View>
             <Text style={styles.privacyBody}>
-              {isBackupEnabled
-                ? `Records are stored in this device's SQLite database. A full database snapshot, which may include sensitive child health information, is uploaded to your selected ${driveProvider === 'onedrive' ? 'Microsoft OneDrive' : 'Google Drive'} account only when you tap Back Up Now. Manage the copy and its access through that cloud provider.`
-                : 'Records are stored in this device’s SQLite database. Cloud backup is off. If you enable it, a full database snapshot may be uploaded to Google Drive or Microsoft OneDrive when you choose Back Up Now.'}
+              {`${isCloudSyncEnabled
+                ? 'Records are stored in SQLite on this device and synced automatically to your Convex account.'
+                : 'Records are stored in SQLite on this device. Automatic Convex sync is off for this account.'} ${isBackupEnabled
+                ? `A separate database snapshot is uploaded to ${driveProvider === 'onedrive' ? 'Microsoft OneDrive' : 'Google Drive'} only when you tap Back Up Now.`
+                : 'Optional Google Drive or OneDrive snapshot backups are off.'}`}
             </Text>
             <View style={styles.disclaimerDivider} />
             <Text style={styles.disclaimerNotice}>

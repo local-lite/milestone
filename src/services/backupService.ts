@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { type CloudBackupFile } from 'local-lite/backups';
 
 import { googleAuthClient, microsoftAuthClient } from '../auth';
+import type { OAuthProvider } from '../auth';
 import { getSyncClient } from '../db';
 
 export type { CloudBackupFile };
@@ -85,7 +86,8 @@ export async function setDriveProvider(provider: DriveProvider): Promise<void> {
 
 export async function createCloudBackup(
   userId?: string | null,
-  providerOverride?: DriveProvider
+  providerOverride?: DriveProvider,
+  authProvider?: OAuthProvider | 'demo'
 ): Promise<{ fileName: string; timestamp: string }> {
   const prefs = await getBackupPreferences();
   const provider = providerOverride || prefs.driveProvider;
@@ -100,7 +102,7 @@ export async function createCloudBackup(
     }
   }
 
-  const localClient = await getSyncClient(userId);
+  const localClient = await getSyncClient(userId, authProvider);
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const safeUser = userId ? userId.replace(/[^a-zA-Z0-9_-]/g, '_') : 'parent';
@@ -139,7 +141,8 @@ export async function listCloudBackups(
 export async function restoreCloudBackup(
   fileIdOrName: string,
   userId?: string | null,
-  providerOverride?: DriveProvider
+  providerOverride?: DriveProvider,
+  authProvider?: OAuthProvider | 'demo'
 ): Promise<void> {
   const prefs = await getBackupPreferences();
   const provider = providerOverride || prefs.driveProvider;
@@ -154,7 +157,7 @@ export async function restoreCloudBackup(
     }
   }
 
-  const localClient = await getSyncClient(userId);
+  const localClient = await getSyncClient(userId, authProvider);
 
   if (!backupClient.restore) {
     throw new Error('Restore operation is not supported by the selected client.');

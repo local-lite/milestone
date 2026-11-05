@@ -155,7 +155,7 @@ export default function LoginScreen() {
           <View style={[styles.trustBadge, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}>
             <Ionicons name="shield-checkmark" size={14} color={colors.primary} style={{ marginRight: 6 }} />
             <Text style={[styles.trustBadgeText, { color: colors.onSurfaceVariant }]}>
-              Private • On-Device Storage • CDC Guidelines
+              Local-first storage • Cloud sync for signed-in accounts • CDC Guidelines
             </Text>
           </View>
         </View>

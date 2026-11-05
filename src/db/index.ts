@@ -1,6 +1,8 @@
-import { defineSyncConfig, createSyncClient, LocalFirstClient } from 'local-lite';
-import type { RelationshipDefinition } from 'local-lite';
+import { ConvexClient } from 'convex/browser';
 import * as SQLite from 'expo-sqlite';
+import type { RelationshipDefinition } from 'local-lite';
+import { createSyncClient, defineSyncConfig, LocalFirstClient } from 'local-lite';
+import { getOAuthAccessToken, isSessionExpiredError, notifySessionExpired, type OAuthProvider } from '../auth';
 
 export const DEFAULT_DB_NAME = 'milestone.db';
 
@@ -29,6 +31,13 @@ export function getDatabaseName(userId?: string | null): string {
 
 const clientPromises = new Map<string, Promise<LocalFirstClient>>();
 
+export function isCloudSyncConfigured(authProvider?: OAuthProvider | 'demo' | null): boolean {
+  const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
+  const convexAuthUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
+    (convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange'));
+  return Boolean(convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo');
+}
+
 /** Configure relationship delete behavior here; references targets the parent table's id. */
 export const APP_RELATIONSHIPS: RelationshipDefinition[] = [
   { table: 'milestones', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
@@ -40,11 +49,46 @@ export const APP_RELATIONSHIPS: RelationshipDefinition[] = [
   { table: 'symptoms', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
 ];
 
-export function getSyncClient(userId?: string | null): Promise<LocalFirstClient> {
+export function getSyncClient(
+  userId?: string | null,
+  authProvider?: OAuthProvider | 'demo'
+): Promise<LocalFirstClient> {
   const dbName = getDatabaseName(userId);
   let promise = clientPromises.get(dbName);
 
   if (!promise) {
+    const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
+    const convexAuthUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
+      (convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange'));
+    const canSync = isCloudSyncConfigured(authProvider);
+    const convexClient = canSync ? new ConvexClient(convexUrl!) : undefined;
+
+    // Let local-lite's Convex adapter authenticate its own push/pull requests.
+    // OAuth access tokens are exchanged server-side for short-lived Convex JWTs.
+    if (convexClient && authProvider && authProvider !== 'demo') {
+      convexClient.setAuth(async () => {
+        try {
+          const accessToken = await getOAuthAccessToken(authProvider);
+          const response = await fetch(convexAuthUrl!, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ provider: authProvider, accessToken }),
+          });
+          const result = await response.json() as { token?: string; error?: string };
+          if (!response.ok || !result.token) {
+            throw new Error(result.error || 'Convex authentication failed.');
+          }
+          return result.token;
+        } catch (error) {
+          if (isSessionExpiredError(error)) {
+            notifySessionExpired((error as Error)?.message);
+            return null as unknown as string;
+          }
+          throw error;
+        }
+      }, () => {});
+    }
+
     const config = defineSyncConfig({
       database: () => SQLite.openDatabaseAsync(dbName),
       tables: [
@@ -59,8 +103,18 @@ export function getSyncClient(userId?: string | null): Promise<LocalFirstClient>
       ],
       relationships: APP_RELATIONSHIPS,
       autoSchema: true,
-      localOnly: true,
-      autoStart: false,
+      localOnly: !canSync,
+      autoStart: canSync,
+      // Avoid local-lite's dynamic `require('react-native')` AppState probe,
+      // which Metro cannot resolve from this bundled client.
+      autoPauseOnBackground: false,
+      convex: convexClient ? {
+        client: convexClient,
+        pushMutation: 'sync:pushBatch',
+        pullQuery: 'sync:pullDeltas',
+        updatedAtColumn: 'updatedAt',
+        deletedColumn: 'deleted',
+      } : undefined,
       jsonColumns: {
         children: ['allergies'],
         medications: ['doseHistory'],
@@ -84,5 +138,19 @@ export function resetSyncClientCache(userId?: string | null): void {
     clientPromises.delete(dbName);
   } else {
     clientPromises.clear();
+  }
+}
+
+/** Stops this account's background sync before logout and removes its client cache. */
+export async function stopSyncClient(userId: string): Promise<void> {
+  const dbName = getDatabaseName(userId);
+  const clientPromise = clientPromises.get(dbName);
+  if (!clientPromise) return;
+
+  try {
+    const client = await clientPromise;
+    await client.close();
+  } finally {
+    clientPromises.delete(dbName);
   }
 }

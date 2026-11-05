@@ -7,11 +7,14 @@ import {
   gitHubAuthClient,
   googleAuthClient,
   microsoftAuthClient,
+  onSessionExpired,
+  isSessionExpiredError,
   type GitHubUser,
   type GoogleUser,
   type MicrosoftUser,
 } from '../auth';
 import { useUserData } from '../hooks';
+import { ProgressIndicator } from '../components/ProgressIndicator';
 import {
   Child,
   ChildMilestoneRecord,
@@ -208,6 +211,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<Error | null>(null);
   const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
+  const [demoDataOperation, setDemoDataOperation] = useState<{
+    message: string;
+    progress: number;
+  } | null>(null);
 
   // Cloud Backup State (.db database vault)
   const [isBackupEnabled, setIsBackupEnabled] = useState(false);
@@ -274,11 +281,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     symptomLogs,
     addSymptomLog,
     toggleSymptomResolved,
-    resetToSampleData,
-    clearDemoData,
+    resetToSampleData: resetSampleData,
+    clearDemoData: clearDemoRecords,
     clearUserData,
     reloadUserData,
   } = useUserData(currentUser, isLoadingAuth);
+
+  const resetToSampleData = useCallback(async () => {
+    setDemoDataOperation({ message: 'Preparing demo data', progress: 0 });
+    try {
+      await resetSampleData((message, progress) => {
+        setDemoDataOperation({ message, progress });
+      });
+    } finally {
+      setDemoDataOperation(null);
+    }
+  }, [resetSampleData]);
+
+  const clearDemoData = useCallback(async () => {
+    setDemoDataOperation({ message: 'Preparing to clear records', progress: 0 });
+    try {
+      await clearDemoRecords((message, progress) => {
+        setDemoDataOperation({ message, progress });
+      });
+    } finally {
+      setDemoDataOperation(null);
+    }
+  }, [clearDemoRecords]);
 
   useEffect(() => {
     let isMounted = true;
@@ -308,14 +337,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const triggerBackup = useCallback(async () => {
     setIsBackingUp(true);
     try {
-      const result = await createCloudBackup(currentUser?.id, driveProvider);
+      const result = await createCloudBackup(currentUser?.id, driveProvider, currentUser?.provider);
       setLastBackupTime(result.timestamp);
       setLastBackupFileName(result.fileName);
       return result;
     } finally {
       setIsBackingUp(false);
     }
-  }, [currentUser?.id, driveProvider]);
+  }, [currentUser?.id, currentUser?.provider, driveProvider]);
 
   const fetchBackupsList = useCallback(async () => {
     return await listCloudBackups(driveProvider);
@@ -325,13 +354,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (fileIdOrName: string) => {
       setIsRestoring(true);
       try {
-        await restoreCloudBackup(fileIdOrName, currentUser?.id, driveProvider);
+        await restoreCloudBackup(fileIdOrName, currentUser?.id, driveProvider, currentUser?.provider);
         await reloadUserData();
       } finally {
         setIsRestoring(false);
       }
     },
-    [currentUser?.id, driveProvider, reloadUserData]
+    [currentUser?.id, currentUser?.provider, driveProvider, reloadUserData]
   );
 
   const deleteBackup = useCallback(
@@ -350,30 +379,88 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // 1. Check Google
         const gUser = await googleAuthClient.getUser();
         if (gUser && isMounted) {
-          setGoogleUser(gUser);
-          setCurrentUser({
-            id: gUser.id,
-            name: gUser.name,
-            email: gUser.email,
-            picture: gUser.picture,
-            provider: gUser.id === 'demo-parent-001' ? 'demo' : 'google',
-          });
-          setIsLoadingAuth(false);
-          return;
+          if (gUser.id === 'demo-parent-001') {
+            setGoogleUser(gUser);
+            setCurrentUser({
+              id: gUser.id,
+              name: gUser.name,
+              email: gUser.email,
+              picture: gUser.picture,
+              provider: 'demo',
+            });
+            setIsLoadingAuth(false);
+            return;
+          }
+
+          try {
+            await googleAuthClient.getValidAccessToken();
+            setGoogleUser(gUser);
+            setCurrentUser({
+              id: gUser.id,
+              name: gUser.name,
+              email: gUser.email,
+              picture: gUser.picture,
+              provider: 'google',
+            });
+            setIsLoadingAuth(false);
+            return;
+          } catch (tokenErr) {
+            if (isSessionExpiredError(tokenErr)) {
+              console.warn('Google session expired on startup:', tokenErr);
+              await googleAuthClient.signOut().catch(() => {});
+              setGoogleUser(null);
+              setCurrentUser(null);
+              setAuthError(tokenErr as Error);
+              setIsLoadingAuth(false);
+              return;
+            }
+            // Allow offline usage with cached profile
+            setGoogleUser(gUser);
+            setCurrentUser({
+              id: gUser.id,
+              name: gUser.name,
+              email: gUser.email,
+              picture: gUser.picture,
+              provider: 'google',
+            });
+            setIsLoadingAuth(false);
+            return;
+          }
         }
 
         // 2. Check Microsoft / OneDrive
         const msUser = await microsoftAuthClient.getUser();
         if (msUser && isMounted) {
-          setCurrentUser({
-            id: msUser.id,
-            name: msUser.name,
-            email: msUser.email,
-            picture: msUser.picture,
-            provider: 'microsoft',
-          });
-          setIsLoadingAuth(false);
-          return;
+          try {
+            await microsoftAuthClient.getValidAccessToken();
+            setCurrentUser({
+              id: msUser.id,
+              name: msUser.name,
+              email: msUser.email,
+              picture: msUser.picture,
+              provider: 'microsoft',
+            });
+            setIsLoadingAuth(false);
+            return;
+          } catch (tokenErr) {
+            if (isSessionExpiredError(tokenErr)) {
+              console.warn('Microsoft session expired on startup:', tokenErr);
+              await microsoftAuthClient.signOut().catch(() => {});
+              setCurrentUser(null);
+              setAuthError(tokenErr as Error);
+              setIsLoadingAuth(false);
+              return;
+            }
+            setCurrentUser({
+              id: msUser.id,
+              name: msUser.name,
+              email: msUser.email,
+              picture: msUser.picture,
+              provider: 'microsoft',
+            });
+            setIsLoadingAuth(false);
+            return;
+          }
         }
 
         // 3. Check GitHub
@@ -451,11 +538,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     });
 
+    // Handle session expired events from background sync or Convex
+    const unsubExpired = onSessionExpired(async (reason) => {
+      if (!isMounted) return;
+      console.warn('Session expired, redirecting to login:', reason);
+      try {
+        await Promise.allSettled([
+          googleAuthClient.signOut(),
+          microsoftAuthClient.signOut(),
+          gitHubAuthClient.signOut(),
+        ]);
+      } catch (err) {
+        console.warn('Error during session expired cleanup:', err);
+      }
+      if (isMounted) {
+        setGoogleUser(null);
+        setCurrentUser(null);
+        setAuthError(new Error(reason || 'Your sign-in session expired. Please sign in again.'));
+      }
+    });
+
     return () => {
       isMounted = false;
       unsubGoogle();
       unsubMs();
       unsubGh();
+      unsubExpired();
     };
   }, []);
 
@@ -850,6 +958,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       <AccessProvider roles={[activeRole]} isSuperUser={activeRole === 'owner'}>
         {children}
       </AccessProvider>
+      <ProgressIndicator
+        visible={demoDataOperation !== null}
+        message={demoDataOperation?.message}
+        progress={demoDataOperation?.progress}
+        colors={themeContext.colors}
+      />
     </AppContext.Provider>
   );
 };

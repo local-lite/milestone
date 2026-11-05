@@ -15,6 +15,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp, type CloudBackupFile } from '../context/AppContext';
+import { formatDateTime } from '../utils/transform';
 
 interface BackupVaultModalProps {
   visible: boolean;
@@ -48,17 +49,7 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
 
   const formattedLastBackup = useMemo(() => {
     if (!lastBackupTime) return 'No backups created yet';
-    try {
-      return new Date(lastBackupTime).toLocaleString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return lastBackupTime;
-    }
+    return formatDateTime(lastBackupTime);
   }, [lastBackupTime]);
 
   const loadBackups = useCallback(async () => {
@@ -160,18 +151,7 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
 
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return '';
-    try {
-      const d = new Date(dateStr);
-      return d.toLocaleDateString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return dateStr;
-    }
+    return formatDateTime(dateStr);
   };
 
   return (
@@ -480,8 +460,8 @@ export const BackupVaultModal: React.FC<BackupVaultModalProps> = ({ visible, onC
                   <Ionicons name="information-circle-outline" size={16} color={colors.primary} style={{ marginTop: 2 }} />
                   <Text style={styles.disclaimerBoxText}>
                     {isBackupEnabled
-                      ? `Backups contain a copy of this profile's SQLite database, which may include sensitive child health information. A backup is uploaded to your selected ${driveLabel} account only when you tap Back Up Now. Manage access and deletion in that cloud account.`
-                      : 'Backups contain a copy of this profile’s SQLite database and may include sensitive child health information. No backup is uploaded unless you enable this feature and tap Back Up Now.'}
+                      ? `Backups contain a copy of this profile's SQLite database, which may include sensitive child health information. A backup is uploaded to your selected ${driveLabel} account only when you tap Back Up Now. Automatic Convex record sync is separate. Manage the backup copy and its access through that cloud provider.`
+                      : 'Backups contain a copy of this profile’s SQLite database and may include sensitive child health information. No Drive backup is uploaded unless you enable this feature and tap Back Up Now. Automatic Convex record sync is separate.'}
                   </Text>
                 </View>
             </ScrollView>

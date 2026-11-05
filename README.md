@@ -25,6 +25,18 @@ In the output, you'll find options to open the app in a
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+## Convex sync
+
+The app writes clinical data to local SQLite through `local-lite`. `local-lite` owns the outbox and sends batches to Convex when available; app screens do not call Convex mutations or queries directly. Demo accounts and builds without Convex URLs remain local-only.
+
+1. Add the Convex deployment URLs to `.env` using the keys in `.env.example`.
+2. Run `npm run convex:dev` and select/link the Convex deployment.
+3. Run `npm run convex:auth-key` once if a key has not been generated. Keep `convex/.auth-private-key.pem` private, then set it on the linked dev deployment with `Get-Content -Raw convex/.auth-private-key.pem | npx convex env set CONVEX_AUTH_PRIVATE_KEY --deployment dev`. The matching public JWKS is stored in `convex/auth_jwks.json`.
+4. Run `npm run convex:dev` again. This deploys the scoped sync functions and OAuth token exchange endpoint.
+5. Restart Expo after changing `.env` so the public deployment URLs are bundled.
+
+The token exchange endpoint validates Google, Microsoft, or GitHub access tokens with that provider, then issues a short-lived JWT. Convex derives the data owner from this verified identity. The mobile app never receives the JWT signing key. Do not commit the generated private key.
+
 ## Get a fresh project
 
 When you're ready, run:
