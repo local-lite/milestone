@@ -232,3 +232,5 @@ export async function getOAuthAccessToken(provider: OAuthProvider): Promise<stri
 
 export type { GitHubUser, GoogleUser, MicrosoftUser };
 
+
+export { AUTH_PROVIDERS } from '../constants/authConfig';

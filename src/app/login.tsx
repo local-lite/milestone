@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
+import { AUTH_PROVIDERS } from '../constants/authConfig';
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
@@ -174,107 +175,130 @@ export default function LoginScreen() {
         <View style={styles.bottomSection}>
           <View style={styles.actionsCard}>
             {/* Primary Google Sign In */}
-            <TouchableOpacity
-              style={[
-                styles.primaryGoogleBtn,
-                { backgroundColor: colors.primary },
-                isAnyLoading && styles.btnDisabled,
-              ]}
-              onPress={handleGoogleSignIn}
-              disabled={isAnyLoading}
-              activeOpacity={0.85}
-              accessibilityLabel="Sign in with Google"
-            >
-              {loadingProvider === 'google' ? (
-                <ActivityIndicator size="small" color={colors.onPrimary} />
-              ) : (
-                <>
-                  <View style={styles.providerIconBg}>
-                    <Ionicons name="logo-google" size={18} color={colors.primary} />
-                  </View>
-                  <Text style={[styles.primaryGoogleBtnText, { color: colors.onPrimary }]}>
-                    Continue with Google
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
+            {AUTH_PROVIDERS.google.active && (
+              <TouchableOpacity
+                style={[
+                  styles.primaryGoogleBtn,
+                  { backgroundColor: colors.primary },
+                  isAnyLoading && styles.btnDisabled,
+                ]}
+                onPress={handleGoogleSignIn}
+                disabled={isAnyLoading}
+                activeOpacity={0.85}
+                accessibilityLabel="Sign in with Google"
+              >
+                {loadingProvider === 'google' ? (
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
+                ) : (
+                  <>
+                    <View style={styles.providerIconBg}>
+                      <Ionicons name="logo-google" size={18} color={colors.primary} />
+                    </View>
+                    <Text style={[styles.primaryGoogleBtnText, { color: colors.onPrimary }]}>
+                      Continue with Google
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            )}
 
             {/* Microsoft Sign In (Full Width) */}
-            <TouchableOpacity
-              style={[
-                styles.providerBtn,
-                { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
-                isAnyLoading && styles.btnDisabled,
-              ]}
-              onPress={handleMicrosoftSignIn}
-              disabled={isAnyLoading}
-              activeOpacity={0.8}
-              accessibilityLabel="Sign in with Microsoft"
-            >
-              {loadingProvider === 'microsoft' ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <>
-                  <Ionicons name="logo-windows" size={18} color="#0F6CBD" style={{ marginRight: 10 }} />
-                  <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
-                    Continue with Microsoft
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
+            {AUTH_PROVIDERS.microsoft.active && (
+              <TouchableOpacity
+                style={[
+                  styles.providerBtn,
+                  { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+                  isAnyLoading && styles.btnDisabled,
+                ]}
+                onPress={handleMicrosoftSignIn}
+                disabled={isAnyLoading}
+                activeOpacity={0.8}
+                accessibilityLabel="Sign in with Microsoft"
+              >
+                {loadingProvider === 'microsoft' ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : (
+                  <>
+                    <Ionicons name="logo-windows" size={18} color="#0F6CBD" style={{ marginRight: 10 }} />
+                    <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
+                      Continue with Microsoft
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            )}
 
             {/* GitHub Sign In (Full Width) */}
-            <TouchableOpacity
-              style={[
-                styles.providerBtn,
-                { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
-                isAnyLoading && styles.btnDisabled,
-              ]}
-              onPress={handleGitHubSignIn}
-              disabled={isAnyLoading}
-              activeOpacity={0.8}
-              accessibilityLabel="Sign in with GitHub"
-            >
-              {loadingProvider === 'github' ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <>
-                  <Ionicons name="logo-github" size={19} color={colors.onSurface} style={{ marginRight: 10 }} />
-                  <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
-                    Continue with GitHub
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
+            {AUTH_PROVIDERS.github.active && (
+              <TouchableOpacity
+                style={[
+                  styles.providerBtn,
+                  { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+                  isAnyLoading && styles.btnDisabled,
+                ]}
+                onPress={handleGitHubSignIn}
+                disabled={isAnyLoading}
+                activeOpacity={0.8}
+                accessibilityLabel="Sign in with GitHub"
+              >
+                {loadingProvider === 'github' ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : (
+                  <>
+                    <Ionicons name="logo-github" size={19} color={colors.onSurface} style={{ marginRight: 10 }} />
+                    <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
+                      Continue with GitHub
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            )}
 
-            {/* Subtle Divider */}
-            <View style={styles.orDividerRow}>
-              <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
-              <Text style={[styles.orText, { color: colors.onSurfaceVariant }]}>or</Text>
-              <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
-            </View>
+            {/* Subtle Divider (only shown if demo and at least one social provider are active) */}
+            {AUTH_PROVIDERS.demo.active &&
+              (AUTH_PROVIDERS.google.active || AUTH_PROVIDERS.microsoft.active || AUTH_PROVIDERS.github.active) && (
+                <View style={styles.orDividerRow}>
+                  <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
+                  <Text style={[styles.orText, { color: colors.onSurfaceVariant }]}>or</Text>
+                  <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
+                </View>
+              )}
 
             {/* Demo Parent / Reviewer Access */}
-            <TouchableOpacity
-              style={[
-                styles.demoBtn,
-                { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant },
-                isAnyLoading && styles.btnDisabled,
-              ]}
-              onPress={handleDemoSignIn}
-              disabled={isAnyLoading}
-              activeOpacity={0.75}
-              accessibilityLabel="Explore with Demo Profile"
-            >
-              {isDemoSigningIn ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <>
-                  <Ionicons name="person-circle-outline" size={18} color={colors.onSurface} style={{ marginRight: 8 }} />
-                  <Text style={[styles.demoBtnText, { color: colors.onSurface }]}>Explore Demo Profile</Text>
-                </>
+            {AUTH_PROVIDERS.demo.active && (
+              <TouchableOpacity
+                style={[
+                  styles.demoBtn,
+                  { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant },
+                  isAnyLoading && styles.btnDisabled,
+                ]}
+                onPress={handleDemoSignIn}
+                disabled={isAnyLoading}
+                activeOpacity={0.75}
+                accessibilityLabel="Explore with Demo Profile"
+              >
+                {isDemoSigningIn ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : (
+                  <>
+                    <Ionicons name="person-circle-outline" size={18} color={colors.onSurface} style={{ marginRight: 8 }} />
+                    <Text style={[styles.demoBtnText, { color: colors.onSurface }]}>Explore Demo Profile</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            )}
+
+            {/* Fallback if no providers are enabled */}
+            {!AUTH_PROVIDERS.google.active &&
+              !AUTH_PROVIDERS.microsoft.active &&
+              !AUTH_PROVIDERS.github.active &&
+              !AUTH_PROVIDERS.demo.active && (
+                <View style={{ padding: 16, alignItems: 'center' }}>
+                  <Text style={{ color: colors.onSurfaceVariant, textAlign: 'center', fontSize: 14 }}>
+                    No sign-in methods are currently enabled.
+                  </Text>
+                </View>
               )}
-            </TouchableOpacity>
           </View>
 
           {/* Footer Privacy Note */}

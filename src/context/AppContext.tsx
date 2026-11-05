@@ -9,6 +9,7 @@ import {
   microsoftAuthClient,
   onSessionExpired,
   isSessionExpiredError,
+  AUTH_PROVIDERS,
   type GitHubUser,
   type GoogleUser,
   type MicrosoftUser,
@@ -376,105 +377,113 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     async function loadActiveUser() {
       try {
-        // 1. Check Google
-        const gUser = await googleAuthClient.getUser();
-        if (gUser && isMounted) {
-          if (gUser.id === 'demo-parent-001') {
-            setGoogleUser(gUser);
-            setCurrentUser({
-              id: gUser.id,
-              name: gUser.name,
-              email: gUser.email,
-              picture: gUser.picture,
-              provider: 'demo',
-            });
-            setIsLoadingAuth(false);
-            return;
-          }
-
-          try {
-            await googleAuthClient.getValidAccessToken();
-            setGoogleUser(gUser);
-            setCurrentUser({
-              id: gUser.id,
-              name: gUser.name,
-              email: gUser.email,
-              picture: gUser.picture,
-              provider: 'google',
-            });
-            setIsLoadingAuth(false);
-            return;
-          } catch (tokenErr) {
-            if (isSessionExpiredError(tokenErr)) {
-              console.warn('Google session expired on startup:', tokenErr);
-              await googleAuthClient.signOut().catch(() => {});
-              setGoogleUser(null);
-              setCurrentUser(null);
-              setAuthError(tokenErr as Error);
-              setIsLoadingAuth(false);
-              return;
+        // 1. Check Google / Demo
+        if (AUTH_PROVIDERS.google.active || AUTH_PROVIDERS.demo.active) {
+          const gUser = await googleAuthClient.getUser();
+          if (gUser && isMounted) {
+            if (gUser.id === 'demo-parent-001') {
+              if (AUTH_PROVIDERS.demo.active) {
+                setGoogleUser(gUser);
+                setCurrentUser({
+                  id: gUser.id,
+                  name: gUser.name,
+                  email: gUser.email,
+                  picture: gUser.picture,
+                  provider: 'demo',
+                });
+                setIsLoadingAuth(false);
+                return;
+              }
+            } else if (AUTH_PROVIDERS.google.active) {
+              try {
+                await googleAuthClient.getValidAccessToken();
+                setGoogleUser(gUser);
+                setCurrentUser({
+                  id: gUser.id,
+                  name: gUser.name,
+                  email: gUser.email,
+                  picture: gUser.picture,
+                  provider: 'google',
+                });
+                setIsLoadingAuth(false);
+                return;
+              } catch (tokenErr) {
+                if (isSessionExpiredError(tokenErr)) {
+                  console.warn('Google session expired on startup:', tokenErr);
+                  await googleAuthClient.signOut().catch(() => {});
+                  setGoogleUser(null);
+                  setCurrentUser(null);
+                  setAuthError(tokenErr as Error);
+                  setIsLoadingAuth(false);
+                  return;
+                }
+                // Allow offline usage with cached profile
+                setGoogleUser(gUser);
+                setCurrentUser({
+                  id: gUser.id,
+                  name: gUser.name,
+                  email: gUser.email,
+                  picture: gUser.picture,
+                  provider: 'google',
+                });
+                setIsLoadingAuth(false);
+                return;
+              }
             }
-            // Allow offline usage with cached profile
-            setGoogleUser(gUser);
-            setCurrentUser({
-              id: gUser.id,
-              name: gUser.name,
-              email: gUser.email,
-              picture: gUser.picture,
-              provider: 'google',
-            });
-            setIsLoadingAuth(false);
-            return;
           }
         }
 
         // 2. Check Microsoft / OneDrive
-        const msUser = await microsoftAuthClient.getUser();
-        if (msUser && isMounted) {
-          try {
-            await microsoftAuthClient.getValidAccessToken();
-            setCurrentUser({
-              id: msUser.id,
-              name: msUser.name,
-              email: msUser.email,
-              picture: msUser.picture,
-              provider: 'microsoft',
-            });
-            setIsLoadingAuth(false);
-            return;
-          } catch (tokenErr) {
-            if (isSessionExpiredError(tokenErr)) {
-              console.warn('Microsoft session expired on startup:', tokenErr);
-              await microsoftAuthClient.signOut().catch(() => {});
-              setCurrentUser(null);
-              setAuthError(tokenErr as Error);
+        if (AUTH_PROVIDERS.microsoft.active) {
+          const msUser = await microsoftAuthClient.getUser();
+          if (msUser && isMounted) {
+            try {
+              await microsoftAuthClient.getValidAccessToken();
+              setCurrentUser({
+                id: msUser.id,
+                name: msUser.name,
+                email: msUser.email,
+                picture: msUser.picture,
+                provider: 'microsoft',
+              });
+              setIsLoadingAuth(false);
+              return;
+            } catch (tokenErr) {
+              if (isSessionExpiredError(tokenErr)) {
+                console.warn('Microsoft session expired on startup:', tokenErr);
+                await microsoftAuthClient.signOut().catch(() => {});
+                setCurrentUser(null);
+                setAuthError(tokenErr as Error);
+                setIsLoadingAuth(false);
+                return;
+              }
+              setCurrentUser({
+                id: msUser.id,
+                name: msUser.name,
+                email: msUser.email,
+                picture: msUser.picture,
+                provider: 'microsoft',
+              });
               setIsLoadingAuth(false);
               return;
             }
-            setCurrentUser({
-              id: msUser.id,
-              name: msUser.name,
-              email: msUser.email,
-              picture: msUser.picture,
-              provider: 'microsoft',
-            });
-            setIsLoadingAuth(false);
-            return;
           }
         }
 
         // 3. Check GitHub
-        const ghUser = await gitHubAuthClient.getUser();
-        if (ghUser && isMounted) {
-          setCurrentUser({
-            id: ghUser.id,
-            name: ghUser.name,
-            email: ghUser.email,
-            picture: ghUser.avatarUrl,
-            provider: 'github',
-          });
-          setIsLoadingAuth(false);
-          return;
+        if (AUTH_PROVIDERS.github.active) {
+          const ghUser = await gitHubAuthClient.getUser();
+          if (ghUser && isMounted) {
+            setCurrentUser({
+              id: ghUser.id,
+              name: ghUser.name,
+              email: ghUser.email,
+              picture: ghUser.avatarUrl,
+              provider: 'github',
+            });
+            setIsLoadingAuth(false);
+            return;
+          }
         }
       } catch (err: any) {
         if (isMounted) setAuthError(err);
@@ -508,35 +517,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     });
 
-    const unsubMs = microsoftAuthClient.onAuthStateChange((u) => {
-      if (!isMounted) return;
-      if (u) {
-        setCurrentUser({
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          picture: u.picture,
-          provider: 'microsoft',
-        });
-      } else {
-        setCurrentUser((prev) => (prev?.provider === 'microsoft' ? null : prev));
-      }
-    });
+    const unsubMs = AUTH_PROVIDERS.microsoft.active
+      ? microsoftAuthClient.onAuthStateChange((u) => {
+          if (!isMounted) return;
+          if (u) {
+            setCurrentUser({
+              id: u.id,
+              name: u.name,
+              email: u.email,
+              picture: u.picture,
+              provider: 'microsoft',
+            });
+          } else {
+            setCurrentUser((prev) => (prev?.provider === 'microsoft' ? null : prev));
+          }
+        })
+      : () => {};
 
-    const unsubGh = gitHubAuthClient.onAuthStateChange((u) => {
-      if (!isMounted) return;
-      if (u) {
-        setCurrentUser({
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          picture: u.avatarUrl,
-          provider: 'github',
-        });
-      } else {
-        setCurrentUser((prev) => (prev?.provider === 'github' ? null : prev));
-      }
-    });
+    const unsubGh = AUTH_PROVIDERS.github.active
+      ? gitHubAuthClient.onAuthStateChange((u) => {
+          if (!isMounted) return;
+          if (u) {
+            setCurrentUser({
+              id: u.id,
+              name: u.name,
+              email: u.email,
+              picture: u.avatarUrl,
+              provider: 'github',
+            });
+          } else {
+            setCurrentUser((prev) => (prev?.provider === 'github' ? null : prev));
+          }
+        })
+      : () => {};
 
     // Handle session expired events from background sync or Convex
     const unsubExpired = onSessionExpired(async (reason) => {
