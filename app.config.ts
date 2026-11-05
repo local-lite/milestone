@@ -20,12 +20,77 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: getAppName(config.name || 'Milestone'),
   slug: config.slug || 'milestone',
-  android: {
-    ...config.android,
-    package: getUniqueIdentifier(),
-  },
+  version: '1.0.0',
+  orientation: 'portrait',
+  icon: './assets/images/icon.png',
+  scheme: 'milestone',
+  userInterfaceStyle: 'automatic',
+  owner: 'georgechitechi',
   ios: {
     ...config.ios,
     bundleIdentifier: getUniqueIdentifier(),
+    icon: './assets/expo.icon',
+    infoPlist: {
+      ITSAppUsesNonExemptEncryption: false,
+    },
   },
+  android: {
+    ...config.android,
+    package: getUniqueIdentifier(),
+    adaptiveIcon: {
+      backgroundColor: '#074FBB',
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      backgroundImage: './assets/images/android-icon-background.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+  },
+  web: {
+    ...config.web,
+    output: 'static',
+    favicon: './assets/images/favicon.png',
+  },
+  plugins: [
+    [
+      'expo-router',
+      {
+        apiRoutes: true,
+      },
+    ],
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: '#208AEF',
+        image: './assets/images/splash-icon.png',
+        imageWidth: 76,
+      },
+    ],
+    'expo-sqlite',
+    'expo-sharing',
+    'expo-secure-store',
+    [
+      'expo-notifications',
+      {
+        icon: './assets/images/icon.png',
+        color: '#208AEF',
+        sounds: ['./assets/sounds/nudge.wav'],
+      },
+    ],
+  ],
+  experiments: {
+    typedRoutes: true,
+    reactCompiler: true,
+  },
+  extra: {
+    ...config.extra,
+    router: {
+      apiRoutes: true,
+      asyncRoutes: {
+        web: true,
+      },
+    },
+    eas: {
+      projectId: '1c037225-baa0-4804-9098-0e3320383df9',
+    }
+  }
 });
