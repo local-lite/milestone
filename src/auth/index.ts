@@ -150,6 +150,8 @@ export const googleAuthClient = new GoogleAuthClient({
     'profile',
     'https://www.googleapis.com/auth/drive.file',
   ],
+  prompt: 'consent',
+  accessType: 'offline',
   tokenStore: createGoogleAuthTokenStore(storage, 'milestone-google-auth'),
   authorize: authorizeOAuth,
   fetch: googleFetch,
@@ -177,15 +179,54 @@ export const gitHubAuthClient = new GitHubAuthClient({
 
 export type OAuthProvider = 'google' | 'microsoft' | 'github';
 
+export type SessionExpiredListener = (reason?: string) => void;
+const sessionExpiredListeners = new Set<SessionExpiredListener>();
+
+export function onSessionExpired(listener: SessionExpiredListener): () => void {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+}
+
+export function notifySessionExpired(reason?: string): void {
+  for (const listener of sessionExpiredListeners) {
+    try {
+      listener(reason);
+    } catch (e) {
+      console.warn('Error in session expired listener:', e);
+    }
+  }
+}
+
+export function isSessionExpiredError(error: unknown): boolean {
+  if (!error) return false;
+  const message = (error as any)?.message || String(error);
+  return (
+    message.includes('expired') ||
+    message.includes('Please sign in') ||
+    message.includes('No Google account signed in') ||
+    message.includes('No Microsoft account signed in') ||
+    message.includes('invalid_grant')
+  );
+}
+
 /** Gets a current provider access token for the server-side Convex token exchange. */
-export function getOAuthAccessToken(provider: OAuthProvider): Promise<string> {
-  switch (provider) {
-    case 'google':
-      return googleAuthClient.getValidAccessToken();
-    case 'microsoft':
-      return microsoftAuthClient.getValidAccessToken();
-    case 'github':
-      return gitHubAuthClient.getValidAccessToken();
+export async function getOAuthAccessToken(provider: OAuthProvider): Promise<string> {
+  try {
+    switch (provider) {
+      case 'google':
+        return await googleAuthClient.getValidAccessToken();
+      case 'microsoft':
+        return await microsoftAuthClient.getValidAccessToken();
+      case 'github':
+        return await gitHubAuthClient.getValidAccessToken();
+    }
+  } catch (error) {
+    if (isSessionExpiredError(error)) {
+      notifySessionExpired((error as Error)?.message);
+    }
+    throw error;
   }
 }
 

@@ -2,7 +2,7 @@ import { ConvexClient } from 'convex/browser';
 import * as SQLite from 'expo-sqlite';
 import type { RelationshipDefinition } from 'local-lite';
 import { createSyncClient, defineSyncConfig, LocalFirstClient } from 'local-lite';
-import { getOAuthAccessToken, type OAuthProvider } from '../auth';
+import { getOAuthAccessToken, isSessionExpiredError, notifySessionExpired, type OAuthProvider } from '../auth';
 
 export const DEFAULT_DB_NAME = 'milestone.db';
 
@@ -67,17 +67,25 @@ export function getSyncClient(
     // OAuth access tokens are exchanged server-side for short-lived Convex JWTs.
     if (convexClient && authProvider && authProvider !== 'demo') {
       convexClient.setAuth(async () => {
-        const accessToken = await getOAuthAccessToken(authProvider);
-        const response = await fetch(convexAuthUrl!, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ provider: authProvider, accessToken }),
-        });
-        const result = await response.json() as { token?: string; error?: string };
-        if (!response.ok || !result.token) {
-          throw new Error(result.error || 'Convex authentication failed.');
+        try {
+          const accessToken = await getOAuthAccessToken(authProvider);
+          const response = await fetch(convexAuthUrl!, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ provider: authProvider, accessToken }),
+          });
+          const result = await response.json() as { token?: string; error?: string };
+          if (!response.ok || !result.token) {
+            throw new Error(result.error || 'Convex authentication failed.');
+          }
+          return result.token;
+        } catch (error) {
+          if (isSessionExpiredError(error)) {
+            notifySessionExpired((error as Error)?.message);
+            return null as unknown as string;
+          }
+          throw error;
         }
-        return result.token;
       }, () => {});
     }
 

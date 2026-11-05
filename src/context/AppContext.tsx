@@ -7,6 +7,8 @@ import {
   gitHubAuthClient,
   googleAuthClient,
   microsoftAuthClient,
+  onSessionExpired,
+  isSessionExpiredError,
   type GitHubUser,
   type GoogleUser,
   type MicrosoftUser,
@@ -377,30 +379,88 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // 1. Check Google
         const gUser = await googleAuthClient.getUser();
         if (gUser && isMounted) {
-          setGoogleUser(gUser);
-          setCurrentUser({
-            id: gUser.id,
-            name: gUser.name,
-            email: gUser.email,
-            picture: gUser.picture,
-            provider: gUser.id === 'demo-parent-001' ? 'demo' : 'google',
-          });
-          setIsLoadingAuth(false);
-          return;
+          if (gUser.id === 'demo-parent-001') {
+            setGoogleUser(gUser);
+            setCurrentUser({
+              id: gUser.id,
+              name: gUser.name,
+              email: gUser.email,
+              picture: gUser.picture,
+              provider: 'demo',
+            });
+            setIsLoadingAuth(false);
+            return;
+          }
+
+          try {
+            await googleAuthClient.getValidAccessToken();
+            setGoogleUser(gUser);
+            setCurrentUser({
+              id: gUser.id,
+              name: gUser.name,
+              email: gUser.email,
+              picture: gUser.picture,
+              provider: 'google',
+            });
+            setIsLoadingAuth(false);
+            return;
+          } catch (tokenErr) {
+            if (isSessionExpiredError(tokenErr)) {
+              console.warn('Google session expired on startup:', tokenErr);
+              await googleAuthClient.signOut().catch(() => {});
+              setGoogleUser(null);
+              setCurrentUser(null);
+              setAuthError(tokenErr as Error);
+              setIsLoadingAuth(false);
+              return;
+            }
+            // Allow offline usage with cached profile
+            setGoogleUser(gUser);
+            setCurrentUser({
+              id: gUser.id,
+              name: gUser.name,
+              email: gUser.email,
+              picture: gUser.picture,
+              provider: 'google',
+            });
+            setIsLoadingAuth(false);
+            return;
+          }
         }
 
         // 2. Check Microsoft / OneDrive
         const msUser = await microsoftAuthClient.getUser();
         if (msUser && isMounted) {
-          setCurrentUser({
-            id: msUser.id,
-            name: msUser.name,
-            email: msUser.email,
-            picture: msUser.picture,
-            provider: 'microsoft',
-          });
-          setIsLoadingAuth(false);
-          return;
+          try {
+            await microsoftAuthClient.getValidAccessToken();
+            setCurrentUser({
+              id: msUser.id,
+              name: msUser.name,
+              email: msUser.email,
+              picture: msUser.picture,
+              provider: 'microsoft',
+            });
+            setIsLoadingAuth(false);
+            return;
+          } catch (tokenErr) {
+            if (isSessionExpiredError(tokenErr)) {
+              console.warn('Microsoft session expired on startup:', tokenErr);
+              await microsoftAuthClient.signOut().catch(() => {});
+              setCurrentUser(null);
+              setAuthError(tokenErr as Error);
+              setIsLoadingAuth(false);
+              return;
+            }
+            setCurrentUser({
+              id: msUser.id,
+              name: msUser.name,
+              email: msUser.email,
+              picture: msUser.picture,
+              provider: 'microsoft',
+            });
+            setIsLoadingAuth(false);
+            return;
+          }
         }
 
         // 3. Check GitHub
@@ -478,11 +538,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     });
 
+    // Handle session expired events from background sync or Convex
+    const unsubExpired = onSessionExpired(async (reason) => {
+      if (!isMounted) return;
+      console.warn('Session expired, redirecting to login:', reason);
+      try {
+        await Promise.allSettled([
+          googleAuthClient.signOut(),
+          microsoftAuthClient.signOut(),
+          gitHubAuthClient.signOut(),
+        ]);
+      } catch (err) {
+        console.warn('Error during session expired cleanup:', err);
+      }
+      if (isMounted) {
+        setGoogleUser(null);
+        setCurrentUser(null);
+        setAuthError(new Error(reason || 'Your sign-in session expired. Please sign in again.'));
+      }
+    });
+
     return () => {
       isMounted = false;
       unsubGoogle();
       unsubMs();
       unsubGh();
+      unsubExpired();
     };
   }, []);
 
