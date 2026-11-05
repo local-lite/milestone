@@ -25,14 +25,13 @@ const APP_VERSION = pkg.version;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: getAppName(config.name || 'Milestone'),
-  slug: config.slug || 'milestone',
+  name: 'Milestone',
+  slug: 'milestone',
+  scheme: 'milestone',
   version: APP_VERSION,
   orientation: 'portrait',
   icon: './assets/images/icon.png',
-  scheme: 'milestone',
   userInterfaceStyle: 'automatic',
-  owner: 'georgechitechi',
   ios: {
     ...config.ios,
     bundleIdentifier: getUniqueIdentifier(),
@@ -98,6 +97,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
     eas: {
       projectId: '1c037225-baa0-4804-9098-0e3320383df9',
-    }
+    },
+    owner: 'georgechitechi',
   }
 });
