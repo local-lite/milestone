@@ -1,18 +1,16 @@
-import React, { useState, useMemo } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
-  View,
+  Platform,
+  Pressable,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-} from 'react-native';
+  View } from 'react-native';
 import { KeyboardScrollView } from 'react-native-keyboard-scroll';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { Child, Gender } from '../types';
@@ -50,8 +48,7 @@ function parseAllergies(allergies?: string[] | string): string {
 const ChildFormContent: React.FC<AddChildModalProps> = ({
   onClose,
   onSubmit,
-  initialData,
-}) => {
+  initialData }) => {
   const { colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
@@ -82,17 +79,13 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
       allergies: allergies.length > 0 ? allergies : undefined,
       pediatricianName: pediatricianName.trim() || undefined,
       pediatricianPhone: pediatricianPhone.trim() || undefined,
-      avatarColor,
-    });
+      avatarColor });
 
     onClose();
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.overlay}
-    >
+    <View style={styles.overlay}>
       <Pressable
         style={StyleSheet.absoluteFill}
         onPress={onClose}
@@ -116,151 +109,146 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
         <KeyboardScrollView
           style={styles.body}
           contentContainerStyle={styles.bodyContent}
-          keyboardShouldPersistTaps="handled"
-          nestedScrollEnabled={true}
-          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
-          overScrollMode="never"
-          bounces={true}
-          extraHeight={40}
+          extraHeight={0}
         >
-            {/* Child Name */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>{"Child's Full Name *"}</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. Liam Alexander"
-                placeholderTextColor={colors.onSurfaceVariant}
-                value={name}
-                onChangeText={setName}
-              />
-            </View>
-
-            {/* Birth Date Picker */}
-            <DatePickerField
-              label="Date of Birth *"
-              value={birthDate}
-              onChange={(str) => setBirthDate(str)}
-              maximumDate={new Date()}
+          {/* Child Name */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>{"Child's Full Name *"}</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g. Liam Alexander"
+              placeholderTextColor={colors.onSurfaceVariant}
+              value={name}
+              onChangeText={setName}
             />
+          </View>
 
-            {/* Gender Selection */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Gender</Text>
-              <View style={styles.segmentContainer}>
-                {(['boy', 'girl', 'other'] as Gender[]).map((g) => {
-                  const isSelected = gender === g;
-                  return (
-                    <TouchableOpacity
-                      key={g}
-                      style={[styles.segmentBtn, isSelected && styles.segmentBtnActive]}
-                      onPress={() => setGender(g)}
-                    >
-                      <Text
-                        style={[
-                          styles.segmentText,
-                          isSelected && styles.segmentTextActive,
-                        ]}
-                      >
-                        {g === 'boy' ? '👦 Boy' : g === 'girl' ? '👧 Girl' : '✨ Other'}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
+          {/* Birth Date Picker */}
+          <DatePickerField
+            label="Date of Birth *"
+            value={birthDate}
+            onChange={(str) => setBirthDate(str)}
+            maximumDate={new Date()}
+          />
 
-            {/* Avatar Color Picker */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Profile Color Accent</Text>
-              <View style={styles.colorRow}>
-                {AVATAR_COLORS.map((col) => {
-                  const isSelected = avatarColor === col;
-                  return (
-                    <TouchableOpacity
-                      key={col}
-                      onPress={() => setAvatarColor(col)}
+          {/* Gender Selection */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Gender</Text>
+            <View style={styles.segmentContainer}>
+              {(['boy', 'girl', 'other'] as Gender[]).map((g) => {
+                const isSelected = gender === g;
+                return (
+                  <TouchableOpacity
+                    key={g}
+                    style={[styles.segmentBtn, isSelected && styles.segmentBtnActive]}
+                    onPress={() => setGender(g)}
+                  >
+                    <Text
                       style={[
-                        styles.colorDot,
-                        { backgroundColor: col },
-                        isSelected && styles.colorDotSelected,
+                        styles.segmentText,
+                        isSelected && styles.segmentTextActive,
                       ]}
                     >
-                      {isSelected && <Ionicons name="checkmark" size={16} color={colors.onPrimary} />}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+                      {g === 'boy' ? '👦 Boy' : g === 'girl' ? '👧 Girl' : '✨ Other'}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
-
-            {/* Blood Type & Allergies */}
-            <View style={styles.row}>
-              <View style={[styles.fieldGroup, { flex: 1 }]}>
-                <Text style={styles.label}>Blood Type</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. O+, A-"
-                  placeholderTextColor={colors.onSurfaceVariant}
-                  value={bloodType}
-                  onChangeText={setBloodType}
-                />
-              </View>
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Known Allergies (separated by comma)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. Penicillin, Peanuts, Eggs"
-                placeholderTextColor={colors.onSurfaceVariant}
-                value={allergiesText}
-                onChangeText={setAllergiesText}
-              />
-            </View>
-
-            {/* Pediatrician Info */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Pediatrician Doctor Name</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. Dr. Sarah Mitchell"
-                placeholderTextColor={colors.onSurfaceVariant}
-                value={pediatricianName}
-                onChangeText={setPediatricianName}
-              />
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Pediatrician Phone Number</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. +1 (555) 019-2831"
-                placeholderTextColor={colors.onSurfaceVariant}
-                keyboardType="phone-pad"
-                value={pediatricianPhone}
-                onChangeText={setPediatricianPhone}
-              />
-            </View>
-
-            <View style={{ height: 30 }} />
-          </KeyboardScrollView>
-
-          {/* Action Buttons */}
-          <View style={styles.footer}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.saveBtn, !name.trim() && styles.saveBtnDisabled]}
-              onPress={handleSave}
-              disabled={!name.trim()}
-            >
-              <Text style={styles.saveBtnText}>Save Profile</Text>
-            </TouchableOpacity>
           </View>
+
+          {/* Avatar Color Picker */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Profile Color Accent</Text>
+            <View style={styles.colorRow}>
+              {AVATAR_COLORS.map((col) => {
+                const isSelected = avatarColor === col;
+                return (
+                  <TouchableOpacity
+                    key={col}
+                    onPress={() => setAvatarColor(col)}
+                    style={[
+                      styles.colorDot,
+                      { backgroundColor: col },
+                      isSelected && styles.colorDotSelected,
+                    ]}
+                  >
+                    {isSelected && <Ionicons name="checkmark" size={16} color={colors.onPrimary} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Blood Type & Allergies */}
+          <View style={styles.row}>
+            <View style={[styles.fieldGroup, { flex: 1 }]}>
+              <Text style={styles.label}>Blood Type</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. O+, A-"
+                placeholderTextColor={colors.onSurfaceVariant}
+                value={bloodType}
+                onChangeText={setBloodType}
+              />
+            </View>
+          </View>
+
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Known Allergies (separated by comma)</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g. Penicillin, Peanuts, Eggs"
+              placeholderTextColor={colors.onSurfaceVariant}
+              value={allergiesText}
+              onChangeText={setAllergiesText}
+            />
+          </View>
+
+          {/* Pediatrician Info */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Pediatrician Doctor Name</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g. Dr. Sarah Mitchell"
+              placeholderTextColor={colors.onSurfaceVariant}
+              value={pediatricianName}
+              onChangeText={setPediatricianName}
+            />
+          </View>
+
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Pediatrician Phone Number</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g. +1 (555) 019-2831"
+              placeholderTextColor={colors.onSurfaceVariant}
+              keyboardType="phone-pad"
+              value={pediatricianPhone}
+              onChangeText={setPediatricianPhone}
+            />
+          </View>
+
+          <View style={{ height: 30 }} />
+        </KeyboardScrollView>
+
+        {/* Action Buttons */}
+        <View style={styles.footer}>
+          <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
+            <Text style={styles.cancelBtnText}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.saveBtn, !name.trim() && styles.saveBtnDisabled]}
+            onPress={handleSave}
+            disabled={!name.trim()}
+          >
+            <Text style={styles.saveBtnText}>Save Profile</Text>
+          </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
-    );
+      </View>
+    </View>
+  );
 };
 
 export const AddChildModal: React.FC<AddChildModalProps> = (props) => {
@@ -275,146 +263,119 @@ export const AddChildModal: React.FC<AddChildModalProps> = (props) => {
 
 const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-    justifyContent: 'flex-end',
-  },
-  sheetContainer: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    maxHeight: '90%',
-    paddingBottom: Platform.OS === 'ios' ? 28 : 16,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.outlineVariant,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.onSurface,
-  },
-  subtitle: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-  },
-  closeBtn: {
-    padding: 6,
-  },
-  body: {
-    flexShrink: 1,
-  },
-  bodyContent: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
-  },
-  fieldGroup: {
-    marginBottom: 16,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  label: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.onSurfaceVariant,
-    marginBottom: 6,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
-  },
-  input: {
-    backgroundColor: colors.surfaceVariant,
-    borderWidth: 1,
-    borderColor: colors.outlineVariant,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: colors.onSurface,
-  },
-  segmentContainer: {
-    flexDirection: 'row',
-    backgroundColor: colors.surfaceVariant,
-    borderRadius: 12,
-    padding: 3,
-  },
-  segmentBtn: {
-    flex: 1,
-    paddingVertical: 8,
-    alignItems: 'center',
-    borderRadius: 8,
-  },
-  segmentBtnActive: {
-    backgroundColor: colors.surface,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
-  },
-  segmentText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: colors.onSurfaceVariant,
-  },
-  segmentTextActive: {
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  colorRow: {
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'center',
-  },
-  colorDot: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  colorDotSelected: {
-    borderWidth: 3,
-    borderColor: colors.onSurface,
-  },
-  footer: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: colors.outlineVariant,
-    gap: 12,
-  },
-  cancelBtn: {
-    flex: 1,
-    paddingVertical: 14,
-    alignItems: 'center',
-    borderRadius: 12,
-    backgroundColor: colors.surfaceVariant,
-  },
-  cancelBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.onSurfaceVariant,
-  },
-  saveBtn: {
-    flex: 2,
-    paddingVertical: 14,
-    alignItems: 'center',
-    borderRadius: 12,
-    backgroundColor: colors.primary,
-  },
-  saveBtnDisabled: {
-    opacity: 0.5,
-  },
-  saveBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.onPrimary,
-  },
-});
+    overlay: {
+      flex: 1,
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end' },
+    sheetContainer: {
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      maxHeight: '90%',
+      paddingBottom: Platform.OS === 'ios' ? 28 : 16 },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      padding: 20,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant },
+    title: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.onSurface },
+    subtitle: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 2 },
+    closeBtn: {
+      padding: 6 },
+    body: {
+      flexShrink: 1 },
+    bodyContent: {
+      paddingHorizontal: 20,
+      paddingTop: 16,
+      paddingBottom: 24 },
+    fieldGroup: {
+      marginBottom: 16 },
+    row: {
+      flexDirection: 'row',
+      gap: 12 },
+    label: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+      marginBottom: 6,
+      textTransform: 'uppercase',
+      letterSpacing: 0.3 },
+    input: {
+      backgroundColor: colors.surfaceVariant,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      fontSize: 14,
+      color: colors.onSurface },
+    segmentContainer: {
+      flexDirection: 'row',
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 12,
+      padding: 3 },
+    segmentBtn: {
+      flex: 1,
+      paddingVertical: 8,
+      alignItems: 'center',
+      borderRadius: 8 },
+    segmentBtnActive: {
+      backgroundColor: colors.surface,
+      shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1 },
+    segmentText: {
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.onSurfaceVariant },
+    segmentTextActive: {
+      fontWeight: '700',
+      color: colors.primary },
+    colorRow: {
+      flexDirection: 'row',
+      gap: 12,
+      alignItems: 'center' },
+    colorDot: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: 'center',
+      justifyContent: 'center' },
+    colorDotSelected: {
+      borderWidth: 3,
+      borderColor: colors.onSurface },
+    footer: {
+      flexDirection: 'row',
+      paddingHorizontal: 20,
+      paddingTop: 14,
+      borderTopWidth: 1,
+      borderTopColor: colors.outlineVariant,
+      gap: 12 },
+    cancelBtn: {
+      flex: 1,
+      paddingVertical: 14,
+      alignItems: 'center',
+      borderRadius: 12,
+      backgroundColor: colors.surfaceVariant },
+    cancelBtnText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant },
+    saveBtn: {
+      flex: 2,
+      paddingVertical: 14,
+      alignItems: 'center',
+      borderRadius: 12,
+      backgroundColor: colors.primary },
+    saveBtnDisabled: {
+      opacity: 0.5 },
+    saveBtnText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.onPrimary } });

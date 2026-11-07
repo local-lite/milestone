@@ -6,10 +6,8 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-} from 'react-native';
+  Pressable } from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -39,10 +37,7 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
 
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.overlay}
-      >
+      <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
@@ -60,7 +55,11 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
             </TouchableOpacity>
           </View>
 
-          <View style={styles.body}>
+          <KeyboardScrollView
+            style={styles.body}
+            showsVerticalScrollIndicator={false}
+            extraHeight={0}
+          >
             <DateTimePickerField
               label="Date & Time Given"
               mode="datetime"
@@ -89,7 +88,7 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
                 onChangeText={setNotes}
               />
             </View>
-          </View>
+          </KeyboardScrollView>
 
           <View style={styles.footer}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
@@ -101,7 +100,7 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
             </TouchableOpacity>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 };
@@ -112,49 +111,40 @@ const createStyles = (colors: AppThemeColors) =>
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.6)',
     justifyContent: 'center',
-    padding: 20,
-  },
+    padding: 20 },
   content: {
     backgroundColor: colors.surface,
     borderRadius: 20,
     overflow: 'hidden',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
-  },
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: colors.outlineVariant,
-  },
+    borderBottomColor: colors.outlineVariant },
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: colors.onSurface,
-  },
+    color: colors.onSurface },
   subtitle: {
     fontSize: 11,
     color: colors.primary,
     fontWeight: '600',
-    marginTop: 2,
-  },
+    marginTop: 2 },
   closeBtn: {
-    padding: 6,
-  },
+    padding: 6 },
   body: {
-    padding: 20,
-  },
+    padding: 20 },
 fieldGroup: {
-    marginBottom: 14,
-  },
+    marginBottom: 14 },
   label: {
     fontSize: 11,
     fontWeight: '600',
     color: colors.onSurfaceVariant,
     marginBottom: 6,
-    textTransform: 'uppercase',
-  },
+    textTransform: 'uppercase' },
   input: {
     backgroundColor: colors.surfaceVariant,
     borderWidth: 1,
@@ -163,28 +153,24 @@ fieldGroup: {
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 14,
-    color: colors.onSurface,
-  },
+    color: colors.onSurface },
   footer: {
     flexDirection: 'row',
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
     borderTopColor: colors.outlineVariant,
-    gap: 12,
-  },
+    gap: 12 },
   cancelBtn: {
     flex: 1,
     paddingVertical: 12,
     alignItems: 'center',
     borderRadius: 12,
-    backgroundColor: colors.surfaceVariant,
-  },
+    backgroundColor: colors.surfaceVariant },
   cancelBtnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.onSurfaceVariant,
-  },
+    color: colors.onSurfaceVariant },
   confirmBtn: {
     flex: 2,
     flexDirection: 'row',
@@ -193,11 +179,8 @@ fieldGroup: {
     paddingVertical: 12,
     borderRadius: 12,
     backgroundColor: colors.primary,
-    gap: 6,
-  },
+    gap: 6 },
   confirmBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.onPrimary,
-  },
-});
+    color: colors.onPrimary } });

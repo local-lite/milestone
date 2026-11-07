@@ -6,11 +6,9 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  ScrollView,
-  KeyboardAvoidingView,
   Platform,
-  Pressable,
-} from 'react-native';
+  Pressable } from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../constants/theme';
@@ -52,8 +50,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
       severity,
       temperatureC: isNaN(temp) ? undefined : temp,
       notes: notes.trim() || `${severity} ${symptomType} reported`,
-      resolved: false,
-    });
+      resolved: false });
 
     setTemperatureC('');
     setNotes('');
@@ -62,10 +59,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.overlay}
-      >
+      <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
@@ -83,16 +77,12 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
             </TouchableOpacity>
           </View>
 
-          <ScrollView
-            style={styles.body}
-            contentContainerStyle={styles.bodyContent}
-            keyboardShouldPersistTaps="handled"
-            nestedScrollEnabled={true}
-            scrollEventThrottle={16}
-            showsVerticalScrollIndicator={false}
-            overScrollMode="never"
-            bounces={true}
-          >
+          <KeyboardScrollView
+          style={styles.body}
+          contentContainerStyle={styles.bodyContent}
+          showsVerticalScrollIndicator={false}
+          extraHeight={0}
+        >
             {/* Date & Time Observed */}
             <DateTimePickerField
               label="Observed Date & Time"
@@ -172,7 +162,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
                 onChangeText={setNotes}
               />
             </View>
-          </ScrollView>
+          </KeyboardScrollView>
 
           <View style={styles.footer}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
@@ -183,7 +173,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
             </TouchableOpacity>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 };
@@ -193,104 +183,84 @@ const createStyles = (colors: AppThemeColors) =>
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.6)',
-    justifyContent: 'flex-end',
-  },
+    justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: '85%',
-    paddingBottom: Platform.OS === 'ios' ? 28 : 16,
-  },
+    paddingBottom: Platform.OS === 'ios' ? 28 : 16 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: colors.outlineVariant,
-  },
+    borderBottomColor: colors.outlineVariant },
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: colors.onSurface,
-  },
+    color: colors.onSurface },
   subtitle: {
     fontSize: 11,
     color: colors.onSurfaceVariant,
-    marginTop: 2,
-  },
+    marginTop: 2 },
   closeBtn: {
-    padding: 6,
-  },
+    padding: 6 },
   body: {
-    flexShrink: 1,
-  },
+    flexShrink: 1 },
   bodyContent: {
     paddingHorizontal: 20,
     paddingTop: 16,
-    paddingBottom: 24,
-  },
+    paddingBottom: 24 },
   fieldGroup: {
-    marginBottom: 16,
-  },
+    marginBottom: 16 },
   label: {
     fontSize: 11,
     fontWeight: '600',
     color: colors.onSurfaceVariant,
     marginBottom: 6,
-    textTransform: 'uppercase',
-  },
+    textTransform: 'uppercase' },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-  },
+    gap: 8 },
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 9999,
     backgroundColor: colors.surfaceVariant,
     borderWidth: 1,
-    borderColor: colors.outlineVariant,
-  },
+    borderColor: colors.outlineVariant },
   chipActive: {
     backgroundColor: colors.primaryContainer,
-    borderColor: colors.primary,
-  },
+    borderColor: colors.primary },
   chipText: {
     fontSize: 11,
     fontWeight: '600',
-    color: colors.onSurfaceVariant,
-  },
+    color: colors.onSurfaceVariant },
   chipTextActive: {
-    color: colors.primary,
-  },
+    color: colors.primary },
   segmentContainer: {
     flexDirection: 'row',
     backgroundColor: colors.surfaceVariant,
     borderRadius: 12,
-    padding: 3,
-  },
+    padding: 3 },
   segmentBtn: {
     flex: 1,
     paddingVertical: 8,
     alignItems: 'center',
-    borderRadius: 8,
-  },
+    borderRadius: 8 },
   segmentBtnActive: {
     backgroundColor: colors.surface,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
-  },
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1 },
   segmentText: {
     fontSize: 12,
     fontWeight: '500',
-    color: colors.onSurfaceVariant,
-  },
+    color: colors.onSurfaceVariant },
   segmentTextActive: {
     fontWeight: '700',
-    color: colors.primary,
-  },
+    color: colors.primary },
   input: {
     backgroundColor: colors.surfaceVariant,
     borderWidth: 1,
@@ -299,42 +269,34 @@ const createStyles = (colors: AppThemeColors) =>
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 14,
-    color: colors.onSurface,
-  },
+    color: colors.onSurface },
   textArea: {
     height: 70,
-    textAlignVertical: 'top',
-  },
+    textAlignVertical: 'top' },
   footer: {
     flexDirection: 'row',
     paddingHorizontal: 20,
     paddingTop: 14,
     borderTopWidth: 1,
     borderTopColor: colors.outlineVariant,
-    gap: 12,
-  },
+    gap: 12 },
   cancelBtn: {
     flex: 1,
     paddingVertical: 14,
     alignItems: 'center',
     borderRadius: 12,
-    backgroundColor: colors.surfaceVariant,
-  },
+    backgroundColor: colors.surfaceVariant },
   cancelBtnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.onSurfaceVariant,
-  },
+    color: colors.onSurfaceVariant },
   saveBtn: {
     flex: 2,
     paddingVertical: 14,
     alignItems: 'center',
     borderRadius: 12,
-    backgroundColor: colors.primary,
-  },
+    backgroundColor: colors.primary },
   saveBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.onPrimary,
-  },
-});
+    color: colors.onPrimary } });
