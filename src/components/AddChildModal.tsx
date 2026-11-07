@@ -6,11 +6,11 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
   Pressable,
 } from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../constants/theme';
@@ -113,7 +113,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
           </TouchableOpacity>
         </View>
 
-        <ScrollView
+        <KeyboardScrollView
           style={styles.body}
           contentContainerStyle={styles.bodyContent}
           keyboardShouldPersistTaps="handled"
@@ -122,6 +122,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
           showsVerticalScrollIndicator={false}
           overScrollMode="never"
           bounces={true}
+          extraHeight={40}
         >
             {/* Child Name */}
             <View style={styles.fieldGroup}>
@@ -242,7 +243,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
             </View>
 
             <View style={{ height: 30 }} />
-          </ScrollView>
+          </KeyboardScrollView>
 
           {/* Action Buttons */}
           <View style={styles.footer}>
