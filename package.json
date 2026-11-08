@@ -41,6 +41,7 @@
     "jose": "^6.2.15",
     "local-lite": "^0.2.1",
     "native-access-control": "^0.0.2",
+    "native-in-app-updates": "^0.2.3",
     "nodemailer": "^10.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",

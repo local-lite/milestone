@@ -10,6 +10,7 @@ import * as Notifications from 'expo-notifications';
 import { AppProvider, useApp } from '../context/AppContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { setupNotificationChannels } from '../services/notificationService';
+import { checkForAppUpdate } from '../services/inAppUpdateService';
 
 // Prevent native splash screen from hiding before assets/initial state are ready
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -38,6 +39,14 @@ function NavigationGate() {
   // Set up Android notification channels early
   useEffect(() => {
     setupNotificationChannels();
+  }, []);
+
+  // Background in-app update check on startup (Google Play Core)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      checkForAppUpdate({ mode: 'FLEXIBLE', silent: true }).catch(() => {});
+    }, 4000);
+    return () => clearTimeout(timer);
   }, []);
 
   // Listen for user interaction with notifications to navigate to appropriate tab

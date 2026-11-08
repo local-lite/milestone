@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -20,6 +20,11 @@ import { MedicalReportModal } from '../components/MedicalReportModal';
 import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
+import {
+  checkForAppUpdate,
+  completeFlexibleUpdate,
+  getFlexibleUpdateStatus,
+} from '../services/inAppUpdateService';
 
 interface SegmentedUnitRowProps<T extends string> {
   icon: keyof typeof Ionicons.glyphMap;
@@ -233,6 +238,29 @@ export default function SettingsScreen() {
   const [isNudgingMed, setIsNudgingMed] = useState(false);
   const [isNudgingMilestone, setIsNudgingMilestone] = useState(false);
   const [isExportingJson, setIsExportingJson] = useState(false);
+  const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
+  const [flexibleUpdateReady, setFlexibleUpdateReady] = useState(false);
+
+  useEffect(() => {
+    getFlexibleUpdateStatus().then((status) => {
+      if (status === 'DOWNLOADED') {
+        setFlexibleUpdateReady(true);
+      }
+    });
+  }, []);
+
+  const handleCheckForUpdates = async () => {
+    setIsCheckingUpdate(true);
+    try {
+      const res = await checkForAppUpdate({ mode: 'FLEXIBLE', silent: false });
+      if (res === 'UPDATE_STARTED') {
+        const status = await getFlexibleUpdateStatus();
+        if (status === 'DOWNLOADED') setFlexibleUpdateReady(true);
+      }
+    } finally {
+      setIsCheckingUpdate(false);
+    }
+  };
 
   const handleExportJson = async () => {
     try {
@@ -1118,6 +1146,84 @@ export default function SettingsScreen() {
                   size={18}
                   color={colors.onSurfaceVariant}
                 />
+              </View>
+            </TouchableOpacity>
+
+            <View style={styles.divider} />
+
+            {/* In-App Updates via Google Play Core */}
+            <TouchableOpacity
+              style={styles.row}
+              onPress={
+                flexibleUpdateReady
+                  ? completeFlexibleUpdate
+                  : handleCheckForUpdates
+              }
+              disabled={isCheckingUpdate}
+              activeOpacity={0.7}
+            >
+              <View style={styles.rowLabelCol}>
+                <Ionicons
+                  name={
+                    flexibleUpdateReady
+                      ? 'cloud-done-outline'
+                      : 'cloud-download-outline'
+                  }
+                  size={20}
+                  color={flexibleUpdateReady ? colors.success : colors.primary}
+                  style={styles.rowIcon}
+                />
+                <View>
+                  <Text style={[styles.rowTitle, { color: colors.onSurface }]}>
+                    {flexibleUpdateReady
+                      ? 'Update Ready to Install'
+                      : 'App Updates'}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.rowSubtitle,
+                      { color: colors.onSurfaceVariant },
+                    ]}
+                  >
+                    {flexibleUpdateReady
+                      ? 'Tap to restart and apply the downloaded update'
+                      : 'Milestone Health v1.0.6 (Google Play)'}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.themeSelectorSummaryRow}>
+                {isCheckingUpdate ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : flexibleUpdateReady ? (
+                  <View
+                    style={[
+                      styles.badgeSuccess,
+                      {
+                        paddingHorizontal: 8,
+                        paddingVertical: 4,
+                        borderRadius: 6,
+                      },
+                    ]}
+                  >
+                    <Text style={styles.badgeSuccessText}>Restart</Text>
+                  </View>
+                ) : (
+                  <>
+                    <Text
+                      style={[
+                        styles.themeSelectorSummaryText,
+                        { color: colors.primary },
+                      ]}
+                    >
+                      Check
+                    </Text>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color={colors.onSurfaceVariant}
+                    />
+                  </>
+                )}
               </View>
             </TouchableOpacity>
           </View>
