@@ -16,7 +16,6 @@ import {
   initLocalAuthEngine,
   isSessionExpiredError,
   onSessionExpired,
-  setLocalAuthSession,
   signInLocal,
   signOutLocal,
   signUpLocal,
@@ -714,96 +713,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setAuthError(null);
       try {
         resetSyncClientCache();
-        const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
-        const convexAuthUrl =
-          process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
-          convexUrl?.replace(
-            /\.convex\.cloud\/?$/,
-            ".convex.site/auth/exchange",
-          );
-
-        let res;
-        try {
-          res = await signInLocal(identifier, password);
-          // If local login succeeded and online, authenticate with Convex to obtain/refresh session
-          if (convexAuthUrl) {
-            try {
-              const resp = await fetch(convexAuthUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  provider: "local",
-                  action: "signin",
-                  email: res.user.email || identifier,
-                  password,
-                }),
-              });
-              const data = (await resp.json()) as {
-                token?: string;
-                refreshToken?: string;
-                error?: string;
-              };
-              if (resp.ok && data.refreshToken) {
-                await setLocalAuthSession({
-                  userId: res.user.id,
-                  email: res.user.email,
-                  displayName: res.user.displayName || undefined,
-                  refreshToken: data.refreshToken,
-                });
-              }
-            } catch {
-              // Network unavailable: proceed with offline session
-            }
-          }
-        } catch (localErr: any) {
-          // If local SQLite authentication failed (e.g. on a new device), check Convex cloud
-          if (convexAuthUrl) {
-            const resp = await fetch(convexAuthUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                provider: "local",
-                action: "signin",
-                email: identifier,
-                password,
-              }),
-            });
-            const data = (await resp.json()) as {
-              token?: string;
-              refreshToken?: string;
-              userId?: string;
-              name?: string;
-              email?: string;
-              error?: string;
-            };
-            if (resp.ok && data.token && data.userId) {
-              // Register account into local SQLite on this device so subsequent offline sign-ins work
-              try {
-                res = await signUpLocal({
-                  email: data.email || identifier,
-                  password,
-                  displayName: data.name,
-                });
-              } catch {
-                res = await signInLocal(identifier, password);
-              }
-              if (data.refreshToken) {
-                await setLocalAuthSession({
-                  userId: res.user.id,
-                  email: res.user.email,
-                  displayName: res.user.displayName || undefined,
-                  refreshToken: data.refreshToken,
-                });
-              }
-            } else {
-              throw new Error(
-                data.error || localErr?.message || "Authentication failed.",
-              );
-            }
-          } else {
-            throw localErr;
-          }
-        }
+        const res = await signInLocal(identifier, password);
         const user: AppUser = {
           id: res.user.id,
           name:
@@ -835,60 +745,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setAuthError(null);
       try {
         resetSyncClientCache();
-        const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
-        const convexAuthUrl =
-          process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
-          convexUrl?.replace(
-            /\.convex\.cloud\/?$/,
-            ".convex.site/auth/exchange",
-          );
-
-        let cloudRefreshToken: string | undefined;
-        if (convexAuthUrl) {
-          try {
-            const resp = await fetch(convexAuthUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                provider: "local",
-                action: "signup",
-                email,
-                password,
-                displayName: displayName?.trim() || undefined,
-              }),
-            });
-            const data = (await resp.json()) as {
-              token?: string;
-              refreshToken?: string;
-              error?: string;
-            };
-            if (!resp.ok) {
-              throw new Error(data.error || "Cloud registration failed.");
-            }
-            cloudRefreshToken = data.refreshToken;
-          } catch (err: any) {
-            if (err?.message?.includes("already exists")) {
-              throw err;
-            }
-            // Network unavailable: proceed with offline creation
-          }
-        }
-
         const res = await signUpLocal({
           email,
           password,
           displayName: displayName || undefined,
         });
-
-        if (cloudRefreshToken) {
-          await setLocalAuthSession({
-            userId: res.user.id,
-            email: res.user.email,
-            displayName: res.user.displayName || undefined,
-            refreshToken: cloudRefreshToken,
-          });
-        }
-
         const user: AppUser = {
           id: res.user.id,
           name:

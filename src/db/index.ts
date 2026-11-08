@@ -12,7 +12,7 @@ import {
   notifySessionExpired,
   type OAuthProvider,
 } from "../auth";
-import { getLocalAuthSession } from "../auth/local";
+import { getRemoteSyncToken } from "../auth/local";
 import { getCloudSyncEnabledSync } from "../services/settingsService";
 
 export const DEFAULT_DB_NAME = "milestone.db";
@@ -144,23 +144,13 @@ export function getSharedConvexClient(
     client.setAuth(
       async () => {
         try {
-          let requestBody: Record<string, unknown>;
           if (authProvider === "local") {
-            const session = await getLocalAuthSession();
-            if (!session?.refreshToken) {
-              throw new Error(
-                "Local session refresh token not found in secure storage.",
-              );
-            }
-            requestBody = {
-              provider: "local",
-              action: "refresh",
-              refreshToken: session.refreshToken,
-            };
-          } else {
-            const accessToken = await getOAuthAccessToken(authProvider);
-            requestBody = { provider: authProvider, accessToken };
+            const remoteToken = await getRemoteSyncToken();
+            return remoteToken || (null as unknown as string);
           }
+
+          const accessToken = await getOAuthAccessToken(authProvider);
+          const requestBody = { provider: authProvider, accessToken };
 
           const response = await fetch(convexAuthUrl!, {
             method: "POST",
@@ -172,15 +162,17 @@ export function getSharedConvexClient(
             error?: string;
           };
           if (!response.ok || !result.token) {
-            throw new Error(result.error || "Convex authentication failed.");
+            console.warn("Convex authentication failed:", result.error || response.statusText);
+            return null as unknown as string;
           }
           return result.token;
         } catch (error) {
           if (isSessionExpiredError(error)) {
             notifySessionExpired((error as Error)?.message);
-            return null as unknown as string;
+          } else {
+            console.warn("Could not retrieve sync token for Convex:", (error as Error)?.message || error);
           }
-          throw error;
+          return null as unknown as string;
         }
       },
       () => {},
