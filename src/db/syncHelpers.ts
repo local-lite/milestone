@@ -1,5 +1,5 @@
 import type { BatchMutation, LocalFirstClient } from 'local-lite';
-import {
+import type {
   Child,
   ChildMilestoneRecord,
   ChildToothRecord,
@@ -50,8 +50,7 @@ export const APP_TABLES = [
  * Builds the initial batch mutations for seeding a clinical profile.
  */
 export function getSeedMutations(familyId?: string): BatchMutation[] {
-  const targetFamilyId =
-    familyId || INITIAL_CHILD.familyId || 'fam_local_default';
+  const targetFamilyId = familyId || INITIAL_CHILD.familyId || 'fam_local_default';
   const child = {
     ...INITIAL_CHILD,
     familyId: targetFamilyId,
@@ -138,10 +137,7 @@ export function getSeedMutations(familyId?: string): BatchMutation[] {
 /**
  * Populates initial sample records into SQLite via local-lite
  */
-export async function seedInitialDb(
-  client: LocalFirstClient,
-  familyId?: string,
-): Promise<void> {
+export async function seedInitialDb(client: LocalFirstClient, familyId?: string): Promise<void> {
   const mutations = getSeedMutations(familyId);
   await client.batch(mutations);
 }
@@ -149,10 +145,7 @@ export async function seedInitialDb(
 /**
  * Truncates all application tables in SQLite and re-seeds sample records
  */
-export async function clearAndReseedDb(
-  client: LocalFirstClient,
-  familyId?: string,
-): Promise<void> {
+export async function clearAndReseedDb(client: LocalFirstClient, familyId?: string): Promise<void> {
   await client.transaction(async (tx) => {
     for (const table of APP_TABLES) {
       const rows = await tx.findMany<{ id: string }>(table);
@@ -171,33 +164,23 @@ export async function clearAndReseedDb(
  * Loads and normalizes all application records from local SQLite.
  * Returns null if the database has not yet been initialized.
  */
-export async function loadAppDataFromDb(
-  client: LocalFirstClient,
-): Promise<LoadedAppData | null> {
+export async function loadAppDataFromDb(client: LocalFirstClient): Promise<LoadedAppData | null> {
   const existingChildren = await client.findMany<Child>('children');
   if (!existingChildren || existingChildren.length === 0) {
     return null;
   }
 
-  const [
-    dbMilestones,
-    dbVaccines,
-    dbMeds,
-    growthList,
-    dbTeeth,
-    visitsList,
-    dbSymptoms,
-    dbDoctors,
-  ] = await Promise.all([
-    client.findMany('milestones'),
-    client.findMany('vaccines'),
-    client.findMany('medications'),
-    client.findMany<GrowthRecord>('growth'),
-    client.findMany('teeth'),
-    client.findMany<DoctorVisit>('visits'),
-    client.findMany('symptoms'),
-    client.findMany<FamilyDoctor>('doctors'),
-  ]);
+  const [dbMilestones, dbVaccines, dbMeds, growthList, dbTeeth, visitsList, dbSymptoms, dbDoctors] =
+    await Promise.all([
+      client.findMany('milestones'),
+      client.findMany('vaccines'),
+      client.findMany('medications'),
+      client.findMany<GrowthRecord>('growth'),
+      client.findMany('teeth'),
+      client.findMany<DoctorVisit>('visits'),
+      client.findMany('symptoms'),
+      client.findMany<FamilyDoctor>('doctors'),
+    ]);
 
   const childrenList: Child[] = existingChildren.map((c: any) => ({
     ...c,
@@ -273,11 +256,8 @@ export async function loadAppDataFromDb(
 export const persistInsertChild = (client: LocalFirstClient, child: Child) =>
   client.insert('children', { ...child, allergies: child.allergies || [] });
 
-export const persistUpdateChild = (
-  client: LocalFirstClient,
-  id: string,
-  updates: Partial<Child>,
-) => client.update('children', id, updates);
+export const persistUpdateChild = (client: LocalFirstClient, id: string, updates: Partial<Child>) =>
+  client.update('children', id, updates);
 
 export async function persistSetActiveChild(
   client: LocalFirstClient,
@@ -317,10 +297,7 @@ export const persistVaccineRecord = (
     ...record,
   });
 
-export const persistInsertMedication = (
-  client: LocalFirstClient,
-  med: Medication,
-) =>
+export const persistInsertMedication = (client: LocalFirstClient, med: Medication) =>
   client.insert('medications', { ...med, doseHistory: med.doseHistory || [] });
 
 export const persistUpdateMedication = (
@@ -332,10 +309,8 @@ export const persistUpdateMedication = (
 export const persistDeleteMedication = (client: LocalFirstClient, id: string) =>
   client.delete('medications', id);
 
-export const persistInsertGrowth = (
-  client: LocalFirstClient,
-  record: GrowthRecord,
-) => client.insert('growth', record);
+export const persistInsertGrowth = (client: LocalFirstClient, record: GrowthRecord) =>
+  client.insert('growth', record);
 
 export const persistDeleteGrowth = (client: LocalFirstClient, id: string) =>
   client.delete('growth', id);
@@ -351,31 +326,19 @@ export const persistToothRecord = (
     ...record,
   });
 
-export const persistInsertDoctorVisit = (
-  client: LocalFirstClient,
-  visit: DoctorVisit,
-) => client.insert('visits', visit);
+export const persistInsertDoctorVisit = (client: LocalFirstClient, visit: DoctorVisit) =>
+  client.insert('visits', visit);
 
-export const persistDeleteDoctorVisit = (
-  client: LocalFirstClient,
-  id: string,
-) => client.delete('visits', id);
+export const persistDeleteDoctorVisit = (client: LocalFirstClient, id: string) =>
+  client.delete('visits', id);
 
-export const persistInsertSymptom = (
-  client: LocalFirstClient,
-  log: SymptomLog,
-) => client.insert('symptoms', { ...log, resolved: Boolean(log.resolved) });
+export const persistInsertSymptom = (client: LocalFirstClient, log: SymptomLog) =>
+  client.insert('symptoms', { ...log, resolved: Boolean(log.resolved) });
 
-export const persistUpdateSymptom = (
-  client: LocalFirstClient,
-  id: string,
-  resolved: boolean,
-) => client.update('symptoms', id, { resolved });
+export const persistUpdateSymptom = (client: LocalFirstClient, id: string, resolved: boolean) =>
+  client.update('symptoms', id, { resolved });
 
-export const persistInsertDoctor = (
-  client: LocalFirstClient,
-  doctor: FamilyDoctor,
-) =>
+export const persistInsertDoctor = (client: LocalFirstClient, doctor: FamilyDoctor) =>
   client.insert('doctors', { ...doctor, isPrimary: Boolean(doctor.isPrimary) });
 
 export const persistUpdateDoctor = (

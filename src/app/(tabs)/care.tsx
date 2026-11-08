@@ -1,13 +1,5 @@
 import { useState, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Alert,
-  Linking,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
@@ -17,7 +9,7 @@ import { Badge } from '../../components/Badge';
 import { LogVisitModal } from '../../components/LogVisitModal';
 import { LogSymptomModal } from '../../components/LogSymptomModal';
 import { AddDoctorModal } from '../../components/AddDoctorModal';
-import { FamilyDoctor } from '../../types';
+import type { FamilyDoctor } from '../../types';
 import { formatDateTime } from '../../utils/transform';
 
 export default function CareScreen() {
@@ -38,9 +30,7 @@ export default function CareScreen() {
 
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const [activeSection, setActiveSection] = useState<
-    'visits' | 'symptoms' | 'doctors'
-  >('visits');
+  const [activeSection, setActiveSection] = useState<'visits' | 'symptoms' | 'doctors'>('visits');
   const [visitModalOpen, setVisitModalOpen] = useState(false);
   const [symptomModalOpen, setSymptomModalOpen] = useState(false);
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
@@ -58,28 +48,20 @@ export default function CareScreen() {
   };
 
   const handleDeleteDoctor = (id: string, name: string) => {
-    Alert.alert(
-      'Remove Family Doctor',
-      `Remove "${name}" from your family doctors?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: () => deleteDoctor(id),
-        },
-      ],
-    );
+    Alert.alert('Remove Family Doctor', `Remove "${name}" from your family doctors?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: () => deleteDoctor(id),
+      },
+    ]);
   };
 
   const handleCallDoctor = (phone?: string) => {
-    const targetPhone =
-      phone || primaryDoctor?.phone || activeChild?.pediatricianPhone;
+    const targetPhone = phone || primaryDoctor?.phone || activeChild?.pediatricianPhone;
     if (!targetPhone) {
-      Alert.alert(
-        'No Contact',
-        'Please add a phone number for the family doctor.',
-      );
+      Alert.alert('No Contact', 'Please add a phone number for the family doctor.');
       return;
     }
     Linking.openURL(`tel:${targetPhone}`);
@@ -96,7 +78,7 @@ export default function CareScreen() {
       Linking.openURL('tel:911');
       return;
     }
-    const match = activeChild.emergencyContact.match(/[\d\+\(\)\-\s]{7,}/);
+    const match = activeChild.emergencyContact.match(/[\d+()\-\s]{7,}/);
     if (match) {
       Linking.openURL(`tel:${match[0].trim()}`);
     } else {
@@ -119,12 +101,7 @@ export default function CareScreen() {
               },
             ]}
           >
-            <View
-              style={[
-                styles.sectionTabs,
-                { backgroundColor: colors.surfaceVariant },
-              ]}
-            >
+            <View style={[styles.sectionTabs, { backgroundColor: colors.surfaceVariant }]}>
               <TouchableOpacity
                 style={[
                   styles.tabBtn,
@@ -138,11 +115,7 @@ export default function CareScreen() {
                 <Ionicons
                   name="medkit-outline"
                   size={15}
-                  color={
-                    activeSection === 'doctors'
-                      ? colors.primary
-                      : colors.onSurfaceVariant
-                  }
+                  color={activeSection === 'doctors' ? colors.primary : colors.onSurfaceVariant}
                 />
                 <Text
                   style={[
@@ -171,11 +144,7 @@ export default function CareScreen() {
                 <Ionicons
                   name="calendar-outline"
                   size={15}
-                  color={
-                    activeSection === 'visits'
-                      ? colors.primary
-                      : colors.onSurfaceVariant
-                  }
+                  color={activeSection === 'visits' ? colors.primary : colors.onSurfaceVariant}
                 />
                 <Text
                   style={[
@@ -204,11 +173,7 @@ export default function CareScreen() {
                 <Ionicons
                   name="pulse-outline"
                   size={15}
-                  color={
-                    activeSection === 'symptoms'
-                      ? colors.primary
-                      : colors.onSurfaceVariant
-                  }
+                  color={activeSection === 'symptoms' ? colors.primary : colors.onSurfaceVariant}
                 />
                 <Text
                   style={[
@@ -234,9 +199,7 @@ export default function CareScreen() {
                   <Ionicons name="medical" size={20} color={colors.error} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.emergencyTitle}>
-                    Clinical Support & Contacts
-                  </Text>
+                  <Text style={styles.emergencyTitle}>Clinical Support & Contacts</Text>
                   <Text style={styles.emergencySubtitle}>
                     {primaryDoctor
                       ? `${primaryDoctor.name} • ${primaryDoctor.specialty || 'Family Doctor'}`
@@ -253,9 +216,7 @@ export default function CareScreen() {
                   <TouchableOpacity
                     style={styles.callDocBtn}
                     onPress={() =>
-                      handleCallDoctor(
-                        primaryDoctor?.phone || activeChild?.pediatricianPhone,
-                      )
+                      handleCallDoctor(primaryDoctor?.phone || activeChild?.pediatricianPhone)
                     }
                     activeOpacity={0.8}
                   >
@@ -270,11 +231,7 @@ export default function CareScreen() {
                   onPress={handleCallEmergency}
                   activeOpacity={0.8}
                 >
-                  <Ionicons
-                    name="alert-circle"
-                    size={15}
-                    color={colors.onPrimary}
-                  />
+                  <Ionicons name="alert-circle" size={15} color={colors.onPrimary} />
                   <Text style={styles.callEmgBtnText}>Emergency Contact</Text>
                 </TouchableOpacity>
               </View>
@@ -285,12 +242,8 @@ export default function CareScreen() {
               <View>
                 <View style={styles.sectionHeaderRow}>
                   <View>
-                    <Text style={styles.sectionTitle}>
-                      Family Doctors & Specialists
-                    </Text>
-                    <Text style={styles.sectionSubtitle}>
-                      Household healthcare providers
-                    </Text>
+                    <Text style={styles.sectionTitle}>Family Doctors & Specialists</Text>
+                    <Text style={styles.sectionSubtitle}>Household healthcare providers</Text>
                   </View>
                   {can('create', 'doctors') ? (
                     <TouchableOpacity
@@ -314,15 +267,11 @@ export default function CareScreen() {
 
                 {doctors.length === 0 ? (
                   <View style={styles.emptyCard}>
-                    <Ionicons
-                      name="medkit-outline"
-                      size={36}
-                      color={colors.onSurfaceVariant}
-                    />
+                    <Ionicons name="medkit-outline" size={36} color={colors.onSurfaceVariant} />
                     <Text style={styles.emptyTitle}>No Family Doctors</Text>
                     <Text style={styles.emptySubtitle}>
-                      Add pediatricians, dentists, and family specialists for
-                      quick access during visits and emergencies.
+                      Add pediatricians, dentists, and family specialists for quick access during
+                      visits and emergencies.
                     </Text>
                     {can('create', 'doctors') && (
                       <TouchableOpacity
@@ -333,11 +282,7 @@ export default function CareScreen() {
                         }}
                         activeOpacity={0.8}
                       >
-                        <Ionicons
-                          name="add"
-                          size={18}
-                          color={colors.onPrimary}
-                        />
+                        <Ionicons name="add" size={18} color={colors.onPrimary} />
                         <Text style={styles.addBtnText}>Add First Doctor</Text>
                       </TouchableOpacity>
                     )}
@@ -358,11 +303,7 @@ export default function CareScreen() {
                             >
                               <Text style={styles.visitReason}>{doc.name}</Text>
                               {doc.isPrimary && (
-                                <Badge
-                                  label="Primary Doctor"
-                                  variant="primary"
-                                  size="sm"
-                                />
+                                <Badge label="Primary Doctor" variant="primary" size="sm" />
                               )}
                             </View>
                             <Text style={styles.visitDoctor}>
@@ -380,11 +321,7 @@ export default function CareScreen() {
                               onPress={() => handleCallDoctor(doc.phone)}
                               activeOpacity={0.7}
                             >
-                              <Ionicons
-                                name="call-outline"
-                                size={15}
-                                color={colors.primary}
-                              />
+                              <Ionicons name="call-outline" size={15} color={colors.primary} />
                               <Text
                                 style={[
                                   styles.doctorDetailText,
@@ -406,9 +343,7 @@ export default function CareScreen() {
                                 size={15}
                                 color={colors.onSurfaceVariant}
                               />
-                              <Text style={styles.doctorDetailText}>
-                                {doc.email}
-                              </Text>
+                              <Text style={styles.doctorDetailText}>{doc.email}</Text>
                             </TouchableOpacity>
                           )}
                           {doc.address && (
@@ -418,16 +353,12 @@ export default function CareScreen() {
                                 size={15}
                                 color={colors.onSurfaceVariant}
                               />
-                              <Text style={styles.doctorDetailText}>
-                                {doc.address}
-                              </Text>
+                              <Text style={styles.doctorDetailText}>{doc.address}</Text>
                             </View>
                           )}
                           {doc.notes && (
                             <View style={styles.detailBlock}>
-                              <Text style={styles.detailLabel}>
-                                Notes & Office Hours
-                              </Text>
+                              <Text style={styles.detailLabel}>Notes & Office Hours</Text>
                               <Text style={styles.detailText}>{doc.notes}</Text>
                             </View>
                           )}
@@ -459,14 +390,8 @@ export default function CareScreen() {
                                 style={styles.smallCallBtn}
                                 activeOpacity={0.8}
                               >
-                                <Ionicons
-                                  name="call"
-                                  size={12}
-                                  color={colors.onPrimary}
-                                />
-                                <Text style={styles.smallCallBtnText}>
-                                  Call
-                                </Text>
+                                <Ionicons name="call" size={12} color={colors.onPrimary} />
+                                <Text style={styles.smallCallBtnText}>Call</Text>
                               </TouchableOpacity>
                             )}
                             {!doc.isPrimary && can('update', 'doctors') && (
@@ -475,14 +400,8 @@ export default function CareScreen() {
                                 style={styles.smallSecondaryBtn}
                                 activeOpacity={0.8}
                               >
-                                <Ionicons
-                                  name="star-outline"
-                                  size={12}
-                                  color={colors.onSurface}
-                                />
-                                <Text style={styles.smallSecondaryBtnText}>
-                                  Make Primary
-                                </Text>
+                                <Ionicons name="star-outline" size={12} color={colors.onSurface} />
+                                <Text style={styles.smallSecondaryBtnText}>Make Primary</Text>
                               </TouchableOpacity>
                             )}
                           </View>
@@ -508,24 +427,16 @@ export default function CareScreen() {
                                   size={14}
                                   color={colors.onSurfaceVariant}
                                 />
-                                <Text style={styles.editActionBtnText}>
-                                  Edit
-                                </Text>
+                                <Text style={styles.editActionBtnText}>Edit</Text>
                               </TouchableOpacity>
                             )}
                             {can('delete', 'doctors') && (
                               <TouchableOpacity
-                                onPress={() =>
-                                  handleDeleteDoctor(doc.id, doc.name)
-                                }
+                                onPress={() => handleDeleteDoctor(doc.id, doc.name)}
                                 style={styles.deleteBtn}
                                 activeOpacity={0.7}
                               >
-                                <Ionicons
-                                  name="trash-outline"
-                                  size={14}
-                                  color={colors.error}
-                                />
+                                <Ionicons name="trash-outline" size={14} color={colors.error} />
                                 <Text style={styles.deleteBtnText}>Remove</Text>
                               </TouchableOpacity>
                             )}
@@ -543,18 +454,11 @@ export default function CareScreen() {
               <View>
                 <View style={styles.sectionHeaderRow}>
                   <View>
-                    <Text style={styles.sectionTitle}>
-                      Well-Child & Clinic Visits
-                    </Text>
-                    <Text style={styles.sectionSubtitle}>
-                      Doctor instructions & follow-ups
-                    </Text>
+                    <Text style={styles.sectionTitle}>Well-Child & Clinic Visits</Text>
+                    <Text style={styles.sectionSubtitle}>Doctor instructions & follow-ups</Text>
                   </View>
                   {can('create', 'visits') ? (
-                    <TouchableOpacity
-                      style={styles.addBtn}
-                      onPress={() => setVisitModalOpen(true)}
-                    >
+                    <TouchableOpacity style={styles.addBtn} onPress={() => setVisitModalOpen(true)}>
                       <Ionicons name="add" size={18} color={colors.onPrimary} />
                       <Text style={styles.addBtnText}>Log Visit</Text>
                     </TouchableOpacity>
@@ -568,15 +472,10 @@ export default function CareScreen() {
 
                 {doctorVisits.length === 0 ? (
                   <View style={styles.emptyCard}>
-                    <Ionicons
-                      name="calendar-outline"
-                      size={36}
-                      color={colors.onSurfaceVariant}
-                    />
+                    <Ionicons name="calendar-outline" size={36} color={colors.onSurfaceVariant} />
                     <Text style={styles.emptyTitle}>No Visits Recorded</Text>
                     <Text style={styles.emptySubtitle}>
-                      Keep notes of pediatric checkups, doctor diagnoses, and
-                      care plans.
+                      Keep notes of pediatric checkups, doctor diagnoses, and care plans.
                     </Text>
                   </View>
                 ) : (
@@ -585,32 +484,22 @@ export default function CareScreen() {
                       <View key={visit.id} style={styles.visitCard}>
                         <View style={styles.visitTop}>
                           <View style={{ flex: 1 }}>
-                            <Text style={styles.visitReason}>
-                              {visit.reason}
-                            </Text>
+                            <Text style={styles.visitReason}>{visit.reason}</Text>
                             <Text style={styles.visitDoctor}>
                               {visit.pediatricianName} • {visit.clinic}
                             </Text>
                           </View>
-                          <Badge
-                            label={visit.date}
-                            variant="neutral"
-                            size="sm"
-                          />
+                          <Badge label={visit.date} variant="neutral" size="sm" />
                         </View>
 
                         {/* Vitals Recorded */}
                         {(visit.weightKg || visit.heightCm) && (
                           <View style={styles.visitVitalsRow}>
                             {visit.weightKg && (
-                              <Text style={styles.vitalBadge}>
-                                ⚖️ {visit.weightKg} kg
-                              </Text>
+                              <Text style={styles.vitalBadge}>⚖️ {visit.weightKg} kg</Text>
                             )}
                             {visit.heightCm && (
-                              <Text style={styles.vitalBadge}>
-                                📏 {visit.heightCm} cm
-                              </Text>
+                              <Text style={styles.vitalBadge}>📏 {visit.heightCm} cm</Text>
                             )}
                           </View>
                         )}
@@ -618,12 +507,8 @@ export default function CareScreen() {
                         {/* Diagnosis */}
                         {visit.diagnosis && (
                           <View style={styles.detailBlock}>
-                            <Text style={styles.detailLabel}>
-                              Diagnosis / Findings
-                            </Text>
-                            <Text style={styles.detailText}>
-                              {visit.diagnosis}
-                            </Text>
+                            <Text style={styles.detailLabel}>Diagnosis / Findings</Text>
+                            <Text style={styles.detailText}>{visit.diagnosis}</Text>
                           </View>
                         )}
 
@@ -633,20 +518,14 @@ export default function CareScreen() {
                             <Text style={styles.detailLabel}>
                               {"Doctor's Advice & Instructions"}
                             </Text>
-                            <Text style={styles.detailText}>
-                              {visit.instructions}
-                            </Text>
+                            <Text style={styles.detailText}>{visit.instructions}</Text>
                           </View>
                         )}
 
                         {/* Follow Up */}
                         {visit.followUpDate && (
                           <View style={styles.followUpBox}>
-                            <Ionicons
-                              name="alarm-outline"
-                              size={15}
-                              color={colors.primary}
-                            />
+                            <Ionicons name="alarm-outline" size={15} color={colors.primary} />
                             <Text style={styles.followUpText}>
                               Follow-up scheduled: {visit.followUpDate}
                             </Text>
@@ -656,16 +535,10 @@ export default function CareScreen() {
                         {can('delete', 'visits') && (
                           <View style={styles.visitFooter}>
                             <TouchableOpacity
-                              onPress={() =>
-                                handleDeleteVisit(visit.id, visit.reason)
-                              }
+                              onPress={() => handleDeleteVisit(visit.id, visit.reason)}
                               style={styles.deleteBtn}
                             >
-                              <Ionicons
-                                name="trash-outline"
-                                size={15}
-                                color={colors.error}
-                              />
+                              <Ionicons name="trash-outline" size={15} color={colors.error} />
                               <Text style={styles.deleteBtnText}>Remove</Text>
                             </TouchableOpacity>
                           </View>
@@ -682,9 +555,7 @@ export default function CareScreen() {
               <View>
                 <View style={styles.sectionHeaderRow}>
                   <View>
-                    <Text style={styles.sectionTitle}>
-                      Symptom & Fever Journal
-                    </Text>
+                    <Text style={styles.sectionTitle}>Symptom & Fever Journal</Text>
                     <Text style={styles.sectionSubtitle}>
                       Track timeline for pediatrician visits
                     </Text>
@@ -707,15 +578,10 @@ export default function CareScreen() {
 
                 {symptomLogs.length === 0 ? (
                   <View style={styles.emptyCard}>
-                    <Ionicons
-                      name="pulse-outline"
-                      size={36}
-                      color={colors.onSurfaceVariant}
-                    />
+                    <Ionicons name="pulse-outline" size={36} color={colors.onSurfaceVariant} />
                     <Text style={styles.emptyTitle}>No Symptoms Logged</Text>
                     <Text style={styles.emptySubtitle}>
-                      Track fevers, tummy aches, rashes, or reactions when your
-                      child feels unwell.
+                      Track fevers, tummy aches, rashes, or reactions when your child feels unwell.
                     </Text>
                   </View>
                 ) : (
@@ -732,9 +598,7 @@ export default function CareScreen() {
                         <View key={log.id} style={styles.symptomCard}>
                           <View style={styles.symptomTop}>
                             <View style={styles.symptomHeaderLeft}>
-                              <Text style={styles.symptomType}>
-                                {log.symptomType}
-                              </Text>
+                              <Text style={styles.symptomType}>{log.symptomType}</Text>
                               <Badge
                                 label={log.severity}
                                 variant={
@@ -764,17 +628,9 @@ export default function CareScreen() {
                               }}
                             >
                               <Ionicons
-                                name={
-                                  log.resolved
-                                    ? 'checkmark-circle'
-                                    : 'ellipse-outline'
-                                }
+                                name={log.resolved ? 'checkmark-circle' : 'ellipse-outline'}
                                 size={16}
-                                color={
-                                  log.resolved
-                                    ? colors.success
-                                    : colors.onSurfaceVariant
-                                }
+                                color={log.resolved ? colors.success : colors.onSurfaceVariant}
                               />
                               <Text
                                 style={[
@@ -793,26 +649,17 @@ export default function CareScreen() {
                           {/* Measured Temperature if Fever */}
                           {log.temperatureC ? (
                             <View style={styles.tempBadge}>
-                              <Ionicons
-                                name="thermometer"
-                                size={15}
-                                color={colors.error}
-                              />
+                              <Ionicons name="thermometer" size={15} color={colors.error} />
                               <Text style={styles.tempText}>
-                                {log.temperatureC}°C (
-                                {((log.temperatureC * 9) / 5 + 32).toFixed(1)}
+                                {log.temperatureC}°C ({((log.temperatureC * 9) / 5 + 32).toFixed(1)}
                                 °F)
                               </Text>
                             </View>
                           ) : null}
 
-                          <Text
-                            style={styles.symptomNotes}
-                          >{`"${log.notes}"`}</Text>
+                          <Text style={styles.symptomNotes}>{`"${log.notes}"`}</Text>
 
-                          <Text style={styles.symptomTime}>
-                            Reported: {timeFormatted}
-                          </Text>
+                          <Text style={styles.symptomTime}>Reported: {timeFormatted}</Text>
                         </View>
                       );
                     })}
@@ -833,14 +680,8 @@ export default function CareScreen() {
       )}
 
       {/* Modals */}
-      <LogVisitModal
-        visible={visitModalOpen}
-        onClose={() => setVisitModalOpen(false)}
-      />
-      <LogSymptomModal
-        visible={symptomModalOpen}
-        onClose={() => setSymptomModalOpen(false)}
-      />
+      <LogVisitModal visible={visitModalOpen} onClose={() => setVisitModalOpen(false)} />
+      <LogSymptomModal visible={symptomModalOpen} onClose={() => setSymptomModalOpen(false)} />
       <AddDoctorModal
         visible={doctorModalOpen}
         onClose={() => {

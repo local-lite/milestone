@@ -1,4 +1,4 @@
-import { MilestoneDefinition } from '../types';
+import type { MilestoneDefinition } from '../types';
 
 export const AGE_TIERS = [
   { months: 2, label: '2 Months' },
@@ -41,10 +41,8 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '2 Months',
     category: 'social',
     title: 'Smiles when you talk or smile at them',
-    description:
-      'First responsive social smiles appear in response to human engagement.',
-    redFlagWarning:
-      'Consult pediatrician if baby does not smile at people by 2 months.',
+    description: 'First responsive social smiles appear in response to human engagement.',
+    redFlagWarning: 'Consult pediatrician if baby does not smile at people by 2 months.',
   },
   {
     id: 'm-2m-lang-1',
@@ -52,8 +50,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '2 Months',
     category: 'language',
     title: 'Makes sounds other than crying',
-    description:
-      'Begins cooing with pleasant vowel sounds like "ooh" and "aah".',
+    description: 'Begins cooing with pleasant vowel sounds like "ooh" and "aah".',
   },
   {
     id: 'm-2m-lang-2',
@@ -61,8 +58,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '2 Months',
     category: 'language',
     title: 'Reacts to loud sounds',
-    description:
-      'Startles, blinks, cries, or turns slightly toward sudden noises.',
+    description: 'Startles, blinks, cries, or turns slightly toward sudden noises.',
     redFlagWarning: 'Consult doctor if baby does not react to loud noises.',
   },
   {
@@ -71,10 +67,8 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '2 Months',
     category: 'cognitive',
     title: 'Watches you as you move',
-    description:
-      'Tracks moving human faces smoothly with both eyes across midline.',
-    redFlagWarning:
-      'Consult doctor if baby cannot visually follow moving objects.',
+    description: 'Tracks moving human faces smoothly with both eyes across midline.',
+    redFlagWarning: 'Consult doctor if baby cannot visually follow moving objects.',
   },
   {
     id: 'm-2m-cog-2',
@@ -82,8 +76,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '2 Months',
     category: 'cognitive',
     title: 'Looks at a toy for several seconds',
-    description:
-      'Maintains sustained visual attention on high-contrast objects.',
+    description: 'Maintains sustained visual attention on high-contrast objects.',
   },
   {
     id: 'm-2m-mot-1',
@@ -92,8 +85,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'motor',
     title: 'Holds head up when on tummy',
     description: 'Lifts head 45 degrees during tummy time.',
-    redFlagWarning:
-      'Consult pediatrician if head lags completely with no tummy push-up.',
+    redFlagWarning: 'Consult pediatrician if head lags completely with no tummy push-up.',
   },
   {
     id: 'm-2m-mot-2',
@@ -102,8 +94,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'motor',
     title: 'Moves both arms and both legs',
     description: 'Bilateral symmetrical limb movements when lying on back.',
-    redFlagWarning:
-      'Consult doctor if baby consistently favors one side of body.',
+    redFlagWarning: 'Consult doctor if baby consistently favors one side of body.',
   },
   {
     id: 'm-2m-mot-3',
@@ -123,8 +114,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '4 Months',
     category: 'social',
     title: 'Smiles on own to get attention',
-    description:
-      'Spontaneously initiates smile to draw caregivers into interaction.',
+    description: 'Spontaneously initiates smile to draw caregivers into interaction.',
   },
   {
     id: 'm-4m-soc-2',
@@ -140,8 +130,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '4 Months',
     category: 'social',
     title: 'Looks at you, moves or sounds to get/keep attention',
-    description:
-      'Uses active vocalizations and body wiggles to sustain contact.',
+    description: 'Uses active vocalizations and body wiggles to sustain contact.',
   },
   {
     id: 'm-4m-lang-1',
@@ -158,8 +147,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'language',
     title: 'Turns head toward the sound of your voice',
     description: 'Auditory localization to familiar voices across the room.',
-    redFlagWarning:
-      'Consult pediatrician if infant does not turn toward voices.',
+    redFlagWarning: 'Consult pediatrician if infant does not turn toward voices.',
   },
   {
     id: 'm-4m-cog-1',
@@ -183,10 +171,8 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '4 Months',
     category: 'motor',
     title: 'Holds head steady without support when held',
-    description:
-      'Stable vertical head control with no bobbing when held upright.',
-    redFlagWarning:
-      'Consult doctor if head remains floppy or unstable at 4 months.',
+    description: 'Stable vertical head control with no bobbing when held upright.',
+    redFlagWarning: 'Consult doctor if head remains floppy or unstable at 4 months.',
   },
   {
     id: 'm-4m-mot-2',
@@ -222,8 +208,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '6 Months',
     category: 'social',
     title: 'Knows familiar people',
-    description:
-      'Differentiates parents and caregivers from unfamiliar strangers.',
+    description: 'Differentiates parents and caregivers from unfamiliar strangers.',
   },
   {
     id: 'm-6m-soc-2',
@@ -240,8 +225,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'social',
     title: 'Laughs out loud',
     description: 'Spontaneous robust belly laughs during play.',
-    redFlagWarning:
-      'Consult pediatrician if infant shows no social affection or smiles.',
+    redFlagWarning: 'Consult pediatrician if infant shows no social affection or smiles.',
   },
   {
     id: 'm-6m-lang-1',
@@ -306,8 +290,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '6 Months',
     category: 'motor',
     title: 'Pushes up with straight arms when on tummy',
-    description:
-      'Full palm weight-bearing with extended elbows on prone surface.',
+    description: 'Full palm weight-bearing with extended elbows on prone surface.',
   },
   {
     id: 'm-6m-mot-3',
@@ -316,8 +299,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'motor',
     title: 'Leans on hands to support self when sitting',
     description: 'Tripod sitting with hands propped forward between legs.',
-    redFlagWarning:
-      'Consult pediatrician if infant cannot sit with hands propped.',
+    redFlagWarning: 'Consult pediatrician if infant cannot sit with hands propped.',
   },
 
   // =========================================================================
@@ -329,8 +311,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '9 Months',
     category: 'social',
     title: 'Shy, clingy, or fearful around strangers',
-    description:
-      'Healthy stranger awareness and attachment to primary caregivers.',
+    description: 'Healthy stranger awareness and attachment to primary caregivers.',
   },
   {
     id: 'm-9m-soc-2',
@@ -338,8 +319,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '9 Months',
     category: 'social',
     title: 'Shows multiple facial expressions',
-    description:
-      'Clearly displays happy, sad, surprised, and mad facial affect.',
+    description: 'Clearly displays happy, sad, surprised, and mad facial affect.',
   },
   {
     id: 'm-9m-soc-3',
@@ -355,8 +335,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '9 Months',
     category: 'social',
     title: 'Smiles or laughs when playing peek-a-boo',
-    description:
-      'Understands object permanence play and anticipates revelation.',
+    description: 'Understands object permanence play and anticipates revelation.',
   },
   {
     id: 'm-9m-lang-1',
@@ -364,10 +343,8 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '9 Months',
     category: 'language',
     title: 'Makes sounds like "mamamama" and "babababa"',
-    description:
-      'Reduplicated canonical babbling combining consonants and vowels.',
-    redFlagWarning:
-      'Consult pediatrician if infant does not babble consonants.',
+    description: 'Reduplicated canonical babbling combining consonants and vowels.',
+    redFlagWarning: 'Consult pediatrician if infant does not babble consonants.',
   },
   {
     id: 'm-9m-lang-2',
@@ -384,8 +361,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'language',
     title: 'Looks when you call their name',
     description: 'Consistently turns to orient toward own name.',
-    redFlagWarning:
-      'Consult pediatrician if child does not respond to own name.',
+    redFlagWarning: 'Consult pediatrician if child does not respond to own name.',
   },
   {
     id: 'm-9m-cog-1',
@@ -393,8 +369,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '9 Months',
     category: 'cognitive',
     title: 'Looks for objects dropped out of sight',
-    description:
-      'Tracks dropped toy over high-chair tray to floor (object permanence).',
+    description: 'Tracks dropped toy over high-chair tray to floor (object permanence).',
   },
   {
     id: 'm-9m-cog-2',
@@ -402,8 +377,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '9 Months',
     category: 'cognitive',
     title: 'Bangs two things together',
-    description:
-      'Bilateral midline clapping or clattering two blocks together.',
+    description: 'Bilateral midline clapping or clattering two blocks together.',
   },
   {
     id: 'm-9m-mot-1',
@@ -411,8 +385,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '9 Months',
     category: 'motor',
     title: 'Gets to a sitting position on own',
-    description:
-      'Transitions smoothly from lying or crawling into seated posture.',
+    description: 'Transitions smoothly from lying or crawling into seated posture.',
   },
   {
     id: 'm-9m-mot-2',
@@ -436,10 +409,8 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '9 Months',
     category: 'motor',
     title: 'Sits without support',
-    description:
-      'Stable independent sitting with hands free to play with toys.',
-    redFlagWarning:
-      'Consult pediatrician if child cannot sit steadily without support.',
+    description: 'Stable independent sitting with hands free to play with toys.',
+    redFlagWarning: 'Consult pediatrician if child cannot sit steadily without support.',
   },
 
   // =========================================================================
@@ -460,8 +431,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'language',
     title: 'Waves "bye-bye"',
     description: 'Uses symbolic social gesture independently or on cue.',
-    redFlagWarning:
-      'Consult pediatrician if child does not use gestures like waving.',
+    redFlagWarning: 'Consult pediatrician if child does not use gestures like waving.',
   },
   {
     id: 'm-12m-lang-2',
@@ -501,10 +471,8 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '12 Months',
     category: 'motor',
     title: 'Pulls up to stand',
-    description:
-      'Uses sofa or table edge to rise into stable upright standing.',
-    redFlagWarning:
-      'Consult doctor if child cannot bear weight on legs or pull to stand.',
+    description: 'Uses sofa or table edge to rise into stable upright standing.',
+    redFlagWarning: 'Consult doctor if child cannot bear weight on legs or pull to stand.',
   },
   {
     id: 'm-12m-mot-2',
@@ -540,8 +508,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '15 Months',
     category: 'social',
     title: 'Copies other children while playing',
-    description:
-      'Imitates actions (e.g. takes blocks out of box when other child does).',
+    description: 'Imitates actions (e.g. takes blocks out of box when other child does).',
   },
   {
     id: 'm-15m-soc-2',
@@ -566,8 +533,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'language',
     title: 'Tries to say one or two words besides mama/dada',
     description: 'Early spoken words like "ba" for ball, "dog", or "more".',
-    redFlagWarning:
-      'Consult pediatrician if toddler has no words by 15 months.',
+    redFlagWarning: 'Consult pediatrician if toddler has no words by 15 months.',
   },
   {
     id: 'm-15m-lang-2',
@@ -575,8 +541,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '15 Months',
     category: 'language',
     title: 'Looks at familiar object when you name it',
-    description:
-      'Receptive identification of familiar objects (e.g. "Where is blanket?").',
+    description: 'Receptive identification of familiar objects (e.g. "Where is blanket?").',
   },
   {
     id: 'm-15m-lang-3',
@@ -592,10 +557,8 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '15 Months',
     category: 'language',
     title: 'Points to ask for something or get help',
-    description:
-      'Proto-imperative pointing toward desired high-shelf toy or snack.',
-    redFlagWarning:
-      'Consult pediatrician if toddler never points to ask for things.',
+    description: 'Proto-imperative pointing toward desired high-shelf toy or snack.',
+    redFlagWarning: 'Consult pediatrician if toddler never points to ask for things.',
   },
   {
     id: 'm-15m-cog-1',
@@ -611,8 +574,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '15 Months',
     category: 'cognitive',
     title: 'Stacks at least two small objects',
-    description:
-      'Balances one block directly on top of another without it toppling.',
+    description: 'Balances one block directly on top of another without it toppling.',
   },
   {
     id: 'm-15m-mot-1',
@@ -620,8 +582,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '15 Months',
     category: 'motor',
     title: 'Takes a few steps on own',
-    description:
-      'Independent bipedal steps without holding on to hands or furniture.',
+    description: 'Independent bipedal steps without holding on to hands or furniture.',
     redFlagWarning: 'Consult doctor if toddler cannot stand independently.',
   },
   {
@@ -642,8 +603,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '18 Months',
     category: 'social',
     title: 'Moves away to explore, but looks back for you',
-    description:
-      'Uses parent as secure emotional base while investigating room.',
+    description: 'Uses parent as secure emotional base while investigating room.',
   },
   {
     id: 'm-18m-soc-2',
@@ -651,10 +611,8 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '18 Months',
     category: 'social',
     title: 'Points to show you something interesting',
-    description:
-      'Joint attention (e.g. points at airplane in sky to share interest).',
-    redFlagWarning:
-      'Consult pediatrician if child does not point to show interesting things.',
+    description: 'Joint attention (e.g. points at airplane in sky to share interest).',
+    redFlagWarning: 'Consult pediatrician if child does not point to show interesting things.',
   },
   {
     id: 'm-18m-soc-3',
@@ -679,8 +637,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'language',
     title: 'Tries to say 3 or more words besides mama/dada',
     description: 'Vocabulary expands to label everyday objects and requests.',
-    redFlagWarning:
-      'Consult pediatrician if child has fewer than 6 words at 18 months.',
+    redFlagWarning: 'Consult pediatrician if child has fewer than 6 words at 18 months.',
   },
   {
     id: 'm-18m-lang-2',
@@ -688,8 +645,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '18 Months',
     category: 'language',
     title: 'Follows 1-step directions without gestures',
-    description:
-      'Understands verbal command like "Give me the toy" without pointing.',
+    description: 'Understands verbal command like "Give me the toy" without pointing.',
   },
   {
     id: 'm-18m-cog-1',
@@ -714,8 +670,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'motor',
     title: 'Walks without holding on to anyone or anything',
     description: 'Stable independent walking across flat surfaces.',
-    redFlagWarning:
-      'Consult doctor if child cannot walk independently by 18 months.',
+    redFlagWarning: 'Consult doctor if child cannot walk independently by 18 months.',
   },
   {
     id: 'm-18m-mot-2',
@@ -751,8 +706,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '2 Years',
     category: 'social',
     title: 'Notices when others are hurt or upset',
-    description:
-      'Pauses or looks sad when another child or parent cries (early empathy).',
+    description: 'Pauses or looks sad when another child or parent cries (early empathy).',
   },
   {
     id: 'm-24m-soc-2',
@@ -777,8 +731,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'language',
     title: 'Says at least two words together',
     description: 'Phrases like "More milk", "Big car", or "Go bye-bye".',
-    redFlagWarning:
-      'Consult pediatrician if child does not use 2-word meaningful phrases.',
+    redFlagWarning: 'Consult pediatrician if child does not use 2-word meaningful phrases.',
   },
   {
     id: 'm-24m-lang-3',
@@ -802,8 +755,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '2 Years',
     category: 'cognitive',
     title: 'Holds something in one hand while using other hand',
-    description:
-      'Bimanual coordination (holds bowl steady while stirring or scooping).',
+    description: 'Bimanual coordination (holds bowl steady while stirring or scooping).',
   },
   {
     id: 'm-24m-cog-2',
@@ -811,8 +763,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '2 Years',
     category: 'cognitive',
     title: 'Tries to use switches, knobs, or buttons on toys',
-    description:
-      'Mechanical exploration of cause-and-effect interactive objects.',
+    description: 'Mechanical exploration of cause-and-effect interactive objects.',
   },
   {
     id: 'm-24m-cog-3',
@@ -872,8 +823,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '30 Months',
     category: 'social',
     title: 'Follows simple routines like cleanup',
-    description:
-      'Participates in putting toys away when told "time to clean up".',
+    description: 'Participates in putting toys away when told "time to clean up".',
   },
   {
     id: 'm-30m-lang-1',
@@ -881,8 +831,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '30 Months',
     category: 'language',
     title: 'Says about 50 words',
-    description:
-      'Spoken expressive vocabulary reaches 50 or more unique words.',
+    description: 'Spoken expressive vocabulary reaches 50 or more unique words.',
     redFlagWarning: 'Consult pediatrician if child speaks fewer than 50 words.',
   },
   {
@@ -916,8 +865,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'cognitive',
     title: 'Follows 2-step instructions',
     description: 'e.g. "Put the ball down and close the door".',
-    redFlagWarning:
-      'Consult doctor if child cannot follow simple two-step instructions.',
+    redFlagWarning: 'Consult doctor if child cannot follow simple two-step instructions.',
   },
   {
     id: 'm-30m-cog-3',
@@ -941,8 +889,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '30 Months',
     category: 'motor',
     title: 'Takes off loose clothes by self',
-    description:
-      'Slips off jacket, unzipped coat, or loose pants independently.',
+    description: 'Slips off jacket, unzipped coat, or loose pants independently.',
   },
   {
     id: 'm-30m-mot-3',
@@ -1011,8 +958,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'language',
     title: 'Speaks clearly enough for family to understand 75% of time',
     description: 'Intelligible multi-word sentences to familiar listeners.',
-    redFlagWarning:
-      'Consult speech pediatrician if speech is slurred or unintelligible.',
+    redFlagWarning: 'Consult speech pediatrician if speech is slurred or unintelligible.',
   },
   {
     id: 'm-36m-cog-1',
@@ -1053,8 +999,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'motor',
     title: 'Walks up stairs alternating feet',
     description: 'One foot per step going up stairs.',
-    redFlagWarning:
-      'Consult pediatrician if child falls constantly or struggles on stairs.',
+    redFlagWarning: 'Consult pediatrician if child falls constantly or struggles on stairs.',
   },
   {
     id: 'm-36m-mot-3',
@@ -1074,8 +1019,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '4 Years',
     category: 'social',
     title: 'Pretends to be something else during play',
-    description:
-      'Role-plays complex characters (teacher, superhero, doctor, animal).',
+    description: 'Role-plays complex characters (teacher, superhero, doctor, animal).',
   },
   {
     id: 'm-48m-soc-2',
@@ -1091,8 +1035,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '4 Years',
     category: 'social',
     title: 'Changes behavior based on location',
-    description:
-      'Understands indoor library voice versus outdoor playground running.',
+    description: 'Understands indoor library voice versus outdoor playground running.',
   },
   {
     id: 'm-48m-lang-1',
@@ -1157,8 +1100,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'motor',
     title: 'Hops on one foot',
     description: 'Balances and hops forward on one foot without falling.',
-    redFlagWarning:
-      'Consult pediatrician if child cannot jump or hop in place.',
+    redFlagWarning: 'Consult pediatrician if child cannot jump or hop in place.',
   },
   {
     id: 'm-48m-mot-3',
@@ -1219,8 +1161,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'language',
     title: 'Speaks clearly with minimal mispronunciations',
     description: 'Strangers understand 100% of child words without translator.',
-    redFlagWarning:
-      'Consult doctor if child speech is hard to understand for strangers.',
+    redFlagWarning: 'Consult doctor if child speech is hard to understand for strangers.',
   },
   {
     id: 'm-60m-cog-1',
@@ -1253,8 +1194,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     category: 'cognitive',
     title: 'Pays attention for 5 to 10 minutes on an activity',
     description: 'Sustained focus on drawing, building, or story reading.',
-    redFlagWarning:
-      'Consult pediatrician if child cannot focus for more than 5 minutes.',
+    redFlagWarning: 'Consult pediatrician if child cannot focus for more than 5 minutes.',
   },
   {
     id: 'm-60m-mot-1',
@@ -1286,8 +1226,7 @@ export const MILESTONES_CATALOG: MilestoneDefinition[] = [
     ageTierLabel: '5 Years',
     category: 'motor',
     title: 'Swings on playground swing by pumping legs',
-    description:
-      'Rhythmic coordination of knee extension and flexion on swing.',
+    description: 'Rhythmic coordination of knee extension and flexion on swing.',
     redFlagWarning:
       'Consult pediatrician if child loses previously acquired motor or verbal skills.',
   },

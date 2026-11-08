@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppThemeColors } from '../constants/theme';
@@ -51,20 +52,14 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   },
                 ]}
               >
-                <Text style={styles.avatarText}>
-                  {activeChild.name.charAt(0)}
-                </Text>
+                <Text style={styles.avatarText}>{activeChild.name.charAt(0)}</Text>
               </View>
               <View style={styles.childMeta}>
                 <View style={styles.nameRow}>
                   <Text style={styles.childName} numberOfLines={1}>
                     {activeChild.name}
                   </Text>
-                  <Ionicons
-                    name="chevron-down"
-                    size={14}
-                    color={colors.onSurfaceVariant}
-                  />
+                  <Ionicons name="chevron-down" size={14} color={colors.onSurfaceVariant} />
                 </View>
                 <Text style={styles.childAge}>{activeAge.formatted}</Text>
               </View>
@@ -75,12 +70,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               onPress={() => setIsSwitcherOpen(true)}
               activeOpacity={0.7}
             >
-              <View
-                style={[
-                  styles.avatar,
-                  { backgroundColor: colors.primaryContainer },
-                ]}
-              >
+              <View style={[styles.avatar, { backgroundColor: colors.primaryContainer }]}>
                 <Ionicons name="add" size={18} color={colors.primary} />
               </View>
               <View style={styles.childMeta}>
@@ -88,23 +78,15 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   <Text style={styles.childName} numberOfLines={1}>
                     Milestone Health
                   </Text>
-                  <Ionicons
-                    name="chevron-down"
-                    size={14}
-                    color={colors.onSurfaceVariant}
-                  />
+                  <Ionicons name="chevron-down" size={14} color={colors.onSurfaceVariant} />
                 </View>
                 <Text style={styles.childAge}>+ Add Child Profile</Text>
               </View>
             </TouchableOpacity>
           ) : (
             <View>
-              <Text style={styles.headerTitle}>
-                {title || 'Milestone Health'}
-              </Text>
-              {subtitle && (
-                <Text style={styles.headerSubtitle}>{subtitle}</Text>
-              )}
+              <Text style={styles.headerTitle}>{title || 'Milestone Health'}</Text>
+              {subtitle && <Text style={styles.headerSubtitle}>{subtitle}</Text>}
             </View>
           )}
 
@@ -117,10 +99,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               accessibilityLabel="User Profile & Settings"
             >
               {currentUser?.picture ? (
-                <Image
-                  source={{ uri: currentUser.picture }}
-                  style={styles.profileAvatar}
-                />
+                <Image source={{ uri: currentUser.picture }} style={styles.profileAvatar} />
               ) : currentUser?.name ? (
                 <View style={styles.profileInitialWrap}>
                   <Text style={styles.profileInitialText}>
@@ -135,10 +114,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         </View>
       </View>
 
-      <ChildSwitcherModal
-        visible={isSwitcherOpen}
-        onClose={() => setIsSwitcherOpen(false)}
-      />
+      <ChildSwitcherModal visible={isSwitcherOpen} onClose={() => setIsSwitcherOpen(false)} />
     </>
   );
 };

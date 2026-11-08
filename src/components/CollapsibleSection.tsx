@@ -1,11 +1,6 @@
-import React, { useState } from 'react';
-import {
-  LayoutAnimation,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import type React from 'react';
+import { useState } from 'react';
+import { LayoutAnimation, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
 
@@ -49,17 +44,11 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         activeOpacity={0.7}
       >
         <View style={styles.titleWrap}>
-          {icon ? (
-            <Ionicons name={icon} size={16} color={colors.primary} />
-          ) : null}
-          <Text style={[styles.title, { color: colors.onSurface }]}>
-            {title}
-          </Text>
+          {icon ? <Ionicons name={icon} size={16} color={colors.primary} /> : null}
+          <Text style={[styles.title, { color: colors.onSurface }]}>{title}</Text>
           {badge !== undefined && badge !== '' ? (
             <View style={[styles.badge, { backgroundColor: colors.primary }]}>
-              <Text style={[styles.badgeText, { color: colors.onPrimary }]}>
-                {badge}
-              </Text>
+              <Text style={[styles.badgeText, { color: colors.onPrimary }]}>{badge}</Text>
             </View>
           ) : null}
         </View>

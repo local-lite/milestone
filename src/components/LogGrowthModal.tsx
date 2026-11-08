@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import type React from 'react';
+import { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -22,10 +23,7 @@ interface LogGrowthModalProps {
   onClose: () => void;
 }
 
-export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({
-  visible,
-  onClose,
-}) => {
+export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
   const { addGrowthRecord, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -60,12 +58,7 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -73,20 +66,14 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Close growth modal backdrop"
         />
-        <View
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
-        >
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Record Growth Vitals</Text>
               <Text style={styles.subtitle}>Enter pediatric measurements</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons
-                name="close"
-                size={24}
-                color={colors.onSurfaceVariant}
-              />
+              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -171,10 +158,7 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({
             <TouchableOpacity
               style={[
                 styles.saveBtn,
-                !weightKg &&
-                  !heightCm &&
-                  !headCircumferenceCm &&
-                  styles.saveBtnDisabled,
+                !weightKg && !heightCm && !headCircumferenceCm && styles.saveBtnDisabled,
               ]}
               onPress={handleSave}
               disabled={!weightKg && !heightCm && !headCircumferenceCm}

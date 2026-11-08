@@ -1,18 +1,8 @@
-import {
-  DateTimePicker,
-  type DateTimePickerChangeEvent,
-} from '@expo/ui/community/datetime-picker';
+import { DateTimePicker, type DateTimePickerChangeEvent } from '@expo/ui/community/datetime-picker';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useMemo, useState } from 'react';
-import {
-  Modal,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from 'react-native';
+import type React from 'react';
+import { useMemo, useState } from 'react';
+import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from 'react-native';
 import type { AppThemeColors } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 
@@ -45,9 +35,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   // activePickerMode: which native picker is open ('date' or 'time')
-  const [activePickerMode, setActivePickerMode] = useState<
-    'date' | 'time' | null
-  >(null);
+  const [activePickerMode, setActivePickerMode] = useState<'date' | 'time' | null>(null);
 
   // Parse value to Date safely
   const dateValue = useMemo(() => {
@@ -109,19 +97,13 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
     }
   };
 
-  const handlePickerChange = (
-    event: DateTimePickerChangeEvent,
-    date?: Date,
-  ) => {
+  const handlePickerChange = (event: DateTimePickerChangeEvent, date?: Date) => {
     if (Platform.OS === 'android') {
       setActivePickerMode(null);
     }
 
     const selectedDate =
-      date ??
-      (event?.nativeEvent?.timestamp
-        ? new Date(event.nativeEvent.timestamp)
-        : undefined);
+      date ?? (event?.nativeEvent?.timestamp ? new Date(event.nativeEvent.timestamp) : undefined);
     if (!selectedDate) return;
 
     const merged = new Date(dateValue);
@@ -156,11 +138,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
       <View style={styles.labelRow}>
         {label && <Text style={styles.label}>{label}</Text>}
         {mode === 'datetime' && showNowButton && !disabled && (
-          <TouchableOpacity
-            onPress={handleSetNow}
-            style={styles.nowBadge}
-            activeOpacity={0.7}
-          >
+          <TouchableOpacity onPress={handleSetNow} style={styles.nowBadge} activeOpacity={0.7}>
             <Ionicons name="refresh-outline" size={12} color={colors.primary} />
             <Text style={styles.nowText}>Set to Now</Text>
           </TouchableOpacity>
@@ -172,39 +150,20 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
         <View style={styles.dualPickerRow}>
           {/* Date Selector Pill */}
           <TouchableOpacity
-            style={[
-              styles.inputBox,
-              styles.dualBox,
-              disabled && styles.inputBoxDisabled,
-            ]}
+            style={[styles.inputBox, styles.dualBox, disabled && styles.inputBoxDisabled]}
             onPress={() => !disabled && setActivePickerMode('date')}
             activeOpacity={0.7}
           >
-            <Ionicons
-              name="calendar-outline"
-              size={17}
-              color={colors.primary}
-            />
-            <Text
-              style={[styles.valueText, !value && styles.placeholderText]}
-              numberOfLines={1}
-            >
+            <Ionicons name="calendar-outline" size={17} color={colors.primary} />
+            <Text style={[styles.valueText, !value && styles.placeholderText]} numberOfLines={1}>
               {formattedDate}
             </Text>
-            <Ionicons
-              name="chevron-down"
-              size={13}
-              color={colors.onSurfaceVariant}
-            />
+            <Ionicons name="chevron-down" size={13} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
 
           {/* Time Selector Pill */}
           <TouchableOpacity
-            style={[
-              styles.inputBox,
-              styles.dualBox,
-              disabled && styles.inputBoxDisabled,
-            ]}
+            style={[styles.inputBox, styles.dualBox, disabled && styles.inputBoxDisabled]}
             onPress={() => !disabled && setActivePickerMode('time')}
             activeOpacity={0.7}
           >
@@ -212,20 +171,14 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
             <Text style={styles.valueText} numberOfLines={1}>
               {formattedTime}
             </Text>
-            <Ionicons
-              name="chevron-down"
-              size={13}
-              color={colors.onSurfaceVariant}
-            />
+            <Ionicons name="chevron-down" size={13} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
         </View>
       ) : (
         /* Single Mode (date or time) */
         <TouchableOpacity
           style={[styles.inputBox, disabled && styles.inputBoxDisabled]}
-          onPress={() =>
-            !disabled && setActivePickerMode(mode === 'time' ? 'time' : 'date')
-          }
+          onPress={() => !disabled && setActivePickerMode(mode === 'time' ? 'time' : 'date')}
           activeOpacity={0.7}
         >
           <Ionicons
@@ -236,11 +189,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
           <Text style={[styles.valueText, !value && styles.placeholderText]}>
             {mode === 'time' ? formattedTime : formattedDate}
           </Text>
-          <Ionicons
-            name="chevron-down"
-            size={14}
-            color={colors.onSurfaceVariant}
-          />
+          <Ionicons name="chevron-down" size={14} color={colors.onSurfaceVariant} />
         </TouchableOpacity>
       )}
 
@@ -273,10 +222,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
                 <Text style={styles.iosPickerTitle}>
                   {activePickerMode === 'time' ? 'Select Time' : 'Select Date'}
                 </Text>
-                <TouchableOpacity
-                  onPress={handleDismiss}
-                  style={styles.iosDoneBtn}
-                >
+                <TouchableOpacity onPress={handleDismiss} style={styles.iosDoneBtn}>
                   <Text style={styles.iosDoneText}>Done</Text>
                 </TouchableOpacity>
               </View>
@@ -287,12 +233,8 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
                     value={dateValue}
                     mode={activePickerMode}
                     display={activePickerMode === 'date' ? 'inline' : 'spinner'}
-                    maximumDate={
-                      activePickerMode === 'date' ? maximumDate : undefined
-                    }
-                    minimumDate={
-                      activePickerMode === 'date' ? minimumDate : undefined
-                    }
+                    maximumDate={activePickerMode === 'date' ? maximumDate : undefined}
+                    minimumDate={activePickerMode === 'date' ? minimumDate : undefined}
                     onValueChange={handlePickerChange}
                     accentColor={colors.primary}
                   />

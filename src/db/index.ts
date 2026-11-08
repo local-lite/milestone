@@ -1,11 +1,7 @@
 import { ConvexClient } from 'convex/browser';
 import * as SQLite from 'expo-sqlite';
 import type { RelationshipDefinition } from 'local-lite';
-import {
-  createSyncClient,
-  defineSyncConfig,
-  LocalFirstClient,
-} from 'local-lite';
+import { createSyncClient, defineSyncConfig, type LocalFirstClient } from 'local-lite';
 import {
   getOAuthAccessToken,
   isSessionExpiredError,
@@ -50,14 +46,9 @@ export function isCloudSyncConfigured(
   const convexAuthUrl =
     process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
     convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange');
-  const userAllowed =
-    overrideEnabled !== undefined ? overrideEnabled : getCloudSyncEnabledSync();
+  const userAllowed = overrideEnabled !== undefined ? overrideEnabled : getCloudSyncEnabledSync();
   return Boolean(
-    convexUrl &&
-      convexAuthUrl &&
-      authProvider &&
-      authProvider !== 'demo' &&
-      userAllowed,
+    convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo' && userAllowed,
   );
 }
 
@@ -162,10 +153,7 @@ export function getSharedConvexClient(
             error?: string;
           };
           if (!response.ok || !result.token) {
-            console.warn(
-              'Convex authentication failed:',
-              result.error || response.statusText,
-            );
+            console.warn('Convex authentication failed:', result.error || response.statusText);
             return null as unknown as string;
           }
           return result.token;
@@ -271,10 +259,7 @@ export async function stopSyncClient(userId: string): Promise<void> {
   clientPromises.delete(dbName);
   try {
     const client = await clientPromise;
-    await Promise.race([
-      client.close(),
-      new Promise((resolve) => setTimeout(resolve, 800)),
-    ]);
+    await Promise.race([client.close(), new Promise((resolve) => setTimeout(resolve, 800))]);
   } catch (err) {
     console.warn('Error closing sync client:', err);
   }

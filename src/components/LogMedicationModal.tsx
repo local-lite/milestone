@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import type React from 'react';
+import { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -14,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
-import { Medication } from '../types';
+import type { Medication } from '../types';
 import { DatePickerField } from './DatePickerField';
 import { CollapsibleSection } from './CollapsibleSection';
 
@@ -23,18 +24,9 @@ interface LogMedicationModalProps {
   onClose: () => void;
 }
 
-const ROUTES: Medication['route'][] = [
-  'Oral',
-  'Drops',
-  'Topical',
-  'Inhaler',
-  'Other',
-];
+const ROUTES: Medication['route'][] = ['Oral', 'Drops', 'Topical', 'Inhaler', 'Other'];
 
-export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
-  visible,
-  onClose,
-}) => {
+export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
   const { addMedication, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -70,12 +62,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -83,22 +70,14 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Close medication modal backdrop"
         />
-        <View
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
-        >
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Add Medication / Supplement</Text>
-              <Text style={styles.subtitle}>
-                Track dosage schedule & ongoing prescriptions
-              </Text>
+              <Text style={styles.subtitle}>Track dosage schedule & ongoing prescriptions</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons
-                name="close"
-                size={24}
-                color={colors.onSurfaceVariant}
-              />
+              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -133,32 +112,23 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Frequency & Dose Interval</Text>
               <View style={[styles.routeRow, { marginBottom: 8 }]}>
-                {['Once daily', 'Twice daily', 'Every 4-6h', 'As needed'].map(
-                  (preset) => {
-                    const isSelected =
-                      frequency.toLowerCase() === preset.toLowerCase();
-                    return (
-                      <TouchableOpacity
-                        key={preset}
-                        style={[
-                          styles.routeChip,
-                          isSelected && styles.routeChipActive,
-                        ]}
-                        onPress={() => setFrequency(preset)}
-                        activeOpacity={0.7}
+                {['Once daily', 'Twice daily', 'Every 4-6h', 'As needed'].map((preset) => {
+                  const isSelected = frequency.toLowerCase() === preset.toLowerCase();
+                  return (
+                    <TouchableOpacity
+                      key={preset}
+                      style={[styles.routeChip, isSelected && styles.routeChipActive]}
+                      onPress={() => setFrequency(preset)}
+                      activeOpacity={0.7}
+                    >
+                      <Text
+                        style={[styles.routeChipText, isSelected && styles.routeChipTextActive]}
                       >
-                        <Text
-                          style={[
-                            styles.routeChipText,
-                            isSelected && styles.routeChipTextActive,
-                          ]}
-                        >
-                          {preset}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  },
-                )}
+                        {preset}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
               <TextInput
                 style={styles.input}
@@ -183,17 +153,11 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
                     return (
                       <TouchableOpacity
                         key={r}
-                        style={[
-                          styles.routeChip,
-                          isSelected && styles.routeChipActive,
-                        ]}
+                        style={[styles.routeChip, isSelected && styles.routeChipActive]}
                         onPress={() => setRoute(r)}
                       >
                         <Text
-                          style={[
-                            styles.routeChipText,
-                            isSelected && styles.routeChipTextActive,
-                          ]}
+                          style={[styles.routeChipText, isSelected && styles.routeChipTextActive]}
                         >
                           {r}
                         </Text>
@@ -221,9 +185,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
                 onChange={(str) => setStartDate(str)}
               />
 
-              <View
-                style={[styles.fieldGroup, { marginBottom: 0, marginTop: 10 }]}
-              >
+              <View style={[styles.fieldGroup, { marginBottom: 0, marginTop: 10 }]}>
                 <Text style={styles.label}>Instructions or Doctor Advice</Text>
                 <TextInput
                   style={[styles.input, styles.textArea]}
@@ -243,10 +205,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
               <Text style={styles.cancelBtnText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[
-                styles.saveBtn,
-                (!name.trim() || !dosage.trim()) && styles.saveBtnDisabled,
-              ]}
+              style={[styles.saveBtn, (!name.trim() || !dosage.trim()) && styles.saveBtnDisabled]}
               onPress={handleSave}
               disabled={!name.trim() || !dosage.trim()}
             >

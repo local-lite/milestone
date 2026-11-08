@@ -3,7 +3,7 @@ import * as Sharing from 'expo-sharing';
 import { MILESTONES_CATALOG } from '../constants/milestonesData';
 import { PRIMARY_TEETH } from '../constants/teethData';
 import { VACCINES_CATALOG } from '../constants/vaccinesData';
-import {
+import type {
   Child,
   ChildMilestoneRecord,
   ChildToothRecord,
@@ -14,7 +14,7 @@ import {
   Medication,
   SymptomLog,
 } from '../types';
-import { AgeBreakdown } from '../utils/age';
+import type { AgeBreakdown } from '../utils/age';
 
 export interface MedicalReportData {
   child: Child;
@@ -61,14 +61,10 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
   );
 
   // Vaccine calculations
-  const completedVaccinesCount = vaccineRecords.filter(
-    (v) => v.status === 'completed',
-  ).length;
+  const completedVaccinesCount = vaccineRecords.filter((v) => v.status === 'completed').length;
 
   // Milestone calculations
-  const achievedMilestonesCount = milestoneRecords.filter(
-    (m) => m.status === 'achieved',
-  ).length;
+  const achievedMilestonesCount = milestoneRecords.filter((m) => m.status === 'achieved').length;
 
   // Active meds
   const activeMeds = medications.filter((m) => m.isActive);
@@ -584,9 +580,7 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
                 <td>${escapeHtml(rec.clinic || rec.batchLot || 'Standard Pediatric Clinic')}</td>
                 <td>
                   <span class="status-badge ${
-                    rec.status === 'completed'
-                      ? 'status-completed'
-                      : 'status-due'
+                    rec.status === 'completed' ? 'status-completed' : 'status-due'
                   }">
                     ${rec.status === 'completed' ? '✓ Completed' : escapeHtml(rec.status)}
                   </span>
@@ -671,9 +665,7 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
           ${milestoneRecords
             .slice(0, 15) // Highlight relevant milestones
             .map((rec) => {
-              const def = MILESTONES_CATALOG.find(
-                (m) => m.id === rec.milestoneId,
-              );
+              const def = MILESTONES_CATALOG.find((m) => m.id === rec.milestoneId);
               const title = def ? def.title : rec.milestoneId;
               const cat = def ? def.category : 'General';
               const tier = def ? def.ageTierLabel : '—';
@@ -877,9 +869,7 @@ export async function generateAndShareMedicalReportPdf(
 /**
  * Directly prints the child's medical report via AirPrint (iOS) or Android Print Spooler.
  */
-export async function printMedicalReport(
-  data: MedicalReportData,
-): Promise<void> {
+export async function printMedicalReport(data: MedicalReportData): Promise<void> {
   const html = generateMedicalReportHtml(data);
   await Print.printAsync({ html });
 }

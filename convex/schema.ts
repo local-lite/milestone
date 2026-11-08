@@ -36,9 +36,7 @@ export default defineSchema({
       v.literal('kid'),
     ),
     joinedAt: v.number(),
-    status: v.optional(
-      v.union(v.literal('active'), v.literal('pending'), v.literal('declined')),
-    ),
+    status: v.optional(v.union(v.literal('active'), v.literal('pending'), v.literal('declined'))),
   })
     .index('by_family', ['familyId'])
     .index('by_user', ['userId'])
@@ -51,11 +49,7 @@ export default defineSchema({
     inviterUserId: v.string(),
     inviterName: v.string(),
     recipientEmail: v.string(),
-    status: v.union(
-      v.literal('sent'),
-      v.literal('accepted'),
-      v.literal('revoked'),
-    ),
+    status: v.union(v.literal('sent'), v.literal('accepted'), v.literal('revoked')),
     sentAt: v.number(),
   })
     .index('by_family', ['familyId'])

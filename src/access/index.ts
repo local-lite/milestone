@@ -1,8 +1,5 @@
-import {
-  createAccessControl,
-  type AccessEvaluator,
-} from 'native-access-control';
-import { ChildRole } from '../types';
+import { createAccessControl, type AccessEvaluator } from 'native-access-control';
+import type { ChildRole } from '../types';
 
 export type AppResource =
   | 'children'

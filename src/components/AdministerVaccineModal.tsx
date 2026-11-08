@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import type React from 'react';
+import { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -14,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
-import { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from '../types';
+import type { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from '../types';
 import { DatePickerField } from './DatePickerField';
 import { CollapsibleSection } from './CollapsibleSection';
 
@@ -35,15 +36,11 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
   const { setVaccineStatus, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const [status, setStatus] = useState<VaccineStatus>(
-    existingRecord?.status || 'completed',
-  );
+  const [status, setStatus] = useState<VaccineStatus>(existingRecord?.status || 'completed');
   const [administeredDate, setAdministeredDate] = useState(
     existingRecord?.administeredDate || new Date().toISOString(),
   );
-  const [clinic, setClinic] = useState(
-    existingRecord?.clinic || 'St. Jude Pediatrics',
-  );
+  const [clinic, setClinic] = useState(existingRecord?.clinic || 'St. Jude Pediatrics');
   const [batchLot, setBatchLot] = useState(existingRecord?.batchLot || '');
   const [notes, setNotes] = useState(existingRecord?.notes || '');
 
@@ -51,8 +48,7 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
 
   const handleSave = () => {
     setVaccineStatus(vaccine.id, status, {
-      administeredDate:
-        status === 'completed' ? administeredDate.trim() : undefined,
+      administeredDate: status === 'completed' ? administeredDate.trim() : undefined,
       clinic: clinic.trim() || undefined,
       batchLot: batchLot.trim() || undefined,
       notes: notes.trim() || undefined,
@@ -61,12 +57,7 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -74,9 +65,7 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Close vaccine modal backdrop"
         />
-        <View
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
-        >
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Update Vaccine Record</Text>
@@ -85,11 +74,7 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons
-                name="close"
-                size={24}
-                color={colors.onSurfaceVariant}
-              />
+              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -103,24 +88,16 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Immunization Status</Text>
               <View style={styles.statusRow}>
-                {(
-                  ['completed', 'due', 'upcoming', 'delayed'] as VaccineStatus[]
-                ).map((st) => {
+                {(['completed', 'due', 'upcoming', 'delayed'] as VaccineStatus[]).map((st) => {
                   const isSelected = status === st;
                   return (
                     <TouchableOpacity
                       key={st}
-                      style={[
-                        styles.statusChip,
-                        isSelected && styles.statusChipActive,
-                      ]}
+                      style={[styles.statusChip, isSelected && styles.statusChipActive]}
                       onPress={() => setStatus(st)}
                     >
                       <Text
-                        style={[
-                          styles.statusChipText,
-                          isSelected && styles.statusChipTextActive,
-                        ]}
+                        style={[styles.statusChipText, isSelected && styles.statusChipTextActive]}
                       >
                         {st === 'completed'
                           ? '✅ Completed'
@@ -151,15 +128,11 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
               title="Clinic, Batch # & Notes"
               icon="shield-checkmark-outline"
               initialExpanded={Boolean(
-                batchLot ||
-                  notes ||
-                  (clinic && clinic !== 'St. Jude Pediatrics'),
+                batchLot || notes || (clinic && clinic !== 'St. Jude Pediatrics'),
               )}
             >
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>
-                  Administering Clinic / Provider
-                </Text>
+                <Text style={styles.label}>Administering Clinic / Provider</Text>
                 <TextInput
                   style={styles.input}
                   value={clinic}

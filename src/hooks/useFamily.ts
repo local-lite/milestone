@@ -26,9 +26,7 @@ export function useFamily(
   const [familyRole, setFamilyRole] = useState<FamilyRole>('owner');
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [pendingMembers, setPendingMembers] = useState<FamilyMember[]>([]);
-  const [pendingFamily, setPendingFamily] = useState<PendingFamily | null>(
-    null,
-  );
+  const [pendingFamily, setPendingFamily] = useState<PendingFamily | null>(null);
   const [isLoadingFamily, setIsLoadingFamily] = useState(true);
 
   const refreshFamily = useCallback(async () => {
@@ -60,9 +58,7 @@ export function useFamily(
 
     // When cloud sync is disabled, provide the logged in user's family locally without Convex
     if (!isCloudSyncConfigured(currentUser.provider)) {
-      const defaultName = currentUser.name
-        ? `${currentUser.name}'s Family`
-        : 'My Family';
+      const defaultName = currentUser.name ? `${currentUser.name}'s Family` : 'My Family';
       setFamily({
         id: `fam_local_${currentUser.id}`,
         name: defaultName,
@@ -88,16 +84,11 @@ export function useFamily(
     }
 
     try {
-      let famData = await fetchCurrentFamily(
-        currentUser.id,
-        currentUser.provider,
-      );
+      let famData = await fetchCurrentFamily(currentUser.id, currentUser.provider);
 
       // If user is authenticated and has no family in Convex, auto-initialize default family
       if (!famData && currentUser.provider !== 'demo') {
-        const defaultName = currentUser.name
-          ? `${currentUser.name}'s Family`
-          : undefined;
+        const defaultName = currentUser.name ? `${currentUser.name}'s Family` : undefined;
         const initialized = await initDefaultFamily(
           currentUser.id,
           defaultName,
@@ -129,14 +120,10 @@ export function useFamily(
           currentUser.provider,
           currentUser.name,
         );
-        setMembers(
-          memberList.filter((m) => !m.status || m.status === 'active'),
-        );
+        setMembers(memberList.filter((m) => !m.status || m.status === 'active'));
         setPendingMembers(memberList.filter((m) => m.status === 'pending'));
       } else {
-        const defaultName = currentUser.name
-          ? `${currentUser.name}'s Family`
-          : 'My Family';
+        const defaultName = currentUser.name ? `${currentUser.name}'s Family` : 'My Family';
         setFamily({
           id: `fam_local_${currentUser.id}`,
           name: defaultName,
@@ -159,9 +146,7 @@ export function useFamily(
       }
     } catch (err) {
       console.warn('Could not load family:', err);
-      const defaultName = currentUser.name
-        ? `${currentUser.name}'s Family`
-        : 'My Family';
+      const defaultName = currentUser.name ? `${currentUser.name}'s Family` : 'My Family';
       setFamily({
         id: `fam_local_${currentUser.id}`,
         name: defaultName,
@@ -199,26 +184,15 @@ export function useFamily(
   }, [refreshFamily]);
 
   const joinExistingFamily = useCallback(
-    async (
-      code: string,
-      displayName?: string,
-      role?: 'parent' | 'caregiver' | 'kid',
-    ) => {
-      if (!currentUser)
-        return { success: false, error: 'Sign in to join a family.' };
+    async (code: string, displayName?: string, role?: 'parent' | 'caregiver' | 'kid') => {
+      if (!currentUser) return { success: false, error: 'Sign in to join a family.' };
       if (!isCloudSyncConfigured(currentUser.provider)) {
         return {
           success: false,
           error: 'Enable Cloud Sync in settings to join a shared cloud family.',
         };
       }
-      const res = await joinFamily(
-        code,
-        displayName,
-        role,
-        currentUser.id,
-        currentUser.provider,
-      );
+      const res = await joinFamily(code, displayName, role, currentUser.id, currentUser.provider);
       if (res.success) {
         await refreshFamily();
       }
@@ -238,9 +212,7 @@ export function useFamily(
       );
       if (success) {
         setMembers((prev) => prev.filter((m) => m.userId !== targetUserId));
-        setPendingMembers((prev) =>
-          prev.filter((m) => m.userId !== targetUserId),
-        );
+        setPendingMembers((prev) => prev.filter((m) => m.userId !== targetUserId));
       }
       return success;
     },
@@ -274,9 +246,7 @@ export function useFamily(
         currentUser.provider,
       );
       if (success) {
-        setPendingMembers((prev) =>
-          prev.filter((m) => m.userId !== targetUserId),
-        );
+        setPendingMembers((prev) => prev.filter((m) => m.userId !== targetUserId));
       }
       return success;
     },
@@ -286,12 +256,7 @@ export function useFamily(
   const updateName = useCallback(
     async (name: string) => {
       if (!family || !currentUser) return false;
-      const success = await renameFamily(
-        family.id,
-        name,
-        currentUser.id,
-        currentUser.provider,
-      );
+      const success = await renameFamily(family.id, name, currentUser.id, currentUser.provider);
       if (success) {
         setFamily((prev) => (prev ? { ...prev, name } : null));
       }

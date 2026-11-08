@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { LocalFirstClient } from 'local-lite';
 import type { OAuthProvider } from '../auth';
-import { accessEngine, MilestoneAccessEvaluator } from '../access';
+import { accessEngine, type MilestoneAccessEvaluator } from '../access';
 import {
   APP_RELATIONSHIPS,
   getActiveDatabaseUser,
@@ -40,10 +40,7 @@ export interface UserIdentifiable {
  * Modular custom hook coordinating the user's isolated clinical SQLite database
  * and domain sub-hooks (children, milestones, vaccines, meds, growth, teeth, visits, symptoms).
  */
-export function useUserData(
-  currentUser: UserIdentifiable | null,
-  isLoadingAuth: boolean = false,
-) {
+export function useUserData(currentUser: UserIdentifiable | null, isLoadingAuth: boolean = false) {
   const [isLoadingData, setIsLoadingData] = useState(true);
 
   // Persistence callback scoped strictly to the current authenticated user's database
@@ -52,10 +49,7 @@ export function useUserData(
       getSyncClient(currentUser?.id, currentUser?.provider)
         .then(fn)
         .catch((err) => {
-          console.warn(
-            'Database persistence skipped (running in-memory):',
-            err?.message || err,
-          );
+          console.warn('Database persistence skipped (running in-memory):', err?.message || err);
         });
     },
     [currentUser?.id, currentUser?.provider],
@@ -78,14 +72,10 @@ export function useUserData(
   const teethHook = useTeeth(activeChildId, safePersist);
   const visitsHook = useDoctorVisits(activeChildId, safePersist);
   const symptomsHook = useSymptoms(activeChildId, safePersist);
-  const doctorsHook = useFamilyDoctors(
-    childrenHook.activeChild?.familyId,
-    safePersist,
-  );
+  const doctorsHook = useFamilyDoctors(childrenHook.activeChild?.familyId, safePersist);
 
   // Stable setters and clearers from sub-hooks to avoid invalidating parent callbacks
-  const { clearChildren, setChildrenList, setActiveChildIdState } =
-    childrenHook;
+  const { clearChildren, setChildrenList, setActiveChildIdState } = childrenHook;
   const { clearMilestones, setMilestonesByChild } = milestonesHook;
   const { clearVaccines, setVaccinesByChild } = vaccinesHook;
   const { clearMedications, setMedicationsList } = medicationsHook;
@@ -177,8 +167,7 @@ export function useUserData(
 
           const persistedChildId = getActiveChildIdSync();
           const activeChild =
-            (persistedChildId &&
-              loaded.childrenList.find((c) => c.id === persistedChildId)) ||
+            (persistedChildId && loaded.childrenList.find((c) => c.id === persistedChildId)) ||
             loaded.childrenList.find((c) => c.isActive) ||
             loaded.childrenList[0];
           setActiveChildIdState(activeChild.id);
@@ -187,10 +176,7 @@ export function useUserData(
           resetAllDomainState();
         }
       } catch (err) {
-        console.warn(
-          'User vault database unavailable (continuing in-memory):',
-          err,
-        );
+        console.warn('User vault database unavailable (continuing in-memory):', err);
       } finally {
         setIsLoadingData(false);
       }
@@ -270,17 +256,11 @@ export function useUserData(
 
   // Reset to sample clinical records
   const resetToSampleData = useCallback(
-    async (
-      onProgress?: (message: string, progress: number) => void,
-      familyId?: string,
-    ) => {
+    async (onProgress?: (message: string, progress: number) => void, familyId?: string) => {
       setIsLoadingData(true);
       try {
         onProgress?.('Connecting to the local database', 10);
-        const client = await getSyncClient(
-          currentUser?.id,
-          currentUser?.provider,
-        );
+        const client = await getSyncClient(currentUser?.id, currentUser?.provider);
         onProgress?.('Replacing existing records with the demo dataset', 35);
         await clearAndReseedDb(client, familyId);
 
@@ -302,10 +282,7 @@ export function useUserData(
       setIsLoadingData(true);
       try {
         onProgress?.('Connecting to the local database', 10);
-        const client = await getSyncClient(
-          currentUser?.id,
-          currentUser?.provider,
-        );
+        const client = await getSyncClient(currentUser?.id, currentUser?.provider);
         onProgress?.('Finding child profiles and linked health records', 25);
         await client.transaction(async (tx) => {
           const children = await tx.findMany<{ id: string }>('children');
@@ -314,12 +291,12 @@ export function useUserData(
           // Explicitly remove related rows in this clear operation as well as
           // relying on configured cascades, so legacy/orphaned rows are cleared.
           for (const [index, relationship] of APP_RELATIONSHIPS.entries()) {
-            const progress =
-              30 + Math.round((index / APP_RELATIONSHIPS.length) * 50);
+            const progress = 30 + Math.round((index / APP_RELATIONSHIPS.length) * 50);
             onProgress?.(`Removing ${relationship.table} records`, progress);
-            const relatedRows = await tx.findMany<
-              Record<string, unknown> & { id: string }
-            >(relationship.table, { includeDeleted: true });
+            const relatedRows = await tx.findMany<Record<string, unknown> & { id: string }>(
+              relationship.table,
+              { includeDeleted: true },
+            );
             for (const row of relatedRows) {
               if (childIds.has(String(row[relationship.foreignKey]))) {
                 await tx.delete(relationship.table, row.id);

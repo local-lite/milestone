@@ -194,14 +194,7 @@ export interface SymptomLog {
   id: string;
   childId: string;
   timestamp: string;
-  symptomType:
-    | 'Fever'
-    | 'Cough'
-    | 'Rash'
-    | 'Vomiting'
-    | 'Diarrhea'
-    | 'Pain/Fussiness'
-    | 'Other';
+  symptomType: 'Fever' | 'Cough' | 'Rash' | 'Vomiting' | 'Diarrhea' | 'Pain/Fussiness' | 'Other';
   severity: 'Mild' | 'Moderate' | 'Severe';
   temperatureC?: number; // For fever tracking
   notes: string;

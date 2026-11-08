@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import type React from 'react';
+import { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -22,10 +23,7 @@ interface JoinFamilyModalProps {
   onClose: () => void;
 }
 
-export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
-  visible,
-  onClose,
-}) => {
+export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
   const { colors, joinExistingFamily, currentUser } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -35,20 +33,16 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
   const [role, setRole] = useState<'parent' | 'caregiver' | 'kid'>('parent');
   const [isVerifying, setIsVerifying] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
-  const [preview, setPreview] = useState<Awaited<
-    ReturnType<typeof previewFamilyInvite>
-  > | null>(null);
+  const [preview, setPreview] = useState<Awaited<ReturnType<typeof previewFamilyInvite>> | null>(
+    null,
+  );
 
   const handleVerify = async () => {
     if (!code.trim()) return;
     setIsVerifying(true);
     setPreview(null);
     try {
-      const res = await previewFamilyInvite(
-        code,
-        currentUser?.id,
-        currentUser?.provider,
-      );
+      const res = await previewFamilyInvite(code, currentUser?.id, currentUser?.provider);
       setPreview(res);
     } catch {
       setPreview({ found: false, error: 'Could not connect to verify code.' });
@@ -64,11 +58,9 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
       const res = await joinExistingFamily(code, displayName.trim(), role);
       if (res.success) {
         if (res.alreadyMember) {
-          Alert.alert(
-            'Already a Member',
-            `You are already a member of "${res.name}".`,
-            [{ text: 'OK', onPress: onClose }],
-          );
+          Alert.alert('Already a Member', `You are already a member of "${res.name}".`, [
+            { text: 'OK', onPress: onClose },
+          ]);
         } else if (res.pendingApproval) {
           Alert.alert(
             'Approval Required',
@@ -83,10 +75,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
           );
         }
       } else {
-        Alert.alert(
-          'Unable to Join',
-          res.error || 'Please check the invite code and try again.',
-        );
+        Alert.alert('Unable to Join', res.error || 'Please check the invite code and try again.');
       }
     } catch (err: any) {
       Alert.alert('Error', err?.message || 'Failed to join family.');
@@ -96,12 +85,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -109,9 +93,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Close join family modal backdrop"
         />
-        <View
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
-        >
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Join a Family</Text>
@@ -120,11 +102,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons
-                name="close"
-                size={24}
-                color={colors.onSurfaceVariant}
-              />
+              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -151,10 +129,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
                   }}
                 />
                 <TouchableOpacity
-                  style={[
-                    styles.verifyBtn,
-                    (!code.trim() || isVerifying) && styles.btnDisabled,
-                  ]}
+                  style={[styles.verifyBtn, (!code.trim() || isVerifying) && styles.btnDisabled]}
                   onPress={handleVerify}
                   disabled={!code.trim() || isVerifying}
                 >
@@ -174,8 +149,8 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
                 <View style={{ flex: 1 }}>
                   <Text style={styles.previewTitle}>{preview.name}</Text>
                   <Text style={styles.previewSubtitle}>
-                    Created by {preview.ownerName} • {preview.memberCount}{' '}
-                    active member{preview.memberCount === 1 ? '' : 's'}
+                    Created by {preview.ownerName} • {preview.memberCount} active member
+                    {preview.memberCount === 1 ? '' : 's'}
                   </Text>
                   {preview.children && preview.children.length > 0 && (
                     <Text style={styles.previewChildrenText}>
@@ -189,9 +164,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
             {preview && !preview.found && (
               <View style={styles.previewErrorBox}>
                 <Ionicons name="alert-circle" size={20} color={colors.error} />
-                <Text style={styles.previewErrorText}>
-                  {preview.error || 'Invalid code.'}
-                </Text>
+                <Text style={styles.previewErrorText}>{preview.error || 'Invalid code.'}</Text>
               </View>
             )}
 
@@ -216,10 +189,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
                   return (
                     <TouchableOpacity
                       key={r}
-                      style={[
-                        styles.roleSelectBtn,
-                        isSelected && styles.roleSelectBtnActive,
-                      ]}
+                      style={[styles.roleSelectBtn, isSelected && styles.roleSelectBtnActive]}
                       onPress={() => setRole(r)}
                     >
                       <Ionicons
@@ -231,21 +201,12 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
                               : 'person'
                         }
                         size={16}
-                        color={
-                          isSelected ? colors.primary : colors.onSurfaceVariant
-                        }
+                        color={isSelected ? colors.primary : colors.onSurfaceVariant}
                       />
                       <Text
-                        style={[
-                          styles.roleSelectText,
-                          isSelected && styles.roleSelectTextActive,
-                        ]}
+                        style={[styles.roleSelectText, isSelected && styles.roleSelectTextActive]}
                       >
-                        {r === 'parent'
-                          ? 'Parent'
-                          : r === 'caregiver'
-                            ? 'Caregiver'
-                            : 'Kid'}
+                        {r === 'parent' ? 'Parent' : r === 'caregiver' ? 'Caregiver' : 'Kid'}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -259,10 +220,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
               <Text style={styles.cancelBtnText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[
-                styles.joinBtn,
-                (!code.trim() || isJoining) && styles.btnDisabled,
-              ]}
+              style={[styles.joinBtn, (!code.trim() || isJoining) && styles.btnDisabled]}
               onPress={handleJoin}
               disabled={!code.trim() || isJoining}
             >

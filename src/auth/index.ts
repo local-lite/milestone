@@ -34,22 +34,14 @@ const storage = {
         keychainAccessible: SecureStore.WHEN_UNLOCKED,
       });
     } catch (err) {
-      console.warn(
-        'Failed to securely persist auth key in SecureStore:',
-        key,
-        err,
-      );
+      console.warn('Failed to securely persist auth key in SecureStore:', key, err);
     }
   },
   removeItem: async (key: string) => {
     try {
       await SecureStore.deleteItemAsync(key);
     } catch (err) {
-      console.warn(
-        'Failed to remove secure auth key from SecureStore:',
-        key,
-        err,
-      );
+      console.warn('Failed to remove secure auth key from SecureStore:', key, err);
     }
   },
 };
@@ -84,10 +76,7 @@ const authorizeOAuth = async ({
     expectedReturnUrl = appReturnUrl;
   }
 
-  const result = await WebBrowser.openAuthSessionAsync(
-    targetUrl,
-    expectedReturnUrl,
-  );
+  const result = await WebBrowser.openAuthSessionAsync(targetUrl, expectedReturnUrl);
   if (result.type !== 'success' || !result.url) {
     return null;
   }
@@ -113,8 +102,7 @@ const authorizeOAuth = async ({
   return { code, state };
 };
 
-export const GOOGLE_CLIENT_SECRET =
-  process.env.EXPO_PUBLIC_GOOGLE_CLIENT_SECRET;
+export const GOOGLE_CLIENT_SECRET = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_SECRET;
 
 const googleFetch: typeof fetch = async (input, init) => {
   const url =
@@ -126,14 +114,8 @@ const googleFetch: typeof fetch = async (input, init) => {
 
   const clientSecret = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_SECRET;
 
-  if (
-    url.includes('oauth2.googleapis.com/token') &&
-    clientSecret &&
-    init?.body
-  ) {
-    const params = new URLSearchParams(
-      typeof init.body === 'string' ? init.body : '',
-    );
+  if (url.includes('oauth2.googleapis.com/token') && clientSecret && init?.body) {
+    const params = new URLSearchParams(typeof init.body === 'string' ? init.body : '');
     if (!params.has('client_secret')) {
       params.append('client_secret', clientSecret);
       init = {
@@ -200,9 +182,7 @@ export function isSessionExpiredError(error: unknown): boolean {
 }
 
 /** Gets a current provider access token for the server-side Convex token exchange. */
-export async function getOAuthAccessToken(
-  provider: OAuthProvider,
-): Promise<string> {
+export async function getOAuthAccessToken(provider: OAuthProvider): Promise<string> {
   switch (provider) {
     case 'google':
       return await googleAuthClient.getValidAccessToken();

@@ -1,14 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Animated,
-  Easing,
-  Modal,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Animated, Easing, Modal, StyleSheet, Text, View } from 'react-native';
 import type { AppThemeColors } from '../constants/theme';
 
 type ProgressIndicatorProps = {
@@ -24,8 +16,7 @@ export function ProgressIndicator({
   progress,
   colors,
 }: ProgressIndicatorProps) {
-  const boundedProgress =
-    progress === undefined ? undefined : Math.max(0, Math.min(progress, 100));
+  const boundedProgress = progress === undefined ? undefined : Math.max(0, Math.min(progress, 100));
   const [heartbeatScale] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
@@ -81,19 +72,12 @@ export function ProgressIndicator({
       <View style={[styles.backdrop, { backgroundColor: colors.background }]}>
         <View style={[styles.content, { backgroundColor: colors.surface }]}>
           <View style={styles.contentGroup}>
-            <View
-              style={[
-                styles.iconWrap,
-                { backgroundColor: colors.primaryContainer },
-              ]}
-            >
+            <View style={[styles.iconWrap, { backgroundColor: colors.primaryContainer }]}>
               <Animated.View style={{ transform: [{ scale: heartbeatScale }] }}>
                 <Ionicons name="heart" size={42} color={colors.primary} />
               </Animated.View>
             </View>
-            <Text style={[styles.label, { color: colors.onSurface }]}>
-              {message}
-            </Text>
+            <Text style={[styles.label, { color: colors.onSurface }]}>{message}</Text>
             {boundedProgress !== undefined ? (
               <View
                 accessibilityRole="progressbar"
@@ -102,10 +86,7 @@ export function ProgressIndicator({
                   max: 100,
                   now: Math.round(boundedProgress),
                 }}
-                style={[
-                  styles.track,
-                  { backgroundColor: colors.surfaceVariant },
-                ]}
+                style={[styles.track, { backgroundColor: colors.surfaceVariant }]}
               >
                 <View
                   style={[
@@ -118,11 +99,7 @@ export function ProgressIndicator({
                 />
               </View>
             ) : (
-              <ActivityIndicator
-                size="small"
-                color={colors.primary}
-                style={styles.spinner}
-              />
+              <ActivityIndicator size="small" color={colors.primary} style={styles.spinner} />
             )}
             {boundedProgress !== undefined ? (
               <Text style={[styles.progressValue, { color: colors.primary }]}>

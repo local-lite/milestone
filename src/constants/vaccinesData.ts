@@ -1,4 +1,4 @@
-import { VaccineDefinition, VaccineStatus } from '../types';
+import type { VaccineDefinition, VaccineStatus } from '../types';
 
 export const VACCINES_CATALOG: VaccineDefinition[] = [
   // =========================================================================
@@ -42,8 +42,7 @@ export const VACCINES_CATALOG: VaccineDefinition[] = [
     totalDoses: 3,
     dueAgeMonths: 2,
     dueAgeLabel: '1–2 Months',
-    description:
-      'Second dose of Hepatitis B series to build active immune antibodies.',
+    description: 'Second dose of Hepatitis B series to build active immune antibodies.',
     targetDisease: 'Hepatitis B',
     isMandatory: true,
   },
@@ -107,8 +106,7 @@ export const VACCINES_CATALOG: VaccineDefinition[] = [
     totalDoses: 4,
     dueAgeMonths: 2,
     dueAgeLabel: '2 Months',
-    description:
-      'Protects against poliovirus spinal paralysis and poliomyelitis disability.',
+    description: 'Protects against poliovirus spinal paralysis and poliomyelitis disability.',
     targetDisease: 'Polio',
     isMandatory: true,
   },
@@ -212,8 +210,7 @@ export const VACCINES_CATALOG: VaccineDefinition[] = [
     totalDoses: 3,
     dueAgeMonths: 6,
     dueAgeLabel: '6 Months',
-    description:
-      'Third dose of oral rotavirus drops (if 3-dose pentavalent formula).',
+    description: 'Third dose of oral rotavirus drops (if 3-dose pentavalent formula).',
     targetDisease: 'Rotavirus Diarrhea',
     isMandatory: true,
   },
@@ -330,8 +327,7 @@ export const VACCINES_CATALOG: VaccineDefinition[] = [
     totalDoses: 4,
     dueAgeMonths: 12,
     dueAgeLabel: '12–15 Months',
-    description:
-      'Fourth and final booster dose of Pneumococcal Conjugate vaccine.',
+    description: 'Fourth and final booster dose of Pneumococcal Conjugate vaccine.',
     targetDisease: 'Pneumococcal Disease & Sepsis',
     isMandatory: true,
   },
@@ -401,8 +397,7 @@ export const VACCINES_CATALOG: VaccineDefinition[] = [
     totalDoses: 4,
     dueAgeMonths: 48,
     dueAgeLabel: '4–6 Years',
-    description:
-      'Fourth and final childhood Polio booster for long-term immunity.',
+    description: 'Fourth and final childhood Polio booster for long-term immunity.',
     targetDisease: 'Polio',
     isMandatory: true,
   },
@@ -426,8 +421,7 @@ export const VACCINES_CATALOG: VaccineDefinition[] = [
     totalDoses: 2,
     dueAgeMonths: 48,
     dueAgeLabel: '4–6 Years',
-    description:
-      'Second dose of Chickenpox vaccine for complete childhood protection.',
+    description: 'Second dose of Chickenpox vaccine for complete childhood protection.',
     targetDisease: 'Chickenpox',
     isMandatory: true,
   },

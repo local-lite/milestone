@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
+import type React from 'react';
+import { View, Text, StyleSheet, type ViewStyle, type TextStyle } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 
 export type BadgeVariant =

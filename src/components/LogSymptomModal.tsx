@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import type React from 'react';
+import { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -14,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
-import { SymptomLog } from '../types';
+import type { SymptomLog } from '../types';
 import { DateTimePickerField } from './DatePickerField';
 import { CollapsibleSection } from './CollapsibleSection';
 
@@ -33,16 +34,12 @@ const SYMPTOM_TYPES: SymptomLog['symptomType'][] = [
   'Other',
 ];
 
-export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
-  visible,
-  onClose,
-}) => {
+export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
   const { addSymptomLog, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [timestamp, setTimestamp] = useState(new Date().toISOString());
-  const [symptomType, setSymptomType] =
-    useState<SymptomLog['symptomType']>('Fever');
+  const [symptomType, setSymptomType] = useState<SymptomLog['symptomType']>('Fever');
   const [severity, setSeverity] = useState<SymptomLog['severity']>('Mild');
   const [temperatureC, setTemperatureC] = useState('');
   const [notes, setNotes] = useState('');
@@ -65,12 +62,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -78,22 +70,14 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Close symptom modal backdrop"
         />
-        <View
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
-        >
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Log Health Symptom</Text>
-              <Text style={styles.subtitle}>
-                Track child illnesses, fever & discomfort
-              </Text>
+              <Text style={styles.subtitle}>Track child illnesses, fever & discomfort</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons
-                name="close"
-                size={24}
-                color={colors.onSurfaceVariant}
-              />
+              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -115,12 +99,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
                       style={[styles.chip, isSelected && styles.chipActive]}
                       onPress={() => setSymptomType(t)}
                     >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          isSelected && styles.chipTextActive,
-                        ]}
-                      >
+                      <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
                         {t}
                       </Text>
                     </TouchableOpacity>
@@ -133,25 +112,15 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Severity Level</Text>
               <View style={styles.segmentContainer}>
-                {(
-                  ['Mild', 'Moderate', 'Severe'] as SymptomLog['severity'][]
-                ).map((s) => {
+                {(['Mild', 'Moderate', 'Severe'] as SymptomLog['severity'][]).map((s) => {
                   const isSelected = severity === s;
                   return (
                     <TouchableOpacity
                       key={s}
-                      style={[
-                        styles.segmentBtn,
-                        isSelected && styles.segmentBtnActive,
-                      ]}
+                      style={[styles.segmentBtn, isSelected && styles.segmentBtnActive]}
                       onPress={() => setSeverity(s)}
                     >
-                      <Text
-                        style={[
-                          styles.segmentText,
-                          isSelected && styles.segmentTextActive,
-                        ]}
-                      >
+                      <Text style={[styles.segmentText, isSelected && styles.segmentTextActive]}>
                         {s}
                       </Text>
                     </TouchableOpacity>
@@ -189,12 +158,8 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
                 maximumDate={new Date()}
               />
 
-              <View
-                style={[styles.fieldGroup, { marginBottom: 0, marginTop: 10 }]}
-              >
-                <Text style={styles.label}>
-                  Observations & Treatments Given
-                </Text>
+              <View style={[styles.fieldGroup, { marginBottom: 0, marginTop: 10 }]}>
+                <Text style={styles.label}>Observations & Treatments Given</Text>
                 <TextInput
                   style={[styles.input, styles.textArea]}
                   placeholder="e.g. Flushed cheeks, irritable before sleep"

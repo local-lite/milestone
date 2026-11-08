@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { generateUUID as uuidv4 } from 'local-lite';
-import { Medication } from '../types';
+import type { Medication } from '../types';
 import {
   persistInsertMedication,
   persistUpdateMedication,
@@ -8,10 +8,7 @@ import {
 } from '../db/syncHelpers';
 import type { SafePersistFn } from './useChildren';
 
-export function useMedications(
-  activeChildId: string | null,
-  safePersist: SafePersistFn,
-) {
+export function useMedications(activeChildId: string | null, safePersist: SafePersistFn) {
   const [medicationsList, setMedicationsList] = useState<Medication[]>([]);
 
   const medications = useMemo(() => {
@@ -37,9 +34,7 @@ export function useMedications(
   const toggleMedicationActive = useCallback(
     (id: string) => {
       setMedicationsList((prev) => {
-        const updated = prev.map((m) =>
-          m.id === id ? { ...m, isActive: !m.isActive } : m,
-        );
+        const updated = prev.map((m) => (m.id === id ? { ...m, isActive: !m.isActive } : m));
         const target = updated.find((m) => m.id === id);
         if (target) {
           safePersist((client) =>
@@ -60,10 +55,7 @@ export function useMedications(
       setMedicationsList((prev) => {
         const updated = prev.map((m) => {
           if (m.id === medId) {
-            const newHistory = [
-              { id: doseId, timestamp: now, notes, givenBy },
-              ...m.doseHistory,
-            ];
+            const newHistory = [{ id: doseId, timestamp: now, notes, givenBy }, ...m.doseHistory];
             return {
               ...m,
               lastDoseTime: now,

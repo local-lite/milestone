@@ -1,20 +1,15 @@
 import { useState, useCallback, useMemo } from 'react';
 import { generateUUID as uuidv4, type LocalFirstClient } from 'local-lite';
-import { Child } from '../types';
+import type { Child } from '../types';
 import {
   persistInsertChild,
   persistUpdateChild,
   persistDeleteChild,
   persistSetActiveChild,
 } from '../db/syncHelpers';
-import {
-  getActiveChildIdSync,
-  setActiveChildIdSync,
-} from '../services/settingsService';
+import { getActiveChildIdSync, setActiveChildIdSync } from '../services/settingsService';
 
-export type SafePersistFn = (
-  fn: (client: LocalFirstClient) => Promise<unknown>,
-) => void;
+export type SafePersistFn = (fn: (client: LocalFirstClient) => Promise<unknown>) => void;
 
 export function useChildren(safePersist: SafePersistFn) {
   const [childrenList, setChildrenList] = useState<Child[]>([]);
@@ -52,10 +47,7 @@ export function useChildren(safePersist: SafePersistFn) {
   const addChild = useCallback(
     (data: Omit<Child, 'id'>) => {
       const newChild: Child = { ...data, id: uuidv4(), isActive: true };
-      setChildrenList((prev) => [
-        ...prev.map((c) => ({ ...c, isActive: false })),
-        newChild,
-      ]);
+      setChildrenList((prev) => [...prev.map((c) => ({ ...c, isActive: false })), newChild]);
       setActiveChildIdState(newChild.id);
       setActiveChildIdSync(newChild.id);
       safePersist(async (client) => {
@@ -69,9 +61,7 @@ export function useChildren(safePersist: SafePersistFn) {
 
   const updateChild = useCallback(
     (id: string, updates: Partial<Child>) => {
-      setChildrenList((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, ...updates } : c)),
-      );
+      setChildrenList((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
       safePersist((client) => persistUpdateChild(client, id, updates));
     },
     [safePersist],

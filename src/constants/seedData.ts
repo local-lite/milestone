@@ -1,4 +1,4 @@
-import {
+import type {
   Child,
   ChildMilestoneRecord,
   ChildToothRecord,
@@ -13,11 +13,7 @@ import {
 // Let's create an anchor date for a realistic 13-14 month toddler
 // Assuming 2026 current date, birthDate ~ 14 months ago
 const today = new Date();
-const birthDateObj = new Date(
-  today.getFullYear() - 1,
-  today.getMonth() - 2,
-  12,
-);
+const birthDateObj = new Date(today.getFullYear() - 1, today.getMonth() - 2, 12);
 const birthDateStr = birthDateObj.toISOString().split('T')[0];
 
 export const INITIAL_CHILD_ID = 'e7b0d244-15c4-42b7-a36a-6ebc41df2a10';
@@ -50,8 +46,7 @@ export const INITIAL_DOCTORS: FamilyDoctor[] = [
     email: 'dr.mitchell@stjude-pediatrics.org',
     address: '450 Health Parkway, Suite 200',
     isPrimary: true,
-    notes:
-      'Primary family pediatrician. Reachable after-hours via clinic triage line.',
+    notes: 'Primary family pediatrician. Reachable after-hours via clinic triage line.',
   },
   {
     id: 'doc_marcus_vance',
@@ -67,195 +62,194 @@ export const INITIAL_DOCTORS: FamilyDoctor[] = [
   },
 ];
 
-export const INITIAL_MILESTONE_RECORDS: Record<string, ChildMilestoneRecord[]> =
-  {
-    [INITIAL_CHILD_ID]: [
-      // 2 Months (All Achieved)
-      {
-        milestoneId: 'm-2m-soc-1',
-        status: 'achieved',
-        achievedDate: '2 Months',
-      },
-      {
-        milestoneId: 'm-2m-soc-2',
-        status: 'achieved',
-        achievedDate: '2 Months',
-      },
-      {
-        milestoneId: 'm-2m-lang-1',
-        status: 'achieved',
-        achievedDate: '2 Months',
-      },
-      {
-        milestoneId: 'm-2m-cog-1',
-        status: 'achieved',
-        achievedDate: '2 Months',
-      },
-      {
-        milestoneId: 'm-2m-mot-1',
-        status: 'achieved',
-        achievedDate: '2 Months',
-      },
-      {
-        milestoneId: 'm-2m-mot-2',
-        status: 'achieved',
-        achievedDate: '2 Months',
-      },
+export const INITIAL_MILESTONE_RECORDS: Record<string, ChildMilestoneRecord[]> = {
+  [INITIAL_CHILD_ID]: [
+    // 2 Months (All Achieved)
+    {
+      milestoneId: 'm-2m-soc-1',
+      status: 'achieved',
+      achievedDate: '2 Months',
+    },
+    {
+      milestoneId: 'm-2m-soc-2',
+      status: 'achieved',
+      achievedDate: '2 Months',
+    },
+    {
+      milestoneId: 'm-2m-lang-1',
+      status: 'achieved',
+      achievedDate: '2 Months',
+    },
+    {
+      milestoneId: 'm-2m-cog-1',
+      status: 'achieved',
+      achievedDate: '2 Months',
+    },
+    {
+      milestoneId: 'm-2m-mot-1',
+      status: 'achieved',
+      achievedDate: '2 Months',
+    },
+    {
+      milestoneId: 'm-2m-mot-2',
+      status: 'achieved',
+      achievedDate: '2 Months',
+    },
 
-      // 4 Months (All Achieved)
-      {
-        milestoneId: 'm-4m-soc-1',
-        status: 'achieved',
-        achievedDate: '4 Months',
-      },
-      {
-        milestoneId: 'm-4m-soc-2',
-        status: 'achieved',
-        achievedDate: '4 Months',
-      },
-      {
-        milestoneId: 'm-4m-lang-1',
-        status: 'achieved',
-        achievedDate: '4 Months',
-      },
-      {
-        milestoneId: 'm-4m-cog-1',
-        status: 'achieved',
-        achievedDate: '4 Months',
-      },
-      {
-        milestoneId: 'm-4m-mot-1',
-        status: 'achieved',
-        achievedDate: '4 Months',
-      },
-      {
-        milestoneId: 'm-4m-mot-2',
-        status: 'achieved',
-        achievedDate: '4 Months',
-      },
+    // 4 Months (All Achieved)
+    {
+      milestoneId: 'm-4m-soc-1',
+      status: 'achieved',
+      achievedDate: '4 Months',
+    },
+    {
+      milestoneId: 'm-4m-soc-2',
+      status: 'achieved',
+      achievedDate: '4 Months',
+    },
+    {
+      milestoneId: 'm-4m-lang-1',
+      status: 'achieved',
+      achievedDate: '4 Months',
+    },
+    {
+      milestoneId: 'm-4m-cog-1',
+      status: 'achieved',
+      achievedDate: '4 Months',
+    },
+    {
+      milestoneId: 'm-4m-mot-1',
+      status: 'achieved',
+      achievedDate: '4 Months',
+    },
+    {
+      milestoneId: 'm-4m-mot-2',
+      status: 'achieved',
+      achievedDate: '4 Months',
+    },
 
-      // 6 Months (All Achieved)
-      {
-        milestoneId: 'm-6m-soc-1',
-        status: 'achieved',
-        achievedDate: '6 Months',
-      },
-      {
-        milestoneId: 'm-6m-lang-1',
-        status: 'achieved',
-        achievedDate: '6 Months',
-      },
-      {
-        milestoneId: 'm-6m-cog-1',
-        status: 'achieved',
-        achievedDate: '6 Months',
-      },
-      {
-        milestoneId: 'm-6m-mot-1',
-        status: 'achieved',
-        achievedDate: '6 Months',
-      },
-      {
-        milestoneId: 'm-6m-mot-2',
-        status: 'achieved',
-        achievedDate: '6 Months',
-      },
-      {
-        milestoneId: 'm-6m-mot-3',
-        status: 'achieved',
-        achievedDate: '6 Months',
-      },
+    // 6 Months (All Achieved)
+    {
+      milestoneId: 'm-6m-soc-1',
+      status: 'achieved',
+      achievedDate: '6 Months',
+    },
+    {
+      milestoneId: 'm-6m-lang-1',
+      status: 'achieved',
+      achievedDate: '6 Months',
+    },
+    {
+      milestoneId: 'm-6m-cog-1',
+      status: 'achieved',
+      achievedDate: '6 Months',
+    },
+    {
+      milestoneId: 'm-6m-mot-1',
+      status: 'achieved',
+      achievedDate: '6 Months',
+    },
+    {
+      milestoneId: 'm-6m-mot-2',
+      status: 'achieved',
+      achievedDate: '6 Months',
+    },
+    {
+      milestoneId: 'm-6m-mot-3',
+      status: 'achieved',
+      achievedDate: '6 Months',
+    },
 
-      // 9 Months
-      {
-        milestoneId: 'm-9m-soc-1',
-        status: 'achieved',
-        achievedDate: '9 Months',
-      },
-      {
-        milestoneId: 'm-9m-lang-1',
-        status: 'achieved',
-        achievedDate: '9 Months',
-      },
-      {
-        milestoneId: 'm-9m-lang-2',
-        status: 'achieved',
-        achievedDate: '9 Months',
-      },
-      {
-        milestoneId: 'm-9m-cog-1',
-        status: 'achieved',
-        achievedDate: '9 Months',
-      },
-      {
-        milestoneId: 'm-9m-mot-1',
-        status: 'achieved',
-        achievedDate: '9 Months',
-      },
-      {
-        milestoneId: 'm-9m-mot-2',
-        status: 'achieved',
-        achievedDate: '9 Months',
-      },
+    // 9 Months
+    {
+      milestoneId: 'm-9m-soc-1',
+      status: 'achieved',
+      achievedDate: '9 Months',
+    },
+    {
+      milestoneId: 'm-9m-lang-1',
+      status: 'achieved',
+      achievedDate: '9 Months',
+    },
+    {
+      milestoneId: 'm-9m-lang-2',
+      status: 'achieved',
+      achievedDate: '9 Months',
+    },
+    {
+      milestoneId: 'm-9m-cog-1',
+      status: 'achieved',
+      achievedDate: '9 Months',
+    },
+    {
+      milestoneId: 'm-9m-mot-1',
+      status: 'achieved',
+      achievedDate: '9 Months',
+    },
+    {
+      milestoneId: 'm-9m-mot-2',
+      status: 'achieved',
+      achievedDate: '9 Months',
+    },
 
-      // 12 Months
-      {
-        milestoneId: 'm-12m-soc-1',
-        status: 'achieved',
-        achievedDate: '12 Months',
-      },
-      {
-        milestoneId: 'm-12m-lang-1',
-        status: 'achieved',
-        achievedDate: '12 Months',
-      },
-      {
-        milestoneId: 'm-12m-lang-2',
-        status: 'achieved',
-        achievedDate: '12 Months',
-        notes: 'Says mama and dada clearly!',
-      },
-      {
-        milestoneId: 'm-12m-cog-1',
-        status: 'achieved',
-        achievedDate: '12 Months',
-      },
-      {
-        milestoneId: 'm-12m-mot-1',
-        status: 'achieved',
-        achievedDate: '11 Months',
-      },
-      {
-        milestoneId: 'm-12m-mot-2',
-        status: 'achieved',
-        achievedDate: '12 Months',
-      },
-      {
-        milestoneId: 'm-12m-mot-3',
-        status: 'achieved',
-        achievedDate: '11 Months',
-      },
+    // 12 Months
+    {
+      milestoneId: 'm-12m-soc-1',
+      status: 'achieved',
+      achievedDate: '12 Months',
+    },
+    {
+      milestoneId: 'm-12m-lang-1',
+      status: 'achieved',
+      achievedDate: '12 Months',
+    },
+    {
+      milestoneId: 'm-12m-lang-2',
+      status: 'achieved',
+      achievedDate: '12 Months',
+      notes: 'Says mama and dada clearly!',
+    },
+    {
+      milestoneId: 'm-12m-cog-1',
+      status: 'achieved',
+      achievedDate: '12 Months',
+    },
+    {
+      milestoneId: 'm-12m-mot-1',
+      status: 'achieved',
+      achievedDate: '11 Months',
+    },
+    {
+      milestoneId: 'm-12m-mot-2',
+      status: 'achieved',
+      achievedDate: '12 Months',
+    },
+    {
+      milestoneId: 'm-12m-mot-3',
+      status: 'achieved',
+      achievedDate: '11 Months',
+    },
 
-      // 15 Months (In progress)
-      {
-        milestoneId: 'm-15m-soc-1',
-        status: 'achieved',
-        achievedDate: '13 Months',
-      },
-      {
-        milestoneId: 'm-15m-lang-1',
-        status: 'in_progress',
-        notes: 'Trying "ba" for ball and "woof" for dog',
-      },
-      { milestoneId: 'm-15m-cog-1', status: 'in_progress' },
-      {
-        milestoneId: 'm-15m-mot-1',
-        status: 'achieved',
-        achievedDate: '13 Months',
-        notes: 'First 5 independent steps!',
-      },
-    ],
-  };
+    // 15 Months (In progress)
+    {
+      milestoneId: 'm-15m-soc-1',
+      status: 'achieved',
+      achievedDate: '13 Months',
+    },
+    {
+      milestoneId: 'm-15m-lang-1',
+      status: 'in_progress',
+      notes: 'Trying "ba" for ball and "woof" for dog',
+    },
+    { milestoneId: 'm-15m-cog-1', status: 'in_progress' },
+    {
+      milestoneId: 'm-15m-mot-1',
+      status: 'achieved',
+      achievedDate: '13 Months',
+      notes: 'First 5 independent steps!',
+    },
+  ],
+};
 
 export const INITIAL_VACCINE_RECORDS: Record<string, ChildVaccineRecord[]> = {
   [INITIAL_CHILD_ID]: [
@@ -580,8 +574,7 @@ export const INITIAL_VISITS: DoctorVisit[] = [
     weightKg: 10.1,
     heightCm: 77.2,
     diagnosis: 'Mild acute otitis media (left ear).',
-    instructions:
-      'Warm compress, infant acetaminophen for pain. Resolved within 4 days.',
+    instructions: 'Warm compress, infant acetaminophen for pain. Resolved within 4 days.',
   },
 ];
 

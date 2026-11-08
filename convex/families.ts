@@ -11,15 +11,12 @@ function generateInviteCode(): string {
   return `FAM-${code}`;
 }
 
-async function requireUser(ctx: {
-  auth: { getUserIdentity: () => Promise<any> };
-}) {
+async function requireUser(ctx: { auth: { getUserIdentity: () => Promise<any> } }) {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) throw new Error('Authentication required.');
   return {
     userId: identity.subject as string,
-    name:
-      (identity.name as string) || (identity.nickname as string) || 'Parent',
+    name: (identity.name as string) || (identity.nickname as string) || 'Parent',
     email: identity.email as string | undefined,
   };
 }
@@ -64,9 +61,7 @@ export const getCurrentFamily = query({
     }
 
     // Active memberships (default status is 'active')
-    const activeMemberships = memberships.filter(
-      (m) => !m.status || m.status === 'active',
-    );
+    const activeMemberships = memberships.filter((m) => !m.status || m.status === 'active');
 
     // Prefer non-owner joined family, or the newest active membership
     activeMemberships.sort((a, b) => {
@@ -133,9 +128,7 @@ export const ensureFamilyInitialized = mutation({
       .withIndex('by_user', (q) => q.eq('userId', user.userId))
       .collect();
 
-    const activeExisting = existingMemberships.find(
-      (m) => !m.status || m.status === 'active',
-    );
+    const activeExisting = existingMemberships.find((m) => !m.status || m.status === 'active');
 
     if (activeExisting) {
       const family = await ctx.db
@@ -254,9 +247,7 @@ export const joinFamilyByCode = mutation({
   args: {
     inviteCode: v.string(),
     displayName: v.optional(v.string()),
-    role: v.optional(
-      v.union(v.literal('parent'), v.literal('caregiver'), v.literal('kid')),
-    ),
+    role: v.optional(v.union(v.literal('parent'), v.literal('caregiver'), v.literal('kid'))),
   },
   handler: async (ctx, { inviteCode, displayName, role }) => {
     const user = await requireUser(ctx);
@@ -274,9 +265,7 @@ export const joinFamilyByCode = mutation({
     // Check if already a member or applicant
     const existing = await ctx.db
       .query('familyMembers')
-      .withIndex('by_family_user', (q) =>
-        q.eq('familyId', family._id).eq('userId', user.userId),
-      )
+      .withIndex('by_family_user', (q) => q.eq('familyId', family._id).eq('userId', user.userId))
       .first();
 
     if (existing) {
@@ -301,8 +290,7 @@ export const joinFamilyByCode = mutation({
           familyId: family._id,
           name: family.name,
           role: existing.role,
-          message:
-            'Your join request is already pending approval from the family owner.',
+          message: 'Your join request is already pending approval from the family owner.',
         };
       }
       // If declined, allow re-requesting
@@ -320,18 +308,14 @@ export const joinFamilyByCode = mutation({
         .first();
 
       if (ownerMember?.email) {
-        await ctx.scheduler.runAfter(
-          0,
-          internal.emails.sendJoinRequestNotificationEmail,
-          {
-            ownerEmail: ownerMember.email,
-            ownerName: ownerMember.displayName || 'Family Owner',
-            requesterName: existing.displayName || user.name,
-            requesterEmail: user.email,
-            requesterRole: role || existing.role,
-            familyName: family.name,
-          },
-        );
+        await ctx.scheduler.runAfter(0, internal.emails.sendJoinRequestNotificationEmail, {
+          ownerEmail: ownerMember.email,
+          ownerName: ownerMember.displayName || 'Family Owner',
+          requesterName: existing.displayName || user.name,
+          requesterEmail: user.email,
+          requesterRole: role || existing.role,
+          familyName: family.name,
+        });
       }
 
       return {
@@ -342,8 +326,7 @@ export const joinFamilyByCode = mutation({
         familyId: family._id,
         name: family.name,
         role: role || existing.role,
-        message:
-          'Join request re-submitted! The owner must approve your request.',
+        message: 'Join request re-submitted! The owner must approve your request.',
       };
     }
 
@@ -368,18 +351,14 @@ export const joinFamilyByCode = mutation({
       .first();
 
     if (ownerMember?.email) {
-      await ctx.scheduler.runAfter(
-        0,
-        internal.emails.sendJoinRequestNotificationEmail,
-        {
-          ownerEmail: ownerMember.email,
-          ownerName: ownerMember.displayName || 'Family Owner',
-          requesterName: memberName,
-          requesterEmail: user.email,
-          requesterRole: assignedRole,
-          familyName: family.name,
-        },
-      );
+      await ctx.scheduler.runAfter(0, internal.emails.sendJoinRequestNotificationEmail, {
+        ownerEmail: ownerMember.email,
+        ownerName: ownerMember.displayName || 'Family Owner',
+        requesterName: memberName,
+        requesterEmail: user.email,
+        requesterRole: assignedRole,
+        familyName: family.name,
+      });
     }
 
     return {
@@ -390,8 +369,7 @@ export const joinFamilyByCode = mutation({
       familyId: family._id,
       name: family.name,
       role: assignedRole,
-      message:
-        'Join request submitted! The family owner must approve your request.',
+      message: 'Join request submitted! The family owner must approve your request.',
     };
   },
 });
@@ -409,9 +387,7 @@ export const listFamilyMembers = query({
     // Verify caller is a member
     const membership = await ctx.db
       .query('familyMembers')
-      .withIndex('by_family_user', (q) =>
-        q.eq('familyId', familyId).eq('userId', user.userId),
-      )
+      .withIndex('by_family_user', (q) => q.eq('familyId', familyId).eq('userId', user.userId))
       .first();
 
     if (!membership) {
@@ -448,9 +424,7 @@ export const approveFamilyMember = mutation({
 
     const callerMembership = await ctx.db
       .query('familyMembers')
-      .withIndex('by_family_user', (q) =>
-        q.eq('familyId', familyId).eq('userId', user.userId),
-      )
+      .withIndex('by_family_user', (q) => q.eq('familyId', familyId).eq('userId', user.userId))
       .first();
 
     if (!callerMembership || callerMembership.role !== 'owner') {
@@ -459,9 +433,7 @@ export const approveFamilyMember = mutation({
 
     const targetMembership = await ctx.db
       .query('familyMembers')
-      .withIndex('by_family_user', (q) =>
-        q.eq('familyId', familyId).eq('userId', targetUserId),
-      )
+      .withIndex('by_family_user', (q) => q.eq('familyId', familyId).eq('userId', targetUserId))
       .first();
 
     if (!targetMembership) {
@@ -489,9 +461,7 @@ export const declineFamilyMember = mutation({
 
     const callerMembership = await ctx.db
       .query('familyMembers')
-      .withIndex('by_family_user', (q) =>
-        q.eq('familyId', familyId).eq('userId', user.userId),
-      )
+      .withIndex('by_family_user', (q) => q.eq('familyId', familyId).eq('userId', user.userId))
       .first();
 
     if (!callerMembership || callerMembership.role !== 'owner') {
@@ -500,9 +470,7 @@ export const declineFamilyMember = mutation({
 
     const targetMembership = await ctx.db
       .query('familyMembers')
-      .withIndex('by_family_user', (q) =>
-        q.eq('familyId', familyId).eq('userId', targetUserId),
-      )
+      .withIndex('by_family_user', (q) => q.eq('familyId', familyId).eq('userId', targetUserId))
       .first();
 
     if (!targetMembership) {
@@ -528,9 +496,7 @@ export const removeFamilyMember = mutation({
 
     const callerMembership = await ctx.db
       .query('familyMembers')
-      .withIndex('by_family_user', (q) =>
-        q.eq('familyId', familyId).eq('userId', user.userId),
-      )
+      .withIndex('by_family_user', (q) => q.eq('familyId', familyId).eq('userId', user.userId))
       .first();
 
     if (!callerMembership) {
@@ -547,9 +513,7 @@ export const removeFamilyMember = mutation({
 
     const targetMembership = await ctx.db
       .query('familyMembers')
-      .withIndex('by_family_user', (q) =>
-        q.eq('familyId', familyId).eq('userId', targetUserId),
-      )
+      .withIndex('by_family_user', (q) => q.eq('familyId', familyId).eq('userId', targetUserId))
       .first();
 
     if (!targetMembership) {
@@ -578,9 +542,7 @@ export const updateFamilyName = mutation({
 
     const callerMembership = await ctx.db
       .query('familyMembers')
-      .withIndex('by_family_user', (q) =>
-        q.eq('familyId', familyId).eq('userId', user.userId),
-      )
+      .withIndex('by_family_user', (q) => q.eq('familyId', familyId).eq('userId', user.userId))
       .first();
 
     if (

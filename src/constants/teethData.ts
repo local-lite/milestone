@@ -1,4 +1,4 @@
-import { ToothDefinition } from '../types';
+import type { ToothDefinition } from '../types';
 
 export const PRIMARY_TEETH: ToothDefinition[] = [
   // Upper Jaw

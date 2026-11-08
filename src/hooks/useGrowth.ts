@@ -1,13 +1,10 @@
 import { useState, useCallback, useMemo } from 'react';
 import { generateUUID as uuidv4 } from 'local-lite';
-import { GrowthRecord } from '../types';
+import type { GrowthRecord } from '../types';
 import { persistInsertGrowth, persistDeleteGrowth } from '../db/syncHelpers';
 import type { SafePersistFn } from './useChildren';
 
-export function useGrowth(
-  activeChildId: string | null,
-  safePersist: SafePersistFn,
-) {
+export function useGrowth(activeChildId: string | null, safePersist: SafePersistFn) {
   const [growthList, setGrowthList] = useState<GrowthRecord[]>([]);
 
   const growthRecords = useMemo(() => {
@@ -24,9 +21,7 @@ export function useGrowth(
         childId: activeChildId,
       };
       setGrowthList((prev) =>
-        [...prev, newRec].sort(
-          (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-        ),
+        [...prev, newRec].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
       );
       safePersist((client) => persistInsertGrowth(client, newRec));
     },

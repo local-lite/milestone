@@ -1,18 +1,11 @@
-import React, { useState } from 'react';
-import {
-  Modal,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import type React from 'react';
+import { useState } from 'react';
+import { Modal, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { KeyboardScrollView } from 'react-native-keyboard-scroll';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
-import { FamilyDoctor } from '../types';
+import type { FamilyDoctor } from '../types';
 import { CollapsibleSection } from './CollapsibleSection';
 
 interface AddDoctorModalProps {
@@ -38,9 +31,7 @@ const DoctorModalContent: React.FC<{
   const { addDoctor, updateDoctor, colors } = useApp();
 
   const [name, setName] = useState(doctorToEdit?.name || '');
-  const [specialty, setSpecialty] = useState(
-    doctorToEdit?.specialty || 'Pediatrician',
-  );
+  const [specialty, setSpecialty] = useState(doctorToEdit?.specialty || 'Pediatrician');
   const [clinic, setClinic] = useState(doctorToEdit?.clinic || '');
   const [phone, setPhone] = useState(doctorToEdit?.phone || '');
   const [email, setEmail] = useState(doctorToEdit?.email || '');
@@ -117,8 +108,7 @@ const DoctorModalContent: React.FC<{
           {/* Doctor Name */}
           <View style={styles.fieldGroup}>
             <Text style={[styles.label, { color: colors.onSurface }]}>
-              Doctor / Provider Name{' '}
-              <Text style={{ color: colors.error }}>*</Text>
+              Doctor / Provider Name <Text style={{ color: colors.error }}>*</Text>
             </Text>
             <TextInput
               style={[
@@ -139,9 +129,7 @@ const DoctorModalContent: React.FC<{
 
           {/* Specialty Quick Chips */}
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.onSurface }]}>
-              Specialty
-            </Text>
+            <Text style={[styles.label, { color: colors.onSurface }]}>Specialty</Text>
             <View style={styles.chipsRow}>
               {COMMON_SPECIALTIES.map((item) => {
                 const isSelected = specialty === item;
@@ -151,12 +139,8 @@ const DoctorModalContent: React.FC<{
                     style={[
                       styles.chip,
                       {
-                        backgroundColor: isSelected
-                          ? colors.primary
-                          : colors.surfaceVariant,
-                        borderColor: isSelected
-                          ? colors.primary
-                          : colors.outline,
+                        backgroundColor: isSelected ? colors.primary : colors.surfaceVariant,
+                        borderColor: isSelected ? colors.primary : colors.outline,
                       },
                     ]}
                     onPress={() => setSpecialty(item)}
@@ -166,9 +150,7 @@ const DoctorModalContent: React.FC<{
                       style={[
                         styles.chipText,
                         {
-                          color: isSelected
-                            ? colors.onPrimary
-                            : colors.onSurfaceVariant,
+                          color: isSelected ? colors.onPrimary : colors.onSurfaceVariant,
                           fontWeight: isSelected ? '700' : '500',
                         },
                       ]}
@@ -198,9 +180,7 @@ const DoctorModalContent: React.FC<{
 
           {/* Clinic / Practice */}
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.onSurface }]}>
-              Clinic / Practice Name
-            </Text>
+            <Text style={[styles.label, { color: colors.onSurface }]}>Clinic / Practice Name</Text>
             <TextInput
               style={[
                 styles.input,
@@ -220,9 +200,7 @@ const DoctorModalContent: React.FC<{
 
           {/* Phone & Email */}
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.onSurface }]}>
-              Phone Number
-            </Text>
+            <Text style={[styles.label, { color: colors.onSurface }]}>Phone Number</Text>
             <TextInput
               style={[
                 styles.input,
@@ -254,12 +232,7 @@ const DoctorModalContent: React.FC<{
               <Text style={[styles.toggleTitle, { color: colors.onSurface }]}>
                 Primary Family Doctor
               </Text>
-              <Text
-                style={[
-                  styles.toggleSubtitle,
-                  { color: colors.onSurfaceVariant },
-                ]}
-              >
+              <Text style={[styles.toggleSubtitle, { color: colors.onSurfaceVariant }]}>
                 Main contact on dashboard and medical reports
               </Text>
             </View>
@@ -278,9 +251,7 @@ const DoctorModalContent: React.FC<{
             initialExpanded={Boolean(email || address || notes)}
           >
             <View style={styles.fieldGroup}>
-              <Text style={[styles.label, { color: colors.onSurface }]}>
-                Email Address
-              </Text>
+              <Text style={[styles.label, { color: colors.onSurface }]}>Email Address</Text>
               <TextInput
                 style={[
                   styles.input,
@@ -300,9 +271,7 @@ const DoctorModalContent: React.FC<{
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={[styles.label, { color: colors.onSurface }]}>
-                Clinic Address
-              </Text>
+              <Text style={[styles.label, { color: colors.onSurface }]}>Clinic Address</Text>
               <TextInput
                 style={[
                   styles.input,
@@ -320,9 +289,7 @@ const DoctorModalContent: React.FC<{
             </View>
 
             <View style={[styles.fieldGroup, { marginBottom: 0 }]}>
-              <Text style={[styles.label, { color: colors.onSurface }]}>
-                Office Hours & Notes
-              </Text>
+              <Text style={[styles.label, { color: colors.onSurface }]}>Office Hours & Notes</Text>
               <TextInput
                 style={[
                   styles.input,
@@ -351,19 +318,13 @@ const DoctorModalContent: React.FC<{
             onPress={onClose}
             activeOpacity={0.7}
           >
-            <Text
-              style={[styles.cancelBtnText, { color: colors.onSurfaceVariant }]}
-            >
-              Cancel
-            </Text>
+            <Text style={[styles.cancelBtnText, { color: colors.onSurfaceVariant }]}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[
               styles.saveBtn,
               {
-                backgroundColor: isSaveEnabled
-                  ? colors.primary
-                  : colors.surfaceVariant,
+                backgroundColor: isSaveEnabled ? colors.primary : colors.surfaceVariant,
               },
             ]}
             onPress={handleSave}
@@ -374,9 +335,7 @@ const DoctorModalContent: React.FC<{
               style={[
                 styles.saveBtnText,
                 {
-                  color: isSaveEnabled
-                    ? colors.onPrimary
-                    : colors.onSurfaceVariant,
+                  color: isSaveEnabled ? colors.onPrimary : colors.onSurfaceVariant,
                 },
               ]}
             >
@@ -397,12 +356,7 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
   if (!visible) return null;
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <DoctorModalContent
         key={doctorToEdit?.id ?? 'new'}
         onClose={onClose}
