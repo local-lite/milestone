@@ -4,13 +4,10 @@ import * as WebBrowser from 'expo-web-browser';
 import {
   GitHubAuthClient,
   GoogleAuthClient,
-  MicrosoftAuthClient,
   createGitHubAuthTokenStore,
   createGoogleAuthTokenStore,
-  createMicrosoftAuthTokenStore,
   type GitHubUser,
   type GoogleUser,
-  type MicrosoftUser,
 } from 'local-lite/auth';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -18,10 +15,6 @@ WebBrowser.maybeCompleteAuthSession();
 export const GOOGLE_CLIENT_ID =
   process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ||
   '612502220194-milestone-demo.apps.googleusercontent.com';
-
-export const MICROSOFT_CLIENT_ID =
-  process.env.EXPO_PUBLIC_MICROSOFT_CLIENT_ID ||
-  'milestone-demo-microsoft-client-id';
 
 export const GITHUB_CLIENT_ID =
   process.env.EXPO_PUBLIC_GITHUB_CLIENT_ID ||
@@ -144,28 +137,13 @@ const googleFetch: typeof fetch = async (input, init) => {
 export const googleAuthClient = new GoogleAuthClient({
   clientId: GOOGLE_CLIENT_ID,
   redirectUri: getRedirectUri(),
-  scopes: [
-    'openid',
-    'email',
-    'profile',
-    'https://www.googleapis.com/auth/drive.file',
-  ],
+  scopes: ['openid', 'email', 'profile'],
   prompt: 'consent',
   accessType: 'offline',
   tokenStore: createGoogleAuthTokenStore(storage, 'milestone-google-auth'),
   authorize: authorizeOAuth,
   fetch: googleFetch,
 });
-
-export const microsoftAuthClient = new MicrosoftAuthClient({
-  clientId: MICROSOFT_CLIENT_ID,
-  redirectUri: getRedirectUri(),
-  scopes: ['openid', 'profile', 'email', 'User.Read', 'Files.ReadWrite.AppFolder'],
-  tokenStore: createMicrosoftAuthTokenStore(storage, 'milestone-ms-auth'),
-  authorize: authorizeOAuth,
-});
-
-export const oneDriveAuthClient = microsoftAuthClient;
 
 export const gitHubAuthClient = new GitHubAuthClient({
   clientId: GITHUB_CLIENT_ID,
@@ -177,7 +155,7 @@ export const gitHubAuthClient = new GitHubAuthClient({
   authorize: authorizeOAuth,
 });
 
-export type OAuthProvider = 'google' | 'microsoft' | 'github';
+export type OAuthProvider = 'google' | 'github';
 
 export type SessionExpiredListener = (reason?: string) => void;
 const sessionExpiredListeners = new Set<SessionExpiredListener>();
@@ -214,14 +192,12 @@ export async function getOAuthAccessToken(provider: OAuthProvider): Promise<stri
   switch (provider) {
     case 'google':
       return await googleAuthClient.getValidAccessToken();
-    case 'microsoft':
-      return await microsoftAuthClient.getValidAccessToken();
     case 'github':
       return await gitHubAuthClient.getValidAccessToken();
   }
 }
 
-export type { GitHubUser, GoogleUser, MicrosoftUser };
+export type { GitHubUser, GoogleUser };
 
 
 export { AUTH_PROVIDERS } from '../constants/authConfig';

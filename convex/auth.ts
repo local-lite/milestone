@@ -5,12 +5,11 @@ const JWT_ISSUER = 'https://milestone.local-lite';
 const JWT_AUDIENCE = 'milestone-mobile';
 const PRIVATE_KEY_ENV = 'CONVEX_AUTH_PRIVATE_KEY';
 
-type OAuthProvider = 'google' | 'microsoft' | 'github';
+type OAuthProvider = 'google' | 'github';
 
 async function verifyProviderToken(provider: OAuthProvider, accessToken: string) {
   const endpoints: Record<OAuthProvider, { url: string; headers?: Record<string, string> }> = {
     google: { url: 'https://openidconnect.googleapis.com/v1/userinfo' },
-    microsoft: { url: 'https://graph.microsoft.com/v1.0/me?$select=id,displayName,mail,userPrincipalName' },
     github: {
       url: 'https://api.github.com/user',
       headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
@@ -36,9 +35,7 @@ async function verifyProviderToken(provider: OAuthProvider, accessToken: string)
         : typeof profile.login === 'string' ? profile.login : undefined,
     email: typeof profile.email === 'string'
       ? profile.email
-      : typeof profile.mail === 'string'
-        ? profile.mail
-        : typeof profile.userPrincipalName === 'string' ? profile.userPrincipalName : undefined,
+      : undefined,
   };
 }
 
@@ -56,7 +53,7 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
   try {
     const body = await request.json() as { provider?: string; accessToken?: string };
     const { provider, accessToken } = body;
-    if (!['google', 'microsoft', 'github'].includes(provider ?? '') ||
+    if (!['google', 'github'].includes(provider ?? '') ||
         typeof accessToken !== 'string' || accessToken.length < 10 || accessToken.length > 8192) {
       return Response.json({ error: 'Invalid OAuth credentials.' }, { status: 400, headers: corsHeaders });
     }

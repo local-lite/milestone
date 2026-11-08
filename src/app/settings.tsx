@@ -13,7 +13,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BackupVaultModal } from '../components/BackupVaultModal';
 import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
 import { InviteFamilyModal } from '../components/InviteFamilyModal';
 import { JoinFamilyModal } from '../components/JoinFamilyModal';
@@ -21,7 +20,6 @@ import { MedicalReportModal } from '../components/MedicalReportModal';
 import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
-import { formatDateTime } from '../utils/transform';
 
 interface SegmentedUnitRowProps<T extends string> {
   icon: keyof typeof Ionicons.glyphMap;
@@ -178,9 +176,6 @@ export default function SettingsScreen() {
     signOut,
     themeMode,
     colors,
-    isBackupEnabled,
-    driveProvider,
-    lastBackupTime,
     weightUnit,
     setWeightUnit,
     heightUnit,
@@ -208,7 +203,6 @@ export default function SettingsScreen() {
 
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
-  const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isInviteFamilyOpen, setIsInviteFamilyOpen] = useState(false);
   const [isJoinFamilyOpen, setIsJoinFamilyOpen] = useState(false);
@@ -313,16 +307,6 @@ export default function SettingsScreen() {
     );
   };
 
-  const formattedLastBackup = useMemo(() => {
-    if (!lastBackupTime) return 'Never';
-    return formatDateTime(lastBackupTime, {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  }, [lastBackupTime]);
-
   const handleToggleCloudSync = (enabled: boolean) => {
     if (!currentUser || currentUser.provider === 'demo') {
       Alert.alert(
@@ -421,42 +405,9 @@ export default function SettingsScreen() {
                 <Ionicons name="log-out-outline" size={20} color={colors.error} />
                 <View style={styles.actionTextCol}>
                   <Text style={[styles.actionTitle, { color: colors.error }]}>Sign Out of Account</Text>
-                  <Text style={styles.actionSubtitle}>Disables automatic cloud backups on this device</Text>
+                  <Text style={styles.actionSubtitle}>Sign out from this device</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
-              </TouchableOpacity>
-
-              <View style={styles.divider} />
-
-              <TouchableOpacity
-                style={styles.row}
-                onPress={() => setIsVaultModalOpen(true)}
-                activeOpacity={0.7}
-              >
-                <View style={styles.rowLabelCol}>
-                  <Ionicons
-                    name={isBackupEnabled ? 'cloud-done' : 'cloud-outline'}
-                    size={20}
-                    color={isBackupEnabled ? colors.primary : colors.onSurfaceVariant}
-                    style={styles.rowIcon}
-                  />
-                  <View style={{ flex: 1, paddingRight: 8 }}>
-                    <Text style={[styles.rowTitle, { color: colors.onSurface }]}>Cloud Backup & Vault</Text>
-                    <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
-                      {isBackupEnabled
-                        ? `Active • ${driveProvider === 'onedrive' ? 'OneDrive' : 'Google Drive'} • ${formattedLastBackup}`
-                        : 'Disabled • Tap to configure and archive'}
-                    </Text>
-                  </View>
-                </View>
-                <View style={styles.themeSelectorSummaryRow}>
-                  <View style={isBackupEnabled ? styles.badgeActive : styles.badgeInactive}>
-                    <Text style={isBackupEnabled ? styles.badgeActiveText : styles.badgeInactiveText}>
-                      {isBackupEnabled ? 'Active' : 'Off'}
-                    </Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} style={{ marginLeft: 6 }} />
-                </View>
               </TouchableOpacity>
             </View>
           ) : (
@@ -468,7 +419,7 @@ export default function SettingsScreen() {
                 <View style={styles.guestTextCol}>
                   <Text style={styles.guestTitle}>Connect Cloud Account</Text>
                   <Text style={styles.guestSubtitle}>
-                    Sign in with Google, Microsoft / OneDrive, or GitHub to sync and backup your pediatric profiles.
+                    Sign in with Google, Microsoft, or GitHub to sync your pediatric profiles.
                   </Text>
                 </View>
               </View>
@@ -1055,14 +1006,12 @@ export default function SettingsScreen() {
           <View style={styles.disclaimerCard}>
             <View style={styles.privacyRow}>
               <Ionicons name="shield-checkmark" size={18} color={colors.success} />
-              <Text style={styles.privacyTitle}>Local Storage, Cloud Sync & Backup</Text>
+              <Text style={styles.privacyTitle}>Local Storage & Cloud Sync</Text>
             </View>
             <Text style={styles.privacyBody}>
-              {`${isCloudSyncEnabled
+              {isCloudSyncEnabled
                 ? 'Records are stored in SQLite on this device and synced automatically to your Convex account.'
-                : 'Records are stored in SQLite on this device. Automatic Convex sync is off for this account.'} ${isBackupEnabled
-                  ? `A separate database snapshot is uploaded to ${driveProvider === 'onedrive' ? 'Microsoft OneDrive' : 'Google Drive'} only when you tap Back Up Now.`
-                  : 'Optional Google Drive or OneDrive snapshot backups are off.'}`}
+                : 'Records are stored in SQLite on this device. Automatic Convex sync is off for this account.'}
             </Text>
             <View style={styles.disclaimerDivider} />
             <Text style={styles.disclaimerNotice}>
@@ -1082,12 +1031,6 @@ export default function SettingsScreen() {
       <ThemeModal
         visible={isThemeModalOpen}
         onClose={() => setIsThemeModalOpen(false)}
-      />
-
-      {/* Cloud Database Vault Modal */}
-      <BackupVaultModal
-        visible={isVaultModalOpen}
-        onClose={() => setIsVaultModalOpen(false)}
       />
 
       {/* Pediatric Medical Report PDF Modal */}

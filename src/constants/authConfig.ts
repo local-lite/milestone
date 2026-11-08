@@ -9,10 +9,6 @@ export const AUTH_PROVIDERS = {
     name: 'Google',
     active: true || process.env.EXPO_PUBLIC_ENABLE_GOOGLE_AUTH === 'true',
   },
-  microsoft: {
-    name: 'Microsoft',
-    active: false || process.env.EXPO_PUBLIC_ENABLE_MICROSOFT_AUTH === 'true',
-  },
   github: {
     name: 'GitHub',
     active: false || process.env.EXPO_PUBLIC_ENABLE_GITHUB_AUTH === 'true',

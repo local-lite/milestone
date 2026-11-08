@@ -6,28 +6,15 @@ import {
   gitHubAuthClient,
   googleAuthClient,
   isSessionExpiredError,
-  microsoftAuthClient,
   onSessionExpired,
   type GitHubUser,
   type GoogleUser,
-  type MicrosoftUser,
 } from '../auth';
 import { ProgressIndicator } from '../components/ProgressIndicator';
 import { type AppTheme, type AppThemeColors, type ThemeMode } from '../constants/theme';
 import { isCloudSyncConfigured, resetSyncClientCache, setActiveDatabaseUser, stopSyncClient } from '../db';
 import { useUserData } from '../hooks';
 import { useFamily } from '../hooks/useFamily';
-import {
-  createCloudBackup,
-  deleteCloudBackup,
-  getBackupPreferences,
-  listCloudBackups,
-  restoreCloudBackup,
-  setBackupEnabled,
-  setDriveProvider,
-  type CloudBackupFile,
-  type DriveProvider,
-} from '../services/backupService';
 import {
   cancelMedicationReminders,
   cancelMilestoneCheckins,
@@ -79,7 +66,7 @@ import { useTheme } from './ThemeContext';
 
 export type { HeightUnit, TemperatureUnit, WeightUnit };
 
-export type AuthProviderType = 'google' | 'microsoft' | 'github' | 'demo';
+export type AuthProviderType = 'google' | 'github' | 'demo';
 
 export interface AppUser {
   id: string;
@@ -91,7 +78,7 @@ export interface AppUser {
 
 // Re-export utility functions, types, and hooks for component consumers
 export { computeAge, useUserData };
-export type { AgeBreakdown, CloudBackupFile, DriveProvider };
+export type { AgeBreakdown };
 
 interface AppContextValue {
 
@@ -180,7 +167,7 @@ interface AppContextValue {
   updateFamilyName: (name: string) => Promise<boolean>;
   sendInviteViaEmail: (recipientEmail: string, customMessage?: string) => Promise<{ success: boolean; simulated?: boolean; message?: string; error?: string }>;
 
-  // Multi-Provider Auth (Google, Microsoft/OneDrive, GitHub, Demo)
+  // Multi-Provider Auth (Google, GitHub, Demo)
   currentUser: AppUser | null;
   isSignedIn: boolean;
   isLoadingAuth: boolean;
@@ -188,8 +175,6 @@ interface AppContextValue {
   authProvider: AuthProviderType | null;
 
   signInWithGoogle: () => Promise<GoogleUser | null>;
-  signInWithMicrosoft: () => Promise<MicrosoftUser | null>;
-  signInWithOneDrive: () => Promise<MicrosoftUser | null>;
   signInWithGitHub: () => Promise<GitHubUser | null>;
   signInAsDemoUser: () => Promise<AppUser>;
   signOut: () => Promise<void>;
@@ -200,20 +185,6 @@ interface AppContextValue {
   isDark: boolean;
   theme: AppTheme;
   colors: AppThemeColors;
-
-  // Cloud Backup & Drive Sync (.db database vault)
-  isBackupEnabled: boolean;
-  driveProvider: DriveProvider;
-  lastBackupTime: string | null;
-  lastBackupFileName: string | null;
-  isBackingUp: boolean;
-  isRestoring: boolean;
-  toggleBackupEnabled: (enabled: boolean) => Promise<void>;
-  changeDriveProvider: (provider: DriveProvider) => Promise<void>;
-  triggerBackup: () => Promise<{ fileName: string; timestamp: string }>;
-  fetchBackupsList: () => Promise<CloudBackupFile[]>;
-  restoreBackup: (fileIdOrName: string) => Promise<void>;
-  deleteBackup: (fileIdOrName: string) => Promise<void>;
 
   // Simple Settings & Units (expo-secure-store)
   weightUnit: WeightUnit;
@@ -252,14 +223,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     message: string;
     progress: number;
   } | null>(null);
-
-  // Cloud Backup State (.db database vault)
-  const [isBackupEnabled, setIsBackupEnabled] = useState(false);
-  const [driveProvider, setDriveProviderState] = useState<DriveProvider>('google');
-  const [lastBackupTime, setLastBackupTime] = useState<string | null>(null);
-  const [lastBackupFileName, setLastBackupFileName] = useState<string | null>(null);
-  const [isBackingUp, setIsBackingUp] = useState(false);
-  const [isRestoring, setIsRestoring] = useState(false);
 
   // Simple App Settings (expo-secure-store)
   const [weightUnit, setWeightUnitState] = useState<WeightUnit>(() => getWeightUnitSync());
@@ -396,68 +359,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const exportAllDataAsJson = useCallback(async () => {
     return exportDatabaseToJson(currentUser?.id, currentUser?.provider);
   }, [currentUser]);
-
-  useEffect(() => {
-    let isMounted = true;
-    getBackupPreferences().then((prefs) => {
-      if (isMounted) {
-        setIsBackupEnabled(prefs.isEnabled);
-        setDriveProviderState(prefs.driveProvider);
-        setLastBackupTime(prefs.lastBackupTime);
-        setLastBackupFileName(prefs.lastBackupFileName);
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const toggleBackupEnabled = useCallback(async (enabled: boolean) => {
-    setIsBackupEnabled(enabled);
-    await setBackupEnabled(enabled);
-  }, []);
-
-  const changeDriveProvider = useCallback(async (provider: DriveProvider) => {
-    setDriveProviderState(provider);
-    await setDriveProvider(provider);
-  }, []);
-
-  const triggerBackup = useCallback(async () => {
-    setIsBackingUp(true);
-    try {
-      const result = await createCloudBackup(currentUser?.id, driveProvider, currentUser?.provider);
-      setLastBackupTime(result.timestamp);
-      setLastBackupFileName(result.fileName);
-      return result;
-    } finally {
-      setIsBackingUp(false);
-    }
-  }, [currentUser?.id, currentUser?.provider, driveProvider]);
-
-  const fetchBackupsList = useCallback(async () => {
-    return await listCloudBackups(driveProvider);
-  }, [driveProvider]);
-
-  const restoreBackup = useCallback(
-    async (fileIdOrName: string) => {
-      setIsRestoring(true);
-      try {
-        await restoreCloudBackup(fileIdOrName, currentUser?.id, driveProvider, currentUser?.provider);
-        await reloadUserData();
-      } finally {
-        setIsRestoring(false);
-      }
-    },
-    [currentUser?.id, currentUser?.provider, driveProvider, reloadUserData]
-  );
-
-  const deleteBackup = useCallback(
-    async (fileIdOrName: string) => {
-      await deleteCloudBackup(fileIdOrName, driveProvider);
-    },
-    [driveProvider]
-  );
-
 
   useEffect(() => {
     let isMounted = true;
@@ -999,20 +900,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       theme: themeContext.theme,
       colors: themeContext.colors,
 
-      // Cloud Backup & Vault
-      isBackupEnabled,
-      driveProvider,
-      lastBackupTime,
-      lastBackupFileName,
-      isBackingUp,
-      isRestoring,
-      toggleBackupEnabled,
-      changeDriveProvider,
-      triggerBackup,
-      fetchBackupsList,
-      restoreBackup,
-      deleteBackup,
-
       // Simple Settings (expo-secure-store)
       weightUnit,
       setWeightUnit,
@@ -1108,18 +995,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       signInAsDemoUser,
       signOut,
       googleUser,
-      isBackupEnabled,
-      driveProvider,
-      lastBackupTime,
-      lastBackupFileName,
-      isBackingUp,
-      isRestoring,
-      toggleBackupEnabled,
-      changeDriveProvider,
-      triggerBackup,
-      fetchBackupsList,
-      restoreBackup,
-      deleteBackup,
       weightUnit,
       setWeightUnit,
       heightUnit,
