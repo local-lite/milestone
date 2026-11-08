@@ -1,10 +1,10 @@
 import { ConvexClient } from 'convex/browser';
 import * as SQLite from 'expo-sqlite';
-import type { RelationshipDefinition } from 'local-lite';
 import {
   createSyncClient,
   defineSyncConfig,
   type LocalFirstClient,
+  type RelationshipDefinition,
 } from 'local-lite';
 import {
   getOAuthAccessToken,
