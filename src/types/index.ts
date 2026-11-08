@@ -30,6 +30,19 @@ export interface FamilyMember {
   isSelf?: boolean;
 }
 
+export interface FamilyDoctor {
+  id: string;
+  familyId?: string;
+  name: string;
+  specialty?: string; // e.g. "Pediatrician", "Family Doctor", "Dentist", "ENT", etc.
+  clinic?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  isPrimary?: boolean;
+  notes?: string;
+}
+
 export interface Child {
   id: string;
   name: string;
@@ -37,9 +50,9 @@ export interface Child {
   gender: Gender;
   bloodType?: string;
   allergies?: string[];
-  pediatricianName?: string;
-  pediatricianPhone?: string;
-  pediatricianClinic?: string;
+  pediatricianName?: string; // Legacy/fallback field
+  pediatricianPhone?: string; // Legacy/fallback field
+  pediatricianClinic?: string; // Legacy/fallback field
   emergencyContact?: string;
   avatarColor: string;
   isActive?: boolean;

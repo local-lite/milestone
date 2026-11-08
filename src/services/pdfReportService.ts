@@ -9,6 +9,7 @@ import {
   ChildToothRecord,
   ChildVaccineRecord,
   DoctorVisit,
+  FamilyDoctor,
   GrowthRecord,
   Medication,
   SymptomLog,
@@ -25,6 +26,7 @@ export interface MedicalReportData {
   teethRecords: ChildToothRecord[];
   doctorVisits: DoctorVisit[];
   symptomLogs: SymptomLog[];
+  doctors?: FamilyDoctor[];
 }
 
 export function generateMedicalReportHtml(data: MedicalReportData): string {
@@ -38,7 +40,10 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
     teethRecords,
     doctorVisits,
     symptomLogs,
+    doctors,
   } = data;
+
+  const primaryDoc = doctors?.find((d) => d.isPrimary) || doctors?.[0];
 
   const nowFormatted = new Date().toLocaleDateString('en-US', {
     month: 'long',
@@ -477,14 +482,14 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
     </div>
     <div class="info-grid">
       <div class="info-item">
-        <span class="info-key">Primary Pediatrician</span>
+        <span class="info-key">Primary Family Doctor</span>
         <span class="info-value">
-          ${child.pediatricianName ? `Dr. ${escapeHtml(child.pediatricianName)}` : 'Not specified'}
+          ${primaryDoc ? escapeHtml(primaryDoc.name) : (child.pediatricianName ? `Dr. ${escapeHtml(child.pediatricianName)}` : 'Not specified')}
         </span>
       </div>
       <div class="info-item">
         <span class="info-key">Clinic / Practice</span>
-        <span class="info-value">${escapeHtml(child.pediatricianClinic || 'Not specified')}</span>
+        <span class="info-value">${escapeHtml(primaryDoc?.clinic || child.pediatricianClinic || 'Not specified')}</span>
       </div>
       <div class="info-item">
         <span class="info-key">Known Allergies / Alerts</span>
@@ -497,9 +502,9 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
         </span>
       </div>
       <div class="info-item">
-        <span class="info-key">Emergency / Contact Phone</span>
+        <span class="info-key">Clinical Contact Phone</span>
         <span class="info-value">
-          ${escapeHtml(child.pediatricianPhone || child.emergencyContact || 'Not specified')}
+          ${escapeHtml(primaryDoc?.phone || child.pediatricianPhone || child.emergencyContact || 'Not specified')}
         </span>
       </div>
     </div>

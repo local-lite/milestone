@@ -5,12 +5,14 @@ import {
   ChildToothRecord,
   ChildVaccineRecord,
   DoctorVisit,
+  FamilyDoctor,
   GrowthRecord,
   Medication,
   SymptomLog,
 } from '../types';
 import {
   INITIAL_CHILD,
+  INITIAL_DOCTORS,
   INITIAL_GROWTH_RECORDS,
   INITIAL_MEDICATIONS,
   INITIAL_MILESTONE_RECORDS,
@@ -29,6 +31,7 @@ export interface LoadedAppData {
   teethByChild: Record<string, ChildToothRecord[]>;
   visitsList: DoctorVisit[];
   symptomsList: SymptomLog[];
+  doctorsList: FamilyDoctor[];
 }
 
 export const APP_TABLES = [
@@ -40,6 +43,7 @@ export const APP_TABLES = [
   'teeth',
   'visits',
   'symptoms',
+  'doctors',
 ] as const;
 
 /**
@@ -99,6 +103,12 @@ export function getSeedMutations(familyId?: string): BatchMutation[] {
       operation: 'INSERT' as const,
       payload: { ...s, familyId: targetFamilyId },
     })),
+    ...INITIAL_DOCTORS.map((d) => ({
+      tableName: 'doctors',
+      rowId: d.id,
+      operation: 'INSERT' as const,
+      payload: { ...d, familyId: targetFamilyId },
+    })),
   ];
 
   return mutations;
@@ -140,7 +150,7 @@ export async function loadAppDataFromDb(client: LocalFirstClient): Promise<Loade
     return null;
   }
 
-  const [dbMilestones, dbVaccines, dbMeds, growthList, dbTeeth, visitsList, dbSymptoms] =
+  const [dbMilestones, dbVaccines, dbMeds, growthList, dbTeeth, visitsList, dbSymptoms, dbDoctors] =
     await Promise.all([
       client.findMany('milestones'),
       client.findMany('vaccines'),
@@ -149,6 +159,7 @@ export async function loadAppDataFromDb(client: LocalFirstClient): Promise<Loade
       client.findMany('teeth'),
       client.findMany<DoctorVisit>('visits'),
       client.findMany('symptoms'),
+      client.findMany<FamilyDoctor>('doctors'),
     ]);
 
   const childrenList: Child[] = existingChildren.map((c: any) => ({
@@ -202,6 +213,11 @@ export async function loadAppDataFromDb(client: LocalFirstClient): Promise<Loade
     resolved: Boolean(s.resolved),
   }));
 
+  const doctorsList: FamilyDoctor[] = (dbDoctors || []).map((d: any) => ({
+    ...d,
+    isPrimary: Boolean(d.isPrimary),
+  }));
+
   return {
     childrenList,
     milestonesByChild,
@@ -211,6 +227,7 @@ export async function loadAppDataFromDb(client: LocalFirstClient): Promise<Loade
     teethByChild,
     visitsList,
     symptomsList,
+    doctorsList,
   };
 }
 
@@ -297,3 +314,29 @@ export const persistInsertSymptom = (client: LocalFirstClient, log: SymptomLog) 
 
 export const persistUpdateSymptom = (client: LocalFirstClient, id: string, resolved: boolean) =>
   client.update('symptoms', id, { resolved });
+
+export const persistInsertDoctor = (client: LocalFirstClient, doctor: FamilyDoctor) =>
+  client.insert('doctors', { ...doctor, isPrimary: Boolean(doctor.isPrimary) });
+
+export const persistUpdateDoctor = (
+  client: LocalFirstClient,
+  id: string,
+  updates: Partial<FamilyDoctor>
+) => client.update('doctors', id, updates);
+
+export const persistDeleteDoctor = (client: LocalFirstClient, id: string) =>
+  client.delete('doctors', id);
+
+export async function persistSetPrimaryDoctor(
+  client: LocalFirstClient,
+  primaryDoctorId: string
+): Promise<void> {
+  const allDoctors = await client.findMany<FamilyDoctor>('doctors');
+  await client.updateMany(
+    'doctors',
+    allDoctors.map((doc) => ({
+      id: doc.id,
+      payload: { isPrimary: doc.id === primaryDoctorId },
+    }))
+  );
+}

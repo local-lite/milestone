@@ -32,6 +32,8 @@ export default function DashboardScreen() {
     medications,
     growthRecords,
     doctorVisits,
+    doctors,
+    primaryDoctor,
     addChild,
     colors,
   } = useApp();
@@ -88,13 +90,15 @@ export default function DashboardScreen() {
 
   // Latest Visit
   const latestVisit = doctorVisits[0];
+  const currentDoctor = primaryDoctor || doctors[0];
 
   const handleCallDoctor = () => {
-    if (!activeChild?.pediatricianPhone) {
-      Alert.alert('No Phone Number', 'Please update the child profile with a pediatrician phone number.');
+    const phone = currentDoctor?.phone || activeChild?.pediatricianPhone;
+    if (!phone) {
+      Alert.alert('No Phone Number', 'Please add a phone number for your family doctor.');
       return;
     }
-    Linking.openURL(`tel:${activeChild.pediatricianPhone}`);
+    Linking.openURL(`tel:${phone}`);
   };
 
   const handleQuickAction = (action: () => void) => {
@@ -339,28 +343,44 @@ export default function DashboardScreen() {
           </View>
         )}
 
-        {/* Pediatrician & Emergency Contact Card */}
+        {/* Family Doctor Contact Card */}
         <View style={styles.cardSection}>
           <View style={styles.cardHeader}>
             <View>
-              <Text style={styles.cardSectionTitle}>Primary Pediatrician</Text>
-              <Text style={styles.cardSectionSubtitle}>Clinical contact details</Text>
+              <Text style={styles.cardSectionTitle}>Family Doctor</Text>
+              <Text style={styles.cardSectionSubtitle}>
+                {currentDoctor
+                  ? `${currentDoctor.specialty || 'Primary Provider'} • Household`
+                  : 'Clinical contact details'}
+              </Text>
             </View>
+            <TouchableOpacity
+              onPress={() => router.push('/(tabs)/care')}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+              activeOpacity={0.7}
+            >
+              <Text style={{ fontSize: 13, color: colors.primary, fontWeight: '600' }}>
+                {doctors.length > 1 ? `All Doctors (${doctors.length})` : 'Manage'}
+              </Text>
+              <Ionicons name="chevron-forward" size={14} color={colors.primary} />
+            </TouchableOpacity>
           </View>
 
           <View style={styles.doctorCard}>
             <View style={styles.doctorInfo}>
               <Text style={styles.doctorName}>
-                {activeChild?.pediatricianName || 'Dr. Mitchell, MD'}
+                {currentDoctor?.name || activeChild?.pediatricianName || 'No Family Doctor Added'}
               </Text>
               <Text style={styles.doctorClinic}>
-                {activeChild?.pediatricianClinic || 'St. Jude Pediatric Wellness Center'}
+                {currentDoctor?.clinic || activeChild?.pediatricianClinic || 'Add doctors in Care section'}
               </Text>
-              <Text style={styles.doctorPhone}>
-                {activeChild?.pediatricianPhone || '+1 (555) 234-5678'}
-              </Text>
+              {(currentDoctor?.phone || activeChild?.pediatricianPhone) ? (
+                <Text style={styles.doctorPhone}>
+                  {currentDoctor?.phone || activeChild?.pediatricianPhone}
+                </Text>
+              ) : null}
             </View>
-            {activeChild?.pediatricianPhone && (
+            {(currentDoctor?.phone || activeChild?.pediatricianPhone) ? (
               <TouchableOpacity
                 style={styles.callDoctorBtn}
                 onPress={handleCallDoctor}
@@ -368,6 +388,15 @@ export default function DashboardScreen() {
               >
                 <Ionicons name="call" size={18} color={colors.onPrimary} />
                 <Text style={styles.callDoctorText}>Call</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={styles.callDoctorBtn}
+                onPress={() => router.push('/(tabs)/care')}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="add" size={18} color={colors.onPrimary} />
+                <Text style={styles.callDoctorText}>Add</Text>
               </TouchableOpacity>
             )}
           </View>

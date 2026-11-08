@@ -9,7 +9,8 @@ export type AppResource =
   | 'growth'
   | 'teeth'
   | 'visits'
-  | 'symptoms';
+  | 'symptoms'
+  | 'doctors';
 
 export type AppAction = 'create' | 'read' | 'update' | 'delete' | 'manage';
 
@@ -55,6 +56,7 @@ export const accessControl = createAccessControl<
       'teeth:*',
       'visits:*',
       'symptoms:*',
+      'doctors:*',
       { action: 'delete', resource: 'children', effect: 'deny' },
       { action: 'delete', resource: 'milestones', effect: 'deny' },
       { action: 'delete', resource: 'vaccines', effect: 'deny' },

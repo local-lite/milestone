@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
   Platform,
@@ -23,17 +23,28 @@ interface LogVisitModalProps {
 
 export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
-  const { addDoctorVisit, activeChild, colors } = useApp();
+  const { addDoctorVisit, activeChild, doctors, primaryDoctor, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [date, setDate] = useState(new Date().toISOString());
   const [reason, setReason] = useState('');
-  const [pediatricianName, setPediatricianName] = useState(activeChild?.pediatricianName || '');
-  const [clinic, setClinic] = useState(activeChild?.pediatricianClinic || '');
+  const [pediatricianName, setPediatricianName] = useState(
+    primaryDoctor?.name || activeChild?.pediatricianName || ''
+  );
+  const [clinic, setClinic] = useState(
+    primaryDoctor?.clinic || activeChild?.pediatricianClinic || ''
+  );
   const [weightKg, setWeightKg] = useState('');
   const [heightCm, setHeightCm] = useState('');
   const [diagnosis, setDiagnosis] = useState('');
   const [instructions, setInstructions] = useState('');
   const [followUpDate, setFollowUpDate] = useState('');
+
+  useEffect(() => {
+    if (visible && !pediatricianName) {
+      setPediatricianName(primaryDoctor?.name || activeChild?.pediatricianName || '');
+      setClinic(primaryDoctor?.clinic || activeChild?.pediatricianClinic || '');
+    }
+  }, [visible, primaryDoctor, activeChild, pediatricianName]);
 
   const handleSave = () => {
     if (!reason.trim()) return;
@@ -107,7 +118,37 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Attending Doctor</Text>
+              <Text style={styles.label}>Attending Doctor / Provider</Text>
+              {doctors.length > 0 && (
+                <View style={styles.doctorChipsRow}>
+                  {doctors.map((doc) => {
+                    const isSelected = pediatricianName === doc.name;
+                    return (
+                      <TouchableOpacity
+                        key={doc.id}
+                        style={[
+                          styles.doctorChip,
+                          isSelected && styles.doctorChipActive,
+                        ]}
+                        onPress={() => {
+                          setPediatricianName(doc.name);
+                          if (doc.clinic) setClinic(doc.clinic);
+                        }}
+                        activeOpacity={0.7}
+                      >
+                        <Text
+                          style={[
+                            styles.doctorChipText,
+                            isSelected && styles.doctorChipTextActive,
+                          ]}
+                        >
+                          {doc.name} {doc.specialty ? `• ${doc.specialty}` : ''}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Doctor name"
@@ -262,6 +303,33 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurfaceVariant,
       marginBottom: 6,
       textTransform: 'uppercase'
+    },
+    doctorChipsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 6,
+      marginBottom: 8,
+    },
+    doctorChip: {
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      backgroundColor: colors.surfaceVariant,
+    },
+    doctorChipActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    doctorChipText: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      fontWeight: '500',
+    },
+    doctorChipTextActive: {
+      color: colors.onPrimary,
+      fontWeight: '700',
     },
     input: {
       backgroundColor: colors.surfaceVariant,

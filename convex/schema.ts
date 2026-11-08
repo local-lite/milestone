@@ -59,6 +59,7 @@ export default defineSchema({
   teeth: syncedRow,
   visits: syncedRow,
   symptoms: syncedRow,
+  doctors: syncedRow,
   syncMeta: defineTable({
     ownerId: v.string(),
     lastUpdatedAt: v.number(),

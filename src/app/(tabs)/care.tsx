@@ -16,6 +16,8 @@ import { EmptyState } from '../../components/EmptyState';
 import { Badge } from '../../components/Badge';
 import { LogVisitModal } from '../../components/LogVisitModal';
 import { LogSymptomModal } from '../../components/LogSymptomModal';
+import { AddDoctorModal } from '../../components/AddDoctorModal';
+import { FamilyDoctor } from '../../types';
 import { formatDateTime } from '../../utils/transform';
 
 export default function CareScreen() {
@@ -25,6 +27,10 @@ export default function CareScreen() {
     deleteDoctorVisit,
     symptomLogs,
     toggleSymptomResolved,
+    doctors,
+    primaryDoctor,
+    deleteDoctor,
+    setPrimaryDoctor,
     can,
     cannot,
     colors,
@@ -32,9 +38,11 @@ export default function CareScreen() {
 
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const [activeSection, setActiveSection] = useState<'visits' | 'symptoms'>('visits');
+  const [activeSection, setActiveSection] = useState<'visits' | 'symptoms' | 'doctors'>('visits');
   const [visitModalOpen, setVisitModalOpen] = useState(false);
   const [symptomModalOpen, setSymptomModalOpen] = useState(false);
+  const [doctorModalOpen, setDoctorModalOpen] = useState(false);
+  const [doctorToEdit, setDoctorToEdit] = useState<FamilyDoctor | null>(null);
 
   const handleDeleteVisit = (id: string, reason: string) => {
     Alert.alert('Delete Record', `Delete visit record for "${reason}"?`, [
@@ -43,12 +51,25 @@ export default function CareScreen() {
     ]);
   };
 
-  const handleCallDoctor = () => {
-    if (!activeChild?.pediatricianPhone) {
-      Alert.alert('No Contact', 'Please add a doctor phone number in the child profile.');
+  const handleDeleteDoctor = (id: string, name: string) => {
+    Alert.alert('Remove Family Doctor', `Remove "${name}" from your family doctors?`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => deleteDoctor(id) },
+    ]);
+  };
+
+  const handleCallDoctor = (phone?: string) => {
+    const targetPhone = phone || primaryDoctor?.phone || activeChild?.pediatricianPhone;
+    if (!targetPhone) {
+      Alert.alert('No Contact', 'Please add a phone number for the family doctor.');
       return;
     }
-    Linking.openURL(`tel:${activeChild.pediatricianPhone}`);
+    Linking.openURL(`tel:${targetPhone}`);
+  };
+
+  const handleEmailDoctor = (email?: string) => {
+    if (!email) return;
+    Linking.openURL(`mailto:${email}`);
   };
 
   const handleCallEmergency = () => {
@@ -77,13 +98,36 @@ export default function CareScreen() {
           <TouchableOpacity
             style={[
               styles.tabBtn,
+              activeSection === 'doctors' && [styles.tabBtnActive, { backgroundColor: colors.surface }],
+            ]}
+            onPress={() => setActiveSection('doctors')}
+          >
+            <Ionicons
+              name="medkit-outline"
+              size={15}
+              color={activeSection === 'doctors' ? colors.primary : colors.onSurfaceVariant}
+            />
+            <Text
+              style={[
+                styles.tabBtnText,
+                { color: colors.onSurfaceVariant },
+                activeSection === 'doctors' && [styles.tabBtnTextActive, { color: colors.primary }],
+              ]}
+            >
+              Doctors ({doctors.length})
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.tabBtn,
               activeSection === 'visits' && [styles.tabBtnActive, { backgroundColor: colors.surface }],
             ]}
             onPress={() => setActiveSection('visits')}
           >
             <Ionicons
               name="calendar-outline"
-              size={16}
+              size={15}
               color={activeSection === 'visits' ? colors.primary : colors.onSurfaceVariant}
             />
             <Text
@@ -93,7 +137,7 @@ export default function CareScreen() {
                 activeSection === 'visits' && [styles.tabBtnTextActive, { color: colors.primary }],
               ]}
             >
-              Pediatric Visits ({doctorVisits.length})
+              Visits ({doctorVisits.length})
             </Text>
           </TouchableOpacity>
 
@@ -106,7 +150,7 @@ export default function CareScreen() {
           >
             <Ionicons
               name="pulse-outline"
-              size={16}
+              size={15}
               color={activeSection === 'symptoms' ? colors.primary : colors.onSurfaceVariant}
             />
             <Text
@@ -116,7 +160,7 @@ export default function CareScreen() {
                 activeSection === 'symptoms' && [styles.tabBtnTextActive, { color: colors.primary }],
               ]}
             >
-              Symptom Diary ({symptomLogs.length})
+              Symptoms ({symptomLogs.length})
             </Text>
           </TouchableOpacity>
         </View>
@@ -132,7 +176,9 @@ export default function CareScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.emergencyTitle}>Clinical Support & Contacts</Text>
               <Text style={styles.emergencySubtitle}>
-                Blood Type: <Text style={{ fontWeight: '700' }}>{activeChild?.bloodType || 'Unknown'}</Text>
+                {primaryDoctor
+                  ? `${primaryDoctor.name} • ${primaryDoctor.specialty || 'Family Doctor'}`
+                  : `Blood Type: ${activeChild?.bloodType || 'Unknown'}`}
                 {activeChild?.allergies && activeChild.allergies.length > 0
                   ? ` • ${activeChild.allergies.length} Allergies`
                   : ' • No known allergies'}
@@ -141,14 +187,16 @@ export default function CareScreen() {
           </View>
 
           <View style={styles.callBtnsRow}>
-            {activeChild?.pediatricianPhone && (
+            {(primaryDoctor?.phone || activeChild?.pediatricianPhone) && (
               <TouchableOpacity
                 style={styles.callDocBtn}
-                onPress={handleCallDoctor}
+                onPress={() => handleCallDoctor(primaryDoctor?.phone || activeChild?.pediatricianPhone)}
                 activeOpacity={0.8}
               >
                 <Ionicons name="call" size={15} color={colors.onPrimary} />
-                <Text style={styles.callDocBtnText}>Call Pediatrician</Text>
+                <Text style={styles.callDocBtnText}>
+                  Call {primaryDoctor?.specialty || 'Doctor'}
+                </Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity
@@ -161,6 +209,180 @@ export default function CareScreen() {
             </TouchableOpacity>
           </View>
         </View>
+
+        {/* ================= FAMILY DOCTORS SECTION ================= */}
+        {activeSection === 'doctors' && (
+          <View>
+            <View style={styles.sectionHeaderRow}>
+              <View>
+                <Text style={styles.sectionTitle}>Family Doctors & Specialists</Text>
+                <Text style={styles.sectionSubtitle}>Household healthcare providers</Text>
+              </View>
+              {can('create', 'doctors') ? (
+                <TouchableOpacity
+                  style={styles.addBtn}
+                  onPress={() => {
+                    setDoctorToEdit(null);
+                    setDoctorModalOpen(true);
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="add" size={18} color={colors.onPrimary} />
+                  <Text style={styles.addBtnText}>Add Doctor</Text>
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.readOnlyTag}>
+                  <Ionicons name="eye-outline" size={13} color="#7E22CE" />
+                  <Text style={styles.readOnlyTagText}>Read-Only</Text>
+                </View>
+              )}
+            </View>
+
+            {doctors.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Ionicons name="medkit-outline" size={36} color={colors.onSurfaceVariant} />
+                <Text style={styles.emptyTitle}>No Family Doctors</Text>
+                <Text style={styles.emptySubtitle}>
+                  Add pediatricians, dentists, and family specialists for quick access during visits and emergencies.
+                </Text>
+                {can('create', 'doctors') && (
+                  <TouchableOpacity
+                    style={[styles.addBtn, { marginTop: 14 }]}
+                    onPress={() => {
+                      setDoctorToEdit(null);
+                      setDoctorModalOpen(true);
+                    }}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="add" size={18} color={colors.onPrimary} />
+                    <Text style={styles.addBtnText}>Add First Doctor</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            ) : (
+              <View style={styles.cardsList}>
+                {doctors.map((doc) => (
+                  <View key={doc.id} style={styles.visitCard}>
+                    <View style={styles.visitTop}>
+                      <View style={{ flex: 1 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <Text style={styles.visitReason}>{doc.name}</Text>
+                          {doc.isPrimary && (
+                            <Badge label="Primary Doctor" variant="primary" size="sm" />
+                          )}
+                        </View>
+                        <Text style={styles.visitDoctor}>
+                          {doc.specialty || 'General Practice'}{doc.clinic ? ` • ${doc.clinic}` : ''}
+                        </Text>
+                      </View>
+                    </View>
+
+                    {/* Contact & clinic details */}
+                    <View style={styles.doctorDetailsList}>
+                      {doc.phone && (
+                        <TouchableOpacity
+                          style={styles.doctorDetailRow}
+                          onPress={() => handleCallDoctor(doc.phone)}
+                          activeOpacity={0.7}
+                        >
+                          <Ionicons name="call-outline" size={15} color={colors.primary} />
+                          <Text style={[styles.doctorDetailText, { color: colors.primary, fontWeight: '600' }]}>
+                            {doc.phone}
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                      {doc.email && (
+                        <TouchableOpacity
+                          style={styles.doctorDetailRow}
+                          onPress={() => handleEmailDoctor(doc.email)}
+                          activeOpacity={0.7}
+                        >
+                          <Ionicons name="mail-outline" size={15} color={colors.onSurfaceVariant} />
+                          <Text style={styles.doctorDetailText}>{doc.email}</Text>
+                        </TouchableOpacity>
+                      )}
+                      {doc.address && (
+                        <View style={styles.doctorDetailRow}>
+                          <Ionicons name="location-outline" size={15} color={colors.onSurfaceVariant} />
+                          <Text style={styles.doctorDetailText}>{doc.address}</Text>
+                        </View>
+                      )}
+                      {doc.notes && (
+                        <View style={styles.detailBlock}>
+                          <Text style={styles.detailLabel}>Notes & Office Hours</Text>
+                          <Text style={styles.detailText}>{doc.notes}</Text>
+                        </View>
+                      )}
+                    </View>
+
+                    {/* Actions row */}
+                    <View
+                      style={[
+                        styles.visitFooter,
+                        {
+                          borderTopWidth: StyleSheet.hairlineWidth,
+                          borderTopColor: colors.outlineVariant,
+                          paddingTop: 10,
+                          marginTop: 8,
+                          justifyContent: 'space-between',
+                        },
+                      ]}
+                    >
+                      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                        {doc.phone && (
+                          <TouchableOpacity
+                            onPress={() => handleCallDoctor(doc.phone)}
+                            style={styles.smallCallBtn}
+                            activeOpacity={0.8}
+                          >
+                            <Ionicons name="call" size={12} color={colors.onPrimary} />
+                            <Text style={styles.smallCallBtnText}>Call</Text>
+                          </TouchableOpacity>
+                        )}
+                        {!doc.isPrimary && can('update', 'doctors') && (
+                          <TouchableOpacity
+                            onPress={() => setPrimaryDoctor(doc.id)}
+                            style={styles.smallSecondaryBtn}
+                            activeOpacity={0.8}
+                          >
+                            <Ionicons name="star-outline" size={12} color={colors.onSurface} />
+                            <Text style={styles.smallSecondaryBtnText}>Make Primary</Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
+
+                      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+                        {can('update', 'doctors') && (
+                          <TouchableOpacity
+                            onPress={() => {
+                              setDoctorToEdit(doc);
+                              setDoctorModalOpen(true);
+                            }}
+                            style={styles.editActionBtn}
+                            activeOpacity={0.7}
+                          >
+                            <Ionicons name="pencil-outline" size={14} color={colors.onSurfaceVariant} />
+                            <Text style={styles.editActionBtnText}>Edit</Text>
+                          </TouchableOpacity>
+                        )}
+                        {can('delete', 'doctors') && (
+                          <TouchableOpacity
+                            onPress={() => handleDeleteDoctor(doc.id, doc.name)}
+                            style={styles.deleteBtn}
+                            activeOpacity={0.7}
+                          >
+                            <Ionicons name="trash-outline" size={14} color={colors.error} />
+                            <Text style={styles.deleteBtnText}>Remove</Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
 
         {/* ================= DOCTOR VISITS SECTION ================= */}
         {activeSection === 'visits' && (
@@ -384,6 +606,14 @@ export default function CareScreen() {
       {/* Modals */}
       <LogVisitModal visible={visitModalOpen} onClose={() => setVisitModalOpen(false)} />
       <LogSymptomModal visible={symptomModalOpen} onClose={() => setSymptomModalOpen(false)} />
+      <AddDoctorModal
+        visible={doctorModalOpen}
+        onClose={() => {
+          setDoctorModalOpen(false);
+          setDoctorToEdit(null);
+        }}
+        doctorToEdit={doctorToEdit}
+      />
     </View>
   );
 }
@@ -763,6 +993,58 @@ const createStyles = (colors: AppThemeColors) =>
     readOnlyTagText: {
       fontSize: 11,
       fontWeight: '700',
+      color: colors.onSurfaceVariant,
+    },
+    doctorDetailsList: {
+      marginTop: 8,
+      gap: 6,
+    },
+    doctorDetailRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    doctorDetailText: {
+      fontSize: 13,
+      color: colors.onSurfaceVariant,
+    },
+    smallCallBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.primary,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 8,
+    },
+    smallCallBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onPrimary,
+    },
+    smallSecondaryBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.surfaceVariant,
+      paddingHorizontal: 8,
+      paddingVertical: 5,
+      borderRadius: 8,
+    },
+    smallSecondaryBtnText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.onSurface,
+    },
+    editActionBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      padding: 4,
+    },
+    editActionBtnText: {
+      fontSize: 11,
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
   });

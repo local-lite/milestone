@@ -1,4 +1,14 @@
-import { Child, ChildMilestoneRecord, ChildToothRecord, ChildVaccineRecord, DoctorVisit, GrowthRecord, Medication, SymptomLog } from '../types';
+import {
+  Child,
+  ChildMilestoneRecord,
+  ChildToothRecord,
+  ChildVaccineRecord,
+  DoctorVisit,
+  FamilyDoctor,
+  GrowthRecord,
+  Medication,
+  SymptomLog,
+} from '../types';
 
 // Let's create an anchor date for a realistic 13-14 month toddler
 // Assuming 2026 current date, birthDate ~ 14 months ago
@@ -24,6 +34,33 @@ export const INITIAL_CHILD: Child = {
   isActive: true,
   role: 'owner',
 };
+
+export const INITIAL_DOCTORS: FamilyDoctor[] = [
+  {
+    id: 'doc_sarah_mitchell',
+    familyId: 'fam_local_default',
+    name: 'Dr. Sarah Mitchell, MD',
+    specialty: 'Pediatrician',
+    clinic: 'St. Jude Pediatric Wellness Center',
+    phone: '+1 (555) 234-5678',
+    email: 'dr.mitchell@stjude-pediatrics.org',
+    address: '450 Health Parkway, Suite 200',
+    isPrimary: true,
+    notes: 'Primary family pediatrician. Reachable after-hours via clinic triage line.',
+  },
+  {
+    id: 'doc_marcus_vance',
+    familyId: 'fam_local_default',
+    name: 'Dr. Marcus Vance, DDS',
+    specialty: 'Pediatric Dentist',
+    clinic: 'Happy Smiles Pediatric Dental Care',
+    phone: '+1 (555) 345-6789',
+    email: 'contact@happysmileskids.com',
+    address: '112 Medical Plaza, Suite 4B',
+    isPrimary: false,
+    notes: 'Pediatric dental cleanings and teething checkups every 6 months.',
+  },
+];
 
 export const INITIAL_MILESTONE_RECORDS: Record<string, ChildMilestoneRecord[]> = {
   [INITIAL_CHILD_ID]: [

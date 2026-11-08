@@ -12,13 +12,16 @@ import {
 import {
   clearAndReseedDb,
   loadAppDataFromDb,
+  persistInsertDoctor,
   seedInitialDb,
 } from '../db/syncHelpers';
+import { INITIAL_DOCTORS } from '../constants/seedData';
 import type { ChildRole } from '../types';
 
 import { getActiveChildIdSync } from '../services/settingsService';
 import { useChildren } from './useChildren';
 import { useDoctorVisits } from './useDoctorVisits';
+import { useFamilyDoctors } from './useFamilyDoctors';
 import { useGrowth } from './useGrowth';
 import { useMedications } from './useMedications';
 import { useMilestones } from './useMilestones';
@@ -75,6 +78,7 @@ export function useUserData(
   const teethHook = useTeeth(activeChildId, safePersist);
   const visitsHook = useDoctorVisits(activeChildId, safePersist);
   const symptomsHook = useSymptoms(activeChildId, safePersist);
+  const doctorsHook = useFamilyDoctors(childrenHook.activeChild?.familyId, safePersist);
 
   // Stable setters and clearers from sub-hooks to avoid invalidating parent callbacks
   const { clearChildren, setChildrenList, setActiveChildIdState } = childrenHook;
@@ -85,6 +89,7 @@ export function useUserData(
   const { clearTeeth, setTeethByChild } = teethHook;
   const { clearDoctorVisits, setVisitsList } = visitsHook;
   const { clearSymptoms, setSymptomsList } = symptomsHook;
+  const { clearDoctors, setDoctorsList } = doctorsHook;
 
   const resetAllDomainState = useCallback(() => {
     clearChildren();
@@ -95,6 +100,7 @@ export function useUserData(
     clearTeeth();
     clearDoctorVisits();
     clearSymptoms();
+    clearDoctors();
   }, [
     clearChildren,
     clearMilestones,
@@ -104,6 +110,7 @@ export function useUserData(
     clearTeeth,
     clearDoctorVisits,
     clearSymptoms,
+    clearDoctors,
   ]);
 
   const clearUserData = useCallback(() => {
@@ -152,6 +159,17 @@ export function useUserData(
           setVisitsList(loaded.visitsList);
           setSymptomsList(loaded.symptomsList);
 
+          if (loaded.doctorsList && loaded.doctorsList.length > 0) {
+            setDoctorsList(loaded.doctorsList);
+          } else if (user.provider === 'demo') {
+            setDoctorsList(INITIAL_DOCTORS);
+            for (const doc of INITIAL_DOCTORS) {
+              await persistInsertDoctor(client, doc).catch(() => {});
+            }
+          } else {
+            setDoctorsList([]);
+          }
+
           const persistedChildId = getActiveChildIdSync();
           const activeChild =
             (persistedChildId && loaded.childrenList.find((c) => c.id === persistedChildId)) ||
@@ -180,6 +198,7 @@ export function useUserData(
       setTeethByChild,
       setVisitsList,
       setSymptomsList,
+      setDoctorsList,
     ]
   );
 
@@ -254,6 +273,9 @@ export function useUserData(
 
         onProgress?.('Removing child profiles', 85);
         for (const child of children) await tx.delete('children', child.id);
+
+        const doctors = await tx.findMany<{ id: string }>('doctors');
+        for (const doc of doctors) await tx.delete('doctors', doc.id);
       });
 
       onProgress?.('Refreshing the app with the cleared data', 95);
@@ -310,6 +332,13 @@ export function useUserData(
     symptomLogs: symptomsHook.symptomLogs,
     addSymptomLog: symptomsHook.addSymptomLog,
     toggleSymptomResolved: symptomsHook.toggleSymptomResolved,
+    // Family Doctors
+    doctors: doctorsHook.doctorsList,
+    primaryDoctor: doctorsHook.primaryDoctor,
+    addDoctor: doctorsHook.addDoctor,
+    updateDoctor: doctorsHook.updateDoctor,
+    deleteDoctor: doctorsHook.deleteDoctor,
+    setPrimaryDoctor: doctorsHook.setPrimaryDoctor,
     // Actions
     resetToSampleData,
     clearDemoData,

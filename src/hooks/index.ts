@@ -7,3 +7,4 @@ export * from './useGrowth';
 export * from './useTeeth';
 export * from './useDoctorVisits';
 export * from './useSymptoms';
+export * from './useFamilyDoctors';

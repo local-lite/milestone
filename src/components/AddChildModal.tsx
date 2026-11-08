@@ -60,8 +60,6 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
   const [gender, setGender] = useState<Gender>(initialData?.gender || 'boy');
   const [bloodType, setBloodType] = useState(initialData?.bloodType || '');
   const [allergiesText, setAllergiesText] = useState(parseAllergies(initialData?.allergies));
-  const [pediatricianName, setPediatricianName] = useState(initialData?.pediatricianName || '');
-  const [pediatricianPhone, setPediatricianPhone] = useState(initialData?.pediatricianPhone || '');
   const [avatarColor, setAvatarColor] = useState(initialData?.avatarColor || AVATAR_COLORS[0]);
 
   const handleSave = () => {
@@ -78,8 +76,6 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
       gender,
       bloodType: bloodType.trim() || undefined,
       allergies: allergies.length > 0 ? allergies : undefined,
-      pediatricianName: pediatricianName.trim() || undefined,
-      pediatricianPhone: pediatricianPhone.trim() || undefined,
       avatarColor
     });
 
@@ -205,30 +201,6 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
               placeholderTextColor={colors.onSurfaceVariant}
               value={allergiesText}
               onChangeText={setAllergiesText}
-            />
-          </View>
-
-          {/* Pediatrician Info */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Pediatrician Doctor Name</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="e.g. Dr. Sarah Mitchell"
-              placeholderTextColor={colors.onSurfaceVariant}
-              value={pediatricianName}
-              onChangeText={setPediatricianName}
-            />
-          </View>
-
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Pediatrician Phone Number</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="e.g. +1 (555) 019-2831"
-              placeholderTextColor={colors.onSurfaceVariant}
-              keyboardType="phone-pad"
-              value={pediatricianPhone}
-              onChangeText={setPediatricianPhone}
             />
           </View>
 

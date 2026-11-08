@@ -61,6 +61,7 @@ import {
   ChildVaccineRecord,
   DoctorVisit,
   Family,
+  FamilyDoctor,
   FamilyMember,
   FamilyRole,
   GrowthRecord,
@@ -146,6 +147,14 @@ interface AppContextValue {
   symptomLogs: SymptomLog[];
   addSymptomLog: (log: Omit<SymptomLog, 'id' | 'childId'>) => void;
   toggleSymptomResolved: (id: string) => void;
+
+  // Family Doctors
+  doctors: FamilyDoctor[];
+  primaryDoctor: FamilyDoctor | undefined;
+  addDoctor: (doctor: Omit<FamilyDoctor, 'id'>) => void;
+  updateDoctor: (id: string, updates: Partial<FamilyDoctor>) => void;
+  deleteDoctor: (id: string) => void;
+  setPrimaryDoctor: (id: string) => void;
 
   // Reset & Export
   resetToSampleData: () => Promise<void>;
@@ -305,6 +314,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     symptomLogs,
     addSymptomLog,
     toggleSymptomResolved,
+    doctors,
+    primaryDoctor,
+    addDoctor,
+    updateDoctor,
+    deleteDoctor,
+    setPrimaryDoctor,
     resetToSampleData: resetSampleData,
     clearDemoData: clearDemoRecords,
     clearUserData,
@@ -908,6 +923,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       symptomLogs,
       addSymptomLog,
       toggleSymptomResolved,
+      doctors,
+      primaryDoctor,
+      addDoctor,
+      updateDoctor,
+      deleteDoctor,
+      setPrimaryDoctor,
       resetToSampleData,
       clearDemoData,
       exportAllDataAsJson,
@@ -1018,6 +1039,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       symptomLogs,
       addSymptomLog,
       toggleSymptomResolved,
+      doctors,
+      primaryDoctor,
+      addDoctor,
+      updateDoctor,
+      deleteDoctor,
+      setPrimaryDoctor,
       resetToSampleData,
       clearDemoData,
       exportAllDataAsJson,

@@ -131,6 +131,7 @@ export function getSyncClient(
         'teeth',
         'visits',
         'symptoms',
+        'doctors',
       ],
       relationships: APP_RELATIONSHIPS,
       autoSchema: true,

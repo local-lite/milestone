@@ -39,6 +39,8 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
     teethRecords,
     doctorVisits,
     symptomLogs,
+    doctors,
+    primaryDoctor,
     colors,
   } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -63,6 +65,7 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
     teethRecords,
     doctorVisits: childVisits,
     symptomLogs: childSymptoms,
+    doctors,
   };
 
   const handleSharePdf = async () => {
@@ -164,9 +167,9 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
                       {activeChild.gender === 'boy' ? '👦' : activeChild.gender === 'girl' ? '👧' : '✨'}{' '}
                       {activeAge.formatted} • Born {activeChild.birthDate}
                     </Text>
-                    {activeChild.pediatricianName ? (
+                    {(primaryDoctor?.name || activeChild.pediatricianName) ? (
                       <Text style={styles.heroPediatrician}>
-                        Pediatrician: Dr. {activeChild.pediatricianName}
+                        Family Doctor: {primaryDoctor?.name || activeChild.pediatricianName}
                       </Text>
                     ) : null}
                   </View>
