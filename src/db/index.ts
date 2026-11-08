@@ -3,6 +3,7 @@ import * as SQLite from 'expo-sqlite';
 import type { RelationshipDefinition } from 'local-lite';
 import { createSyncClient, defineSyncConfig, LocalFirstClient } from 'local-lite';
 import { getOAuthAccessToken, isSessionExpiredError, notifySessionExpired, type OAuthProvider } from '../auth';
+import { getLocalAuthSession } from '../auth/local';
 import { getCloudSyncEnabledSync } from '../services/settingsService';
 
 export const DEFAULT_DB_NAME = 'milestone.db';
@@ -40,7 +41,7 @@ export function isCloudSyncConfigured(
   const convexAuthUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
     (convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange'));
   const userAllowed = overrideEnabled !== undefined ? overrideEnabled : getCloudSyncEnabledSync();
-  return Boolean(convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo' && authProvider !== 'local' && userAllowed);
+  return Boolean(convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo' && userAllowed);
 }
 
 /** Configure relationship delete behavior here; references targets the parent table's id. */
@@ -86,16 +87,31 @@ export function getSharedConvexClient(
   if (!canSync || !convexUrl) return undefined;
 
   const client = new ConvexClient(convexUrl);
-  if (authProvider && authProvider !== 'demo' && authProvider !== 'local') {
+  if (authProvider && authProvider !== 'demo') {
     client.setAuth(async () => {
       try {
-        const accessToken = await getOAuthAccessToken(authProvider);
+        let requestBody: Record<string, unknown>;
+        if (authProvider === 'local') {
+          const session = await getLocalAuthSession();
+          if (!session?.refreshToken) {
+            throw new Error('Local session refresh token not found in secure storage.');
+          }
+          requestBody = {
+            provider: 'local',
+            action: 'refresh',
+            refreshToken: session.refreshToken,
+          };
+        } else {
+          const accessToken = await getOAuthAccessToken(authProvider);
+          requestBody = { provider: authProvider, accessToken };
+        }
+
         const response = await fetch(convexAuthUrl!, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ provider: authProvider, accessToken }),
+          body: JSON.stringify(requestBody),
         });
-        const result = await response.json() as { token?: string; error?: string };
+        const result = (await response.json()) as { token?: string; error?: string };
         if (!response.ok || !result.token) {
           throw new Error(result.error || 'Convex authentication failed.');
         }

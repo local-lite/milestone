@@ -51,6 +51,31 @@ export default defineSchema({
     .index('by_email', ['recipientEmail'])
     .index('by_code', ['inviteCode']),
 
+  localUsers: defineTable({
+    userId: v.string(),
+    email: v.string(),
+    passwordHash: v.string(),
+    salt: v.string(),
+    iterations: v.number(),
+    displayName: v.optional(v.string()),
+    failedAttempts: v.optional(v.number()),
+    lockoutUntil: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_email', ['email'])
+    .index('by_userId', ['userId']),
+
+  localSessions: defineTable({
+    userId: v.string(),
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+    createdAt: v.number(),
+    lastUsedAt: v.number(),
+  })
+    .index('by_tokenHash', ['tokenHash'])
+    .index('by_user', ['userId']),
+
   children: syncedRow,
   milestones: syncedRow,
   vaccines: syncedRow,

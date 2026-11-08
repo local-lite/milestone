@@ -308,12 +308,10 @@ export default function SettingsScreen() {
   };
 
   const handleToggleCloudSync = (enabled: boolean) => {
-    if (!currentUser || currentUser.provider === 'demo' || currentUser.provider === 'local') {
+    if (!currentUser || currentUser.provider === 'demo') {
       Alert.alert(
         'Cloud Sync Unavailable',
-        currentUser?.provider === 'local'
-          ? 'Cloud sync requires signing in with Google or GitHub. Local accounts store everything securely on this device.'
-          : 'Sign in with Google or GitHub to enable automatic cloud sync and family sharing.'
+        'Sign in with an account to enable automatic cloud sync and family sharing.'
       );
       return;
     }
@@ -399,7 +397,9 @@ export default function SettingsScreen() {
                   <Text style={styles.accountEmail}>{currentUser.email}</Text>
                   <Text style={styles.accountDetails}>
                     {currentUser.provider === 'local'
-                      ? 'Local SQLite Vault'
+                      ? isCloudSyncEnabled
+                        ? 'Local SQLite Vault • Convex Cloud Sync'
+                        : 'Local SQLite Vault'
                       : currentUser.provider === 'github'
                         ? 'GitHub OAuth'
                         : currentUser.provider === 'google'
@@ -910,17 +910,15 @@ export default function SettingsScreen() {
                 <Text style={styles.storageDetails}>
                   {isCloudSyncEnabled
                     ? 'Syncing automatically to Convex cloud. Family sharing is enabled.'
-                    : currentUser?.provider === 'local'
-                      ? 'Local account. Everything remains strictly on this phone.'
-                      : currentUser?.provider === 'demo'
-                        ? 'Demo mode. Everything remains strictly on this phone.'
-                        : 'Off. Everything remains strictly on this phone. Family sharing is hidden.'}
+                    : currentUser?.provider === 'demo'
+                      ? 'Demo mode. Everything remains strictly on this phone.'
+                      : 'Off. Everything remains strictly on this phone. Family sharing is hidden.'}
                 </Text>
               </View>
               <Switch
                 value={isCloudSyncEnabled}
                 onValueChange={handleToggleCloudSync}
-                disabled={currentUser?.provider === 'demo' || currentUser?.provider === 'local'}
+                disabled={currentUser?.provider === 'demo'}
                 trackColor={{ false: colors.outlineVariant, true: colors.primary }}
               />
             </View>
