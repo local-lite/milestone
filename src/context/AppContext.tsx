@@ -37,6 +37,7 @@ import {
   sendMedicationActivationNudge,
   sendMilestoneActivationNudge,
 } from '../services/notificationService';
+import { exportDatabaseToJson, type ExportResult } from '../services/exportService';
 import {
   getDoseRemindersSync,
   getHeightUnitSync,
@@ -146,9 +147,10 @@ interface AppContextValue {
   addSymptomLog: (log: Omit<SymptomLog, 'id' | 'childId'>) => void;
   toggleSymptomResolved: (id: string) => void;
 
-  // Reset
+  // Reset & Export
   resetToSampleData: () => Promise<void>;
   clearDemoData: () => Promise<void>;
+  exportAllDataAsJson: () => Promise<ExportResult>;
 
   // Family & Household Sharing
   family: Family | null;
@@ -344,6 +346,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setDemoDataOperation(null);
     }
   }, [clearDemoRecords]);
+
+  const exportAllDataAsJson = useCallback(async () => {
+    return exportDatabaseToJson(currentUser?.id, currentUser?.provider);
+  }, [currentUser]);
 
   useEffect(() => {
     let isMounted = true;
@@ -893,6 +899,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toggleSymptomResolved,
       resetToSampleData,
       clearDemoData,
+      exportAllDataAsJson,
 
       // Family & Household Sharing
       family,
@@ -1001,6 +1008,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toggleSymptomResolved,
       resetToSampleData,
       clearDemoData,
+      exportAllDataAsJson,
       family,
       familyRole,
       familyMembers,

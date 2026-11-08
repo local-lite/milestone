@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Image,
   ScrollView,
@@ -171,6 +172,7 @@ export default function SettingsScreen() {
     setActiveChildId,
     resetToSampleData,
     clearDemoData,
+    exportAllDataAsJson,
     childrenList,
     currentUser,
     isSignedIn,
@@ -212,6 +214,23 @@ export default function SettingsScreen() {
   const [isJoinFamilyOpen, setIsJoinFamilyOpen] = useState(false);
   const [isNudgingMed, setIsNudgingMed] = useState(false);
   const [isNudgingMilestone, setIsNudgingMilestone] = useState(false);
+  const [isExportingJson, setIsExportingJson] = useState(false);
+
+  const handleExportJson = async () => {
+    try {
+      setIsExportingJson(true);
+      const res = await exportAllDataAsJson();
+      Alert.alert(
+        'Export Complete',
+        `Successfully exported ${res.rowCount} records across ${res.tablesCount} tables to ${res.fileName}.`
+      );
+    } catch (err: unknown) {
+      const errorMsg = err instanceof Error ? err.message : 'Could not export database records.';
+      Alert.alert('Export Failed', errorMsg);
+    } finally {
+      setIsExportingJson(false);
+    }
+  };
 
   const handleTestMedicationNudge = async () => {
     setIsNudgingMed(true);
@@ -924,6 +943,31 @@ export default function SettingsScreen() {
                 </Text>
               </View>
             </View>
+
+            <View style={styles.divider} />
+
+            {/* Export All Data (JSON) */}
+            <TouchableOpacity
+              style={styles.actionRow}
+              onPress={handleExportJson}
+              activeOpacity={0.7}
+              disabled={isExportingJson}
+            >
+              <Ionicons name="code-download-outline" size={22} color={colors.primary} />
+              <View style={styles.actionTextCol}>
+                <Text style={styles.actionTitle}>Export All Data (JSON)</Text>
+                <Text style={styles.actionSubtitle}>
+                  {isExportingJson
+                    ? 'Exporting database...'
+                    : 'Export complete clinical records, vitals & profiles as JSON'}
+                </Text>
+              </View>
+              {isExportingJson ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+              )}
+            </TouchableOpacity>
 
             <View style={styles.divider} />
 
