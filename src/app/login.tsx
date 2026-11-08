@@ -18,7 +18,6 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const {
     signInWithGoogle,
-    signInWithMicrosoft,
     signInWithGitHub,
     signInAsDemoUser,
     isLoadingAuth,
@@ -50,32 +49,6 @@ export default function LoginScreen() {
             { text: 'OK', style: 'cancel' },
           ]
           : [{ text: 'OK' }]
-      );
-    } finally {
-      setLoadingProvider(null);
-    }
-  };
-
-  const handleMicrosoftSignIn = async () => {
-    if (!process.env.EXPO_PUBLIC_MICROSOFT_CLIENT_ID) {
-      Alert.alert(
-        'Microsoft OAuth Not Configured',
-        'Microsoft sign-in requires EXPO_PUBLIC_MICROSOFT_CLIENT_ID in your .env file.\n\nPlease sign in with Google or explore using the Demo Account.',
-        [
-          { text: 'Use Demo Account', onPress: handleDemoSignIn },
-          { text: 'OK', style: 'cancel' },
-        ]
-      );
-      return;
-    }
-
-    try {
-      setLoadingProvider('microsoft');
-      await signInWithMicrosoft();
-    } catch (err: any) {
-      Alert.alert(
-        'Sign In Failed',
-        err?.message || 'Could not complete Microsoft Sign-In. Please check your credentials and try again.'
       );
     } finally {
       setLoadingProvider(null);
@@ -202,32 +175,6 @@ export default function LoginScreen() {
               </TouchableOpacity>
             )}
 
-            {/* Microsoft Sign In (Full Width) */}
-            {AUTH_PROVIDERS.microsoft.active && (
-              <TouchableOpacity
-                style={[
-                  styles.providerBtn,
-                  { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
-                  isAnyLoading && styles.btnDisabled,
-                ]}
-                onPress={handleMicrosoftSignIn}
-                disabled={isAnyLoading}
-                activeOpacity={0.8}
-                accessibilityLabel="Sign in with Microsoft"
-              >
-                {loadingProvider === 'microsoft' ? (
-                  <ActivityIndicator size="small" color={colors.primary} />
-                ) : (
-                  <>
-                    <Ionicons name="logo-windows" size={18} color="#0F6CBD" style={{ marginRight: 10 }} />
-                    <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
-                      Continue with Microsoft
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            )}
-
             {/* GitHub Sign In (Full Width) */}
             {AUTH_PROVIDERS.github.active && (
               <TouchableOpacity
@@ -256,7 +203,7 @@ export default function LoginScreen() {
 
             {/* Subtle Divider (only shown if demo and at least one social provider are active) */}
             {AUTH_PROVIDERS.demo.active &&
-              (AUTH_PROVIDERS.google.active || AUTH_PROVIDERS.microsoft.active || AUTH_PROVIDERS.github.active) && (
+              (AUTH_PROVIDERS.google.active || AUTH_PROVIDERS.github.active) && (
                 <View style={styles.orDividerRow}>
                   <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
                   <Text style={[styles.orText, { color: colors.onSurfaceVariant }]}>or</Text>
@@ -290,7 +237,6 @@ export default function LoginScreen() {
 
             {/* Fallback if no providers are enabled */}
             {!AUTH_PROVIDERS.google.active &&
-              !AUTH_PROVIDERS.microsoft.active &&
               !AUTH_PROVIDERS.github.active &&
               !AUTH_PROVIDERS.demo.active && (
                 <View style={{ padding: 16, alignItems: 'center' }}>

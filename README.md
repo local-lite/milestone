@@ -35,7 +35,7 @@ The app writes clinical data to local SQLite through `local-lite`. `local-lite` 
 4. Run `npm run convex:dev` again. This deploys the scoped sync functions and OAuth token exchange endpoint.
 5. Restart Expo after changing `.env` so the public deployment URLs are bundled.
 
-The token exchange endpoint validates Google, Microsoft, or GitHub access tokens with that provider, then issues a short-lived JWT. Convex derives the data owner from this verified identity. The mobile app never receives the JWT signing key. Do not commit the generated private key.
+The token exchange endpoint validates Google or GitHub access tokens with that provider, then issues a short-lived JWT. Convex derives the data owner from this verified identity. The mobile app never receives the JWT signing key. Do not commit the generated private key.
 
 ## Get a fresh project
 

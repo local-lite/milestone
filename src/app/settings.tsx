@@ -311,7 +311,7 @@ export default function SettingsScreen() {
     if (!currentUser || currentUser.provider === 'demo') {
       Alert.alert(
         'Cloud Sync Unavailable',
-        'Sign in with Google, Microsoft, or GitHub to enable automatic cloud sync and family sharing.'
+        'Sign in with Google or GitHub to enable automatic cloud sync and family sharing.'
       );
       return;
     }
@@ -384,13 +384,13 @@ export default function SettingsScreen() {
                     <Text style={styles.accountName}>{currentUser.name}</Text>
                     <View style={styles.badgeSuccess}>
                       <Text style={styles.badgeSuccessText}>
-                        {currentUser.provider === 'microsoft' ? 'OneDrive Connected' : currentUser.provider === 'github' ? 'GitHub Connected' : currentUser.provider === 'google' ? 'Google Connected' : 'Demo Account'}
+                        {currentUser.provider === 'github' ? 'GitHub Connected' : currentUser.provider === 'google' ? 'Google Connected' : 'Demo Account'}
                       </Text>
                     </View>
                   </View>
                   <Text style={styles.accountEmail}>{currentUser.email}</Text>
                   <Text style={styles.accountDetails}>
-                    {currentUser.provider === 'microsoft' ? 'Microsoft Identity Platform' : currentUser.provider === 'github' ? 'GitHub OAuth' : currentUser.provider === 'google' ? 'Google OAuth 2.0' : 'Offline Demonstration Vault'}
+                    {currentUser.provider === 'github' ? 'GitHub OAuth' : currentUser.provider === 'google' ? 'Google OAuth 2.0' : 'Offline Demonstration Vault'}
                   </Text>
                 </View>
               </View>
@@ -419,7 +419,7 @@ export default function SettingsScreen() {
                 <View style={styles.guestTextCol}>
                   <Text style={styles.guestTitle}>Connect Cloud Account</Text>
                   <Text style={styles.guestSubtitle}>
-                    Sign in with Google, Microsoft, or GitHub to sync your pediatric profiles.
+                    Sign in with Google or GitHub to sync your pediatric profiles.
                   </Text>
                 </View>
               </View>

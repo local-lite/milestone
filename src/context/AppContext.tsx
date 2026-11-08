@@ -214,7 +214,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Theme & Appearance
   const themeContext = useTheme();
 
-  // Multi-Provider Auth State (Google, Microsoft, GitHub, Demo)
+  // Multi-Provider Auth State (Google, GitHub, Demo)
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<Error | null>(null);
@@ -420,22 +420,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
         }
 
-        // 2. Check Microsoft / OneDrive
-        if (AUTH_PROVIDERS.microsoft.active) {
-          const user = await checkAuthSession(microsoftAuthClient, 'microsoft', (u) => ({
-            id: u.id,
-            name: u.name,
-            email: u.email,
-            picture: u.picture,
-            provider: 'microsoft',
-          }));
-          if (user && isMounted) {
-            setCurrentUser(user);
-            return;
-          }
-        }
-
-        // 3. Check GitHub
+        // 2. Check GitHub
         if (AUTH_PROVIDERS.github.active) {
           const ghUser = await gitHubAuthClient.getUser();
           if (ghUser && isMounted) {
@@ -481,23 +466,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     });
 
-    const unsubMs = AUTH_PROVIDERS.microsoft.active
-      ? microsoftAuthClient.onAuthStateChange((u) => {
-        if (!isMounted) return;
-        if (u) {
-          setCurrentUser({
-            id: u.id,
-            name: u.name,
-            email: u.email,
-            picture: u.picture,
-            provider: 'microsoft',
-          });
-        } else {
-          setCurrentUser((prev) => (prev?.provider === 'microsoft' ? null : prev));
-        }
-      })
-      : () => { };
-
     const unsubGh = AUTH_PROVIDERS.github.active
       ? gitHubAuthClient.onAuthStateChange((u) => {
         if (!isMounted) return;
@@ -524,7 +492,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveDatabaseUser(null);
         await Promise.allSettled([
           googleAuthClient.signOut(),
-          microsoftAuthClient.signOut(),
           gitHubAuthClient.signOut(),
         ]);
       } catch (err) {
@@ -541,7 +508,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => {
       isMounted = false;
       unsubGoogle();
-      unsubMs();
       unsubGh();
       unsubExpired();
     };
@@ -583,24 +549,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ),
     [executeSignIn]
   );
-
-  const signInWithMicrosoft = useCallback(
-    () =>
-      executeSignIn(
-        () => microsoftAuthClient.signIn(),
-        (u) =>
-          setCurrentUser({
-            id: u.id,
-            name: u.name,
-            email: u.email,
-            picture: u.picture,
-            provider: 'microsoft',
-          })
-      ),
-    [executeSignIn]
-  );
-
-  const signInWithOneDrive = signInWithMicrosoft;
 
   const signInWithGitHub = useCallback(
     () =>
@@ -681,7 +629,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // 3. Sign out of providers
       await Promise.allSettled([
         googleAuthClient.signOut(),
-        microsoftAuthClient.signOut(),
         gitHubAuthClient.signOut(),
       ]);
 
@@ -887,8 +834,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       authError,
       authProvider: currentUser?.provider || null,
       signInWithGoogle,
-      signInWithMicrosoft,
-      signInWithOneDrive,
       signInWithGitHub,
       signInAsDemoUser,
       signOut,
@@ -989,8 +934,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       themeContext.theme,
       themeContext.colors,
       signInWithGoogle,
-      signInWithMicrosoft,
-      signInWithOneDrive,
       signInWithGitHub,
       signInAsDemoUser,
       signOut,
