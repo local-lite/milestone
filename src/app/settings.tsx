@@ -911,11 +911,11 @@ export default function SettingsScreen() {
                 <Ionicons name="server-outline" size={24} color={colors.primary} />
               </View>
               <View style={styles.storageTextCol}>
-                <Text style={styles.storageName}>local-lite + expo-sqlite</Text>
-                <Text style={styles.storageDetails}>Database: milestone.db (SQLite 3)</Text>
-                <Text style={styles.storageDetails}>Local database: SQLite on this device</Text>
+                <Text style={styles.storageName}>Local Database</Text>
                 <Text style={styles.storageDetails}>
-                  {isCloudSyncEnabled ? 'Automatic cloud sync: Convex' : 'Cloud sync: Off for this account'}
+                  {isCloudSyncEnabled
+                    ? 'Synced automatically'
+                    : 'Stored safely on this device'}
                 </Text>
               </View>
               <View style={isCloudSyncEnabled ? styles.badgeActive : styles.badgeInactive}>
