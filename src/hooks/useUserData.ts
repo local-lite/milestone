@@ -1,37 +1,37 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { LocalFirstClient } from 'local-lite';
-import type { OAuthProvider } from '../auth';
-import { accessEngine, MilestoneAccessEvaluator } from '../access';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { LocalFirstClient } from "local-lite";
+import type { OAuthProvider } from "../auth";
+import { accessEngine, MilestoneAccessEvaluator } from "../access";
 import {
   APP_RELATIONSHIPS,
   getActiveDatabaseUser,
   getSyncClient,
   setActiveDatabaseUser,
   stopSyncClient,
-} from '../db';
+} from "../db";
 import {
   clearAndReseedDb,
   loadAppDataFromDb,
   persistInsertDoctor,
   seedInitialDb,
-} from '../db/syncHelpers';
-import { INITIAL_DOCTORS } from '../constants/seedData';
-import type { ChildRole } from '../types';
+} from "../db/syncHelpers";
+import { INITIAL_DOCTORS } from "../constants/seedData";
+import type { ChildRole } from "../types";
 
-import { getActiveChildIdSync } from '../services/settingsService';
-import { useChildren } from './useChildren';
-import { useDoctorVisits } from './useDoctorVisits';
-import { useFamilyDoctors } from './useFamilyDoctors';
-import { useGrowth } from './useGrowth';
-import { useMedications } from './useMedications';
-import { useMilestones } from './useMilestones';
-import { useSymptoms } from './useSymptoms';
-import { useTeeth } from './useTeeth';
-import { useVaccines } from './useVaccines';
+import { getActiveChildIdSync } from "../services/settingsService";
+import { useChildren } from "./useChildren";
+import { useDoctorVisits } from "./useDoctorVisits";
+import { useFamilyDoctors } from "./useFamilyDoctors";
+import { useGrowth } from "./useGrowth";
+import { useMedications } from "./useMedications";
+import { useMilestones } from "./useMilestones";
+import { useSymptoms } from "./useSymptoms";
+import { useTeeth } from "./useTeeth";
+import { useVaccines } from "./useVaccines";
 
 export interface UserIdentifiable {
   id: string;
-  provider?: OAuthProvider | 'local' | 'demo';
+  provider?: OAuthProvider | "local" | "demo";
   name?: string;
   email?: string;
 }
@@ -42,7 +42,7 @@ export interface UserIdentifiable {
  */
 export function useUserData(
   currentUser: UserIdentifiable | null,
-  isLoadingAuth: boolean = false
+  isLoadingAuth: boolean = false,
 ) {
   const [isLoadingData, setIsLoadingData] = useState(true);
 
@@ -52,23 +52,23 @@ export function useUserData(
       getSyncClient(currentUser?.id, currentUser?.provider)
         .then(fn)
         .catch((err) => {
-          console.warn('Database persistence skipped (running in-memory):', err?.message || err);
+          console.warn(
+            "Database persistence skipped (running in-memory):",
+            err?.message || err,
+          );
         });
     },
-    [currentUser?.id, currentUser?.provider]
+    [currentUser?.id, currentUser?.provider],
   );
 
   // Domain sub-hooks
   const childrenHook = useChildren(safePersist);
   const activeChildId = childrenHook.activeChild?.id ?? null;
-  const activeRole: ChildRole = childrenHook.activeChild?.role || 'owner';
+  const activeRole: ChildRole = childrenHook.activeChild?.role || "owner";
 
   // Access Control Evaluator from native-access-control
   const accessGuard: MilestoneAccessEvaluator = useMemo(() => {
-    return accessEngine.buildEvaluator(
-      [activeRole],
-      activeRole === 'owner'
-    );
+    return accessEngine.buildEvaluator([activeRole], activeRole === "owner");
   }, [activeRole]);
 
   const milestonesHook = useMilestones(activeChildId, safePersist);
@@ -78,10 +78,14 @@ export function useUserData(
   const teethHook = useTeeth(activeChildId, safePersist);
   const visitsHook = useDoctorVisits(activeChildId, safePersist);
   const symptomsHook = useSymptoms(activeChildId, safePersist);
-  const doctorsHook = useFamilyDoctors(childrenHook.activeChild?.familyId, safePersist);
+  const doctorsHook = useFamilyDoctors(
+    childrenHook.activeChild?.familyId,
+    safePersist,
+  );
 
   // Stable setters and clearers from sub-hooks to avoid invalidating parent callbacks
-  const { clearChildren, setChildrenList, setActiveChildIdState } = childrenHook;
+  const { clearChildren, setChildrenList, setActiveChildIdState } =
+    childrenHook;
   const { clearMilestones, setMilestonesByChild } = milestonesHook;
   const { clearVaccines, setVaccinesByChild } = vaccinesHook;
   const { clearMedications, setMedicationsList } = medicationsHook;
@@ -114,9 +118,10 @@ export function useUserData(
   ]);
 
   const clearUserData = useCallback(() => {
-    if (currentUser?.id) void stopSyncClient(currentUser.id).catch((err) => {
-      console.warn('Could not stop account sync:', err);
-    });
+    if (currentUser?.id)
+      void stopSyncClient(currentUser.id).catch((err) => {
+        console.warn("Could not stop account sync:", err);
+      });
     setActiveDatabaseUser(null);
     resetAllDomainState();
     setIsLoadingData(false);
@@ -140,7 +145,7 @@ export function useUserData(
         const client = await getSyncClient(user.id, user.provider);
 
         // If Demo account, initialize with sample dataset on first launch
-        if (user.provider === 'demo') {
+        if (user.provider === "demo") {
           const existing = await loadAppDataFromDb(client);
           if (!existing || existing.childrenList.length === 0) {
             await seedInitialDb(client);
@@ -161,7 +166,7 @@ export function useUserData(
 
           if (loaded.doctorsList && loaded.doctorsList.length > 0) {
             setDoctorsList(loaded.doctorsList);
-          } else if (user.provider === 'demo') {
+          } else if (user.provider === "demo") {
             setDoctorsList(INITIAL_DOCTORS);
             for (const doc of INITIAL_DOCTORS) {
               await persistInsertDoctor(client, doc).catch(() => {});
@@ -172,7 +177,8 @@ export function useUserData(
 
           const persistedChildId = getActiveChildIdSync();
           const activeChild =
-            (persistedChildId && loaded.childrenList.find((c) => c.id === persistedChildId)) ||
+            (persistedChildId &&
+              loaded.childrenList.find((c) => c.id === persistedChildId)) ||
             loaded.childrenList.find((c) => c.isActive) ||
             loaded.childrenList[0];
           setActiveChildIdState(activeChild.id);
@@ -181,7 +187,10 @@ export function useUserData(
           resetAllDomainState();
         }
       } catch (err) {
-        console.warn('User vault database unavailable (continuing in-memory):', err);
+        console.warn(
+          "User vault database unavailable (continuing in-memory):",
+          err,
+        );
       } finally {
         setIsLoadingData(false);
       }
@@ -199,7 +208,7 @@ export function useUserData(
       setVisitsList,
       setSymptomsList,
       setDoctorsList,
-    ]
+    ],
   );
 
   // Synchronize when the authenticated user or auth loading state resolves
@@ -223,71 +232,83 @@ export function useUserData(
   }, [currentUser, loadVaultForUser]);
 
   // Reset to sample clinical records
-  const resetToSampleData = useCallback(async (
-    onProgress?: (message: string, progress: number) => void,
-    familyId?: string
-  ) => {
-    setIsLoadingData(true);
-    try {
-      onProgress?.('Connecting to the local database', 10);
-      const client = await getSyncClient(currentUser?.id, currentUser?.provider);
-      onProgress?.('Replacing existing records with the demo dataset', 35);
-      await clearAndReseedDb(client, familyId);
+  const resetToSampleData = useCallback(
+    async (
+      onProgress?: (message: string, progress: number) => void,
+      familyId?: string,
+    ) => {
+      setIsLoadingData(true);
+      try {
+        onProgress?.("Connecting to the local database", 10);
+        const client = await getSyncClient(
+          currentUser?.id,
+          currentUser?.provider,
+        );
+        onProgress?.("Replacing existing records with the demo dataset", 35);
+        await clearAndReseedDb(client, familyId);
 
-      onProgress?.('Refreshing the child profile and health records', 85);
-      await loadVaultForUser(currentUser);
-      onProgress?.('Demo data is ready', 100);
-    } catch (err) {
-      console.error('Failed to reset to sample data:', err);
-    } finally {
-      setIsLoadingData(false);
-    }
-  }, [currentUser, loadVaultForUser]);
+        onProgress?.("Refreshing the child profile and health records", 85);
+        await loadVaultForUser(currentUser);
+        onProgress?.("Demo data is ready", 100);
+      } catch (err) {
+        console.error("Failed to reset to sample data:", err);
+      } finally {
+        setIsLoadingData(false);
+      }
+    },
+    [currentUser, loadVaultForUser],
+  );
 
   // Remove every child profile; configured child relationships cascade its records.
-  const clearDemoData = useCallback(async (onProgress?: (message: string, progress: number) => void) => {
-    setIsLoadingData(true);
-    try {
-      onProgress?.('Connecting to the local database', 10);
-      const client = await getSyncClient(currentUser?.id, currentUser?.provider);
-      onProgress?.('Finding child profiles and linked health records', 25);
-      await client.transaction(async (tx) => {
-        const children = await tx.findMany<{ id: string }>('children');
-        const childIds = new Set(children.map((child) => child.id));
+  const clearDemoData = useCallback(
+    async (onProgress?: (message: string, progress: number) => void) => {
+      setIsLoadingData(true);
+      try {
+        onProgress?.("Connecting to the local database", 10);
+        const client = await getSyncClient(
+          currentUser?.id,
+          currentUser?.provider,
+        );
+        onProgress?.("Finding child profiles and linked health records", 25);
+        await client.transaction(async (tx) => {
+          const children = await tx.findMany<{ id: string }>("children");
+          const childIds = new Set(children.map((child) => child.id));
 
-        // Explicitly remove related rows in this clear operation as well as
-        // relying on configured cascades, so legacy/orphaned rows are cleared.
-        for (const [index, relationship] of APP_RELATIONSHIPS.entries()) {
-          const progress = 30 + Math.round((index / APP_RELATIONSHIPS.length) * 50);
-          onProgress?.(`Removing ${relationship.table} records`, progress);
-          const relatedRows = await tx.findMany<Record<string, unknown> & { id: string }>(
-            relationship.table,
-            { includeDeleted: true }
-          );
-          for (const row of relatedRows) {
-            if (childIds.has(String(row[relationship.foreignKey]))) {
-              await tx.delete(relationship.table, row.id);
+          // Explicitly remove related rows in this clear operation as well as
+          // relying on configured cascades, so legacy/orphaned rows are cleared.
+          for (const [index, relationship] of APP_RELATIONSHIPS.entries()) {
+            const progress =
+              30 + Math.round((index / APP_RELATIONSHIPS.length) * 50);
+            onProgress?.(`Removing ${relationship.table} records`, progress);
+            const relatedRows = await tx.findMany<
+              Record<string, unknown> & { id: string }
+            >(relationship.table, { includeDeleted: true });
+            for (const row of relatedRows) {
+              if (childIds.has(String(row[relationship.foreignKey]))) {
+                await tx.delete(relationship.table, row.id);
+              }
             }
           }
-        }
 
-        onProgress?.('Removing child profiles', 85);
-        for (const child of children) await tx.delete('children', child.id);
+          onProgress?.("Removing child profiles", 85);
+          for (const child of children) await tx.delete("children", child.id);
 
-        const doctors = await tx.findMany<{ id: string }>('doctors');
-        for (const doc of doctors) await tx.delete('doctors', doc.id);
-      });
+          const doctors = await tx.findMany<{ id: string }>("doctors");
+          for (const doc of doctors) await tx.delete("doctors", doc.id);
+        });
 
-      onProgress?.('Refreshing the app with the cleared data', 95);
-      resetAllDomainState();
-      onProgress?.('Demo data is cleared', 100);
-    } catch (err) {
-      console.error('Failed to clear demo data:', err);
-      throw err;
-    } finally {
-      setIsLoadingData(false);
-    }
-  }, [currentUser, resetAllDomainState]);
+        onProgress?.("Refreshing the app with the cleared data", 95);
+        resetAllDomainState();
+        onProgress?.("Demo data is cleared", 100);
+      } catch (err) {
+        console.error("Failed to clear demo data:", err);
+        throw err;
+      } finally {
+        setIsLoadingData(false);
+      }
+    },
+    [currentUser, resetAllDomainState],
+  );
 
   return {
     isLoadingData,

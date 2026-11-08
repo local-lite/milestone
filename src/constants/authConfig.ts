@@ -6,19 +6,19 @@
  */
 export const AUTH_PROVIDERS = {
   local: {
-    name: 'Local Account',
+    name: "Local Account",
     active: true,
   },
   google: {
-    name: 'Google',
-    active: true || process.env.EXPO_PUBLIC_ENABLE_GOOGLE_AUTH === 'true',
+    name: "Google",
+    active: true || process.env.EXPO_PUBLIC_ENABLE_GOOGLE_AUTH === "true",
   },
   github: {
-    name: 'GitHub',
-    active: false || process.env.EXPO_PUBLIC_ENABLE_GITHUB_AUTH === 'true',
+    name: "GitHub",
+    active: false || process.env.EXPO_PUBLIC_ENABLE_GITHUB_AUTH === "true",
   },
   demo: {
-    name: 'Demo Account',
+    name: "Demo Account",
     active: true,
   },
 };

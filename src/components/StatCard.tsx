@@ -1,7 +1,13 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '../context/ThemeContext';
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ViewStyle,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useTheme } from "../context/ThemeContext";
 
 interface StatCardProps {
   title: string;
@@ -40,18 +46,32 @@ export const StatCard: React.FC<StatCardProps> = ({
       ]}
     >
       <View style={styles.topRow}>
-        <View style={[styles.iconContainer, { backgroundColor: effectiveIconBgColor }]}>
+        <View
+          style={[
+            styles.iconContainer,
+            { backgroundColor: effectiveIconBgColor },
+          ]}
+        >
           <Ionicons name={iconName} size={20} color={effectiveIconColor} />
         </View>
-        <Text style={[styles.title, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
+        <Text
+          style={[styles.title, { color: colors.onSurfaceVariant }]}
+          numberOfLines={1}
+        >
           {title}
         </Text>
       </View>
-      <Text style={[styles.value, { color: colors.onSurface }]} numberOfLines={1}>
+      <Text
+        style={[styles.value, { color: colors.onSurface }]}
+        numberOfLines={1}
+      >
         {value}
       </Text>
       {subtitle ? (
-        <Text style={[styles.subtitle, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
+        <Text
+          style={[styles.subtitle, { color: colors.onSurfaceVariant }]}
+          numberOfLines={1}
+        >
           {subtitle}
         </Text>
       ) : null}
@@ -60,7 +80,11 @@ export const StatCard: React.FC<StatCardProps> = ({
 
   if (onPress) {
     return (
-      <TouchableOpacity activeOpacity={0.7} onPress={onPress} style={styles.touchable}>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={onPress}
+        style={styles.touchable}
+      >
         {content}
       </TouchableOpacity>
     );
@@ -77,15 +101,15 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    shadowColor: '#000000',
+    shadowColor: "#000000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
     elevation: 2,
   },
   topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
     marginBottom: 8,
   },
@@ -93,23 +117,23 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     fontSize: 11,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    fontWeight: "600",
+    textTransform: "uppercase",
     letterSpacing: 0.5,
     flex: 1,
   },
   value: {
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   subtitle: {
     marginTop: 4,
     fontSize: 12,
-    fontWeight: '500',
+    fontWeight: "500",
   },
 });

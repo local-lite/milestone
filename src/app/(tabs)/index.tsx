@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { useMemo, useState } from "react";
 import {
   Alert,
   Linking,
@@ -9,19 +9,22 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { AddChildModal } from '../../components/AddChildModal';
-import { Badge } from '../../components/Badge';
-import { HeaderBar } from '../../components/HeaderBar';
-import { LogGrowthModal } from '../../components/LogGrowthModal';
-import { LogMedicationModal } from '../../components/LogMedicationModal';
-import { LogVisitModal } from '../../components/LogVisitModal';
-import { MedicalReportModal } from '../../components/MedicalReportModal';
-import { StatCard } from '../../components/StatCard';
-import { MILESTONES_CATALOG } from '../../constants/milestonesData';
-import type { AppThemeColors } from '../../constants/theme';
-import { getVaccineStatus, VACCINES_CATALOG } from '../../constants/vaccinesData';
-import { useApp } from '../../context/AppContext';
+} from "react-native";
+import { AddChildModal } from "../../components/AddChildModal";
+import { Badge } from "../../components/Badge";
+import { HeaderBar } from "../../components/HeaderBar";
+import { LogGrowthModal } from "../../components/LogGrowthModal";
+import { LogMedicationModal } from "../../components/LogMedicationModal";
+import { LogVisitModal } from "../../components/LogVisitModal";
+import { MedicalReportModal } from "../../components/MedicalReportModal";
+import { StatCard } from "../../components/StatCard";
+import { MILESTONES_CATALOG } from "../../constants/milestonesData";
+import type { AppThemeColors } from "../../constants/theme";
+import {
+  getVaccineStatus,
+  VACCINES_CATALOG,
+} from "../../constants/vaccinesData";
+import { useApp } from "../../context/AppContext";
 
 export default function DashboardScreen() {
   const {
@@ -48,8 +51,12 @@ export default function DashboardScreen() {
 
   // Compute milestone statistics
   const totalMilestones = MILESTONES_CATALOG.length;
-  const achievedMilestones = milestoneRecords.filter((m) => m.status === 'achieved').length;
-  const milestonePercent = Math.round((achievedMilestones / totalMilestones) * 100);
+  const achievedMilestones = milestoneRecords.filter(
+    (m) => m.status === "achieved",
+  ).length;
+  const milestonePercent = Math.round(
+    (achievedMilestones / totalMilestones) * 100,
+  );
 
   // Compute vaccine stats & next due matching ACIP/WHO guidelines
   const currentMonths = activeAge.totalMonths;
@@ -61,16 +68,20 @@ export default function DashboardScreen() {
         ...v,
         record: rec,
         status,
-        isCompleted: status === 'completed',
-        isDelayed: status === 'delayed',
-        isDue: status === 'due',
-        isUpcoming: status === 'upcoming',
+        isCompleted: status === "completed",
+        isDelayed: status === "delayed",
+        isDue: status === "due",
+        isUpcoming: status === "upcoming",
       };
     });
   }, [vaccineRecords, currentMonths]);
 
-  const completedVaccineCount = vaccineStatusList.filter((v) => v.isCompleted).length;
-  const dueOrOverdueVaccines = vaccineStatusList.filter((v) => v.isDue || v.isDelayed);
+  const completedVaccineCount = vaccineStatusList.filter(
+    (v) => v.isCompleted,
+  ).length;
+  const dueOrOverdueVaccines = vaccineStatusList.filter(
+    (v) => v.isDue || v.isDelayed,
+  );
 
   // Prioritize overdue (delayed) doses first, then due doses, ordered by age
   const nextVaccineDef = useMemo(() => {
@@ -86,7 +97,8 @@ export default function DashboardScreen() {
   const activeMeds = medications.filter((m) => m.isActive);
 
   // Latest Growth (records are chronological ascending, so last item is most recent)
-  const latestGrowth = growthRecords.length > 0 ? growthRecords[growthRecords.length - 1] : null;
+  const latestGrowth =
+    growthRecords.length > 0 ? growthRecords[growthRecords.length - 1] : null;
 
   // Latest Visit
   const latestVisit = doctorVisits[0];
@@ -95,7 +107,10 @@ export default function DashboardScreen() {
   const handleCallDoctor = () => {
     const phone = currentDoctor?.phone || activeChild?.pediatricianPhone;
     if (!phone) {
-      Alert.alert('No Phone Number', 'Please add a phone number for your family doctor.');
+      Alert.alert(
+        "No Phone Number",
+        "Please add a phone number for your family doctor.",
+      );
       return;
     }
     Linking.openURL(`tel:${phone}`);
@@ -113,7 +128,10 @@ export default function DashboardScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <HeaderBar />
 
-      <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Top Hero Banner */}
         {activeChild && (
           <View style={styles.heroCard}>
@@ -140,25 +158,49 @@ export default function DashboardScreen() {
               </View>
               <View style={styles.heroDivider} />
               <View style={styles.heroStatItem}>
-                <Text style={styles.heroStatNum}>{latestGrowth?.weightKg ? `${latestGrowth.weightKg} kg` : '—'}</Text>
+                <Text style={styles.heroStatNum}>
+                  {latestGrowth?.weightKg ? `${latestGrowth.weightKg} kg` : "—"}
+                </Text>
                 <Text style={styles.heroStatLabel}>Latest Weight</Text>
               </View>
             </View>
 
             {/* Export Full Clinical PDF Report */}
             <TouchableOpacity
-              style={[styles.heroReportBtn, { backgroundColor: colors.surfaceVariant }]}
+              style={[
+                styles.heroReportBtn,
+                { backgroundColor: colors.surfaceVariant },
+              ]}
               onPress={() => setReportModalOpen(true)}
               activeOpacity={0.75}
             >
               <View style={styles.heroReportBtnLeft}>
-                <Ionicons name="document-text" size={16} color={colors.primary} />
-                <Text style={[styles.heroReportBtnText, { color: colors.onSurface }]}>
+                <Ionicons
+                  name="document-text"
+                  size={16}
+                  color={colors.primary}
+                />
+                <Text
+                  style={[
+                    styles.heroReportBtnText,
+                    { color: colors.onSurface },
+                  ]}
+                >
                   Export Full Medical Record (PDF)
                 </Text>
               </View>
-              <View style={[styles.heroReportBadge, { backgroundColor: colors.primaryContainer }]}>
-                <Ionicons name="arrow-forward" size={12} color={colors.primary} style={{ marginLeft: 3 }} />
+              <View
+                style={[
+                  styles.heroReportBadge,
+                  { backgroundColor: colors.primaryContainer },
+                ]}
+              >
+                <Ionicons
+                  name="arrow-forward"
+                  size={12}
+                  color={colors.primary}
+                  style={{ marginLeft: 3 }}
+                />
               </View>
             </TouchableOpacity>
           </View>
@@ -166,51 +208,125 @@ export default function DashboardScreen() {
 
         {/* Quick Action Buttons */}
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.onSurface }]}>Quick Actions</Text>
+          <Text style={[styles.sectionTitle, { color: colors.onSurface }]}>
+            Quick Actions
+          </Text>
         </View>
         <View style={styles.actionsGrid}>
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
+            style={[
+              styles.actionBtn,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
             onPress={() => handleQuickAction(() => setGrowthModalOpen(true))}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: colors.primaryContainer }]}>
+            <View
+              style={[
+                styles.actionIconBox,
+                { backgroundColor: colors.primaryContainer },
+              ]}
+            >
               <Ionicons name="scale-outline" size={20} color={colors.primary} />
             </View>
-            <Text style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}>Log Vitals</Text>
+            <Text
+              style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}
+            >
+              Log Vitals
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
+            style={[
+              styles.actionBtn,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
             onPress={() => handleQuickAction(() => setMedModalOpen(true))}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: colors.tertiaryContainer }]}>
-              <Ionicons name="medkit-outline" size={20} color={colors.tertiary} />
+            <View
+              style={[
+                styles.actionIconBox,
+                { backgroundColor: colors.tertiaryContainer },
+              ]}
+            >
+              <Ionicons
+                name="medkit-outline"
+                size={20}
+                color={colors.tertiary}
+              />
             </View>
-            <Text style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}>Add Med</Text>
+            <Text
+              style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}
+            >
+              Add Med
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
+            style={[
+              styles.actionBtn,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
             onPress={() => handleQuickAction(() => setVisitModalOpen(true))}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: colors.secondaryContainer }]}>
-              <Ionicons name="calendar-outline" size={20} color={colors.secondary} />
+            <View
+              style={[
+                styles.actionIconBox,
+                { backgroundColor: colors.secondaryContainer },
+              ]}
+            >
+              <Ionicons
+                name="calendar-outline"
+                size={20}
+                color={colors.secondary}
+              />
             </View>
-            <Text style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}>Log Visit</Text>
+            <Text
+              style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}
+            >
+              Log Visit
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionBtn, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
-            onPress={() => router.push('/(tabs)/milestones')}
+            style={[
+              styles.actionBtn,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
+            onPress={() => router.push("/(tabs)/milestones")}
             activeOpacity={0.7}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: colors.successContainer }]}>
-              <Ionicons name="ribbon-outline" size={20} color={colors.success} />
+            <View
+              style={[
+                styles.actionIconBox,
+                { backgroundColor: colors.successContainer },
+              ]}
+            >
+              <Ionicons
+                name="ribbon-outline"
+                size={20}
+                color={colors.success}
+              />
             </View>
-            <Text style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}>Milestones</Text>
+            <Text
+              style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}
+            >
+              Milestones
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -222,14 +338,16 @@ export default function DashboardScreen() {
                 styles.alertBanner,
                 nextVaccineDef.isDelayed && styles.alertBannerDelayed,
               ]}
-              onPress={() => router.push('/(tabs)/vaccines')}
+              onPress={() => router.push("/(tabs)/vaccines")}
               activeOpacity={0.8}
             >
               <View style={styles.alertIconCol}>
                 <Ionicons
-                  name={nextVaccineDef.isDelayed ? 'alert-circle' : 'calendar'}
+                  name={nextVaccineDef.isDelayed ? "alert-circle" : "calendar"}
                   size={24}
-                  color={nextVaccineDef.isDelayed ? colors.error : colors.warning}
+                  color={
+                    nextVaccineDef.isDelayed ? colors.error : colors.warning
+                  }
                 />
               </View>
               <View style={styles.alertContent}>
@@ -237,15 +355,18 @@ export default function DashboardScreen() {
                   <Text
                     style={[
                       styles.alertHeaderLabel,
-                      nextVaccineDef.isDelayed && styles.alertHeaderLabelDelayed,
+                      nextVaccineDef.isDelayed &&
+                        styles.alertHeaderLabelDelayed,
                     ]}
                     numberOfLines={1}
                   >
-                    {nextVaccineDef.isDelayed ? 'Overdue Immunization' : 'Vaccine Due Now'}
+                    {nextVaccineDef.isDelayed
+                      ? "Overdue Immunization"
+                      : "Vaccine Due Now"}
                   </Text>
                   <Badge
-                    label={nextVaccineDef.isDelayed ? 'Delayed' : 'Due Now'}
-                    variant={nextVaccineDef.isDelayed ? 'danger' : 'warning'}
+                    label={nextVaccineDef.isDelayed ? "Delayed" : "Due Now"}
+                    variant={nextVaccineDef.isDelayed ? "danger" : "warning"}
                     size="sm"
                   />
                 </View>
@@ -253,17 +374,30 @@ export default function DashboardScreen() {
                   {nextVaccineDef.name}
                 </Text>
                 <Text style={styles.alertDesc}>
-                  Dose {nextVaccineDef.doseNumber} of {nextVaccineDef.totalDoses} • Target: {nextVaccineDef.dueAgeLabel}
+                  Dose {nextVaccineDef.doseNumber} of{" "}
+                  {nextVaccineDef.totalDoses} • Target:{" "}
+                  {nextVaccineDef.dueAgeLabel}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.onSurfaceVariant}
+              />
             </TouchableOpacity>
           ) : (
             <View style={styles.healthyBanner}>
-              <Ionicons name="checkmark-circle" size={22} color={colors.success} />
-              <Text style={styles.healthyBannerText}>All scheduled vaccinations are up to date</Text>
+              <Ionicons
+                name="checkmark-circle"
+                size={22}
+                color={colors.success}
+              />
+              <Text style={styles.healthyBannerText}>
+                All scheduled vaccinations are up to date
+              </Text>
             </View>
-          )) : null}
+          )
+        ) : null}
 
         {/* 2x2 Key Metric Dashboard Cards */}
         <View style={styles.sectionHeader}>
@@ -274,21 +408,29 @@ export default function DashboardScreen() {
         <View style={styles.statsGrid}>
           <StatCard
             title="Development"
-            value={activeChild ? `${milestonePercent}%` : '—'}
-            subtitle={activeChild ? `${achievedMilestones} of ${totalMilestones} milestones` : 'No child selected'}
+            value={activeChild ? `${milestonePercent}%` : "—"}
+            subtitle={
+              activeChild
+                ? `${achievedMilestones} of ${totalMilestones} milestones`
+                : "No child selected"
+            }
             iconName="ribbon-outline"
             iconColor={colors.primary}
             iconBgColor={colors.primaryContainer}
-            onPress={() => router.push('/(tabs)/milestones')}
+            onPress={() => router.push("/(tabs)/milestones")}
           />
           <StatCard
             title="Vaccines"
-            value={activeChild ? `${completedVaccineCount}` : '—'}
-            subtitle={activeChild ? `${dueOrOverdueVaccines.length} pending / due` : 'No child selected'}
+            value={activeChild ? `${completedVaccineCount}` : "—"}
+            subtitle={
+              activeChild
+                ? `${dueOrOverdueVaccines.length} pending / due`
+                : "No child selected"
+            }
             iconName="shield-checkmark-outline"
             iconColor={colors.tertiary}
             iconBgColor={colors.tertiaryContainer}
-            onPress={() => router.push('/(tabs)/vaccines')}
+            onPress={() => router.push("/(tabs)/vaccines")}
           />
         </View>
 
@@ -296,20 +438,30 @@ export default function DashboardScreen() {
           <StatCard
             title="Active Meds"
             value={activeMeds.length}
-            subtitle={activeMeds.length > 0 ? activeMeds[0].name : 'No active prescriptions'}
+            subtitle={
+              activeMeds.length > 0
+                ? activeMeds[0].name
+                : "No active prescriptions"
+            }
             iconName="medkit-outline"
             iconColor={colors.secondary}
             iconBgColor={colors.secondaryContainer}
-            onPress={() => router.push('/(tabs)/health')}
+            onPress={() => router.push("/(tabs)/health")}
           />
           <StatCard
             title="Last Checkup"
-            value={latestVisit ? latestVisit.date.split('-').slice(1).join('/') : 'None'}
-            subtitle={latestVisit ? latestVisit.reason : 'Record well-child visit'}
+            value={
+              latestVisit
+                ? latestVisit.date.split("-").slice(1).join("/")
+                : "None"
+            }
+            subtitle={
+              latestVisit ? latestVisit.reason : "Record well-child visit"
+            }
             iconName="calendar-outline"
             iconColor={colors.success}
             iconBgColor={colors.successContainer}
-            onPress={() => router.push('/(tabs)/care')}
+            onPress={() => router.push("/(tabs)/care")}
           />
         </View>
 
@@ -318,10 +470,14 @@ export default function DashboardScreen() {
           <View style={styles.cardSection}>
             <View style={styles.cardHeader}>
               <View>
-                <Text style={styles.cardSectionTitle}>Ongoing Medications & Supplements</Text>
-                <Text style={styles.cardSectionSubtitle}>{activeMeds.length} currently active</Text>
+                <Text style={styles.cardSectionTitle}>
+                  Ongoing Medications & Supplements
+                </Text>
+                <Text style={styles.cardSectionSubtitle}>
+                  {activeMeds.length} currently active
+                </Text>
               </View>
-              <TouchableOpacity onPress={() => router.push('/(tabs)/health')}>
+              <TouchableOpacity onPress={() => router.push("/(tabs)/health")}>
                 <Text style={styles.viewAllText}>View All</Text>
               </TouchableOpacity>
             </View>
@@ -350,37 +506,53 @@ export default function DashboardScreen() {
               <Text style={styles.cardSectionTitle}>Family Doctor</Text>
               <Text style={styles.cardSectionSubtitle}>
                 {currentDoctor
-                  ? `${currentDoctor.specialty || 'Primary Provider'} • Household`
-                  : 'Clinical contact details'}
+                  ? `${currentDoctor.specialty || "Primary Provider"} • Household`
+                  : "Clinical contact details"}
               </Text>
             </View>
             <TouchableOpacity
-              onPress={() => router.push('/(tabs)/care')}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+              onPress={() => router.push("/(tabs)/care")}
+              style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
               activeOpacity={0.7}
             >
-              <Text style={{ fontSize: 13, color: colors.primary, fontWeight: '600' }}>
-                {doctors.length > 1 ? `All Doctors (${doctors.length})` : 'Manage'}
+              <Text
+                style={{
+                  fontSize: 13,
+                  color: colors.primary,
+                  fontWeight: "600",
+                }}
+              >
+                {doctors.length > 1
+                  ? `All Doctors (${doctors.length})`
+                  : "Manage"}
               </Text>
-              <Ionicons name="chevron-forward" size={14} color={colors.primary} />
+              <Ionicons
+                name="chevron-forward"
+                size={14}
+                color={colors.primary}
+              />
             </TouchableOpacity>
           </View>
 
           <View style={styles.doctorCard}>
             <View style={styles.doctorInfo}>
               <Text style={styles.doctorName}>
-                {currentDoctor?.name || activeChild?.pediatricianName || 'No Family Doctor Added'}
+                {currentDoctor?.name ||
+                  activeChild?.pediatricianName ||
+                  "No Family Doctor Added"}
               </Text>
               <Text style={styles.doctorClinic}>
-                {currentDoctor?.clinic || activeChild?.pediatricianClinic || 'Add doctors in Care section'}
+                {currentDoctor?.clinic ||
+                  activeChild?.pediatricianClinic ||
+                  "Add doctors in Care section"}
               </Text>
-              {(currentDoctor?.phone || activeChild?.pediatricianPhone) ? (
+              {currentDoctor?.phone || activeChild?.pediatricianPhone ? (
                 <Text style={styles.doctorPhone}>
                   {currentDoctor?.phone || activeChild?.pediatricianPhone}
                 </Text>
               ) : null}
             </View>
-            {(currentDoctor?.phone || activeChild?.pediatricianPhone) ? (
+            {currentDoctor?.phone || activeChild?.pediatricianPhone ? (
               <TouchableOpacity
                 style={styles.callDoctorBtn}
                 onPress={handleCallDoctor}
@@ -392,7 +564,7 @@ export default function DashboardScreen() {
             ) : (
               <TouchableOpacity
                 style={styles.callDoctorBtn}
-                onPress={() => router.push('/(tabs)/care')}
+                onPress={() => router.push("/(tabs)/care")}
                 activeOpacity={0.8}
               >
                 <Ionicons name="add" size={18} color={colors.onPrimary} />
@@ -406,9 +578,18 @@ export default function DashboardScreen() {
       </ScrollView>
 
       {/* Modals */}
-      <LogGrowthModal visible={growthModalOpen} onClose={() => setGrowthModalOpen(false)} />
-      <LogMedicationModal visible={medModalOpen} onClose={() => setMedModalOpen(false)} />
-      <LogVisitModal visible={visitModalOpen} onClose={() => setVisitModalOpen(false)} />
+      <LogGrowthModal
+        visible={growthModalOpen}
+        onClose={() => setGrowthModalOpen(false)}
+      />
+      <LogMedicationModal
+        visible={medModalOpen}
+        onClose={() => setMedModalOpen(false)}
+      />
+      <LogVisitModal
+        visible={visitModalOpen}
+        onClose={() => setVisitModalOpen(false)}
+      />
       <AddChildModal
         visible={addChildModalOpen}
         onClose={() => setAddChildModalOpen(false)}
@@ -435,70 +616,13 @@ const createStyles = (colors: AppThemeColors) =>
       paddingHorizontal: 16,
       paddingTop: 16,
     },
-    emptyHeroCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 20,
-      padding: 24,
-      borderWidth: 1.5,
-      borderColor: colors.outlineVariant,
-      alignItems: 'center',
-      marginBottom: 20,
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.1,
-      shadowRadius: 10,
-      elevation: 3,
-    },
-    emptyHeroIconBadge: {
-      width: 56,
-      height: 56,
-      borderRadius: 28,
-      backgroundColor: colors.primaryContainer,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginBottom: 14,
-    },
-    emptyHeroTitle: {
-      fontSize: 20,
-      fontWeight: '800',
-      color: colors.onSurface,
-      marginBottom: 6,
-      textAlign: 'center',
-    },
-    emptyHeroDesc: {
-      fontSize: 13,
-      color: colors.onSurfaceVariant,
-      textAlign: 'center',
-      lineHeight: 19,
-      marginBottom: 18,
-      maxWidth: 320,
-    },
-    emptyHeroBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.primary,
-      paddingVertical: 12,
-      paddingHorizontal: 22,
-      borderRadius: 14,
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 6,
-      elevation: 2,
-    },
-    emptyHeroBtnText: {
-      fontSize: 14,
-      fontWeight: '700',
-      color: colors.onPrimary,
-    },
     heroCard: {
       backgroundColor: colors.surface,
       borderRadius: 20,
       padding: 20,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.12,
       shadowRadius: 10,
@@ -506,21 +630,21 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 20,
     },
     heroHeader: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
       marginBottom: 16,
     },
     heroGreeting: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
-      textTransform: 'uppercase',
+      textTransform: "uppercase",
       letterSpacing: 0.5,
-      fontWeight: '600',
+      fontWeight: "600",
     },
     heroName: {
       fontSize: 24,
-      fontWeight: '800',
+      fontWeight: "800",
       color: colors.onSurface,
       marginTop: 2,
     },
@@ -534,25 +658,25 @@ const createStyles = (colors: AppThemeColors) =>
     },
     ageBadgeText: {
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.primary,
     },
     heroStatsRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
       backgroundColor: colors.surfaceVariant,
       borderRadius: 14,
       paddingVertical: 12,
       paddingHorizontal: 16,
     },
     heroStatItem: {
-      alignItems: 'center',
+      alignItems: "center",
       flex: 1,
     },
     heroStatNum: {
       fontSize: 17,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     heroStatLabel: {
@@ -566,23 +690,23 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.outlineVariant,
     },
     sectionHeader: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'baseline',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "baseline",
       marginBottom: 10,
     },
     sectionTitle: {
       fontSize: 17,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     sectionSubtitle: {
       fontSize: 12,
-      fontWeight: '500',
+      fontWeight: "500",
       color: colors.onSurfaceVariant,
     },
     actionsGrid: {
-      flexDirection: 'row',
+      flexDirection: "row",
       gap: 10,
       marginBottom: 18,
     },
@@ -591,10 +715,10 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.surface,
       borderRadius: 14,
       paddingVertical: 12,
-      alignItems: 'center',
+      alignItems: "center",
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -604,18 +728,18 @@ const createStyles = (colors: AppThemeColors) =>
       width: 38,
       height: 38,
       borderRadius: 19,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
       marginBottom: 6,
     },
     actionBtnText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontWeight: "600",
       color: colors.onSurfaceVariant,
     },
     alertBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       backgroundColor: colors.warningContainer,
       borderWidth: 1,
       borderColor: colors.warning,
@@ -629,24 +753,24 @@ const createStyles = (colors: AppThemeColors) =>
       borderColor: colors.error,
     },
     alertIconCol: {
-      justifyContent: 'center',
+      justifyContent: "center",
     },
     alertContent: {
       flex: 1,
       minWidth: 0,
     },
     alertTopRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       marginBottom: 4,
       gap: 8,
     },
     alertHeaderLabel: {
       fontSize: 10,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.warning,
-      textTransform: 'uppercase',
+      textTransform: "uppercase",
       letterSpacing: 0.5,
       flexShrink: 1,
     },
@@ -655,7 +779,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     alertTitle: {
       fontSize: 13,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
       marginBottom: 2,
     },
@@ -664,8 +788,8 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurfaceVariant,
     },
     healthyBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       backgroundColor: colors.successContainer,
       borderRadius: 14,
       padding: 12,
@@ -674,11 +798,11 @@ const createStyles = (colors: AppThemeColors) =>
     },
     healthyBannerText: {
       fontSize: 11,
-      fontWeight: '600',
+      fontWeight: "600",
       color: colors.success,
     },
     statsGrid: {
-      flexDirection: 'row',
+      flexDirection: "row",
       gap: 12,
     },
     cardSection: {
@@ -688,36 +812,36 @@ const createStyles = (colors: AppThemeColors) =>
       borderWidth: 1,
       borderColor: colors.outlineVariant,
       marginTop: 18,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
       elevation: 2,
     },
     cardHeader: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
       marginBottom: 12,
     },
     cardSectionTitle: {
       fontSize: 15,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     cardSectionSubtitle: {
       fontSize: 12,
-      fontWeight: '500',
+      fontWeight: "500",
       color: colors.onSurfaceVariant,
     },
     viewAllText: {
       fontSize: 11,
-      fontWeight: '600',
+      fontWeight: "600",
       color: colors.primary,
     },
     medItem: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       paddingVertical: 10,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
@@ -728,27 +852,27 @@ const createStyles = (colors: AppThemeColors) =>
       height: 32,
       borderRadius: 16,
       backgroundColor: colors.secondaryContainer,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
     },
     medDetails: {
       flex: 1,
     },
     medName: {
       fontSize: 13,
-      fontWeight: '600',
+      fontWeight: "600",
       color: colors.onSurface,
     },
     medDose: {
       fontSize: 12,
-      fontWeight: '500',
+      fontWeight: "500",
       color: colors.onSurfaceVariant,
       marginTop: 2,
     },
     doctorCard: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       backgroundColor: colors.surfaceVariant,
       borderRadius: 14,
       padding: 12,
@@ -758,7 +882,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     doctorName: {
       fontSize: 13,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     doctorClinic: {
@@ -768,13 +892,13 @@ const createStyles = (colors: AppThemeColors) =>
     },
     doctorPhone: {
       fontSize: 12,
-      fontWeight: '500',
+      fontWeight: "500",
       color: colors.onSurfaceVariant,
       marginTop: 2,
     },
     callDoctorBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 4,
       backgroundColor: colors.primary,
       paddingHorizontal: 12,
@@ -783,37 +907,33 @@ const createStyles = (colors: AppThemeColors) =>
     },
     callDoctorText: {
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onPrimary,
     },
     heroReportBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       marginTop: 12,
       paddingVertical: 10,
       paddingHorizontal: 12,
       borderRadius: 12,
     },
     heroReportBtnLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 8,
       flex: 1,
     },
     heroReportBtnText: {
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: "700",
     },
     heroReportBadge: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       paddingHorizontal: 8,
       paddingVertical: 3,
       borderRadius: 9999,
-    },
-    heroReportBadgeText: {
-      fontSize: 10,
-      fontWeight: '700',
     },
   });

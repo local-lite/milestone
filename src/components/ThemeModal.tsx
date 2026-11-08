@@ -1,5 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
-import React, { useMemo } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import React, { useMemo } from "react";
 import {
   Modal,
   Pressable,
@@ -7,10 +7,10 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { AppThemeColors, ThemeMode } from '../constants/theme';
-import { useApp } from '../context/AppContext';
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { AppThemeColors, ThemeMode } from "../constants/theme";
+import { useApp } from "../context/AppContext";
 
 interface ThemeModalProps {
   visible: boolean;
@@ -25,19 +25,19 @@ interface ThemeOptionItem {
 
 const THEME_OPTIONS: ThemeOptionItem[] = [
   {
-    id: 'device',
-    title: 'System Mode',
+    id: "device",
+    title: "System Mode",
     subtitle: "Match your phone's theme",
   },
   {
-    id: 'light',
-    title: 'Light Mode',
-    subtitle: 'Always use light theme',
+    id: "light",
+    title: "Light Mode",
+    subtitle: "Always use light theme",
   },
   {
-    id: 'dark',
-    title: 'Dark Mode',
-    subtitle: 'Always use dark theme',
+    id: "dark",
+    title: "Dark Mode",
+    subtitle: "Always use dark theme",
   },
 ];
 
@@ -71,69 +71,75 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({ visible, onClose }) => {
             { paddingBottom: Math.max(insets.bottom + 16, 28) },
           ]}
         >
-              {/* Header */}
-              <View style={styles.header}>
-                <View style={styles.headerTextCol}>
-                  <Text style={styles.title}>Choose Theme</Text>
-                  <Text style={styles.subtitle}>Select your preferred theme mode</Text>
-                </View>
-                <TouchableOpacity
-                  onPress={onClose}
-                  style={styles.closeBtn}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  accessibilityLabel="Close theme picker"
-                >
-                  <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
-                </TouchableOpacity>
-              </View>
+          {/* Header */}
+          <View style={styles.header}>
+            <View style={styles.headerTextCol}>
+              <Text style={styles.title}>Choose Theme</Text>
+              <Text style={styles.subtitle}>
+                Select your preferred theme mode
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={onClose}
+              style={styles.closeBtn}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityLabel="Close theme picker"
+            >
+              <Ionicons
+                name="close"
+                size={24}
+                color={colors.onSurfaceVariant}
+              />
+            </TouchableOpacity>
+          </View>
 
-              {/* Options List */}
-              <View style={styles.optionsList}>
-                {THEME_OPTIONS.map((opt) => {
-                  const isSelected = themeMode === opt.id;
-                  return (
-                    <TouchableOpacity
-                      key={opt.id}
-                      style={[
-                        styles.optionRow,
-                        isSelected && [
-                          styles.optionRowSelected,
-                          { backgroundColor: colors.primaryContainer },
-                        ],
-                      ]}
-                      onPress={() => handleSelect(opt.id)}
-                      activeOpacity={0.7}
-                    >
-                      {/* Radio button */}
+          {/* Options List */}
+          <View style={styles.optionsList}>
+            {THEME_OPTIONS.map((opt) => {
+              const isSelected = themeMode === opt.id;
+              return (
+                <TouchableOpacity
+                  key={opt.id}
+                  style={[
+                    styles.optionRow,
+                    isSelected && [
+                      styles.optionRowSelected,
+                      { backgroundColor: colors.primaryContainer },
+                    ],
+                  ]}
+                  onPress={() => handleSelect(opt.id)}
+                  activeOpacity={0.7}
+                >
+                  {/* Radio button */}
+                  <View
+                    style={[
+                      styles.radioOuter,
+                      {
+                        borderColor: isSelected
+                          ? colors.primary
+                          : colors.outlineVariant,
+                      },
+                    ]}
+                  >
+                    {isSelected && (
                       <View
                         style={[
-                          styles.radioOuter,
-                          {
-                            borderColor: isSelected
-                              ? colors.primary
-                              : colors.outlineVariant,
-                          },
+                          styles.radioInner,
+                          { backgroundColor: colors.primary },
                         ]}
-                      >
-                        {isSelected && (
-                          <View
-                            style={[
-                              styles.radioInner,
-                              { backgroundColor: colors.primary },
-                            ]}
-                          />
-                        )}
-                      </View>
+                      />
+                    )}
+                  </View>
 
-                      {/* Text details */}
-                      <View style={styles.optionTextCol}>
-                        <Text style={styles.optionTitle}>{opt.title}</Text>
-                        <Text style={styles.optionSubtitle}>{opt.subtitle}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+                  {/* Text details */}
+                  <View style={styles.optionTextCol}>
+                    <Text style={styles.optionTitle}>{opt.title}</Text>
+                    <Text style={styles.optionSubtitle}>{opt.subtitle}</Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
       </View>
     </Modal>
@@ -144,8 +150,8 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: 'rgba(15, 23, 42, 0.6)',
-      justifyContent: 'flex-end',
+      backgroundColor: "rgba(15, 23, 42, 0.6)",
+      justifyContent: "flex-end",
     },
     sheet: {
       backgroundColor: colors.surface,
@@ -155,9 +161,9 @@ const createStyles = (colors: AppThemeColors) =>
       paddingTop: 20,
     },
     header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       paddingBottom: 8,
     },
     headerTextCol: {
@@ -166,7 +172,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     title: {
       fontSize: 20,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
       letterSpacing: -0.2,
     },
@@ -178,31 +184,29 @@ const createStyles = (colors: AppThemeColors) =>
     closeBtn: {
       padding: 6,
       borderRadius: 9999,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
     },
     optionsList: {
       marginTop: 12,
       gap: 6,
     },
     optionRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       paddingVertical: 14,
       paddingHorizontal: 16,
       borderRadius: 14,
       gap: 14,
     },
-    optionRowSelected: {
-      // tinted container background applied dynamically via colors.primaryContainer
-    },
+    optionRowSelected: {},
     radioOuter: {
       width: 22,
       height: 22,
       borderRadius: 11,
       borderWidth: 2,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
     },
     radioInner: {
       width: 10,
@@ -214,7 +218,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     optionTitle: {
       fontSize: 16,
-      fontWeight: '600',
+      fontWeight: "600",
       color: colors.onSurface,
     },
     optionSubtitle: {

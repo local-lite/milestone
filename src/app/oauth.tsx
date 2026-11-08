@@ -1,8 +1,8 @@
-import { useEffect, useMemo } from 'react';
-import { View, ActivityIndicator, Text, StyleSheet } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
-import { useRouter } from 'expo-router';
-import { useAppTheme, type AppThemeColors } from '../constants/theme';
+import { useEffect, useMemo } from "react";
+import { View, ActivityIndicator, Text, StyleSheet } from "react-native";
+import * as WebBrowser from "expo-web-browser";
+import { useRouter } from "expo-router";
+import { useAppTheme, type AppThemeColors } from "../constants/theme";
 
 export default function OAuthCallbackScreen() {
   const router = useRouter();
@@ -13,7 +13,7 @@ export default function OAuthCallbackScreen() {
     WebBrowser.maybeCompleteAuthSession();
 
     const timer = setTimeout(() => {
-      router.replace('/(tabs)');
+      router.replace("/(tabs)");
     }, 800);
 
     return () => clearTimeout(timer);
@@ -31,8 +31,8 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
       backgroundColor: colors.background,
       padding: 24,
     },
@@ -40,6 +40,6 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 16,
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontWeight: '600',
+      fontWeight: "600",
     },
   });

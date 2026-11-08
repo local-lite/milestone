@@ -1,5 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
-import React, { useMemo, useState } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import React, { useMemo, useState } from "react";
 import {
   Modal,
   Platform,
@@ -8,37 +8,41 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View
-} from 'react-native';
-import { KeyboardScrollView } from 'react-native-keyboard-scroll';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { AppThemeColors } from '../constants/theme';
-import { useApp } from '../context/AppContext';
-import { DatePickerField } from './DatePickerField';
-import { CollapsibleSection } from './CollapsibleSection';
+  View,
+} from "react-native";
+import { KeyboardScrollView } from "react-native-keyboard-scroll";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { AppThemeColors } from "../constants/theme";
+import { useApp } from "../context/AppContext";
+import { DatePickerField } from "./DatePickerField";
+import { CollapsibleSection } from "./CollapsibleSection";
 
 interface LogVisitModalProps {
   visible: boolean;
   onClose: () => void;
 }
 
-export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }) => {
+export const LogVisitModal: React.FC<LogVisitModalProps> = ({
+  visible,
+  onClose,
+}) => {
   const insets = useSafeAreaInsets();
-  const { addDoctorVisit, activeChild, doctors, primaryDoctor, colors } = useApp();
+  const { addDoctorVisit, activeChild, doctors, primaryDoctor, colors } =
+    useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [date, setDate] = useState(new Date().toISOString());
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
   const [pediatricianName, setPediatricianName] = useState(
-    primaryDoctor?.name || activeChild?.pediatricianName || ''
+    primaryDoctor?.name || activeChild?.pediatricianName || "",
   );
   const [clinic, setClinic] = useState(
-    primaryDoctor?.clinic || activeChild?.pediatricianClinic || ''
+    primaryDoctor?.clinic || activeChild?.pediatricianClinic || "",
   );
-  const [weightKg, setWeightKg] = useState('');
-  const [heightCm, setHeightCm] = useState('');
-  const [diagnosis, setDiagnosis] = useState('');
-  const [instructions, setInstructions] = useState('');
-  const [followUpDate, setFollowUpDate] = useState('');
+  const [weightKg, setWeightKg] = useState("");
+  const [heightCm, setHeightCm] = useState("");
+  const [diagnosis, setDiagnosis] = useState("");
+  const [instructions, setInstructions] = useState("");
+  const [followUpDate, setFollowUpDate] = useState("");
 
   const handleSave = () => {
     if (!reason.trim()) return;
@@ -49,26 +53,31 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
     addDoctorVisit({
       date,
       reason: reason.trim(),
-      pediatricianName: pediatricianName.trim() || 'Pediatrician',
-      clinic: clinic.trim() || 'Clinic',
+      pediatricianName: pediatricianName.trim() || "Pediatrician",
+      clinic: clinic.trim() || "Clinic",
       weightKg: isNaN(w) ? undefined : w,
       heightCm: isNaN(h) ? undefined : h,
       diagnosis: diagnosis.trim() || undefined,
       instructions: instructions.trim() || undefined,
-      followUpDate: followUpDate.trim() || undefined
+      followUpDate: followUpDate.trim() || undefined,
     });
 
-    setReason('');
-    setWeightKg('');
-    setHeightCm('');
-    setDiagnosis('');
-    setInstructions('');
-    setFollowUpDate('');
+    setReason("");
+    setWeightKg("");
+    setHeightCm("");
+    setDiagnosis("");
+    setInstructions("");
+    setFollowUpDate("");
     onClose();
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onClose}
+    >
       <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -76,14 +85,22 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
           accessibilityRole="button"
           accessibilityLabel="Close visit modal backdrop"
         />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+        <View
+          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
+        >
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Log Pediatrician Visit</Text>
-              <Text style={styles.subtitle}>Doctor summary, diagnosis & care plan</Text>
+              <Text style={styles.subtitle}>
+                Doctor summary, diagnosis & care plan
+              </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="close"
+                size={24}
+                color={colors.onSurfaceVariant}
+              />
             </TouchableOpacity>
           </View>
 
@@ -103,31 +120,35 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Reason for Visit *</Text>
               <View style={styles.reasonChipsRow}>
-                {['Well-Child Visit', 'Fever & Cold', 'Vaccine Check', 'Teething', 'Routine Checkup'].map(
-                  (suggestion) => {
-                    const isSelected = reason === suggestion;
-                    return (
-                      <TouchableOpacity
-                        key={suggestion}
+                {[
+                  "Well-Child Visit",
+                  "Fever & Cold",
+                  "Vaccine Check",
+                  "Teething",
+                  "Routine Checkup",
+                ].map((suggestion) => {
+                  const isSelected = reason === suggestion;
+                  return (
+                    <TouchableOpacity
+                      key={suggestion}
+                      style={[
+                        styles.reasonChip,
+                        isSelected && styles.reasonChipActive,
+                      ]}
+                      onPress={() => setReason(suggestion)}
+                      activeOpacity={0.7}
+                    >
+                      <Text
                         style={[
-                          styles.reasonChip,
-                          isSelected && styles.reasonChipActive,
+                          styles.reasonChipText,
+                          isSelected && styles.reasonChipTextActive,
                         ]}
-                        onPress={() => setReason(suggestion)}
-                        activeOpacity={0.7}
                       >
-                        <Text
-                          style={[
-                            styles.reasonChipText,
-                            isSelected && styles.reasonChipTextActive,
-                          ]}
-                        >
-                          {suggestion}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  }
-                )}
+                        {suggestion}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
               <TextInput
                 style={styles.input}
@@ -163,7 +184,7 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
                             isSelected && styles.doctorChipTextActive,
                           ]}
                         >
-                          {doc.name} {doc.specialty ? `• ${doc.specialty}` : ''}
+                          {doc.name} {doc.specialty ? `• ${doc.specialty}` : ""}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -226,10 +247,14 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
             <CollapsibleSection
               title="Diagnosis, Advice & Follow-up"
               icon="document-text-outline"
-              initialExpanded={Boolean(diagnosis || instructions || followUpDate)}
+              initialExpanded={Boolean(
+                diagnosis || instructions || followUpDate,
+              )}
             >
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>{"Doctor's Findings / Diagnosis"}</Text>
+                <Text style={styles.label}>
+                  {"Doctor's Findings / Diagnosis"}
+                </Text>
                 <TextInput
                   style={[styles.input, styles.textArea]}
                   placeholder="e.g. Clear lungs, throat healthy, teething molars visible"
@@ -242,7 +267,9 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
               </View>
 
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>{"Doctor's Advice & Instructions"}</Text>
+                <Text style={styles.label}>
+                  {"Doctor's Advice & Instructions"}
+                </Text>
                 <TextInput
                   style={[styles.input, styles.textArea]}
                   placeholder="e.g. Continue multivitamin, encourage cup drinking"
@@ -286,62 +313,62 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: 'rgba(15, 23, 42, 0.6)',
-      justifyContent: 'flex-end'
+      backgroundColor: "rgba(15, 23, 42, 0.6)",
+      justifyContent: "flex-end",
     },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
-      maxHeight: '90%',
-      paddingBottom: Platform.OS === 'ios' ? 28 : 16
+      maxHeight: "90%",
+      paddingBottom: Platform.OS === "ios" ? 28 : 16,
     },
     header: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
       padding: 20,
       borderBottomWidth: 1,
-      borderBottomColor: colors.outlineVariant
+      borderBottomColor: colors.outlineVariant,
     },
     title: {
       fontSize: 18,
-      fontWeight: '700',
-      color: colors.onSurface
+      fontWeight: "700",
+      color: colors.onSurface,
     },
     subtitle: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
-      marginTop: 2
+      marginTop: 2,
     },
     closeBtn: {
-      padding: 6
+      padding: 6,
     },
     body: {
-      flexShrink: 1
+      flexShrink: 1,
     },
     bodyContent: {
       paddingHorizontal: 20,
       paddingTop: 16,
-      paddingBottom: 24
+      paddingBottom: 24,
     },
     fieldGroup: {
-      marginBottom: 14
+      marginBottom: 14,
     },
     row: {
-      flexDirection: 'row',
-      gap: 12
+      flexDirection: "row",
+      gap: 12,
     },
     label: {
       fontSize: 11,
-      fontWeight: '600',
+      fontWeight: "600",
       color: colors.onSurfaceVariant,
       marginBottom: 6,
-      textTransform: 'uppercase'
+      textTransform: "uppercase",
     },
     reasonChipsRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
+      flexDirection: "row",
+      flexWrap: "wrap",
       gap: 6,
       marginBottom: 8,
     },
@@ -360,15 +387,15 @@ const createStyles = (colors: AppThemeColors) =>
     reasonChipText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontWeight: '500',
+      fontWeight: "500",
     },
     reasonChipTextActive: {
       color: colors.onPrimary,
-      fontWeight: '700',
+      fontWeight: "700",
     },
     doctorChipsRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
+      flexDirection: "row",
+      flexWrap: "wrap",
       gap: 6,
       marginBottom: 8,
     },
@@ -387,11 +414,11 @@ const createStyles = (colors: AppThemeColors) =>
     doctorChipText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontWeight: '500',
+      fontWeight: "500",
     },
     doctorChipTextActive: {
       color: colors.onPrimary,
-      fontWeight: '700',
+      fontWeight: "700",
     },
     input: {
       backgroundColor: colors.surfaceVariant,
@@ -401,45 +428,45 @@ const createStyles = (colors: AppThemeColors) =>
       paddingHorizontal: 14,
       paddingVertical: 10,
       fontSize: 14,
-      color: colors.onSurface
+      color: colors.onSurface,
     },
     textArea: {
       height: 60,
-      textAlignVertical: 'top'
+      textAlignVertical: "top",
     },
     footer: {
-      flexDirection: 'row',
+      flexDirection: "row",
       paddingHorizontal: 20,
       paddingTop: 14,
       borderTopWidth: 1,
       borderTopColor: colors.outlineVariant,
-      gap: 12
+      gap: 12,
     },
     cancelBtn: {
       flex: 1,
       paddingVertical: 14,
-      alignItems: 'center',
+      alignItems: "center",
       borderRadius: 12,
-      backgroundColor: colors.surfaceVariant
+      backgroundColor: colors.surfaceVariant,
     },
     cancelBtnText: {
       fontSize: 14,
-      fontWeight: '600',
-      color: colors.onSurfaceVariant
+      fontWeight: "600",
+      color: colors.onSurfaceVariant,
     },
     saveBtn: {
       flex: 2,
       paddingVertical: 14,
-      alignItems: 'center',
+      alignItems: "center",
       borderRadius: 12,
-      backgroundColor: colors.primary
+      backgroundColor: colors.primary,
     },
     saveBtnDisabled: {
-      opacity: 0.5
+      opacity: 0.5,
     },
     saveBtnText: {
       fontSize: 14,
-      fontWeight: '700',
-      color: colors.onPrimary
-    }
+      fontWeight: "700",
+      color: colors.onPrimary,
+    },
   });

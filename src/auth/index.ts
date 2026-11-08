@@ -1,6 +1,6 @@
-import * as Linking from 'expo-linking';
-import * as SecureStore from 'expo-secure-store';
-import * as WebBrowser from 'expo-web-browser';
+import * as Linking from "expo-linking";
+import * as SecureStore from "expo-secure-store";
+import * as WebBrowser from "expo-web-browser";
 import {
   GitHubAuthClient,
   GoogleAuthClient,
@@ -8,17 +8,16 @@ import {
   createGoogleAuthTokenStore,
   type GitHubUser,
   type GoogleUser,
-} from 'local-lite/auth';
+} from "local-lite/auth";
 
 WebBrowser.maybeCompleteAuthSession();
 
 export const GOOGLE_CLIENT_ID =
   process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ||
-  '612502220194-milestone-demo.apps.googleusercontent.com';
+  "612502220194-milestone-demo.apps.googleusercontent.com";
 
 export const GITHUB_CLIENT_ID =
-  process.env.EXPO_PUBLIC_GITHUB_CLIENT_ID ||
-  'milestone-demo-github-client-id';
+  process.env.EXPO_PUBLIC_GITHUB_CLIENT_ID || "milestone-demo-github-client-id";
 
 const storage = {
   getItem: async (key: string) => {
@@ -35,14 +34,22 @@ const storage = {
         keychainAccessible: SecureStore.WHEN_UNLOCKED,
       });
     } catch (err) {
-      console.warn('Failed to securely persist auth key in SecureStore:', key, err);
+      console.warn(
+        "Failed to securely persist auth key in SecureStore:",
+        key,
+        err,
+      );
     }
   },
   removeItem: async (key: string) => {
     try {
       await SecureStore.deleteItemAsync(key);
     } catch (err) {
-      console.warn('Failed to remove secure auth key from SecureStore:', key, err);
+      console.warn(
+        "Failed to remove secure auth key from SecureStore:",
+        key,
+        err,
+      );
     }
   },
 };
@@ -52,12 +59,12 @@ const getRedirectUri = () => {
     return process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI;
   }
   try {
-    const uri = Linking.createURL('oauth');
+    const uri = Linking.createURL("oauth");
     if (uri && uri.trim().length > 0) return uri;
   } catch {
     // ignore during static render
   }
-  return 'milestone://oauth';
+  return "milestone://oauth";
 };
 
 const authorizeOAuth = async ({
@@ -71,22 +78,25 @@ const authorizeOAuth = async ({
   let expectedReturnUrl = redirectUri;
 
   // Handle Expo AuthSession proxy (auth.expo.io) in development
-  if (redirectUri.includes('auth.expo.io')) {
-    const appReturnUrl = Linking.createURL('oauth');
-    targetUrl = `${redirectUri.replace(/\/+$/, '')}/start?authUrl=${encodeURIComponent(authorizationUrl)}&returnUrl=${encodeURIComponent(appReturnUrl)}`;
+  if (redirectUri.includes("auth.expo.io")) {
+    const appReturnUrl = Linking.createURL("oauth");
+    targetUrl = `${redirectUri.replace(/\/+$/, "")}/start?authUrl=${encodeURIComponent(authorizationUrl)}&returnUrl=${encodeURIComponent(appReturnUrl)}`;
     expectedReturnUrl = appReturnUrl;
   }
 
-  const result = await WebBrowser.openAuthSessionAsync(targetUrl, expectedReturnUrl);
-  if (result.type !== 'success' || !result.url) {
+  const result = await WebBrowser.openAuthSessionAsync(
+    targetUrl,
+    expectedReturnUrl,
+  );
+  if (result.type !== "success" || !result.url) {
     return null;
   }
-  let code = '';
-  let state = '';
+  let code = "";
+  let state = "";
   try {
     const callback = new URL(result.url);
-    code = callback.searchParams.get('code') ?? '';
-    state = callback.searchParams.get('state') ?? '';
+    code = callback.searchParams.get("code") ?? "";
+    state = callback.searchParams.get("state") ?? "";
   } catch {
     // Fallback for custom schemes in React Native
   }
@@ -108,7 +118,7 @@ export const GOOGLE_CLIENT_SECRET =
 
 const googleFetch: typeof fetch = async (input, init) => {
   const url =
-    typeof input === 'string'
+    typeof input === "string"
       ? input
       : input instanceof URL
         ? input.toString()
@@ -117,13 +127,15 @@ const googleFetch: typeof fetch = async (input, init) => {
   const clientSecret = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_SECRET;
 
   if (
-    url.includes('oauth2.googleapis.com/token') &&
+    url.includes("oauth2.googleapis.com/token") &&
     clientSecret &&
     init?.body
   ) {
-    const params = new URLSearchParams(typeof init.body === 'string' ? init.body : '');
-    if (!params.has('client_secret')) {
-      params.append('client_secret', clientSecret);
+    const params = new URLSearchParams(
+      typeof init.body === "string" ? init.body : "",
+    );
+    if (!params.has("client_secret")) {
+      params.append("client_secret", clientSecret);
       init = {
         ...init,
         body: params.toString(),
@@ -137,10 +149,10 @@ const googleFetch: typeof fetch = async (input, init) => {
 export const googleAuthClient = new GoogleAuthClient({
   clientId: GOOGLE_CLIENT_ID,
   redirectUri: getRedirectUri(),
-  scopes: ['openid', 'email', 'profile'],
-  prompt: 'consent',
-  accessType: 'offline',
-  tokenStore: createGoogleAuthTokenStore(storage, 'milestone-google-auth'),
+  scopes: ["openid", "email", "profile"],
+  prompt: "consent",
+  accessType: "offline",
+  tokenStore: createGoogleAuthTokenStore(storage, "milestone-google-auth"),
   authorize: authorizeOAuth,
   fetch: googleFetch,
 });
@@ -150,12 +162,12 @@ export const gitHubAuthClient = new GitHubAuthClient({
   clientSecret: process.env.EXPO_PUBLIC_GITHUB_CLIENT_SECRET,
   tokenExchangeUrl: process.env.EXPO_PUBLIC_GITHUB_TOKEN_EXCHANGE_URL,
   redirectUri: getRedirectUri(),
-  scopes: ['read:user', 'user:email'],
-  tokenStore: createGitHubAuthTokenStore(storage, 'milestone-gh-auth'),
+  scopes: ["read:user", "user:email"],
+  tokenStore: createGitHubAuthTokenStore(storage, "milestone-gh-auth"),
   authorize: authorizeOAuth,
 });
 
-export type OAuthProvider = 'google' | 'github';
+export type OAuthProvider = "google" | "github";
 
 export type SessionExpiredListener = (reason?: string) => void;
 const sessionExpiredListeners = new Set<SessionExpiredListener>();
@@ -172,7 +184,7 @@ export function notifySessionExpired(reason?: string): void {
     try {
       listener(reason);
     } catch (e) {
-      console.warn('Error in session expired listener:', e);
+      console.warn("Error in session expired listener:", e);
     }
   }
 }
@@ -181,24 +193,26 @@ export function isSessionExpiredError(error: unknown): boolean {
   if (!error) return false;
   const message = (error as any)?.message || String(error);
   return (
-    message.includes('expired') ||
-    message.includes('invalid_grant') ||
-    message.includes('token revoked')
+    message.includes("expired") ||
+    message.includes("invalid_grant") ||
+    message.includes("token revoked")
   );
 }
 
 /** Gets a current provider access token for the server-side Convex token exchange. */
-export async function getOAuthAccessToken(provider: OAuthProvider): Promise<string> {
+export async function getOAuthAccessToken(
+  provider: OAuthProvider,
+): Promise<string> {
   switch (provider) {
-    case 'google':
+    case "google":
       return await googleAuthClient.getValidAccessToken();
-    case 'github':
+    case "github":
       return await gitHubAuthClient.getValidAccessToken();
   }
 }
 
 export type { GitHubUser, GoogleUser };
 
-export * from './local';
+export * from "./local";
 
-export { AUTH_PROVIDERS } from '../constants/authConfig';
+export { AUTH_PROVIDERS } from "../constants/authConfig";

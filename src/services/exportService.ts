@@ -1,9 +1,9 @@
-import { File, Paths } from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
-import { exportTablesToJson } from 'local-lite';
-import { Platform, Share } from 'react-native';
-import type { OAuthProvider } from '../auth';
-import { getSyncClient } from '../db';
+import { File, Paths } from "expo-file-system";
+import * as Sharing from "expo-sharing";
+import { exportTablesToJson } from "local-lite";
+import { Platform, Share } from "react-native";
+import type { OAuthProvider } from "../auth";
+import { getSyncClient } from "../db";
 
 export interface ExportResult {
   fileName: string;
@@ -18,10 +18,12 @@ export interface ExportResult {
  */
 export async function exportDatabaseToJson(
   userId?: string | null,
-  authProvider?: OAuthProvider | 'local' | 'demo'
+  authProvider?: OAuthProvider | "local" | "demo",
 ): Promise<ExportResult> {
   const client = await getSyncClient(userId, authProvider);
-  const jsonString = await exportTablesToJson(client, undefined, { pretty: true });
+  const jsonString = await exportTablesToJson(client, undefined, {
+    pretty: true,
+  });
 
   const parsed = JSON.parse(jsonString) as {
     version: number;
@@ -32,17 +34,17 @@ export async function exportDatabaseToJson(
   const tablesCount = Object.keys(parsed.tables || {}).length;
   const rowCount = Object.values(parsed.tables || {}).reduce(
     (sum, rows) => sum + (Array.isArray(rows) ? rows.length : 0),
-    0
+    0,
   );
 
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   const fileName = `milestone_health_${timestamp}.json`;
 
-  if (Platform.OS === 'web') {
-    if (typeof document !== 'undefined') {
-      const blob = new Blob([jsonString], { type: 'application/json' });
+  if (Platform.OS === "web") {
+    if (typeof document !== "undefined") {
+      const blob = new Blob([jsonString], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
       link.download = fileName;
       document.body.appendChild(link);
@@ -61,9 +63,9 @@ export async function exportDatabaseToJson(
       const canShare = await Sharing.isAvailableAsync();
       if (canShare) {
         await Sharing.shareAsync(exportFile.uri, {
-          mimeType: 'application/json',
-          dialogTitle: 'Export Milestone Health Records',
-          UTI: 'public.json',
+          mimeType: "application/json",
+          dialogTitle: "Export Milestone Health Records",
+          UTI: "public.json",
         });
       } else {
         await Share.share({

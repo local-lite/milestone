@@ -1,10 +1,15 @@
-import { useState, useCallback, useMemo } from 'react';
-import { ChildMilestoneRecord, MilestoneStatus } from '../types';
-import { persistMilestoneRecord } from '../db/syncHelpers';
-import type { SafePersistFn } from './useChildren';
+import { useState, useCallback, useMemo } from "react";
+import { ChildMilestoneRecord, MilestoneStatus } from "../types";
+import { persistMilestoneRecord } from "../db/syncHelpers";
+import type { SafePersistFn } from "./useChildren";
 
-export function useMilestones(activeChildId: string | null, safePersist: SafePersistFn) {
-  const [milestonesByChild, setMilestonesByChild] = useState<Record<string, ChildMilestoneRecord[]>>({});
+export function useMilestones(
+  activeChildId: string | null,
+  safePersist: SafePersistFn,
+) {
+  const [milestonesByChild, setMilestonesByChild] = useState<
+    Record<string, ChildMilestoneRecord[]>
+  >({});
 
   const milestoneRecords = useMemo(() => {
     if (!activeChildId) return [];
@@ -12,11 +17,18 @@ export function useMilestones(activeChildId: string | null, safePersist: SafePer
   }, [activeChildId, milestonesByChild]);
 
   const setMilestoneStatus = useCallback(
-    (milestoneId: string, status: MilestoneStatus, notes?: string, achievedDate?: string) => {
+    (
+      milestoneId: string,
+      status: MilestoneStatus,
+      notes?: string,
+      achievedDate?: string,
+    ) => {
       if (!activeChildId) return;
       const childId = activeChildId;
       const effectiveAchievedDate =
-        status === 'achieved' ? achievedDate || new Date().toISOString() : undefined;
+        status === "achieved"
+          ? achievedDate || new Date().toISOString()
+          : undefined;
 
       const record: ChildMilestoneRecord = {
         milestoneId,
@@ -27,7 +39,9 @@ export function useMilestones(activeChildId: string | null, safePersist: SafePer
 
       setMilestonesByChild((prev) => {
         const currentList = prev[childId] || [];
-        const existingIdx = currentList.findIndex((r) => r.milestoneId === milestoneId);
+        const existingIdx = currentList.findIndex(
+          (r) => r.milestoneId === milestoneId,
+        );
         let updated: ChildMilestoneRecord[];
 
         if (existingIdx >= 0) {
@@ -42,7 +56,7 @@ export function useMilestones(activeChildId: string | null, safePersist: SafePer
 
       safePersist((client) => persistMilestoneRecord(client, childId, record));
     },
-    [activeChildId, safePersist]
+    [activeChildId, safePersist],
   );
 
   const clearMilestones = useCallback(() => {

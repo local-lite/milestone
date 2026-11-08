@@ -1,10 +1,15 @@
-import { useState, useCallback, useMemo } from 'react';
-import { ChildToothRecord, ToothPosition } from '../types';
-import { persistToothRecord } from '../db/syncHelpers';
-import type { SafePersistFn } from './useChildren';
+import { useState, useCallback, useMemo } from "react";
+import { ChildToothRecord, ToothPosition } from "../types";
+import { persistToothRecord } from "../db/syncHelpers";
+import type { SafePersistFn } from "./useChildren";
 
-export function useTeeth(activeChildId: string | null, safePersist: SafePersistFn) {
-  const [teethByChild, setTeethByChild] = useState<Record<string, ChildToothRecord[]>>({});
+export function useTeeth(
+  activeChildId: string | null,
+  safePersist: SafePersistFn,
+) {
+  const [teethByChild, setTeethByChild] = useState<
+    Record<string, ChildToothRecord[]>
+  >({});
 
   const teethRecords = useMemo(() => {
     if (!activeChildId) return [];
@@ -24,17 +29,19 @@ export function useTeeth(activeChildId: string | null, safePersist: SafePersistF
           toothId,
           isErupted: willBeErupted,
           eruptedDate: willBeErupted
-            ? eruptedDate || new Date().toISOString().split('T')[0]
+            ? eruptedDate || new Date().toISOString().split("T")[0]
             : undefined,
           notes,
         };
 
-        const updated = currentList.filter((t) => t.toothId !== toothId).concat(newRecord);
+        const updated = currentList
+          .filter((t) => t.toothId !== toothId)
+          .concat(newRecord);
         safePersist((client) => persistToothRecord(client, childId, newRecord));
         return { ...prev, [childId]: updated };
       });
     },
-    [activeChildId, safePersist]
+    [activeChildId, safePersist],
   );
 
   const clearTeeth = useCallback(() => {

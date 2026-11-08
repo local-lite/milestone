@@ -1,11 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { AppThemeColors } from '../constants/theme';
-import { useApp } from '../context/AppContext';
-import { ChildSwitcherModal } from './ChildSwitcherModal';
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import React, { useMemo, useState } from "react";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { AppThemeColors } from "../constants/theme";
+import { useApp } from "../context/AppContext";
+import { ChildSwitcherModal } from "./ChildSwitcherModal";
 
 interface HeaderBarProps {
   title?: string;
@@ -46,21 +46,27 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               <View
                 style={[
                   styles.avatar,
-                  { backgroundColor: activeChild.avatarColor || colors.primary },
+                  {
+                    backgroundColor: activeChild.avatarColor || colors.primary,
+                  },
                 ]}
               >
-                <Text style={styles.avatarText}>{activeChild.name.charAt(0)}</Text>
+                <Text style={styles.avatarText}>
+                  {activeChild.name.charAt(0)}
+                </Text>
               </View>
               <View style={styles.childMeta}>
                 <View style={styles.nameRow}>
                   <Text style={styles.childName} numberOfLines={1}>
                     {activeChild.name}
                   </Text>
-                  <Ionicons name="chevron-down" size={14} color={colors.onSurfaceVariant} />
+                  <Ionicons
+                    name="chevron-down"
+                    size={14}
+                    color={colors.onSurfaceVariant}
+                  />
                 </View>
-                <Text style={styles.childAge}>
-                  {activeAge.formatted}
-                </Text>
+                <Text style={styles.childAge}>{activeAge.formatted}</Text>
               </View>
             </TouchableOpacity>
           ) : showChildSelector && !activeChild ? (
@@ -82,17 +88,23 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   <Text style={styles.childName} numberOfLines={1}>
                     Milestone Health
                   </Text>
-                  <Ionicons name="chevron-down" size={14} color={colors.onSurfaceVariant} />
+                  <Ionicons
+                    name="chevron-down"
+                    size={14}
+                    color={colors.onSurfaceVariant}
+                  />
                 </View>
-                <Text style={styles.childAge}>
-                  + Add Child Profile
-                </Text>
+                <Text style={styles.childAge}>+ Add Child Profile</Text>
               </View>
             </TouchableOpacity>
           ) : (
             <View>
-              <Text style={styles.headerTitle}>{title || 'Milestone Health'}</Text>
-              {subtitle && <Text style={styles.headerSubtitle}>{subtitle}</Text>}
+              <Text style={styles.headerTitle}>
+                {title || "Milestone Health"}
+              </Text>
+              {subtitle && (
+                <Text style={styles.headerSubtitle}>{subtitle}</Text>
+              )}
             </View>
           )}
 
@@ -100,12 +112,15 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           <View style={styles.rightActions}>
             <TouchableOpacity
               style={styles.profileBtn}
-              onPress={() => router.push('/settings')}
+              onPress={() => router.push("/settings")}
               activeOpacity={0.7}
               accessibilityLabel="User Profile & Settings"
             >
               {currentUser?.picture ? (
-                <Image source={{ uri: currentUser.picture }} style={styles.profileAvatar} />
+                <Image
+                  source={{ uri: currentUser.picture }}
+                  style={styles.profileAvatar}
+                />
               ) : currentUser?.name ? (
                 <View style={styles.profileInitialWrap}>
                   <Text style={styles.profileInitialText}>
@@ -136,16 +151,16 @@ const createStyles = (colors: AppThemeColors) =>
       borderBottomColor: colors.outlineVariant,
     },
     container: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       paddingHorizontal: 16,
       paddingVertical: 10,
       backgroundColor: colors.surface,
     },
     childSelector: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 10,
       flex: 1,
     },
@@ -153,36 +168,36 @@ const createStyles = (colors: AppThemeColors) =>
       width: 38,
       height: 38,
       borderRadius: 19,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
     },
     avatarText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onPrimary,
     },
     childMeta: {
-      justifyContent: 'center',
+      justifyContent: "center",
       flex: 1,
     },
     nameRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 4,
     },
     childName: {
       fontSize: 17,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     childAge: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
-      fontWeight: '500',
+      fontWeight: "500",
     },
     headerTitle: {
       fontSize: 20,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     headerSubtitle: {
@@ -190,35 +205,35 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurfaceVariant,
     },
     rightActions: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 8,
     },
     profileBtn: {
       width: 36,
       height: 36,
       borderRadius: 18,
-      overflow: 'hidden',
+      overflow: "hidden",
       backgroundColor: colors.surfaceVariant,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
       borderWidth: 1.5,
       borderColor: colors.primary,
     },
     profileAvatar: {
-      width: '100%',
-      height: '100%',
+      width: "100%",
+      height: "100%",
     },
     profileInitialWrap: {
-      width: '100%',
-      height: '100%',
+      width: "100%",
+      height: "100%",
       backgroundColor: colors.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
     },
     profileInitialText: {
       fontSize: 14,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onPrimary,
     },
   });

@@ -1,4 +1,4 @@
-import type { BatchMutation, LocalFirstClient } from 'local-lite';
+import type { BatchMutation, LocalFirstClient } from "local-lite";
 import {
   Child,
   ChildMilestoneRecord,
@@ -9,7 +9,7 @@ import {
   GrowthRecord,
   Medication,
   SymptomLog,
-} from '../types';
+} from "../types";
 import {
   INITIAL_CHILD,
   INITIAL_DOCTORS,
@@ -20,7 +20,7 @@ import {
   INITIAL_TEETH_RECORDS,
   INITIAL_VACCINE_RECORDS,
   INITIAL_VISITS,
-} from '../constants/seedData';
+} from "../constants/seedData";
 
 export interface LoadedAppData {
   childrenList: Child[];
@@ -35,78 +35,99 @@ export interface LoadedAppData {
 }
 
 export const APP_TABLES = [
-  'children',
-  'milestones',
-  'vaccines',
-  'medications',
-  'growth',
-  'teeth',
-  'visits',
-  'symptoms',
-  'doctors',
+  "children",
+  "milestones",
+  "vaccines",
+  "medications",
+  "growth",
+  "teeth",
+  "visits",
+  "symptoms",
+  "doctors",
 ] as const;
 
 /**
  * Builds the initial batch mutations for seeding a clinical profile.
  */
 export function getSeedMutations(familyId?: string): BatchMutation[] {
-  const targetFamilyId = familyId || INITIAL_CHILD.familyId || 'fam_local_default';
+  const targetFamilyId =
+    familyId || INITIAL_CHILD.familyId || "fam_local_default";
   const child = {
     ...INITIAL_CHILD,
     familyId: targetFamilyId,
     isActive: true,
-    role: INITIAL_CHILD.role || 'owner',
+    role: INITIAL_CHILD.role || "owner",
   };
   const childId = child.id;
 
   const mutations: BatchMutation[] = [
-    { tableName: 'children', rowId: child.id, operation: 'INSERT', payload: child },
+    {
+      tableName: "children",
+      rowId: child.id,
+      operation: "INSERT",
+      payload: child,
+    },
     ...(INITIAL_MILESTONE_RECORDS[childId] || []).map((m) => ({
-      tableName: 'milestones',
+      tableName: "milestones",
       rowId: `${childId}_${m.milestoneId}`,
-      operation: 'INSERT' as const,
-      payload: { id: `${childId}_${m.milestoneId}`, childId, familyId: targetFamilyId, ...m },
+      operation: "INSERT" as const,
+      payload: {
+        id: `${childId}_${m.milestoneId}`,
+        childId,
+        familyId: targetFamilyId,
+        ...m,
+      },
     })),
     ...(INITIAL_VACCINE_RECORDS[childId] || []).map((v) => ({
-      tableName: 'vaccines',
+      tableName: "vaccines",
       rowId: `${childId}_${v.vaccineId}`,
-      operation: 'INSERT' as const,
-      payload: { id: `${childId}_${v.vaccineId}`, childId, familyId: targetFamilyId, ...v },
+      operation: "INSERT" as const,
+      payload: {
+        id: `${childId}_${v.vaccineId}`,
+        childId,
+        familyId: targetFamilyId,
+        ...v,
+      },
     })),
     ...INITIAL_MEDICATIONS.map((med) => ({
-      tableName: 'medications',
+      tableName: "medications",
       rowId: med.id,
-      operation: 'INSERT' as const,
+      operation: "INSERT" as const,
       payload: { ...med, familyId: targetFamilyId },
     })),
     ...INITIAL_GROWTH_RECORDS.map((g) => ({
-      tableName: 'growth',
+      tableName: "growth",
       rowId: g.id,
-      operation: 'INSERT' as const,
+      operation: "INSERT" as const,
       payload: { ...g, familyId: targetFamilyId },
     })),
     ...(INITIAL_TEETH_RECORDS[childId] || []).map((t) => ({
-      tableName: 'teeth',
+      tableName: "teeth",
       rowId: `${childId}_${t.toothId}`,
-      operation: 'INSERT' as const,
-      payload: { id: `${childId}_${t.toothId}`, childId, familyId: targetFamilyId, ...t },
+      operation: "INSERT" as const,
+      payload: {
+        id: `${childId}_${t.toothId}`,
+        childId,
+        familyId: targetFamilyId,
+        ...t,
+      },
     })),
     ...INITIAL_VISITS.map((v) => ({
-      tableName: 'visits',
+      tableName: "visits",
       rowId: v.id,
-      operation: 'INSERT' as const,
+      operation: "INSERT" as const,
       payload: { ...v, familyId: targetFamilyId },
     })),
     ...INITIAL_SYMPTOMS.map((s) => ({
-      tableName: 'symptoms',
+      tableName: "symptoms",
       rowId: s.id,
-      operation: 'INSERT' as const,
+      operation: "INSERT" as const,
       payload: { ...s, familyId: targetFamilyId },
     })),
     ...INITIAL_DOCTORS.map((d) => ({
-      tableName: 'doctors',
+      tableName: "doctors",
       rowId: d.id,
-      operation: 'INSERT' as const,
+      operation: "INSERT" as const,
       payload: { ...d, familyId: targetFamilyId },
     })),
   ];
@@ -117,7 +138,10 @@ export function getSeedMutations(familyId?: string): BatchMutation[] {
 /**
  * Populates initial sample records into SQLite via local-lite
  */
-export async function seedInitialDb(client: LocalFirstClient, familyId?: string): Promise<void> {
+export async function seedInitialDb(
+  client: LocalFirstClient,
+  familyId?: string,
+): Promise<void> {
   const mutations = getSeedMutations(familyId);
   await client.batch(mutations);
 }
@@ -125,7 +149,10 @@ export async function seedInitialDb(client: LocalFirstClient, familyId?: string)
 /**
  * Truncates all application tables in SQLite and re-seeds sample records
  */
-export async function clearAndReseedDb(client: LocalFirstClient, familyId?: string): Promise<void> {
+export async function clearAndReseedDb(
+  client: LocalFirstClient,
+  familyId?: string,
+): Promise<void> {
   await client.transaction(async (tx) => {
     for (const table of APP_TABLES) {
       const rows = await tx.findMany<{ id: string }>(table);
@@ -144,28 +171,38 @@ export async function clearAndReseedDb(client: LocalFirstClient, familyId?: stri
  * Loads and normalizes all application records from local SQLite.
  * Returns null if the database has not yet been initialized.
  */
-export async function loadAppDataFromDb(client: LocalFirstClient): Promise<LoadedAppData | null> {
-  const existingChildren = await client.findMany<Child>('children');
+export async function loadAppDataFromDb(
+  client: LocalFirstClient,
+): Promise<LoadedAppData | null> {
+  const existingChildren = await client.findMany<Child>("children");
   if (!existingChildren || existingChildren.length === 0) {
     return null;
   }
 
-  const [dbMilestones, dbVaccines, dbMeds, growthList, dbTeeth, visitsList, dbSymptoms, dbDoctors] =
-    await Promise.all([
-      client.findMany('milestones'),
-      client.findMany('vaccines'),
-      client.findMany('medications'),
-      client.findMany<GrowthRecord>('growth'),
-      client.findMany('teeth'),
-      client.findMany<DoctorVisit>('visits'),
-      client.findMany('symptoms'),
-      client.findMany<FamilyDoctor>('doctors'),
-    ]);
+  const [
+    dbMilestones,
+    dbVaccines,
+    dbMeds,
+    growthList,
+    dbTeeth,
+    visitsList,
+    dbSymptoms,
+    dbDoctors,
+  ] = await Promise.all([
+    client.findMany("milestones"),
+    client.findMany("vaccines"),
+    client.findMany("medications"),
+    client.findMany<GrowthRecord>("growth"),
+    client.findMany("teeth"),
+    client.findMany<DoctorVisit>("visits"),
+    client.findMany("symptoms"),
+    client.findMany<FamilyDoctor>("doctors"),
+  ]);
 
   const childrenList: Child[] = existingChildren.map((c: any) => ({
     ...c,
     isActive: Boolean(c.isActive),
-    role: c.role || 'owner',
+    role: c.role || "owner",
     allergies: c.allergies || [],
   }));
 
@@ -234,30 +271,36 @@ export async function loadAppDataFromDb(client: LocalFirstClient): Promise<Loade
 // ----------------- Streamlined local-lite Persistence Operations -----------------
 
 export const persistInsertChild = (client: LocalFirstClient, child: Child) =>
-  client.insert('children', { ...child, allergies: child.allergies || [] });
+  client.insert("children", { ...child, allergies: child.allergies || [] });
 
-export const persistUpdateChild = (client: LocalFirstClient, id: string, updates: Partial<Child>) =>
-  client.update('children', id, updates);
+export const persistUpdateChild = (
+  client: LocalFirstClient,
+  id: string,
+  updates: Partial<Child>,
+) => client.update("children", id, updates);
 
-export async function persistSetActiveChild(client: LocalFirstClient, activeId: string): Promise<void> {
-  const allChildren = await client.findMany<Child>('children');
+export async function persistSetActiveChild(
+  client: LocalFirstClient,
+  activeId: string,
+): Promise<void> {
+  const allChildren = await client.findMany<Child>("children");
   await client.updateMany(
-    'children',
+    "children",
     allChildren
       .filter((c) => Boolean(c.isActive) !== (c.id === activeId))
-      .map((c) => ({ id: c.id, payload: { isActive: c.id === activeId } }))
+      .map((c) => ({ id: c.id, payload: { isActive: c.id === activeId } })),
   );
 }
 
 export const persistDeleteChild = (client: LocalFirstClient, id: string) =>
-  client.delete('children', id);
+  client.delete("children", id);
 
 export const persistMilestoneRecord = (
   client: LocalFirstClient,
   childId: string,
-  record: ChildMilestoneRecord
+  record: ChildMilestoneRecord,
 ) =>
-  client.insert('milestones', `${childId}_${record.milestoneId}`, {
+  client.insert("milestones", `${childId}_${record.milestoneId}`, {
     id: `${childId}_${record.milestoneId}`,
     childId,
     ...record,
@@ -266,77 +309,94 @@ export const persistMilestoneRecord = (
 export const persistVaccineRecord = (
   client: LocalFirstClient,
   childId: string,
-  record: ChildVaccineRecord
+  record: ChildVaccineRecord,
 ) =>
-  client.insert('vaccines', `${childId}_${record.vaccineId}`, {
+  client.insert("vaccines", `${childId}_${record.vaccineId}`, {
     id: `${childId}_${record.vaccineId}`,
     childId,
     ...record,
   });
 
-export const persistInsertMedication = (client: LocalFirstClient, med: Medication) =>
-  client.insert('medications', { ...med, doseHistory: med.doseHistory || [] });
+export const persistInsertMedication = (
+  client: LocalFirstClient,
+  med: Medication,
+) =>
+  client.insert("medications", { ...med, doseHistory: med.doseHistory || [] });
 
 export const persistUpdateMedication = (
   client: LocalFirstClient,
   id: string,
-  updates: Partial<Medication>
-) => client.update('medications', id, updates);
+  updates: Partial<Medication>,
+) => client.update("medications", id, updates);
 
 export const persistDeleteMedication = (client: LocalFirstClient, id: string) =>
-  client.delete('medications', id);
+  client.delete("medications", id);
 
-export const persistInsertGrowth = (client: LocalFirstClient, record: GrowthRecord) =>
-  client.insert('growth', record);
+export const persistInsertGrowth = (
+  client: LocalFirstClient,
+  record: GrowthRecord,
+) => client.insert("growth", record);
 
 export const persistDeleteGrowth = (client: LocalFirstClient, id: string) =>
-  client.delete('growth', id);
+  client.delete("growth", id);
 
 export const persistToothRecord = (
   client: LocalFirstClient,
   childId: string,
-  record: ChildToothRecord
+  record: ChildToothRecord,
 ) =>
-  client.insert('teeth', `${childId}_${record.toothId}`, {
+  client.insert("teeth", `${childId}_${record.toothId}`, {
     id: `${childId}_${record.toothId}`,
     childId,
     ...record,
   });
 
-export const persistInsertDoctorVisit = (client: LocalFirstClient, visit: DoctorVisit) =>
-  client.insert('visits', visit);
+export const persistInsertDoctorVisit = (
+  client: LocalFirstClient,
+  visit: DoctorVisit,
+) => client.insert("visits", visit);
 
-export const persistDeleteDoctorVisit = (client: LocalFirstClient, id: string) =>
-  client.delete('visits', id);
+export const persistDeleteDoctorVisit = (
+  client: LocalFirstClient,
+  id: string,
+) => client.delete("visits", id);
 
-export const persistInsertSymptom = (client: LocalFirstClient, log: SymptomLog) =>
-  client.insert('symptoms', { ...log, resolved: Boolean(log.resolved) });
+export const persistInsertSymptom = (
+  client: LocalFirstClient,
+  log: SymptomLog,
+) => client.insert("symptoms", { ...log, resolved: Boolean(log.resolved) });
 
-export const persistUpdateSymptom = (client: LocalFirstClient, id: string, resolved: boolean) =>
-  client.update('symptoms', id, { resolved });
+export const persistUpdateSymptom = (
+  client: LocalFirstClient,
+  id: string,
+  resolved: boolean,
+) => client.update("symptoms", id, { resolved });
 
-export const persistInsertDoctor = (client: LocalFirstClient, doctor: FamilyDoctor) =>
-  client.insert('doctors', { ...doctor, isPrimary: Boolean(doctor.isPrimary) });
+export const persistInsertDoctor = (
+  client: LocalFirstClient,
+  doctor: FamilyDoctor,
+) =>
+  client.insert("doctors", { ...doctor, isPrimary: Boolean(doctor.isPrimary) });
 
 export const persistUpdateDoctor = (
   client: LocalFirstClient,
   id: string,
-  updates: Partial<FamilyDoctor>
-) => client.update('doctors', id, updates);
+  updates: Partial<FamilyDoctor>,
+) => client.update("doctors", id, updates);
 
 export const persistDeleteDoctor = (client: LocalFirstClient, id: string) =>
-  client.delete('doctors', id);
+  client.delete("doctors", id);
 
 export async function persistSetPrimaryDoctor(
   client: LocalFirstClient,
-  primaryDoctorId: string
+  primaryDoctorId: string,
 ): Promise<void> {
-  const allDoctors = await client.findMany<FamilyDoctor>('doctors');
+  const allDoctors = await client.findMany<FamilyDoctor>("doctors");
   await client.updateMany(
-    'doctors',
+    "doctors",
     allDoctors.map((doc) => ({
       id: doc.id,
       payload: { isPrimary: doc.id === primaryDoctorId },
-    }))
+    })),
   );
 }

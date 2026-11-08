@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo } from "react";
 import {
   View,
   Text,
@@ -7,52 +7,52 @@ import {
   TouchableOpacity,
   Alert,
   TextInput,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import type { AppThemeColors } from '../../constants/theme';
-import { useApp } from '../../context/AppContext';
-import { HeaderBar } from '../../components/HeaderBar';
-import { EmptyState } from '../../components/EmptyState';
-import { Badge } from '../../components/Badge';
-import { PRIMARY_TEETH } from '../../constants/teethData';
-import { LogGrowthModal } from '../../components/LogGrowthModal';
-import { LogMedicationModal } from '../../components/LogMedicationModal';
-import { LogDoseModal } from '../../components/LogDoseModal';
-import { Medication, ToothPosition } from '../../types';
-import { computeAge } from '../../utils/age';
-import { parseMedicationSchedule } from '../../services/notificationService';
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import type { AppThemeColors } from "../../constants/theme";
+import { useApp } from "../../context/AppContext";
+import { HeaderBar } from "../../components/HeaderBar";
+import { EmptyState } from "../../components/EmptyState";
+import { Badge } from "../../components/Badge";
+import { PRIMARY_TEETH } from "../../constants/teethData";
+import { LogGrowthModal } from "../../components/LogGrowthModal";
+import { LogMedicationModal } from "../../components/LogMedicationModal";
+import { LogDoseModal } from "../../components/LogDoseModal";
+import { Medication, ToothPosition } from "../../types";
+import { computeAge } from "../../utils/age";
+import { parseMedicationSchedule } from "../../services/notificationService";
 
 // Generous non-overlapping coordinates along dental arch
 const UPPER_TEETH_COORDS = [
-  { x: '14%', y: '79%' },   // 2nd Molar Left
-  { x: '16.5%', y: '57%' }, // 1st Molar Left
-  { x: '22.5%', y: '36%' }, // Canine Left
-  { x: '32%', y: '20%' },   // Lateral Incisor Left
-  { x: '43.5%', y: '12%' }, // Central Incisor Left
-  { x: '56.5%', y: '12%' }, // Central Incisor Right
-  { x: '68%', y: '20%' },   // Lateral Incisor Right
-  { x: '77.5%', y: '36%' }, // Canine Right
-  { x: '83.5%', y: '57%' }, // 1st Molar Right
-  { x: '86%', y: '79%' },   // 2nd Molar Right
+  { x: "14%", y: "79%" }, // 2nd Molar Left
+  { x: "16.5%", y: "57%" }, // 1st Molar Left
+  { x: "22.5%", y: "36%" }, // Canine Left
+  { x: "32%", y: "20%" }, // Lateral Incisor Left
+  { x: "43.5%", y: "12%" }, // Central Incisor Left
+  { x: "56.5%", y: "12%" }, // Central Incisor Right
+  { x: "68%", y: "20%" }, // Lateral Incisor Right
+  { x: "77.5%", y: "36%" }, // Canine Right
+  { x: "83.5%", y: "57%" }, // 1st Molar Right
+  { x: "86%", y: "79%" }, // 2nd Molar Right
 ];
 
 const LOWER_TEETH_COORDS = [
-  { x: '14%', y: '13%' },   // 2nd Molar Left
-  { x: '16.5%', y: '35%' }, // 1st Molar Left
-  { x: '22.5%', y: '56%' }, // Canine Left
-  { x: '32%', y: '72%' },   // Lateral Incisor Left
-  { x: '43.5%', y: '80%' }, // Central Incisor Left
-  { x: '56.5%', y: '80%' }, // Central Incisor Right
-  { x: '68%', y: '72%' },   // Lateral Incisor Right
-  { x: '77.5%', y: '56%' }, // Canine Right
-  { x: '83.5%', y: '35%' }, // 1st Molar Right
-  { x: '86%', y: '13%' },   // 2nd Molar Right
+  { x: "14%", y: "13%" }, // 2nd Molar Left
+  { x: "16.5%", y: "35%" }, // 1st Molar Left
+  { x: "22.5%", y: "56%" }, // Canine Left
+  { x: "32%", y: "72%" }, // Lateral Incisor Left
+  { x: "43.5%", y: "80%" }, // Central Incisor Left
+  { x: "56.5%", y: "80%" }, // Central Incisor Right
+  { x: "68%", y: "72%" }, // Lateral Incisor Right
+  { x: "77.5%", y: "56%" }, // Canine Right
+  { x: "83.5%", y: "35%" }, // 1st Molar Right
+  { x: "86%", y: "13%" }, // 2nd Molar Right
 ];
 
-function getToothType(id: string): 'incisor' | 'canine' | 'molar' {
-  if (id.includes('molar')) return 'molar';
-  if (id.includes('canine')) return 'canine';
-  return 'incisor';
+function getToothType(id: string): "incisor" | "canine" | "molar" {
+  if (id.includes("molar")) return "molar";
+  if (id.includes("canine")) return "canine";
+  return "incisor";
 }
 
 export default function HealthScreen() {
@@ -71,39 +71,73 @@ export default function HealthScreen() {
 
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const [activeSubTab, setActiveSubTab] = useState<'meds' | 'growth' | 'teeth'>('meds');
-  const [activeJawTab, setActiveJawTab] = useState<'both' | 'upper' | 'lower'>('both');
-  const [selectedToothId, setSelectedToothId] = useState<ToothPosition | null>(null);
-  const [recordSearch, setRecordSearch] = useState('');
+  const [activeSubTab, setActiveSubTab] = useState<"meds" | "growth" | "teeth">(
+    "meds",
+  );
+  const [activeJawTab, setActiveJawTab] = useState<"both" | "upper" | "lower">(
+    "both",
+  );
+  const [selectedToothId, setSelectedToothId] = useState<ToothPosition | null>(
+    null,
+  );
+  const [recordSearch, setRecordSearch] = useState("");
   const normalizedRecordSearch = recordSearch.trim().toLowerCase();
   const filteredMedications = medications.filter((med) =>
     [med.name, med.dosage, med.frequency, med.reason, med.route, med.notes]
       .filter(Boolean)
-      .some((value) => String(value).toLowerCase().includes(normalizedRecordSearch))
+      .some((value) =>
+        String(value).toLowerCase().includes(normalizedRecordSearch),
+      ),
   );
   const filteredGrowthRecords = growthRecords.filter((record) =>
-    [record.date, record.notes, record.weightKg, record.heightCm, record.headCircumferenceCm]
+    [
+      record.date,
+      record.notes,
+      record.weightKg,
+      record.heightCm,
+      record.headCircumferenceCm,
+    ]
       .filter((value) => value !== null && value !== undefined)
-      .some((value) => String(value).toLowerCase().includes(normalizedRecordSearch))
+      .some((value) =>
+        String(value).toLowerCase().includes(normalizedRecordSearch),
+      ),
   );
 
   // Modals
   const [growthModalOpen, setGrowthModalOpen] = useState(false);
   const [medModalOpen, setMedModalOpen] = useState(false);
-  const [selectedDoseMed, setSelectedDoseMed] = useState<Medication | null>(null);
+  const [selectedDoseMed, setSelectedDoseMed] = useState<Medication | null>(
+    null,
+  );
 
   // Teeth calculation
   const totalTeeth = PRIMARY_TEETH.length; // 20
   const eruptedTeethCount = teethRecords.filter((t) => t.isErupted).length;
-  const upperEruptedCount = teethRecords.filter((t) => t.isErupted && t.toothId.startsWith('upper_')).length;
-  const lowerEruptedCount = teethRecords.filter((t) => t.isErupted && t.toothId.startsWith('lower_')).length;
+  const upperEruptedCount = teethRecords.filter(
+    (t) => t.isErupted && t.toothId.startsWith("upper_"),
+  ).length;
+  const lowerEruptedCount = teethRecords.filter(
+    (t) => t.isErupted && t.toothId.startsWith("lower_"),
+  ).length;
 
-  const incisorsErupted = teethRecords.filter((t) => t.isErupted && (t.toothId.includes('central') || t.toothId.includes('lateral'))).length;
-  const caninesErupted = teethRecords.filter((t) => t.isErupted && t.toothId.includes('canine')).length;
-  const molarsErupted = teethRecords.filter((t) => t.isErupted && t.toothId.includes('molar')).length;
+  const incisorsErupted = teethRecords.filter(
+    (t) =>
+      t.isErupted &&
+      (t.toothId.includes("central") || t.toothId.includes("lateral")),
+  ).length;
+  const caninesErupted = teethRecords.filter(
+    (t) => t.isErupted && t.toothId.includes("canine"),
+  ).length;
+  const molarsErupted = teethRecords.filter(
+    (t) => t.isErupted && t.toothId.includes("molar"),
+  ).length;
 
-  const childAgeInfo = activeChild?.birthDate ? computeAge(activeChild.birthDate) : null;
-  const nextTooth = PRIMARY_TEETH.find((t) => !teethRecords.some((r) => r.toothId === t.id && r.isErupted));
+  const childAgeInfo = activeChild?.birthDate
+    ? computeAge(activeChild.birthDate)
+    : null;
+  const nextTooth = PRIMARY_TEETH.find(
+    (t) => !teethRecords.some((r) => r.toothId === t.id && r.isErupted),
+  );
 
   const handleToothSelect = (toothId: ToothPosition, name: string) => {
     if (selectedToothId === toothId) {
@@ -114,8 +148,11 @@ export default function HealthScreen() {
   };
 
   const handleToothPress = (toothId: ToothPosition, name: string) => {
-    if (cannot('update', 'teeth')) {
-      Alert.alert('Read-Only Access', 'You are viewing in read-only mode (Pediatrician / Viewer).');
+    if (cannot("update", "teeth")) {
+      Alert.alert(
+        "Read-Only Access",
+        "You are viewing in read-only mode (Pediatrician / Viewer).",
+      );
       return;
     }
     const existing = teethRecords.find((t) => t.toothId === toothId);
@@ -124,29 +161,37 @@ export default function HealthScreen() {
     Alert.alert(
       name,
       willBeErupted
-        ? 'Mark this tooth as erupted today?'
-        : 'Mark this tooth as not yet erupted?',
+        ? "Mark this tooth as erupted today?"
+        : "Mark this tooth as not yet erupted?",
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: "Cancel", style: "cancel" },
         {
-          text: willBeErupted ? 'Mark Erupted' : 'Remove Eruption',
+          text: willBeErupted ? "Mark Erupted" : "Remove Eruption",
           onPress: () => toggleToothErupted(toothId),
         },
-      ]
+      ],
     );
   };
 
   const handleDeleteGrowth = (id: string, date: string) => {
-    Alert.alert('Delete Measurement', `Delete growth record for ${date}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => deleteGrowthRecord(id) },
+    Alert.alert("Delete Measurement", `Delete growth record for ${date}?`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => deleteGrowthRecord(id),
+      },
     ]);
   };
 
   const handleDeleteMed = (id: string, name: string) => {
-    Alert.alert('Remove Medication', `Remove ${name} from records?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: () => deleteMedication(id) },
+    Alert.alert("Remove Medication", `Remove ${name} from records?`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Remove",
+        style: "destructive",
+        onPress: () => deleteMedication(id),
+      },
     ]);
   };
 
@@ -155,668 +200,1036 @@ export default function HealthScreen() {
       <HeaderBar />
       {activeChild ? (
         <>
-
-      {/* Segmented Sub-Tab Switcher */}
-      <View style={[styles.subTabWrapper, { backgroundColor: colors.surface, borderBottomColor: colors.outlineVariant }]}>
-        <View style={[styles.subTabs, { backgroundColor: colors.surfaceVariant }]}>
-          {[
-            { id: 'meds', label: 'Medications', icon: 'medkit-outline' },
-            { id: 'growth', label: 'Growth', icon: 'scale-outline' },
-            { id: 'teeth', label: 'Teeth', icon: 'happy-outline' },
-          ].map((t) => {
-            const isSelected = activeSubTab === t.id;
-            return (
-              <TouchableOpacity
-                key={t.id}
-                style={[
-                  styles.subTabBtn,
-                  isSelected && [styles.subTabBtnActive, { backgroundColor: colors.surface }],
-                ]}
-                onPress={() => setActiveSubTab(t.id as any)}
-                activeOpacity={0.7}
-              >
-                <Ionicons
-                  name={t.icon as any}
-                  size={15}
-                  color={isSelected ? colors.primary : colors.onSurfaceVariant}
-                />
-                <Text
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                  style={[
-                    styles.subTabText,
-                    { color: colors.onSurfaceVariant },
-                    isSelected && [styles.subTabTextActive, { color: colors.primary }],
-                  ]}
-                >
-                  {t.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </View>
-
-      {(activeSubTab === 'meds' || activeSubTab === 'growth') && activeChild ? (
-        <View style={[styles.searchBox, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
-          <Ionicons name="search-outline" size={18} color={colors.onSurfaceVariant} />
-          <TextInput
-            accessibilityLabel={`Search ${activeSubTab === 'meds' ? 'medications' : 'growth records'}`}
-            placeholder={activeSubTab === 'meds' ? 'Search medications' : 'Search measurements, dates, notes'}
-            placeholderTextColor={colors.onSurfaceVariant}
-            value={recordSearch}
-            onChangeText={setRecordSearch}
-            style={[styles.searchInput, { color: colors.onSurface }]}
-            returnKeyType="search"
-            clearButtonMode="while-editing"
-          />
-        </View>
-      ) : null}
-
-      <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
-        {/* ================= MEDICATIONS SUB-TAB ================= */}
-        {activeSubTab === 'meds' && (
-          !activeChild ? (
-            <View style={styles.emptyCard}>
-              <Ionicons name="medical-outline" size={44} color={colors.onSurfaceVariant} />
-              <Text style={styles.emptyCardTitle}>No Child Selected</Text>
-              <Text style={styles.emptyCardSubtitle}>
-                Select or add a child profile in the header to manage prescriptions, vitamins, and supplements.
-              </Text>
-            </View>
-          ) : (
-            <View>
-              {/* Allergies Banner */}
-              {activeChild?.allergies && activeChild.allergies.length > 0 && (
-                <View style={styles.allergyBanner}>
-                  <Ionicons name="warning" size={20} color={colors.error} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.allergyBannerTitle}>Known Drug & Food Allergies</Text>
-                    <Text style={styles.allergyBannerDesc}>
-                      {activeChild.allergies.join(' • ')}
-                    </Text>
-                  </View>
-                </View>
-              )}
-
-              {/* Header with Add Button */}
-              <View style={styles.sectionHeaderRow}>
-                <View>
-                  <Text style={styles.sectionTitle}>Prescriptions & Supplements</Text>
-                  <Text style={styles.sectionSubtitle}>
-                    {medications.filter((m) => m.isActive).length} active medication(s)
-                  </Text>
-                </View>
-                {can('create', 'medications') ? (
+          {/* Segmented Sub-Tab Switcher */}
+          <View
+            style={[
+              styles.subTabWrapper,
+              {
+                backgroundColor: colors.surface,
+                borderBottomColor: colors.outlineVariant,
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.subTabs,
+                { backgroundColor: colors.surfaceVariant },
+              ]}
+            >
+              {[
+                { id: "meds", label: "Medications", icon: "medkit-outline" },
+                { id: "growth", label: "Growth", icon: "scale-outline" },
+                { id: "teeth", label: "Teeth", icon: "happy-outline" },
+              ].map((t) => {
+                const isSelected = activeSubTab === t.id;
+                return (
                   <TouchableOpacity
-                    style={styles.addPrimaryBtn}
-                    onPress={() => setMedModalOpen(true)}
-                  >
-                    <Ionicons name="add" size={18} color={colors.onPrimary} />
-                    <Text style={styles.addPrimaryBtnText}>Add Med</Text>
-                  </TouchableOpacity>
-                ) : (
-                  <View style={styles.readOnlyTag}>
-                    <Ionicons name="eye-outline" size={13} color="#7E22CE" />
-                    <Text style={styles.readOnlyTagText}>Read-Only</Text>
-                  </View>
-                )}
-              </View>
-
-              {filteredMedications.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Ionicons name="medical-outline" size={36} color={colors.onSurfaceVariant} />
-                  <Text style={styles.emptyCardTitle}>{normalizedRecordSearch ? 'No Matching Medications' : 'No Medications Logged'}</Text>
-                  <Text style={styles.emptyCardSubtitle}>
-                    {normalizedRecordSearch ? 'Try a different search term.' : 'Track ongoing vitamins, antibiotics, allergy drops, or pain relief.'}
-                  </Text>
-                </View>
-              ) : (
-                <View style={styles.cardsList}>
-                  {filteredMedications.map((med) => {
-                    const lastDoseStr = med.lastDoseTime
-                      ? new Date(med.lastDoseTime).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        month: 'short',
-                        day: 'numeric',
-                      })
-                      : null;
-
-                    const schedule = parseMedicationSchedule(med);
-
-                    return (
-                      <View
-                        key={med.id}
-                        style={[styles.medCard, !med.isActive && styles.medCardInactive]}
-                      >
-                        <View style={styles.medCardTop}>
-                          <View style={styles.medTitleBlock}>
-                            <Text style={styles.medCardName}>{med.name}</Text>
-                            <Text style={styles.medCardDosage}>
-                              {med.dosage} • {med.frequency}
-                            </Text>
-                          </View>
-                          <Badge
-                            label={med.isActive ? 'Active' : 'Completed'}
-                            variant={med.isActive ? 'teal' : 'neutral'}
-                            size="sm"
-                          />
-                        </View>
-
-                        {/* Indication / Route info */}
-                        <View style={styles.medMetaRow}>
-                          <View style={styles.medMetaPill}>
-                            <Text style={styles.medMetaPillText}>{med.route}</Text>
-                          </View>
-                          <Text style={styles.medReasonText} numberOfLines={1}>
-                            For: {med.reason}
-                          </Text>
-                        </View>
-
-                        {med.notes ? (
-                          <Text style={styles.medNotesText}>{`"${med.notes}"`}</Text>
-                        ) : null}
-
-                        {/* Last Dose & Next Alarm Info */}
-                        <View style={styles.medFooter}>
-                          <View style={{ flex: 1, paddingRight: 6 }}>
-                            <View style={styles.lastDoseBlock}>
-                              <Ionicons name="time-outline" size={13} color={colors.onSurfaceVariant} />
-                              <Text style={styles.lastDoseText}>
-                                {lastDoseStr ? `Last dose: ${lastDoseStr}` : 'No dose recorded yet'}
-                              </Text>
-                            </View>
-
-                            {med.isActive && (
-                              <View style={[styles.lastDoseBlock, { marginTop: 3 }]}>
-                                <Ionicons
-                                  name={schedule.isOverdue ? 'alert-circle' : 'alarm-outline'}
-                                  size={13}
-                                  color={schedule.isOverdue ? colors.warning : colors.primary}
-                                />
-                                <Text
-                                  style={[
-                                    styles.lastDoseText,
-                                    {
-                                      color: schedule.isOverdue ? colors.warning : colors.primary,
-                                      fontWeight: '600',
-                                    },
-                                  ]}
-                                >
-                                  {schedule.statusLabel}
-                                  {schedule.nextDoseDisplay}
-                                </Text>
-                              </View>
-                            )}
-                          </View>
-
-                          <View style={styles.medActionsRow}>
-                            {can('delete', 'medications') && (
-                              <TouchableOpacity
-                                style={styles.deleteMedBtn}
-                                onPress={() => handleDeleteMed(med.id, med.name)}
-                              >
-                                <Ionicons name="trash-outline" size={16} color={colors.error} />
-                              </TouchableOpacity>
-                            )}
-
-                            {med.isActive && can('update', 'medications') && (
-                              <TouchableOpacity
-                                style={styles.giveDoseBtn}
-                                onPress={() => setSelectedDoseMed(med)}
-                              >
-                                <Ionicons name="checkmark-circle" size={15} color={colors.onPrimary} />
-                                <Text style={styles.giveDoseBtnText}>Log Dose</Text>
-                              </TouchableOpacity>
-                            )}
-                          </View>
-                        </View>
-                      </View>
-                    );
-                  })}
-                </View>
-              )}
-            </View>
-          ))}
-
-        {/* ================= GROWTH VITALS SUB-TAB ================= */}
-        {activeSubTab === 'growth' && (
-          !activeChild ? (
-            <View style={styles.emptyCard}>
-              <Ionicons name="scale-outline" size={44} color={colors.onSurfaceVariant} />
-              <Text style={styles.emptyCardTitle}>No Child Selected</Text>
-              <Text style={styles.emptyCardSubtitle}>
-                Select or add a child profile in the header to record and track pediatric growth measurements.
-              </Text>
-            </View>
-          ) : (
-            <View>
-              <View style={styles.sectionHeaderRow}>
-                <View>
-                  <Text style={styles.sectionTitle}>Pediatric Growth Measurements</Text>
-                  <Text style={styles.sectionSubtitle}>Weight, height & head circumference</Text>
-                </View>
-                <TouchableOpacity
-                  style={styles.addPrimaryBtn}
-                  onPress={() => setGrowthModalOpen(true)}
-                >
-                  <Ionicons name="add" size={18} color={colors.onPrimary} />
-                  <Text style={styles.addPrimaryBtnText}>Log Vitals</Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* Latest Measurement Highlights */}
-              {growthRecords.length > 0 && (
-                <View style={styles.growthSummaryRow}>
-                  <View style={styles.growthMetricBox}>
-                    <Text style={styles.growthMetricLabel}>Current Weight</Text>
-                    <Text style={styles.growthMetricVal}>
-                      {growthRecords[0].weightKg ? `${growthRecords[0].weightKg} kg` : '—'}
-                    </Text>
-                    <Text style={styles.growthMetricDate}>Measured {growthRecords[0].date}</Text>
-                  </View>
-
-                  <View style={styles.growthMetricBox}>
-                    <Text style={styles.growthMetricLabel}>Current Height</Text>
-                    <Text style={styles.growthMetricVal}>
-                      {growthRecords[0].heightCm ? `${growthRecords[0].heightCm} cm` : '—'}
-                    </Text>
-                    <Text style={styles.growthMetricDate}>Measured {growthRecords[0].date}</Text>
-                  </View>
-
-                  <View style={styles.growthMetricBox}>
-                    <Text style={styles.growthMetricLabel}>Head Size</Text>
-                    <Text style={styles.growthMetricVal}>
-                      {growthRecords[0].headCircumferenceCm ? `${growthRecords[0].headCircumferenceCm} cm` : '—'}
-                    </Text>
-                    <Text style={styles.growthMetricDate}>Measured {growthRecords[0].date}</Text>
-                  </View>
-                </View>
-              )}
-
-              {/* Growth History List or Empty State */}
-              {filteredGrowthRecords.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Ionicons name="scale-outline" size={36} color={colors.onSurfaceVariant} />
-                  <Text style={styles.emptyCardTitle}>{normalizedRecordSearch ? 'No Matching Measurements' : 'No Growth Records'}</Text>
-                  <Text style={styles.emptyCardSubtitle}>
-                    {normalizedRecordSearch ? 'Try another date, measurement, or note.' : 'Log your child’s weight, height, and head circumference to monitor their physical development over time.'}
-                  </Text>
-                </View>
-              ) : (
-                <View style={styles.growthHistoryCard}>
-                  <Text style={styles.historyCardTitle}>Measurement History</Text>
-                  {filteredGrowthRecords.map((item) => {
-                    const index = growthRecords.findIndex((record) => record.id === item.id);
-                    const isLatest = index === 0;
-                    return (
-                      <View key={item.id} style={styles.growthHistoryItem}>
-                        <View style={styles.growthItemLeft}>
-                          <View style={styles.dateCol}>
-                            <Text style={styles.growthDate}>{item.date}</Text>
-                            {isLatest && <Badge label="Latest" variant="primary" size="sm" />}
-                          </View>
-                          <View style={styles.vitalsRow}>
-                            {item.weightKg ? (
-                              <Text style={styles.vitalTag}>⚖️ {item.weightKg} kg</Text>
-                            ) : null}
-                            {item.heightCm ? (
-                              <Text style={styles.vitalTag}>📏 {item.heightCm} cm</Text>
-                            ) : null}
-                            {item.headCircumferenceCm ? (
-                              <Text style={styles.vitalTag}>🧢 {item.headCircumferenceCm} cm</Text>
-                            ) : null}
-                          </View>
-                          {item.notes ? (
-                            <Text style={styles.growthNotesText}>{item.notes}</Text>
-                          ) : null}
-                        </View>
-                        <TouchableOpacity
-                          onPress={() => handleDeleteGrowth(item.id, item.date)}
-                          style={styles.deleteGrowthBtn}
-                        >
-                          <Ionicons name="trash-outline" size={16} color={colors.onSurfaceVariant} />
-                        </TouchableOpacity>
-                      </View>
-                    );
-                  })}
-                </View>
-              )}
-            </View>
-          )
-        )}
-
-        {/* ================= TEETH CHART SUB-TAB ================= */}
-        {activeSubTab === 'teeth' && (
-          !activeChild ? (
-            <View style={styles.emptyCard}>
-              <Ionicons name="happy-outline" size={44} color={colors.onSurfaceVariant} />
-              <Text style={styles.emptyCardTitle}>No Child Selected</Text>
-              <Text style={styles.emptyCardSubtitle}>
-                Select or add a child profile in the header to track baby teeth eruption and view their anatomical dental chart.
-              </Text>
-            </View>
-          ) : (
-            <View>
-              {/* Teething Progress & Milestone Summary */}
-              <View style={styles.teethSummaryBanner}>
-                <View style={styles.teethSummaryTopRow}>
-                  <View style={styles.teethSummaryLeft}>
-                    <Text style={styles.teethBannerTitle}>Primary Dentition (Baby Teeth)</Text>
-                    <Text style={styles.teethBannerSubtitle}>
-                      {eruptedTeethCount} of {totalTeeth} teeth erupted ({Math.round((eruptedTeethCount / totalTeeth) * 100)}%){childAgeInfo ? ` • ${childAgeInfo.formatted}` : ''}
-                    </Text>
-                  </View>
-                  <View style={styles.teethCountBadge}>
-                    <Text style={styles.teethCountText}>{eruptedTeethCount} / 20</Text>
-                  </View>
-                </View>
-
-                {/* Progress Bar */}
-                <View style={styles.teethProgressBarBg}>
-                  <View
+                    key={t.id}
                     style={[
-                      styles.teethProgressBarFill,
-                      { width: `${Math.max(6, (eruptedTeethCount / totalTeeth) * 100)}%` },
+                      styles.subTabBtn,
+                      isSelected && [
+                        styles.subTabBtnActive,
+                        { backgroundColor: colors.surface },
+                      ],
                     ]}
-                  />
-                </View>
-
-                {/* Category Breakdown Chips */}
-                <View style={styles.teethBreakdownRow}>
-                  <View style={styles.teethBreakdownChip}>
-                    <Text style={styles.teethBreakdownChipLabel}>Incisors</Text>
-                    <Text style={styles.teethBreakdownChipVal}>{incisorsErupted} / 8</Text>
-                  </View>
-                  <View style={styles.teethBreakdownChip}>
-                    <Text style={styles.teethBreakdownChipLabel}>Canines</Text>
-                    <Text style={styles.teethBreakdownChipVal}>{caninesErupted} / 4</Text>
-                  </View>
-                  <View style={styles.teethBreakdownChip}>
-                    <Text style={styles.teethBreakdownChipLabel}>Molars</Text>
-                    <Text style={styles.teethBreakdownChipVal}>{molarsErupted} / 8</Text>
-                  </View>
-                </View>
-
-                {/* Next Expected Teething Insight */}
-                {nextTooth && (
-                  <View style={styles.nextTeethBanner}>
-                    <Ionicons name="sparkles" size={14} color="#D97706" />
-                    <Text style={styles.nextTeethText}>
-                      Next to watch: <Text style={{ fontWeight: '700' }}>{nextTooth.name.replace(/^(Upper|Lower) /, '')}</Text> ({nextTooth.typicalEruptionMonthRange[0]}–{nextTooth.typicalEruptionMonthRange[1]} mo)
-                    </Text>
-                  </View>
-                )}
-              </View>
-
-              {/* Arch Selector Tabs: Both / Upper / Lower */}
-              <View style={styles.archTabsRow}>
-                {[
-                  { id: 'both', label: 'Both Jaws (20)' },
-                  { id: 'upper', label: 'Upper Jaw (10)' },
-                  { id: 'lower', label: 'Lower Jaw (10)' },
-                ].map((tab) => {
-                  const isSelected = activeJawTab === tab.id;
-                  return (
-                    <TouchableOpacity
-                      key={tab.id}
-                      style={[styles.archTabBtn, isSelected && styles.archTabBtnActive]}
-                      onPress={() => setActiveJawTab(tab.id as any)}
-                      activeOpacity={0.7}
+                    onPress={() => setActiveSubTab(t.id as any)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons
+                      name={t.icon as any}
+                      size={15}
+                      color={
+                        isSelected ? colors.primary : colors.onSurfaceVariant
+                      }
+                    />
+                    <Text
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                      style={[
+                        styles.subTabText,
+                        { color: colors.onSurfaceVariant },
+                        isSelected && [
+                          styles.subTabTextActive,
+                          { color: colors.primary },
+                        ],
+                      ]}
                     >
-                      <Text style={[styles.archTabText, isSelected && styles.archTabTextActive]}>
-                        {tab.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+                      {t.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
 
-              {/* Interactive Selected Tooth Card */}
-              {(() => {
-                const selectedTooth = selectedToothId
-                  ? PRIMARY_TEETH.find((t) => t.id === selectedToothId)
-                  : null;
+          {(activeSubTab === "meds" || activeSubTab === "growth") &&
+          activeChild ? (
+            <View
+              style={[
+                styles.searchBox,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.outlineVariant,
+                },
+              ]}
+            >
+              <Ionicons
+                name="search-outline"
+                size={18}
+                color={colors.onSurfaceVariant}
+              />
+              <TextInput
+                accessibilityLabel={`Search ${activeSubTab === "meds" ? "medications" : "growth records"}`}
+                placeholder={
+                  activeSubTab === "meds"
+                    ? "Search medications"
+                    : "Search measurements, dates, notes"
+                }
+                placeholderTextColor={colors.onSurfaceVariant}
+                value={recordSearch}
+                onChangeText={setRecordSearch}
+                style={[styles.searchInput, { color: colors.onSurface }]}
+                returnKeyType="search"
+                clearButtonMode="while-editing"
+              />
+            </View>
+          ) : null}
 
-                if (selectedTooth) {
-                  const record = teethRecords.find((r) => r.toothId === selectedTooth.id);
-                  const isErupted = !!record?.isErupted;
-                  const toothType = getToothType(selectedTooth.id);
-
-                  return (
-                    <View style={styles.selectedToothCard}>
-                      <View style={styles.selectedToothLeft}>
-                        <View style={[styles.selectedToothIconWrap, isErupted && styles.toothIconWrapErupted]}>
-                          <Ionicons
-                            name="happy"
-                            size={20}
-                            color={isErupted ? colors.onPrimary : colors.onSurfaceVariant}
-                          />
-                        </View>
+          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+            {/* ================= MEDICATIONS SUB-TAB ================= */}
+            {activeSubTab === "meds" &&
+              (!activeChild ? (
+                <View style={styles.emptyCard}>
+                  <Ionicons
+                    name="medical-outline"
+                    size={44}
+                    color={colors.onSurfaceVariant}
+                  />
+                  <Text style={styles.emptyCardTitle}>No Child Selected</Text>
+                  <Text style={styles.emptyCardSubtitle}>
+                    Select or add a child profile in the header to manage
+                    prescriptions, vitamins, and supplements.
+                  </Text>
+                </View>
+              ) : (
+                <View>
+                  {/* Allergies Banner */}
+                  {activeChild?.allergies &&
+                    activeChild.allergies.length > 0 && (
+                      <View style={styles.allergyBanner}>
+                        <Ionicons
+                          name="warning"
+                          size={20}
+                          color={colors.error}
+                        />
                         <View style={{ flex: 1 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            <Text style={styles.selectedToothTitle}>{selectedTooth.name}</Text>
-                            <View style={styles.toothTypeBadge}>
-                              <Text style={styles.toothTypeBadgeText}>{toothType.toUpperCase()}</Text>
-                            </View>
-                          </View>
-                          <Text style={styles.selectedToothSub}>
-                            Typical window: {selectedTooth.typicalEruptionMonthRange[0]}–{selectedTooth.typicalEruptionMonthRange[1]} mo
-                            {isErupted && record?.eruptedDate ? ` • Erupted: ${record.eruptedDate}` : ''}
+                          <Text style={styles.allergyBannerTitle}>
+                            Known Drug & Food Allergies
+                          </Text>
+                          <Text style={styles.allergyBannerDesc}>
+                            {activeChild.allergies.join(" • ")}
                           </Text>
                         </View>
                       </View>
+                    )}
+
+                  {/* Header with Add Button */}
+                  <View style={styles.sectionHeaderRow}>
+                    <View>
+                      <Text style={styles.sectionTitle}>
+                        Prescriptions & Supplements
+                      </Text>
+                      <Text style={styles.sectionSubtitle}>
+                        {medications.filter((m) => m.isActive).length} active
+                        medication(s)
+                      </Text>
+                    </View>
+                    {can("create", "medications") ? (
                       <TouchableOpacity
-                        style={[styles.toggleEruptBtn, isErupted ? styles.toggleEruptBtnRemove : styles.toggleEruptBtnAdd]}
-                        onPress={() => handleToothPress(selectedTooth.id, selectedTooth.name)}
-                        activeOpacity={0.8}
+                        style={styles.addPrimaryBtn}
+                        onPress={() => setMedModalOpen(true)}
                       >
                         <Ionicons
-                          name={isErupted ? 'close-circle-outline' : 'checkmark-circle-outline'}
-                          size={16}
-                          color={isErupted ? colors.error : colors.onPrimary}
+                          name="add"
+                          size={18}
+                          color={colors.onPrimary}
                         />
-                        <Text style={[styles.toggleEruptBtnText, isErupted && styles.toggleEruptBtnTextRemove]}>
-                          {isErupted ? 'Remove' : 'Mark Erupted'}
-                        </Text>
+                        <Text style={styles.addPrimaryBtnText}>Add Med</Text>
                       </TouchableOpacity>
-                    </View>
-                  );
-                }
-
-                return (
-                  <View style={styles.toothTapPromptCard}>
-                    <Ionicons name="finger-print-outline" size={16} color={colors.primary} />
-                    <Text style={styles.toothTapPromptText}>
-                      Tap any tooth along the jaw arch to view details or toggle eruption.
-                    </Text>
-                  </View>
-                );
-              })()}
-
-              {/* Upper Arch (Maxilla) */}
-              {(activeJawTab === 'both' || activeJawTab === 'upper') && (
-                <View style={styles.archCard}>
-                  <View style={styles.archHeader}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Ionicons name="arrow-up-circle-outline" size={18} color={colors.primary} />
-                      <Text style={styles.archTitle}>Upper Jaw (Maxilla)</Text>
-                    </View>
-                    <View style={styles.archBadge}>
-                      <Text style={styles.archBadgeText}>{upperEruptedCount} / 10 Erupted</Text>
-                    </View>
+                    ) : (
+                      <View style={styles.readOnlyTag}>
+                        <Ionicons
+                          name="eye-outline"
+                          size={13}
+                          color="#7E22CE"
+                        />
+                        <Text style={styles.readOnlyTagText}>Read-Only</Text>
+                      </View>
+                    )}
                   </View>
 
-                  <View style={styles.jawArena}>
-                    {/* Horseshoe Gum Arch */}
-                    <View style={styles.gumArchUpper} />
-
-                    {/* Dental Midline */}
-                    <View style={styles.dentalMidlineUpper} />
-
-                    {/* Patient Quadrant Orientation (R on Left, L on Right) */}
-                    <View style={[styles.quadrantMarker, { left: 8, top: '48%' }]}>
-                      <Text style={styles.quadrantText}>R</Text>
+                  {filteredMedications.length === 0 ? (
+                    <View style={styles.emptyCard}>
+                      <Ionicons
+                        name="medical-outline"
+                        size={36}
+                        color={colors.onSurfaceVariant}
+                      />
+                      <Text style={styles.emptyCardTitle}>
+                        {normalizedRecordSearch
+                          ? "No Matching Medications"
+                          : "No Medications Logged"}
+                      </Text>
+                      <Text style={styles.emptyCardSubtitle}>
+                        {normalizedRecordSearch
+                          ? "Try a different search term."
+                          : "Track ongoing vitamins, antibiotics, allergy drops, or pain relief."}
+                      </Text>
                     </View>
-                    <View style={[styles.quadrantMarker, { right: 8, top: '48%' }]}>
-                      <Text style={styles.quadrantText}>L</Text>
-                    </View>
+                  ) : (
+                    <View style={styles.cardsList}>
+                      {filteredMedications.map((med) => {
+                        const lastDoseStr = med.lastDoseTime
+                          ? new Date(med.lastDoseTime).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              month: "short",
+                              day: "numeric",
+                            })
+                          : null;
 
-                    {/* Center Palate Label */}
-                    <View style={styles.jawCenterLabelWrapUpper}>
-                      <Text style={styles.jawCenterLabel}>Upper Arch</Text>
-                      <Text style={styles.jawCenterSubLabel}>MAXILLA</Text>
-                    </View>
+                        const schedule = parseMedicationSchedule(med);
 
-                    {/* 10 Upper Teeth with Spaced Coordinates */}
-                    {PRIMARY_TEETH.filter((t) => t.jaw === 'upper').map((tooth, idx) => {
-                      const coord = UPPER_TEETH_COORDS[idx];
-                      const record = teethRecords.find((r) => r.toothId === tooth.id);
-                      const isErupted = !!record?.isErupted;
-                      const isSelected = selectedToothId === tooth.id;
-                      const toothType = getToothType(tooth.id);
-
-                      return (
-                        <TouchableOpacity
-                          key={tooth.id}
-                          style={[
-                            styles.jawToothBtn,
-                            toothType === 'molar' && styles.jawToothBtnMolar,
-                            toothType === 'canine' && styles.jawToothBtnCanine,
-                            toothType === 'incisor' && styles.jawToothBtnIncisor,
-                            { left: coord.x as any, top: coord.y as any },
-                            isErupted && styles.jawToothBtnErupted,
-                            isSelected && styles.jawToothBtnSelected,
-                          ]}
-                          onPress={() => handleToothSelect(tooth.id, tooth.name)}
-                          activeOpacity={0.7}
-                        >
-                          {isErupted ? (
-                            <View style={styles.eruptedToothContent}>
-                              <Ionicons name="happy" size={16} color={colors.success} />
-                              <View style={styles.eruptedToothDot} />
+                        return (
+                          <View
+                            key={med.id}
+                            style={[
+                              styles.medCard,
+                              !med.isActive && styles.medCardInactive,
+                            ]}
+                          >
+                            <View style={styles.medCardTop}>
+                              <View style={styles.medTitleBlock}>
+                                <Text style={styles.medCardName}>
+                                  {med.name}
+                                </Text>
+                                <Text style={styles.medCardDosage}>
+                                  {med.dosage} • {med.frequency}
+                                </Text>
+                              </View>
+                              <Badge
+                                label={med.isActive ? "Active" : "Completed"}
+                                variant={med.isActive ? "teal" : "neutral"}
+                                size="sm"
+                              />
                             </View>
-                          ) : (
-                            <View style={styles.uneruptedToothContent}>
-                              <Text style={styles.jawToothMonthText}>
-                                {tooth.typicalEruptionMonthRange[0]}m
+
+                            {/* Indication / Route info */}
+                            <View style={styles.medMetaRow}>
+                              <View style={styles.medMetaPill}>
+                                <Text style={styles.medMetaPillText}>
+                                  {med.route}
+                                </Text>
+                              </View>
+                              <Text
+                                style={styles.medReasonText}
+                                numberOfLines={1}
+                              >
+                                For: {med.reason}
                               </Text>
                             </View>
-                          )}
+
+                            {med.notes ? (
+                              <Text
+                                style={styles.medNotesText}
+                              >{`"${med.notes}"`}</Text>
+                            ) : null}
+
+                            {/* Last Dose & Next Alarm Info */}
+                            <View style={styles.medFooter}>
+                              <View style={{ flex: 1, paddingRight: 6 }}>
+                                <View style={styles.lastDoseBlock}>
+                                  <Ionicons
+                                    name="time-outline"
+                                    size={13}
+                                    color={colors.onSurfaceVariant}
+                                  />
+                                  <Text style={styles.lastDoseText}>
+                                    {lastDoseStr
+                                      ? `Last dose: ${lastDoseStr}`
+                                      : "No dose recorded yet"}
+                                  </Text>
+                                </View>
+
+                                {med.isActive && (
+                                  <View
+                                    style={[
+                                      styles.lastDoseBlock,
+                                      { marginTop: 3 },
+                                    ]}
+                                  >
+                                    <Ionicons
+                                      name={
+                                        schedule.isOverdue
+                                          ? "alert-circle"
+                                          : "alarm-outline"
+                                      }
+                                      size={13}
+                                      color={
+                                        schedule.isOverdue
+                                          ? colors.warning
+                                          : colors.primary
+                                      }
+                                    />
+                                    <Text
+                                      style={[
+                                        styles.lastDoseText,
+                                        {
+                                          color: schedule.isOverdue
+                                            ? colors.warning
+                                            : colors.primary,
+                                          fontWeight: "600",
+                                        },
+                                      ]}
+                                    >
+                                      {schedule.statusLabel}
+                                      {schedule.nextDoseDisplay}
+                                    </Text>
+                                  </View>
+                                )}
+                              </View>
+
+                              <View style={styles.medActionsRow}>
+                                {can("delete", "medications") && (
+                                  <TouchableOpacity
+                                    style={styles.deleteMedBtn}
+                                    onPress={() =>
+                                      handleDeleteMed(med.id, med.name)
+                                    }
+                                  >
+                                    <Ionicons
+                                      name="trash-outline"
+                                      size={16}
+                                      color={colors.error}
+                                    />
+                                  </TouchableOpacity>
+                                )}
+
+                                {med.isActive &&
+                                  can("update", "medications") && (
+                                    <TouchableOpacity
+                                      style={styles.giveDoseBtn}
+                                      onPress={() => setSelectedDoseMed(med)}
+                                    >
+                                      <Ionicons
+                                        name="checkmark-circle"
+                                        size={15}
+                                        color={colors.onPrimary}
+                                      />
+                                      <Text style={styles.giveDoseBtnText}>
+                                        Log Dose
+                                      </Text>
+                                    </TouchableOpacity>
+                                  )}
+                              </View>
+                            </View>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  )}
+                </View>
+              ))}
+
+            {/* ================= GROWTH VITALS SUB-TAB ================= */}
+            {activeSubTab === "growth" &&
+              (!activeChild ? (
+                <View style={styles.emptyCard}>
+                  <Ionicons
+                    name="scale-outline"
+                    size={44}
+                    color={colors.onSurfaceVariant}
+                  />
+                  <Text style={styles.emptyCardTitle}>No Child Selected</Text>
+                  <Text style={styles.emptyCardSubtitle}>
+                    Select or add a child profile in the header to record and
+                    track pediatric growth measurements.
+                  </Text>
+                </View>
+              ) : (
+                <View>
+                  <View style={styles.sectionHeaderRow}>
+                    <View>
+                      <Text style={styles.sectionTitle}>
+                        Pediatric Growth Measurements
+                      </Text>
+                      <Text style={styles.sectionSubtitle}>
+                        Weight, height & head circumference
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      style={styles.addPrimaryBtn}
+                      onPress={() => setGrowthModalOpen(true)}
+                    >
+                      <Ionicons name="add" size={18} color={colors.onPrimary} />
+                      <Text style={styles.addPrimaryBtnText}>Log Vitals</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* Latest Measurement Highlights */}
+                  {growthRecords.length > 0 && (
+                    <View style={styles.growthSummaryRow}>
+                      <View style={styles.growthMetricBox}>
+                        <Text style={styles.growthMetricLabel}>
+                          Current Weight
+                        </Text>
+                        <Text style={styles.growthMetricVal}>
+                          {growthRecords[0].weightKg
+                            ? `${growthRecords[0].weightKg} kg`
+                            : "—"}
+                        </Text>
+                        <Text style={styles.growthMetricDate}>
+                          Measured {growthRecords[0].date}
+                        </Text>
+                      </View>
+
+                      <View style={styles.growthMetricBox}>
+                        <Text style={styles.growthMetricLabel}>
+                          Current Height
+                        </Text>
+                        <Text style={styles.growthMetricVal}>
+                          {growthRecords[0].heightCm
+                            ? `${growthRecords[0].heightCm} cm`
+                            : "—"}
+                        </Text>
+                        <Text style={styles.growthMetricDate}>
+                          Measured {growthRecords[0].date}
+                        </Text>
+                      </View>
+
+                      <View style={styles.growthMetricBox}>
+                        <Text style={styles.growthMetricLabel}>Head Size</Text>
+                        <Text style={styles.growthMetricVal}>
+                          {growthRecords[0].headCircumferenceCm
+                            ? `${growthRecords[0].headCircumferenceCm} cm`
+                            : "—"}
+                        </Text>
+                        <Text style={styles.growthMetricDate}>
+                          Measured {growthRecords[0].date}
+                        </Text>
+                      </View>
+                    </View>
+                  )}
+
+                  {/* Growth History List or Empty State */}
+                  {filteredGrowthRecords.length === 0 ? (
+                    <View style={styles.emptyCard}>
+                      <Ionicons
+                        name="scale-outline"
+                        size={36}
+                        color={colors.onSurfaceVariant}
+                      />
+                      <Text style={styles.emptyCardTitle}>
+                        {normalizedRecordSearch
+                          ? "No Matching Measurements"
+                          : "No Growth Records"}
+                      </Text>
+                      <Text style={styles.emptyCardSubtitle}>
+                        {normalizedRecordSearch
+                          ? "Try another date, measurement, or note."
+                          : "Log your child’s weight, height, and head circumference to monitor their physical development over time."}
+                      </Text>
+                    </View>
+                  ) : (
+                    <View style={styles.growthHistoryCard}>
+                      <Text style={styles.historyCardTitle}>
+                        Measurement History
+                      </Text>
+                      {filteredGrowthRecords.map((item) => {
+                        const index = growthRecords.findIndex(
+                          (record) => record.id === item.id,
+                        );
+                        const isLatest = index === 0;
+                        return (
+                          <View key={item.id} style={styles.growthHistoryItem}>
+                            <View style={styles.growthItemLeft}>
+                              <View style={styles.dateCol}>
+                                <Text style={styles.growthDate}>
+                                  {item.date}
+                                </Text>
+                                {isLatest && (
+                                  <Badge
+                                    label="Latest"
+                                    variant="primary"
+                                    size="sm"
+                                  />
+                                )}
+                              </View>
+                              <View style={styles.vitalsRow}>
+                                {item.weightKg ? (
+                                  <Text style={styles.vitalTag}>
+                                    ⚖️ {item.weightKg} kg
+                                  </Text>
+                                ) : null}
+                                {item.heightCm ? (
+                                  <Text style={styles.vitalTag}>
+                                    📏 {item.heightCm} cm
+                                  </Text>
+                                ) : null}
+                                {item.headCircumferenceCm ? (
+                                  <Text style={styles.vitalTag}>
+                                    🧢 {item.headCircumferenceCm} cm
+                                  </Text>
+                                ) : null}
+                              </View>
+                              {item.notes ? (
+                                <Text style={styles.growthNotesText}>
+                                  {item.notes}
+                                </Text>
+                              ) : null}
+                            </View>
+                            <TouchableOpacity
+                              onPress={() =>
+                                handleDeleteGrowth(item.id, item.date)
+                              }
+                              style={styles.deleteGrowthBtn}
+                            >
+                              <Ionicons
+                                name="trash-outline"
+                                size={16}
+                                color={colors.onSurfaceVariant}
+                              />
+                            </TouchableOpacity>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  )}
+                </View>
+              ))}
+
+            {/* ================= TEETH CHART SUB-TAB ================= */}
+            {activeSubTab === "teeth" &&
+              (!activeChild ? (
+                <View style={styles.emptyCard}>
+                  <Ionicons
+                    name="happy-outline"
+                    size={44}
+                    color={colors.onSurfaceVariant}
+                  />
+                  <Text style={styles.emptyCardTitle}>No Child Selected</Text>
+                  <Text style={styles.emptyCardSubtitle}>
+                    Select or add a child profile in the header to track baby
+                    teeth eruption and view their anatomical dental chart.
+                  </Text>
+                </View>
+              ) : (
+                <View>
+                  {/* Teething Progress & Milestone Summary */}
+                  <View style={styles.teethSummaryBanner}>
+                    <View style={styles.teethSummaryTopRow}>
+                      <View style={styles.teethSummaryLeft}>
+                        <Text style={styles.teethBannerTitle}>
+                          Primary Dentition (Baby Teeth)
+                        </Text>
+                        <Text style={styles.teethBannerSubtitle}>
+                          {eruptedTeethCount} of {totalTeeth} teeth erupted (
+                          {Math.round((eruptedTeethCount / totalTeeth) * 100)}%)
+                          {childAgeInfo ? ` • ${childAgeInfo.formatted}` : ""}
+                        </Text>
+                      </View>
+                      <View style={styles.teethCountBadge}>
+                        <Text style={styles.teethCountText}>
+                          {eruptedTeethCount} / 20
+                        </Text>
+                      </View>
+                    </View>
+
+                    {/* Progress Bar */}
+                    <View style={styles.teethProgressBarBg}>
+                      <View
+                        style={[
+                          styles.teethProgressBarFill,
+                          {
+                            width: `${Math.max(6, (eruptedTeethCount / totalTeeth) * 100)}%`,
+                          },
+                        ]}
+                      />
+                    </View>
+
+                    {/* Category Breakdown Chips */}
+                    <View style={styles.teethBreakdownRow}>
+                      <View style={styles.teethBreakdownChip}>
+                        <Text style={styles.teethBreakdownChipLabel}>
+                          Incisors
+                        </Text>
+                        <Text style={styles.teethBreakdownChipVal}>
+                          {incisorsErupted} / 8
+                        </Text>
+                      </View>
+                      <View style={styles.teethBreakdownChip}>
+                        <Text style={styles.teethBreakdownChipLabel}>
+                          Canines
+                        </Text>
+                        <Text style={styles.teethBreakdownChipVal}>
+                          {caninesErupted} / 4
+                        </Text>
+                      </View>
+                      <View style={styles.teethBreakdownChip}>
+                        <Text style={styles.teethBreakdownChipLabel}>
+                          Molars
+                        </Text>
+                        <Text style={styles.teethBreakdownChipVal}>
+                          {molarsErupted} / 8
+                        </Text>
+                      </View>
+                    </View>
+
+                    {/* Next Expected Teething Insight */}
+                    {nextTooth && (
+                      <View style={styles.nextTeethBanner}>
+                        <Ionicons name="sparkles" size={14} color="#D97706" />
+                        <Text style={styles.nextTeethText}>
+                          Next to watch:{" "}
+                          <Text style={{ fontWeight: "700" }}>
+                            {nextTooth.name.replace(/^(Upper|Lower) /, "")}
+                          </Text>{" "}
+                          ({nextTooth.typicalEruptionMonthRange[0]}–
+                          {nextTooth.typicalEruptionMonthRange[1]} mo)
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+
+                  {/* Arch Selector Tabs: Both / Upper / Lower */}
+                  <View style={styles.archTabsRow}>
+                    {[
+                      { id: "both", label: "Both Jaws (20)" },
+                      { id: "upper", label: "Upper Jaw (10)" },
+                      { id: "lower", label: "Lower Jaw (10)" },
+                    ].map((tab) => {
+                      const isSelected = activeJawTab === tab.id;
+                      return (
+                        <TouchableOpacity
+                          key={tab.id}
+                          style={[
+                            styles.archTabBtn,
+                            isSelected && styles.archTabBtnActive,
+                          ]}
+                          onPress={() => setActiveJawTab(tab.id as any)}
+                          activeOpacity={0.7}
+                        >
+                          <Text
+                            style={[
+                              styles.archTabText,
+                              isSelected && styles.archTabTextActive,
+                            ]}
+                          >
+                            {tab.label}
+                          </Text>
                         </TouchableOpacity>
                       );
                     })}
                   </View>
-                </View>
-              )}
 
-              {/* Lower Arch (Mandible) */}
-              {(activeJawTab === 'both' || activeJawTab === 'lower') && (
-                <View style={[styles.archCard, activeJawTab === 'both' && { marginTop: 14 }]}>
-                  <View style={styles.archHeader}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Ionicons name="arrow-down-circle-outline" size={18} color={colors.tertiary} />
-                      <Text style={styles.archTitle}>Lower Jaw (Mandible)</Text>
+                  {/* Interactive Selected Tooth Card */}
+                  {(() => {
+                    const selectedTooth = selectedToothId
+                      ? PRIMARY_TEETH.find((t) => t.id === selectedToothId)
+                      : null;
+
+                    if (selectedTooth) {
+                      const record = teethRecords.find(
+                        (r) => r.toothId === selectedTooth.id,
+                      );
+                      const isErupted = !!record?.isErupted;
+                      const toothType = getToothType(selectedTooth.id);
+
+                      return (
+                        <View style={styles.selectedToothCard}>
+                          <View style={styles.selectedToothLeft}>
+                            <View
+                              style={[
+                                styles.selectedToothIconWrap,
+                                isErupted && styles.toothIconWrapErupted,
+                              ]}
+                            >
+                              <Ionicons
+                                name="happy"
+                                size={20}
+                                color={
+                                  isErupted
+                                    ? colors.onPrimary
+                                    : colors.onSurfaceVariant
+                                }
+                              />
+                            </View>
+                            <View style={{ flex: 1 }}>
+                              <View
+                                style={{
+                                  flexDirection: "row",
+                                  alignItems: "center",
+                                  gap: 6,
+                                }}
+                              >
+                                <Text style={styles.selectedToothTitle}>
+                                  {selectedTooth.name}
+                                </Text>
+                                <View style={styles.toothTypeBadge}>
+                                  <Text style={styles.toothTypeBadgeText}>
+                                    {toothType.toUpperCase()}
+                                  </Text>
+                                </View>
+                              </View>
+                              <Text style={styles.selectedToothSub}>
+                                Typical window:{" "}
+                                {selectedTooth.typicalEruptionMonthRange[0]}–
+                                {selectedTooth.typicalEruptionMonthRange[1]} mo
+                                {isErupted && record?.eruptedDate
+                                  ? ` • Erupted: ${record.eruptedDate}`
+                                  : ""}
+                              </Text>
+                            </View>
+                          </View>
+                          <TouchableOpacity
+                            style={[
+                              styles.toggleEruptBtn,
+                              isErupted
+                                ? styles.toggleEruptBtnRemove
+                                : styles.toggleEruptBtnAdd,
+                            ]}
+                            onPress={() =>
+                              handleToothPress(
+                                selectedTooth.id,
+                                selectedTooth.name,
+                              )
+                            }
+                            activeOpacity={0.8}
+                          >
+                            <Ionicons
+                              name={
+                                isErupted
+                                  ? "close-circle-outline"
+                                  : "checkmark-circle-outline"
+                              }
+                              size={16}
+                              color={
+                                isErupted ? colors.error : colors.onPrimary
+                              }
+                            />
+                            <Text
+                              style={[
+                                styles.toggleEruptBtnText,
+                                isErupted && styles.toggleEruptBtnTextRemove,
+                              ]}
+                            >
+                              {isErupted ? "Remove" : "Mark Erupted"}
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      );
+                    }
+
+                    return (
+                      <View style={styles.toothTapPromptCard}>
+                        <Ionicons
+                          name="finger-print-outline"
+                          size={16}
+                          color={colors.primary}
+                        />
+                        <Text style={styles.toothTapPromptText}>
+                          Tap any tooth along the jaw arch to view details or
+                          toggle eruption.
+                        </Text>
+                      </View>
+                    );
+                  })()}
+
+                  {/* Upper Arch (Maxilla) */}
+                  {(activeJawTab === "both" || activeJawTab === "upper") && (
+                    <View style={styles.archCard}>
+                      <View style={styles.archHeader}>
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 6,
+                          }}
+                        >
+                          <Ionicons
+                            name="arrow-up-circle-outline"
+                            size={18}
+                            color={colors.primary}
+                          />
+                          <Text style={styles.archTitle}>
+                            Upper Jaw (Maxilla)
+                          </Text>
+                        </View>
+                        <View style={styles.archBadge}>
+                          <Text style={styles.archBadgeText}>
+                            {upperEruptedCount} / 10 Erupted
+                          </Text>
+                        </View>
+                      </View>
+
+                      <View style={styles.jawArena}>
+                        {/* Horseshoe Gum Arch */}
+                        <View style={styles.gumArchUpper} />
+
+                        {/* Dental Midline */}
+                        <View style={styles.dentalMidlineUpper} />
+
+                        {/* Patient Quadrant Orientation (R on Left, L on Right) */}
+                        <View
+                          style={[
+                            styles.quadrantMarker,
+                            { left: 8, top: "48%" },
+                          ]}
+                        >
+                          <Text style={styles.quadrantText}>R</Text>
+                        </View>
+                        <View
+                          style={[
+                            styles.quadrantMarker,
+                            { right: 8, top: "48%" },
+                          ]}
+                        >
+                          <Text style={styles.quadrantText}>L</Text>
+                        </View>
+
+                        {/* Center Palate Label */}
+                        <View style={styles.jawCenterLabelWrapUpper}>
+                          <Text style={styles.jawCenterLabel}>Upper Arch</Text>
+                          <Text style={styles.jawCenterSubLabel}>MAXILLA</Text>
+                        </View>
+
+                        {/* 10 Upper Teeth with Spaced Coordinates */}
+                        {PRIMARY_TEETH.filter((t) => t.jaw === "upper").map(
+                          (tooth, idx) => {
+                            const coord = UPPER_TEETH_COORDS[idx];
+                            const record = teethRecords.find(
+                              (r) => r.toothId === tooth.id,
+                            );
+                            const isErupted = !!record?.isErupted;
+                            const isSelected = selectedToothId === tooth.id;
+                            const toothType = getToothType(tooth.id);
+
+                            return (
+                              <TouchableOpacity
+                                key={tooth.id}
+                                style={[
+                                  styles.jawToothBtn,
+                                  toothType === "molar" &&
+                                    styles.jawToothBtnMolar,
+                                  toothType === "canine" &&
+                                    styles.jawToothBtnCanine,
+                                  toothType === "incisor" &&
+                                    styles.jawToothBtnIncisor,
+                                  { left: coord.x as any, top: coord.y as any },
+                                  isErupted && styles.jawToothBtnErupted,
+                                  isSelected && styles.jawToothBtnSelected,
+                                ]}
+                                onPress={() =>
+                                  handleToothSelect(tooth.id, tooth.name)
+                                }
+                                activeOpacity={0.7}
+                              >
+                                {isErupted ? (
+                                  <View style={styles.eruptedToothContent}>
+                                    <Ionicons
+                                      name="happy"
+                                      size={16}
+                                      color={colors.success}
+                                    />
+                                    <View style={styles.eruptedToothDot} />
+                                  </View>
+                                ) : (
+                                  <View style={styles.uneruptedToothContent}>
+                                    <Text style={styles.jawToothMonthText}>
+                                      {tooth.typicalEruptionMonthRange[0]}m
+                                    </Text>
+                                  </View>
+                                )}
+                              </TouchableOpacity>
+                            );
+                          },
+                        )}
+                      </View>
                     </View>
-                    <View style={styles.archBadge}>
-                      <Text style={styles.archBadgeText}>
-                        {lowerEruptedCount} / 10 Erupted
+                  )}
+
+                  {/* Lower Arch (Mandible) */}
+                  {(activeJawTab === "both" || activeJawTab === "lower") && (
+                    <View
+                      style={[
+                        styles.archCard,
+                        activeJawTab === "both" && { marginTop: 14 },
+                      ]}
+                    >
+                      <View style={styles.archHeader}>
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 6,
+                          }}
+                        >
+                          <Ionicons
+                            name="arrow-down-circle-outline"
+                            size={18}
+                            color={colors.tertiary}
+                          />
+                          <Text style={styles.archTitle}>
+                            Lower Jaw (Mandible)
+                          </Text>
+                        </View>
+                        <View style={styles.archBadge}>
+                          <Text style={styles.archBadgeText}>
+                            {lowerEruptedCount} / 10 Erupted
+                          </Text>
+                        </View>
+                      </View>
+
+                      <View style={styles.jawArena}>
+                        {/* Horseshoe Gum Arch */}
+                        <View style={styles.gumArchLower} />
+
+                        {/* Dental Midline */}
+                        <View style={styles.dentalMidlineLower} />
+
+                        {/* Patient Quadrant Orientation */}
+                        <View
+                          style={[
+                            styles.quadrantMarker,
+                            { left: 8, top: "48%" },
+                          ]}
+                        >
+                          <Text style={styles.quadrantText}>R</Text>
+                        </View>
+                        <View
+                          style={[
+                            styles.quadrantMarker,
+                            { right: 8, top: "48%" },
+                          ]}
+                        >
+                          <Text style={styles.quadrantText}>L</Text>
+                        </View>
+
+                        {/* Center Tongue Label */}
+                        <View style={styles.jawCenterLabelWrapLower}>
+                          <Text style={styles.jawCenterLabel}>Lower Arch</Text>
+                          <Text style={styles.jawCenterSubLabel}>MANDIBLE</Text>
+                        </View>
+
+                        {/* 10 Lower Teeth with Spaced Coordinates */}
+                        {PRIMARY_TEETH.filter((t) => t.jaw === "lower").map(
+                          (tooth, idx) => {
+                            const coord = LOWER_TEETH_COORDS[idx];
+                            const record = teethRecords.find(
+                              (r) => r.toothId === tooth.id,
+                            );
+                            const isErupted = !!record?.isErupted;
+                            const isSelected = selectedToothId === tooth.id;
+                            const toothType = getToothType(tooth.id);
+
+                            return (
+                              <TouchableOpacity
+                                key={tooth.id}
+                                style={[
+                                  styles.jawToothBtn,
+                                  toothType === "molar" &&
+                                    styles.jawToothBtnMolar,
+                                  toothType === "canine" &&
+                                    styles.jawToothBtnCanine,
+                                  toothType === "incisor" &&
+                                    styles.jawToothBtnIncisor,
+                                  { left: coord.x as any, top: coord.y as any },
+                                  isErupted && styles.jawToothBtnErupted,
+                                  isSelected && styles.jawToothBtnSelected,
+                                ]}
+                                onPress={() =>
+                                  handleToothSelect(tooth.id, tooth.name)
+                                }
+                                activeOpacity={0.7}
+                              >
+                                {isErupted ? (
+                                  <View style={styles.eruptedToothContent}>
+                                    <Ionicons
+                                      name="happy"
+                                      size={16}
+                                      color={colors.success}
+                                    />
+                                    <View style={styles.eruptedToothDot} />
+                                  </View>
+                                ) : (
+                                  <View style={styles.uneruptedToothContent}>
+                                    <Text style={styles.jawToothMonthText}>
+                                      {tooth.typicalEruptionMonthRange[0]}m
+                                    </Text>
+                                  </View>
+                                )}
+                              </TouchableOpacity>
+                            );
+                          },
+                        )}
+                      </View>
+                    </View>
+                  )}
+
+                  {/* Dental Orientation Legend */}
+                  <View style={styles.jawLegendRow}>
+                    <View style={styles.jawLegendItem}>
+                      <View
+                        style={[
+                          styles.jawLegendDot,
+                          styles.jawLegendDotErupted,
+                        ]}
+                      />
+                      <Text style={styles.jawLegendText}>Erupted</Text>
+                    </View>
+                    <View style={styles.jawLegendItem}>
+                      <View
+                        style={[
+                          styles.jawLegendDot,
+                          styles.jawLegendDotPending,
+                        ]}
+                      />
+                      <Text style={styles.jawLegendText}>
+                        Not Yet Erupted (Month window)
+                      </Text>
+                    </View>
+                    <View style={styles.jawLegendItem}>
+                      <Text
+                        style={[styles.jawLegendText, { fontStyle: "italic" }]}
+                      >
+                        R / L = Patient View
                       </Text>
                     </View>
                   </View>
-
-                  <View style={styles.jawArena}>
-                    {/* Horseshoe Gum Arch */}
-                    <View style={styles.gumArchLower} />
-
-                    {/* Dental Midline */}
-                    <View style={styles.dentalMidlineLower} />
-
-                    {/* Patient Quadrant Orientation */}
-                    <View style={[styles.quadrantMarker, { left: 8, top: '48%' }]}>
-                      <Text style={styles.quadrantText}>R</Text>
-                    </View>
-                    <View style={[styles.quadrantMarker, { right: 8, top: '48%' }]}>
-                      <Text style={styles.quadrantText}>L</Text>
-                    </View>
-
-                    {/* Center Tongue Label */}
-                    <View style={styles.jawCenterLabelWrapLower}>
-                      <Text style={styles.jawCenterLabel}>Lower Arch</Text>
-                      <Text style={styles.jawCenterSubLabel}>MANDIBLE</Text>
-                    </View>
-
-                    {/* 10 Lower Teeth with Spaced Coordinates */}
-                    {PRIMARY_TEETH.filter((t) => t.jaw === 'lower').map((tooth, idx) => {
-                      const coord = LOWER_TEETH_COORDS[idx];
-                      const record = teethRecords.find((r) => r.toothId === tooth.id);
-                      const isErupted = !!record?.isErupted;
-                      const isSelected = selectedToothId === tooth.id;
-                      const toothType = getToothType(tooth.id);
-
-                      return (
-                        <TouchableOpacity
-                          key={tooth.id}
-                          style={[
-                            styles.jawToothBtn,
-                            toothType === 'molar' && styles.jawToothBtnMolar,
-                            toothType === 'canine' && styles.jawToothBtnCanine,
-                            toothType === 'incisor' && styles.jawToothBtnIncisor,
-                            { left: coord.x as any, top: coord.y as any },
-                            isErupted && styles.jawToothBtnErupted,
-                            isSelected && styles.jawToothBtnSelected,
-                          ]}
-                          onPress={() => handleToothSelect(tooth.id, tooth.name)}
-                          activeOpacity={0.7}
-                        >
-                          {isErupted ? (
-                            <View style={styles.eruptedToothContent}>
-                              <Ionicons name="happy" size={16} color={colors.success} />
-                              <View style={styles.eruptedToothDot} />
-                            </View>
-                          ) : (
-                            <View style={styles.uneruptedToothContent}>
-                              <Text style={styles.jawToothMonthText}>
-                                {tooth.typicalEruptionMonthRange[0]}m
-                              </Text>
-                            </View>
-                          )}
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
                 </View>
-              )}
+              ))}
 
-              {/* Dental Orientation Legend */}
-              <View style={styles.jawLegendRow}>
-                <View style={styles.jawLegendItem}>
-                  <View style={[styles.jawLegendDot, styles.jawLegendDotErupted]} />
-                  <Text style={styles.jawLegendText}>Erupted</Text>
-                </View>
-                <View style={styles.jawLegendItem}>
-                  <View style={[styles.jawLegendDot, styles.jawLegendDotPending]} />
-                  <Text style={styles.jawLegendText}>Not Yet Erupted (Month window)</Text>
-                </View>
-                <View style={styles.jawLegendItem}>
-                  <Text style={[styles.jawLegendText, { fontStyle: 'italic' }]}>R / L = Patient View</Text>
-                </View>
-              </View>
-            </View>
-          ))}
-
-        <View style={{ height: 40 }} />
-      </ScrollView>
+            <View style={{ height: 40 }} />
+          </ScrollView>
         </>
       ) : (
-        <EmptyState icon="person-add-outline" title="No child selected" message="Add or select a child profile to manage medications, growth, and teeth." />
+        <EmptyState
+          icon="person-add-outline"
+          title="No child selected"
+          message="Add or select a child profile to manage medications, growth, and teeth."
+        />
       )}
 
       {/* Modals */}
-      <LogGrowthModal visible={growthModalOpen} onClose={() => setGrowthModalOpen(false)} />
+      <LogGrowthModal
+        visible={growthModalOpen}
+        onClose={() => setGrowthModalOpen(false)}
+      />
       {medModalOpen && (
-        <LogMedicationModal visible={medModalOpen} onClose={() => setMedModalOpen(false)} />
+        <LogMedicationModal
+          visible={medModalOpen}
+          onClose={() => setMedModalOpen(false)}
+        />
       )}
       {selectedDoseMed && (
         <LogDoseModal
@@ -843,8 +1256,8 @@ const createStyles = (colors: AppThemeColors) =>
       paddingHorizontal: 16,
     },
     searchBox: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 8,
       marginHorizontal: 0,
       marginTop: 4,
@@ -859,16 +1272,16 @@ const createStyles = (colors: AppThemeColors) =>
       fontSize: 14,
     },
     subTabs: {
-      flexDirection: 'row',
+      flexDirection: "row",
       backgroundColor: colors.surfaceVariant,
       borderRadius: 10,
       padding: 3,
     },
     subTabBtn: {
       flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
       gap: 4,
       paddingVertical: 8,
       paddingHorizontal: 4,
@@ -877,7 +1290,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     subTabBtnActive: {
       backgroundColor: colors.surface,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 4,
@@ -885,14 +1298,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     subTabText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontWeight: "600",
       color: colors.onSurfaceVariant,
       flexShrink: 1,
-      textAlign: 'center',
+      textAlign: "center",
     },
     subTabTextActive: {
       color: colors.primary,
-      fontWeight: '700',
+      fontWeight: "700",
     },
     body: {
       flex: 1,
@@ -900,7 +1313,7 @@ const createStyles = (colors: AppThemeColors) =>
       paddingTop: 16,
     },
     allergyBanner: {
-      flexDirection: 'row',
+      flexDirection: "row",
       backgroundColor: colors.errorContainer,
       borderWidth: 1,
       borderColor: colors.error,
@@ -908,38 +1321,38 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 12,
       gap: 10,
       marginBottom: 16,
-      alignItems: 'center',
+      alignItems: "center",
     },
     allergyBannerTitle: {
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.error,
     },
     allergyBannerDesc: {
       fontSize: 11,
       color: colors.onErrorContainer,
       marginTop: 2,
-      fontWeight: '500',
+      fontWeight: "500",
     },
     sectionHeaderRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
       marginBottom: 14,
     },
     sectionTitle: {
       fontSize: 15,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     sectionSubtitle: {
       fontSize: 12,
-      fontWeight: '500',
+      fontWeight: "500",
       color: colors.onSurfaceVariant,
     },
     addPrimaryBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 4,
       backgroundColor: colors.primary,
       paddingHorizontal: 12,
@@ -948,17 +1361,17 @@ const createStyles = (colors: AppThemeColors) =>
     },
     addPrimaryBtnText: {
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onPrimary,
     },
     emptyCard: {
       backgroundColor: colors.surface,
       borderRadius: 14,
       padding: 30,
-      alignItems: 'center',
+      alignItems: "center",
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -966,14 +1379,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     emptyCardTitle: {
       fontSize: 15,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
       marginTop: 10,
     },
     emptyCardSubtitle: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
-      textAlign: 'center',
+      textAlign: "center",
       marginTop: 4,
       maxWidth: 260,
     },
@@ -986,7 +1399,7 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 16,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -996,9 +1409,9 @@ const createStyles = (colors: AppThemeColors) =>
       opacity: 0.6,
     },
     medCardTop: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
       marginBottom: 8,
     },
     medTitleBlock: {
@@ -1006,7 +1419,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     medCardName: {
       fontSize: 15,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     medCardDosage: {
@@ -1015,8 +1428,8 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 1,
     },
     medMetaRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 8,
       marginBottom: 8,
     },
@@ -1028,43 +1441,43 @@ const createStyles = (colors: AppThemeColors) =>
     },
     medMetaPillText: {
       fontSize: 10,
-      fontWeight: '600',
+      fontWeight: "600",
       color: colors.onSurfaceVariant,
     },
     medReasonText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
       flex: 1,
-      fontWeight: '500',
+      fontWeight: "500",
     },
     medNotesText: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
-      fontStyle: 'italic',
+      fontStyle: "italic",
       marginBottom: 10,
     },
     medFooter: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
       paddingTop: 10,
       borderTopWidth: 1,
       borderTopColor: colors.outlineVariant,
     },
     lastDoseBlock: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 4,
       flex: 1,
     },
     lastDoseText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontWeight: '500',
+      fontWeight: "500",
     },
     medActionsRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 8,
     },
     deleteMedBtn: {
@@ -1073,8 +1486,8 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.surfaceVariant,
     },
     giveDoseBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 4,
       backgroundColor: colors.secondary,
       paddingHorizontal: 10,
@@ -1083,11 +1496,11 @@ const createStyles = (colors: AppThemeColors) =>
     },
     giveDoseBtnText: {
       fontSize: 11,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onPrimary,
     },
     growthSummaryRow: {
-      flexDirection: 'row',
+      flexDirection: "row",
       gap: 10,
       marginBottom: 16,
     },
@@ -1098,7 +1511,7 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 12,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -1107,12 +1520,12 @@ const createStyles = (colors: AppThemeColors) =>
     growthMetricLabel: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
-      textTransform: 'uppercase',
-      fontWeight: '600',
+      textTransform: "uppercase",
+      fontWeight: "600",
     },
     growthMetricVal: {
       fontSize: 18,
-      fontWeight: '800',
+      fontWeight: "800",
       color: colors.onSurface,
       marginVertical: 2,
     },
@@ -1126,7 +1539,7 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 16,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -1134,14 +1547,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     historyCardTitle: {
       fontSize: 13,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
       marginBottom: 12,
     },
     growthHistoryItem: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
       paddingVertical: 10,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
@@ -1150,31 +1563,31 @@ const createStyles = (colors: AppThemeColors) =>
       flex: 1,
     },
     dateCol: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 6,
       marginBottom: 4,
     },
     growthDate: {
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     vitalsRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
+      flexDirection: "row",
+      flexWrap: "wrap",
       gap: 8,
     },
     vitalTag: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontWeight: '500',
+      fontWeight: "500",
     },
     growthNotesText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
       marginTop: 3,
-      fontStyle: 'italic',
+      fontStyle: "italic",
     },
     deleteGrowthBtn: {
       padding: 6,
@@ -1185,7 +1598,7 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 16,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -1193,9 +1606,9 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 12,
     },
     teethSummaryTopRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
       marginBottom: 10,
     },
     teethSummaryLeft: {
@@ -1203,12 +1616,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     teethBannerTitle: {
       fontSize: 15,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     teethBannerSubtitle: {
       fontSize: 12,
-      fontWeight: '500',
+      fontWeight: "500",
       color: colors.onSurfaceVariant,
       marginTop: 2,
     },
@@ -1220,23 +1633,23 @@ const createStyles = (colors: AppThemeColors) =>
     },
     teethCountText: {
       fontSize: 13,
-      fontWeight: '800',
+      fontWeight: "800",
       color: colors.primary,
     },
     teethProgressBarBg: {
       height: 8,
       backgroundColor: colors.surfaceVariant,
       borderRadius: 4,
-      overflow: 'hidden',
+      overflow: "hidden",
       marginBottom: 12,
     },
     teethProgressBarFill: {
-      height: '100%',
+      height: "100%",
       backgroundColor: colors.success,
       borderRadius: 4,
     },
     teethBreakdownRow: {
-      flexDirection: 'row',
+      flexDirection: "row",
       gap: 8,
       marginBottom: 10,
     },
@@ -1245,25 +1658,25 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.surfaceVariant,
       borderRadius: 10,
       paddingVertical: 8,
-      alignItems: 'center',
+      alignItems: "center",
       borderWidth: 1,
       borderColor: colors.outlineVariant,
     },
     teethBreakdownChipLabel: {
       fontSize: 11,
-      fontWeight: '600',
+      fontWeight: "600",
       color: colors.onSurfaceVariant,
-      textTransform: 'uppercase',
+      textTransform: "uppercase",
     },
     teethBreakdownChipVal: {
       fontSize: 13,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
       marginTop: 2,
     },
     nextTeethBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 6,
       backgroundColor: colors.warningContainer,
       paddingHorizontal: 10,
@@ -1277,7 +1690,7 @@ const createStyles = (colors: AppThemeColors) =>
       flex: 1,
     },
     archTabsRow: {
-      flexDirection: 'row',
+      flexDirection: "row",
       backgroundColor: colors.surfaceVariant,
       borderRadius: 10,
       padding: 3,
@@ -1285,14 +1698,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     archTabBtn: {
       flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
       paddingVertical: 8,
       borderRadius: 6,
     },
     archTabBtnActive: {
       backgroundColor: colors.surface,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 4,
@@ -1300,12 +1713,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     archTabText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontWeight: "600",
       color: colors.onSurfaceVariant,
     },
     archTabTextActive: {
       color: colors.primary,
-      fontWeight: '700',
+      fontWeight: "700",
     },
     selectedToothCard: {
       backgroundColor: colors.surface,
@@ -1314,11 +1727,11 @@ const createStyles = (colors: AppThemeColors) =>
       borderWidth: 1.5,
       borderColor: colors.primaryContainer,
       marginBottom: 12,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       gap: 10,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -1326,8 +1739,8 @@ const createStyles = (colors: AppThemeColors) =>
     },
     selectedToothLeft: {
       flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 10,
     },
     selectedToothIconWrap: {
@@ -1335,15 +1748,15 @@ const createStyles = (colors: AppThemeColors) =>
       height: 36,
       borderRadius: 18,
       backgroundColor: colors.surfaceVariant,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
     },
     toothIconWrapErupted: {
       backgroundColor: colors.success,
     },
     selectedToothTitle: {
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     toothTypeBadge: {
@@ -1356,18 +1769,18 @@ const createStyles = (colors: AppThemeColors) =>
     },
     toothTypeBadgeText: {
       fontSize: 9,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurfaceVariant,
     },
     selectedToothSub: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
       marginTop: 2,
-      fontWeight: '500',
+      fontWeight: "500",
     },
     toggleEruptBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 4,
       paddingHorizontal: 12,
       paddingVertical: 7,
@@ -1381,15 +1794,15 @@ const createStyles = (colors: AppThemeColors) =>
     },
     toggleEruptBtnText: {
       fontSize: 11,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onPrimary,
     },
     toggleEruptBtnTextRemove: {
       color: colors.error,
     },
     toothTapPromptCard: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 8,
       backgroundColor: colors.primaryContainer,
       paddingHorizontal: 12,
@@ -1400,7 +1813,7 @@ const createStyles = (colors: AppThemeColors) =>
     toothTapPromptText: {
       fontSize: 11,
       color: colors.primary,
-      fontWeight: '600',
+      fontWeight: "600",
       flex: 1,
     },
     archCard: {
@@ -1409,16 +1822,16 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 14,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
       elevation: 2,
     },
     archHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       marginBottom: 8,
       paddingBottom: 8,
       borderBottomWidth: 1,
@@ -1426,7 +1839,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     archTitle: {
       fontSize: 13,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     archBadge: {
@@ -1437,19 +1850,19 @@ const createStyles = (colors: AppThemeColors) =>
     },
     archBadgeText: {
       fontSize: 10,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.primary,
     },
     jawArena: {
       height: 220,
-      position: 'relative',
+      position: "relative",
       marginVertical: 4,
-      justifyContent: 'center',
-      alignItems: 'center',
+      justifyContent: "center",
+      alignItems: "center",
     },
     gumArchUpper: {
-      position: 'absolute',
-      width: '84%',
+      position: "absolute",
+      width: "84%",
       height: 180,
       top: 8,
       borderTopLeftRadius: 120,
@@ -1462,8 +1875,8 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.surfaceVariant,
     },
     gumArchLower: {
-      position: 'absolute',
-      width: '84%',
+      position: "absolute",
+      width: "84%",
       height: 180,
       bottom: 8,
       borderBottomLeftRadius: 120,
@@ -1476,73 +1889,73 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.surfaceVariant,
     },
     dentalMidlineUpper: {
-      position: 'absolute',
+      position: "absolute",
       top: 8,
       bottom: 45,
-      left: '50%',
+      left: "50%",
       width: 1,
       borderLeftWidth: 1,
       borderColor: colors.outlineVariant,
-      borderStyle: 'dashed',
+      borderStyle: "dashed",
     },
     dentalMidlineLower: {
-      position: 'absolute',
+      position: "absolute",
       bottom: 8,
       top: 45,
-      left: '50%',
+      left: "50%",
       width: 1,
       borderLeftWidth: 1,
       borderColor: colors.outlineVariant,
-      borderStyle: 'dashed',
+      borderStyle: "dashed",
     },
     quadrantMarker: {
-      position: 'absolute',
+      position: "absolute",
       width: 20,
       height: 20,
       borderRadius: 10,
       backgroundColor: colors.surfaceVariant,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
       borderWidth: 1,
       borderColor: colors.outlineVariant,
     },
     quadrantText: {
       fontSize: 10,
-      fontWeight: '800',
+      fontWeight: "800",
       color: colors.primary,
     },
     jawCenterLabelWrapUpper: {
-      position: 'absolute',
+      position: "absolute",
       top: 75,
-      alignItems: 'center',
+      alignItems: "center",
     },
     jawCenterLabelWrapLower: {
-      position: 'absolute',
+      position: "absolute",
       bottom: 75,
-      alignItems: 'center',
+      alignItems: "center",
     },
     jawCenterLabel: {
       fontSize: 11,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurface,
     },
     jawCenterSubLabel: {
       fontSize: 10,
       color: colors.onSurfaceVariant,
-      textTransform: 'uppercase',
+      textTransform: "uppercase",
       letterSpacing: 0.8,
-      fontWeight: '600',
+      fontWeight: "600",
       marginTop: 1,
     },
     jawToothBtn: {
-      position: 'absolute',
+      position: "absolute",
       backgroundColor: colors.surface,
       borderWidth: 1.5,
       borderColor: colors.outlineVariant,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
       transform: [{ translateX: -16 }, { translateY: -15 }],
-      shadowColor: '#000000',
+      shadowColor: "#000000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 4,
@@ -1574,12 +1987,12 @@ const createStyles = (colors: AppThemeColors) =>
       transform: [{ translateX: -16 }, { translateY: -15 }, { scale: 1.18 }],
     },
     eruptedToothContent: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      position: 'relative',
+      alignItems: "center",
+      justifyContent: "center",
+      position: "relative",
     },
     eruptedToothDot: {
-      position: 'absolute',
+      position: "absolute",
       top: -2,
       right: -2,
       width: 5,
@@ -1588,26 +2001,26 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.success,
     },
     uneruptedToothContent: {
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
     },
     jawToothMonthText: {
       fontSize: 8.5,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurfaceVariant,
     },
     jawLegendRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      flexWrap: 'wrap',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      flexWrap: "wrap",
       gap: 12,
       marginTop: 14,
       paddingHorizontal: 8,
     },
     jawLegendItem: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 5,
     },
     jawLegendDot: {
@@ -1628,29 +2041,11 @@ const createStyles = (colors: AppThemeColors) =>
     jawLegendText: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
-      fontWeight: '600',
-    },
-    noChildNotice: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: colors.primaryContainer,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      marginHorizontal: 16,
-      marginTop: 10,
-      marginBottom: 6,
-      borderRadius: 10,
-      gap: 8,
-    },
-    noChildNoticeText: {
-      flex: 1,
-      fontSize: 12,
-      color: colors.primary,
-      fontWeight: '600',
+      fontWeight: "600",
     },
     readOnlyTag: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: 4,
       backgroundColor: colors.surfaceVariant,
       paddingHorizontal: 10,
@@ -1661,7 +2056,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     readOnlyTagText: {
       fontSize: 11,
-      fontWeight: '700',
+      fontWeight: "700",
       color: colors.onSurfaceVariant,
     },
   });

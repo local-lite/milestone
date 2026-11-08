@@ -17,7 +17,11 @@ export function computeAge(birthDateStr: string): AgeBreakdown {
 
   if (days < 0) {
     months -= 1;
-    const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    const prevMonthDays = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      0,
+    ).getDate();
     days += prevMonthDays;
   }
   if (months < 0) {
@@ -29,7 +33,7 @@ export function computeAge(birthDateStr: string): AgeBreakdown {
   const totalDays = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
   const totalMonths = Math.max(0, years * 12 + months);
 
-  let formatted = '';
+  let formatted = "";
   if (years > 0) {
     formatted = `${years} yr ${months} mo old`;
   } else if (months > 0) {

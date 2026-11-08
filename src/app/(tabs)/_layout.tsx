@@ -1,7 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../../context/ThemeContext';
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
@@ -21,7 +21,7 @@ export default function TabLayout() {
           height: 58 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 8,
-          shadowColor: isDark ? '#000000' : '#0F172A',
+          shadowColor: isDark ? "#000000" : "#0F172A",
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: isDark ? 0.35 : 0.06,
           shadowRadius: 10,
@@ -29,17 +29,17 @@ export default function TabLayout() {
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '600',
+          fontWeight: "600",
         },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Dashboard',
+          title: "Dashboard",
           tabBarIcon: ({ focused }) => (
             <Ionicons
-              name={focused ? 'pulse' : 'pulse-outline'}
+              name={focused ? "pulse" : "pulse-outline"}
               size={22}
               color={focused ? colors.primary : colors.onSurfaceVariant}
             />
@@ -49,10 +49,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="milestones"
         options={{
-          title: 'Milestones',
+          title: "Milestones",
           tabBarIcon: ({ focused }) => (
             <Ionicons
-              name={focused ? 'ribbon' : 'ribbon-outline'}
+              name={focused ? "ribbon" : "ribbon-outline"}
               size={22}
               color={focused ? colors.primary : colors.onSurfaceVariant}
             />
@@ -62,10 +62,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="vaccines"
         options={{
-          title: 'Vaccines',
+          title: "Vaccines",
           tabBarIcon: ({ focused }) => (
             <Ionicons
-              name={focused ? 'shield-checkmark' : 'shield-checkmark-outline'}
+              name={focused ? "shield-checkmark" : "shield-checkmark-outline"}
               size={22}
               color={focused ? colors.primary : colors.onSurfaceVariant}
             />
@@ -75,10 +75,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="health"
         options={{
-          title: 'Health',
+          title: "Health",
           tabBarIcon: ({ focused }) => (
             <Ionicons
-              name={focused ? 'medkit' : 'medkit-outline'}
+              name={focused ? "medkit" : "medkit-outline"}
               size={22}
               color={focused ? colors.primary : colors.onSurfaceVariant}
             />
@@ -88,10 +88,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="care"
         options={{
-          title: 'Care Journal',
+          title: "Care Journal",
           tabBarIcon: ({ focused }) => (
             <Ionicons
-              name={focused ? 'calendar' : 'calendar-outline'}
+              name={focused ? "calendar" : "calendar-outline"}
               size={22}
               color={focused ? colors.primary : colors.onSurfaceVariant}
             />

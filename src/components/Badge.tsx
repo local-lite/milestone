@@ -1,21 +1,22 @@
-import React from 'react';
-import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
-import { useTheme } from '../context/ThemeContext';
+import React from "react";
+import { View, Text, StyleSheet, ViewStyle, TextStyle } from "react-native";
+import { useTheme } from "../context/ThemeContext";
 
-export type BadgeVariant = 'primary' | 'success' | 'warning' | 'danger' | 'teal' | 'neutral' | 'purple';
+export type BadgeVariant =
+  "primary" | "success" | "warning" | "danger" | "teal" | "neutral" | "purple";
 
 interface BadgeProps {
   label: string;
   variant?: BadgeVariant;
-  size?: 'sm' | 'md';
+  size?: "sm" | "md";
   style?: ViewStyle;
   textStyle?: TextStyle;
 }
 
 export const Badge: React.FC<BadgeProps> = ({
   label,
-  variant = 'primary',
-  size = 'md',
+  variant = "primary",
+  size = "md",
   style,
   textStyle,
 }) => {
@@ -23,26 +24,26 @@ export const Badge: React.FC<BadgeProps> = ({
 
   const getColors = () => {
     switch (variant) {
-      case 'success':
+      case "success":
         return { bg: colors.successContainer, text: colors.success };
-      case 'warning':
+      case "warning":
         return { bg: colors.warningContainer, text: colors.warning };
-      case 'danger':
+      case "danger":
         return { bg: colors.errorContainer, text: colors.error };
-      case 'teal':
+      case "teal":
         return { bg: colors.secondaryContainer, text: colors.secondary };
-      case 'purple':
+      case "purple":
         return { bg: colors.tertiaryContainer, text: colors.tertiary };
-      case 'neutral':
+      case "neutral":
         return { bg: colors.surfaceVariant, text: colors.onSurfaceVariant };
-      case 'primary':
+      case "primary":
       default:
         return { bg: colors.primaryContainer, text: colors.primary };
     }
   };
 
   const badgeColors = getColors();
-  const isSm = size === 'sm';
+  const isSm = size === "sm";
 
   return (
     <View
@@ -75,12 +76,12 @@ export const Badge: React.FC<BadgeProps> = ({
 
 const styles = StyleSheet.create({
   badge: {
-    alignSelf: 'flex-start',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignSelf: "flex-start",
+    alignItems: "center",
+    justifyContent: "center",
   },
   text: {
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 0.3,
   },
 });

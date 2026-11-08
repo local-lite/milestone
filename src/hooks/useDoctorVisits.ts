@@ -1,10 +1,16 @@
-import { useState, useCallback, useMemo } from 'react';
-import { generateUUID as uuidv4 } from 'local-lite';
-import { DoctorVisit } from '../types';
-import { persistInsertDoctorVisit, persistDeleteDoctorVisit } from '../db/syncHelpers';
-import type { SafePersistFn } from './useChildren';
+import { useState, useCallback, useMemo } from "react";
+import { generateUUID as uuidv4 } from "local-lite";
+import { DoctorVisit } from "../types";
+import {
+  persistInsertDoctorVisit,
+  persistDeleteDoctorVisit,
+} from "../db/syncHelpers";
+import type { SafePersistFn } from "./useChildren";
 
-export function useDoctorVisits(activeChildId: string | null, safePersist: SafePersistFn) {
+export function useDoctorVisits(
+  activeChildId: string | null,
+  safePersist: SafePersistFn,
+) {
   const [visitsList, setVisitsList] = useState<DoctorVisit[]>([]);
 
   const doctorVisits = useMemo(() => {
@@ -15,7 +21,7 @@ export function useDoctorVisits(activeChildId: string | null, safePersist: SafeP
   }, [activeChildId, visitsList]);
 
   const addDoctorVisit = useCallback(
-    (visit: Omit<DoctorVisit, 'id' | 'childId'>) => {
+    (visit: Omit<DoctorVisit, "id" | "childId">) => {
       if (!activeChildId) return;
       const newVisit: DoctorVisit = {
         ...visit,
@@ -25,7 +31,7 @@ export function useDoctorVisits(activeChildId: string | null, safePersist: SafeP
       setVisitsList((prev) => [newVisit, ...prev]);
       safePersist((client) => persistInsertDoctorVisit(client, newVisit));
     },
-    [activeChildId, safePersist]
+    [activeChildId, safePersist],
   );
 
   const deleteDoctorVisit = useCallback(
@@ -33,7 +39,7 @@ export function useDoctorVisits(activeChildId: string | null, safePersist: SafeP
       setVisitsList((prev) => prev.filter((v) => v.id !== id));
       safePersist((client) => persistDeleteDoctorVisit(client, id));
     },
-    [safePersist]
+    [safePersist],
   );
 
   const clearDoctorVisits = useCallback(() => {

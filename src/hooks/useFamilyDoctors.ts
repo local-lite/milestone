@@ -1,15 +1,18 @@
-import { useState, useCallback, useMemo } from 'react';
-import { generateUUID as uuidv4 } from 'local-lite';
-import { FamilyDoctor } from '../types';
+import { useState, useCallback, useMemo } from "react";
+import { generateUUID as uuidv4 } from "local-lite";
+import { FamilyDoctor } from "../types";
 import {
   persistInsertDoctor,
   persistUpdateDoctor,
   persistDeleteDoctor,
   persistSetPrimaryDoctor,
-} from '../db/syncHelpers';
-import type { SafePersistFn } from './useChildren';
+} from "../db/syncHelpers";
+import type { SafePersistFn } from "./useChildren";
 
-export function useFamilyDoctors(familyId: string | null | undefined, safePersist: SafePersistFn) {
+export function useFamilyDoctors(
+  familyId: string | null | undefined,
+  safePersist: SafePersistFn,
+) {
   const [doctorsList, setDoctorsList] = useState<FamilyDoctor[]>([]);
 
   const primaryDoctor = useMemo(() => {
@@ -17,12 +20,12 @@ export function useFamilyDoctors(familyId: string | null | undefined, safePersis
   }, [doctorsList]);
 
   const addDoctor = useCallback(
-    (doctor: Omit<FamilyDoctor, 'id'>) => {
+    (doctor: Omit<FamilyDoctor, "id">) => {
       const isFirst = doctorsList.length === 0;
       const newDoctor: FamilyDoctor = {
         ...doctor,
         id: uuidv4(),
-        familyId: doctor.familyId || familyId || 'fam_local_default',
+        familyId: doctor.familyId || familyId || "fam_local_default",
         isPrimary: doctor.isPrimary !== undefined ? doctor.isPrimary : isFirst,
       };
 
@@ -42,7 +45,7 @@ export function useFamilyDoctors(familyId: string | null | undefined, safePersis
 
       return newDoctor;
     },
-    [doctorsList.length, familyId, safePersist]
+    [doctorsList.length, familyId, safePersist],
   );
 
   const updateDoctor = useCallback(
@@ -56,7 +59,7 @@ export function useFamilyDoctors(familyId: string | null | undefined, safePersis
             return { ...doc, isPrimary: false };
           }
           return doc;
-        })
+        }),
       );
 
       safePersist(async (client) => {
@@ -66,7 +69,7 @@ export function useFamilyDoctors(familyId: string | null | undefined, safePersis
         await persistUpdateDoctor(client, id, updates);
       });
     },
-    [safePersist]
+    [safePersist],
   );
 
   const deleteDoctor = useCallback(
@@ -83,7 +86,7 @@ export function useFamilyDoctors(familyId: string | null | undefined, safePersis
         await persistDeleteDoctor(client, id);
       });
     },
-    [safePersist]
+    [safePersist],
   );
 
   const setPrimaryDoctor = useCallback(
@@ -92,12 +95,12 @@ export function useFamilyDoctors(familyId: string | null | undefined, safePersis
         prev.map((d) => ({
           ...d,
           isPrimary: d.id === id,
-        }))
+        })),
       );
 
       safePersist((client) => persistSetPrimaryDoctor(client, id));
     },
-    [safePersist]
+    [safePersist],
   );
 
   const clearDoctors = useCallback(() => {
@@ -115,4 +118,3 @@ export function useFamilyDoctors(familyId: string | null | undefined, safePersis
     clearDoctors,
   };
 }
-

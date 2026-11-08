@@ -1,5 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useMemo, useState } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -8,12 +8,12 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { KeyboardScrollView } from 'react-native-keyboard-scroll';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AUTH_PROVIDERS } from '../constants/authConfig';
-import type { AppThemeColors } from '../constants/theme';
-import { useApp } from '../context/AppContext';
+} from "react-native";
+import { KeyboardScrollView } from "react-native-keyboard-scroll";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AUTH_PROVIDERS } from "../constants/authConfig";
+import type { AppThemeColors } from "../constants/theme";
+import { useApp } from "../context/AppContext";
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
@@ -33,10 +33,10 @@ export default function LoginScreen() {
   const [isDemoSigningIn, setIsDemoSigningIn] = useState(false);
 
   // Local Auth Form State
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -46,33 +46,42 @@ export default function LoginScreen() {
     const trimmedPassword = password;
 
     if (!trimmedEmail) {
-      setLocalError('Please enter your email or username.');
+      setLocalError("Please enter your email or username.");
       return;
     }
     if (!trimmedPassword) {
-      setLocalError('Please enter your password.');
+      setLocalError("Please enter your password.");
       return;
     }
 
-    if (authMode === 'signup') {
+    if (authMode === "signup") {
       if (trimmedPassword.length < 6) {
-        setLocalError('Password must be at least 6 characters.');
+        setLocalError("Password must be at least 6 characters.");
         return;
       }
       try {
-        setLoadingProvider('local');
-        await signUpWithLocal(trimmedEmail, trimmedPassword, displayName.trim() || undefined);
+        setLoadingProvider("local");
+        await signUpWithLocal(
+          trimmedEmail,
+          trimmedPassword,
+          displayName.trim() || undefined,
+        );
       } catch (err: any) {
-        setLocalError(err?.message || 'Could not create account. Account may already exist.');
+        setLocalError(
+          err?.message ||
+            "Could not create account. Account may already exist.",
+        );
       } finally {
         setLoadingProvider(null);
       }
     } else {
       try {
-        setLoadingProvider('local');
+        setLoadingProvider("local");
         await signInWithLocal(trimmedEmail, trimmedPassword);
       } catch (err: any) {
-        setLocalError(err?.message || 'Invalid credentials or account does not exist.');
+        setLocalError(
+          err?.message || "Invalid credentials or account does not exist.",
+        );
       } finally {
         setLoadingProvider(null);
       }
@@ -81,25 +90,27 @@ export default function LoginScreen() {
 
   const handleGoogleSignIn = async () => {
     try {
-      setLoadingProvider('google');
+      setLoadingProvider("google");
       await signInWithGoogle();
     } catch (err: any) {
-      const rawMessage = err?.message || '';
-      let message = rawMessage || 'Could not complete Google Sign-In. You may try again or use another provider.';
+      const rawMessage = err?.message || "";
+      let message =
+        rawMessage ||
+        "Could not complete Google Sign-In. You may try again or use another provider.";
 
-      if (rawMessage.toLowerCase().includes('client_secret is missing')) {
-        message = 'Client Secret missing';
+      if (rawMessage.toLowerCase().includes("client_secret is missing")) {
+        message = "Client Secret missing";
       }
 
       Alert.alert(
-        'Sign In Failed',
+        "Sign In Failed",
         message,
-        rawMessage.toLowerCase().includes('client_secret is missing')
+        rawMessage.toLowerCase().includes("client_secret is missing")
           ? [
-            { text: 'Use Demo Account', onPress: handleDemoSignIn },
-            { text: 'OK', style: 'cancel' },
-          ]
-          : [{ text: 'OK' }]
+              { text: "Use Demo Account", onPress: handleDemoSignIn },
+              { text: "OK", style: "cancel" },
+            ]
+          : [{ text: "OK" }],
       );
     } finally {
       setLoadingProvider(null);
@@ -109,26 +120,28 @@ export default function LoginScreen() {
   const handleGitHubSignIn = async () => {
     if (
       !process.env.EXPO_PUBLIC_GITHUB_CLIENT_ID ||
-      (!process.env.EXPO_PUBLIC_GITHUB_CLIENT_SECRET && !process.env.EXPO_PUBLIC_GITHUB_TOKEN_EXCHANGE_URL)
+      (!process.env.EXPO_PUBLIC_GITHUB_CLIENT_SECRET &&
+        !process.env.EXPO_PUBLIC_GITHUB_TOKEN_EXCHANGE_URL)
     ) {
       Alert.alert(
-        'GitHub OAuth Not Configured',
-        'GitHub OAuth requires EXPO_PUBLIC_GITHUB_CLIENT_ID and EXPO_PUBLIC_GITHUB_CLIENT_SECRET in your configuration.\n\nPlease sign in with a local account, Google, or explore using the Demo Account.',
+        "GitHub OAuth Not Configured",
+        "GitHub OAuth requires EXPO_PUBLIC_GITHUB_CLIENT_ID and EXPO_PUBLIC_GITHUB_CLIENT_SECRET in your configuration.\n\nPlease sign in with a local account, Google, or explore using the Demo Account.",
         [
-          { text: 'Use Demo Account', onPress: handleDemoSignIn },
-          { text: 'OK', style: 'cancel' },
-        ]
+          { text: "Use Demo Account", onPress: handleDemoSignIn },
+          { text: "OK", style: "cancel" },
+        ],
       );
       return;
     }
 
     try {
-      setLoadingProvider('github');
+      setLoadingProvider("github");
       await signInWithGitHub();
     } catch (err: any) {
       Alert.alert(
-        'Sign In Failed',
-        err?.message || 'Could not complete GitHub Sign-In. Please check your network and try again.'
+        "Sign In Failed",
+        err?.message ||
+          "Could not complete GitHub Sign-In. Please check your network and try again.",
       );
     } finally {
       setLoadingProvider(null);
@@ -137,19 +150,23 @@ export default function LoginScreen() {
 
   const handleDemoSignIn = async () => {
     try {
-      setLoadingProvider('demo');
+      setLoadingProvider("demo");
       setIsDemoSigningIn(true);
       await signInAsDemoUser();
     } catch (err: any) {
-      Alert.alert('Demo Sign In Failed', err?.message || 'Could not sign in with demo profile.');
+      Alert.alert(
+        "Demo Sign In Failed",
+        err?.message || "Could not sign in with demo profile.",
+      );
     } finally {
       setIsDemoSigningIn(false);
       setLoadingProvider(null);
     }
   };
 
-  const isAnyLoading = isLoadingAuth || isDemoSigningIn || loadingProvider !== null;
-  const isLocalLoading = loadingProvider === 'local';
+  const isAnyLoading =
+    isLoadingAuth || isDemoSigningIn || loadingProvider !== null;
+  const isLocalLoading = loadingProvider === "local";
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -167,44 +184,95 @@ export default function LoginScreen() {
       >
         {/* Brand Header */}
         <View style={styles.topSection}>
-          <View style={[styles.heroIconBadge, { backgroundColor: colors.primaryContainer }]}>
+          <View
+            style={[
+              styles.heroIconBadge,
+              { backgroundColor: colors.primaryContainer },
+            ]}
+          >
             <Ionicons name="heart" size={32} color={colors.primary} />
           </View>
-          <Text style={[styles.appTitle, { color: colors.onSurface }]}>Milestone Health</Text>
+          <Text style={[styles.appTitle, { color: colors.onSurface }]}>
+            Milestone Health
+          </Text>
           <Text style={[styles.appTagline, { color: colors.onSurfaceVariant }]}>
             Pediatric Health & Developmental Milestones
           </Text>
 
           {/* Minimal Trust Badge */}
-          <View style={[styles.trustBadge, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}>
-            <Ionicons name="shield-checkmark" size={14} color={colors.primary} style={{ marginRight: 6 }} />
-            <Text style={[styles.trustBadgeText, { color: colors.onSurfaceVariant }]}>
+          <View
+            style={[
+              styles.trustBadge,
+              {
+                backgroundColor: colors.surfaceVariant,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
+          >
+            <Ionicons
+              name="shield-checkmark"
+              size={14}
+              color={colors.primary}
+              style={{ marginRight: 6 }}
+            />
+            <Text
+              style={[
+                styles.trustBadgeText,
+                { color: colors.onSurfaceVariant },
+              ]}
+            >
               {AUTH_PROVIDERS.local?.active
-                ? 'Local SQLite auth • Private on-device vault'
-                : 'Local-first storage • Cloud sync for signed-in accounts'}
+                ? "Local SQLite auth • Private on-device vault"
+                : "Local-first storage • Cloud sync for signed-in accounts"}
             </Text>
           </View>
         </View>
 
         {/* Global or Local Error Banner */}
         {(localError || authError) && (
-          <View style={[styles.errorBanner, { backgroundColor: colors.errorContainer }]}>
+          <View
+            style={[
+              styles.errorBanner,
+              { backgroundColor: colors.errorContainer },
+            ]}
+          >
             <Ionicons name="alert-circle" size={18} color={colors.error} />
             <Text style={[styles.errorText, { color: colors.error }]}>
-              {localError || authError?.message || 'Authentication error. Please try again.'}
+              {localError ||
+                authError?.message ||
+                "Authentication error. Please try again."}
             </Text>
           </View>
         )}
 
         {/* Local Authentication Form (local-lite LocalAuthEngine) */}
         {AUTH_PROVIDERS.local?.active && (
-          <View style={[styles.localAuthCard, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+          <View
+            style={[
+              styles.localAuthCard,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
+          >
             {/* Mode Switch Tabs */}
-            <View style={[styles.tabBar, { backgroundColor: colors.surfaceVariant }]}>
+            <View
+              style={[
+                styles.tabBar,
+                { backgroundColor: colors.surfaceVariant },
+              ]}
+            >
               <TouchableOpacity
-                style={[styles.tabBtn, authMode === 'signin' && [styles.tabBtnActive, { backgroundColor: colors.surface }]]}
+                style={[
+                  styles.tabBtn,
+                  authMode === "signin" && [
+                    styles.tabBtnActive,
+                    { backgroundColor: colors.surface },
+                  ],
+                ]}
                 onPress={() => {
-                  setAuthMode('signin');
+                  setAuthMode("signin");
                   setLocalError(null);
                 }}
                 activeOpacity={0.75}
@@ -212,17 +280,28 @@ export default function LoginScreen() {
                 <Text
                   style={[
                     styles.tabBtnText,
-                    { color: authMode === 'signin' ? colors.primary : colors.onSurfaceVariant },
-                    authMode === 'signin' && styles.tabBtnTextActive,
+                    {
+                      color:
+                        authMode === "signin"
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
+                    },
+                    authMode === "signin" && styles.tabBtnTextActive,
                   ]}
                 >
                   Sign In
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.tabBtn, authMode === 'signup' && [styles.tabBtnActive, { backgroundColor: colors.surface }]]}
+                style={[
+                  styles.tabBtn,
+                  authMode === "signup" && [
+                    styles.tabBtnActive,
+                    { backgroundColor: colors.surface },
+                  ],
+                ]}
                 onPress={() => {
-                  setAuthMode('signup');
+                  setAuthMode("signup");
                   setLocalError(null);
                 }}
                 activeOpacity={0.75}
@@ -230,8 +309,13 @@ export default function LoginScreen() {
                 <Text
                   style={[
                     styles.tabBtnText,
-                    { color: authMode === 'signup' ? colors.primary : colors.onSurfaceVariant },
-                    authMode === 'signup' && styles.tabBtnTextActive,
+                    {
+                      color:
+                        authMode === "signup"
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
+                    },
+                    authMode === "signup" && styles.tabBtnTextActive,
                   ]}
                 >
                   Create Account
@@ -241,11 +325,31 @@ export default function LoginScreen() {
 
             {/* Form Fields */}
             <View style={styles.formFields}>
-              {authMode === 'signup' && (
+              {authMode === "signup" && (
                 <View style={styles.inputGroup}>
-                  <Text style={[styles.inputLabel, { color: colors.onSurfaceVariant }]}>Parent / Caregiver Name</Text>
-                  <View style={[styles.inputWrapper, { borderColor: colors.outlineVariant, backgroundColor: colors.surfaceVariant }]}>
-                    <Ionicons name="person-outline" size={18} color={colors.onSurfaceVariant} style={styles.inputIcon} />
+                  <Text
+                    style={[
+                      styles.inputLabel,
+                      { color: colors.onSurfaceVariant },
+                    ]}
+                  >
+                    Parent / Caregiver Name
+                  </Text>
+                  <View
+                    style={[
+                      styles.inputWrapper,
+                      {
+                        borderColor: colors.outlineVariant,
+                        backgroundColor: colors.surfaceVariant,
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name="person-outline"
+                      size={18}
+                      color={colors.onSurfaceVariant}
+                      style={styles.inputIcon}
+                    />
                     <TextInput
                       style={[styles.textInput, { color: colors.onSurface }]}
                       placeholder="e.g. Sarah Smith (optional)"
@@ -260,9 +364,29 @@ export default function LoginScreen() {
               )}
 
               <View style={styles.inputGroup}>
-                <Text style={[styles.inputLabel, { color: colors.onSurfaceVariant }]}>Email or Username</Text>
-                <View style={[styles.inputWrapper, { borderColor: colors.outlineVariant, backgroundColor: colors.surfaceVariant }]}>
-                  <Ionicons name="mail-outline" size={18} color={colors.onSurfaceVariant} style={styles.inputIcon} />
+                <Text
+                  style={[
+                    styles.inputLabel,
+                    { color: colors.onSurfaceVariant },
+                  ]}
+                >
+                  Email or Username
+                </Text>
+                <View
+                  style={[
+                    styles.inputWrapper,
+                    {
+                      borderColor: colors.outlineVariant,
+                      backgroundColor: colors.surfaceVariant,
+                    },
+                  ]}
+                >
+                  <Ionicons
+                    name="mail-outline"
+                    size={18}
+                    color={colors.onSurfaceVariant}
+                    style={styles.inputIcon}
+                  />
                   <TextInput
                     style={[styles.textInput, { color: colors.onSurface }]}
                     placeholder="name@example.com"
@@ -278,9 +402,29 @@ export default function LoginScreen() {
               </View>
 
               <View style={styles.inputGroup}>
-                <Text style={[styles.inputLabel, { color: colors.onSurfaceVariant }]}>Password</Text>
-                <View style={[styles.inputWrapper, { borderColor: colors.outlineVariant, backgroundColor: colors.surfaceVariant }]}>
-                  <Ionicons name="key-outline" size={18} color={colors.onSurfaceVariant} style={styles.inputIcon} />
+                <Text
+                  style={[
+                    styles.inputLabel,
+                    { color: colors.onSurfaceVariant },
+                  ]}
+                >
+                  Password
+                </Text>
+                <View
+                  style={[
+                    styles.inputWrapper,
+                    {
+                      borderColor: colors.outlineVariant,
+                      backgroundColor: colors.surfaceVariant,
+                    },
+                  ]}
+                >
+                  <Ionicons
+                    name="key-outline"
+                    size={18}
+                    color={colors.onSurfaceVariant}
+                    style={styles.inputIcon}
+                  />
                   <TextInput
                     style={[styles.textInput, { color: colors.onSurface }]}
                     placeholder="Enter password"
@@ -298,7 +442,7 @@ export default function LoginScreen() {
                     activeOpacity={0.7}
                   >
                     <Ionicons
-                      name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                      name={showPassword ? "eye-off-outline" : "eye-outline"}
                       size={18}
                       color={colors.onSurfaceVariant}
                     />
@@ -322,13 +466,24 @@ export default function LoginScreen() {
                 ) : (
                   <>
                     <Ionicons
-                      name={authMode === 'signin' ? 'log-in-outline' : 'person-add-outline'}
+                      name={
+                        authMode === "signin"
+                          ? "log-in-outline"
+                          : "person-add-outline"
+                      }
                       size={18}
                       color={colors.onPrimary}
                       style={{ marginRight: 8 }}
                     />
-                    <Text style={[styles.primarySubmitBtnText, { color: colors.onPrimary }]}>
-                      {authMode === 'signin' ? 'Sign In to Vault' : 'Create Local Account'}
+                    <Text
+                      style={[
+                        styles.primarySubmitBtnText,
+                        { color: colors.onPrimary },
+                      ]}
+                    >
+                      {authMode === "signin"
+                        ? "Sign In to Vault"
+                        : "Create Local Account"}
                     </Text>
                   </>
                 )}
@@ -340,11 +495,27 @@ export default function LoginScreen() {
         {/* Alternative Providers / OAuth */}
         <View style={styles.bottomSection}>
           {AUTH_PROVIDERS.local?.active &&
-            (AUTH_PROVIDERS.google.active || AUTH_PROVIDERS.github.active || AUTH_PROVIDERS.demo.active) && (
+            (AUTH_PROVIDERS.google.active ||
+              AUTH_PROVIDERS.github.active ||
+              AUTH_PROVIDERS.demo.active) && (
               <View style={styles.orDividerRow}>
-                <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
-                <Text style={[styles.orText, { color: colors.onSurfaceVariant }]}>or continue with</Text>
-                <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
+                <View
+                  style={[
+                    styles.orLine,
+                    { backgroundColor: colors.outlineVariant },
+                  ]}
+                />
+                <Text
+                  style={[styles.orText, { color: colors.onSurfaceVariant }]}
+                >
+                  or continue with
+                </Text>
+                <View
+                  style={[
+                    styles.orLine,
+                    { backgroundColor: colors.outlineVariant },
+                  ]}
+                />
               </View>
             )}
 
@@ -355,7 +526,10 @@ export default function LoginScreen() {
                 <TouchableOpacity
                   style={[
                     styles.providerBtn,
-                    { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.outlineVariant,
+                    },
                     isAnyLoading && styles.btnDisabled,
                   ]}
                   onPress={handleGoogleSignIn}
@@ -363,12 +537,22 @@ export default function LoginScreen() {
                   activeOpacity={0.8}
                   accessibilityLabel="Sign in with Google"
                 >
-                  {loadingProvider === 'google' ? (
+                  {loadingProvider === "google" ? (
                     <ActivityIndicator size="small" color={colors.primary} />
                   ) : (
                     <>
-                      <Ionicons name="logo-google" size={18} color={colors.primary} style={{ marginRight: 10 }} />
-                      <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
+                      <Ionicons
+                        name="logo-google"
+                        size={18}
+                        color={colors.primary}
+                        style={{ marginRight: 10 }}
+                      />
+                      <Text
+                        style={[
+                          styles.providerBtnText,
+                          { color: colors.onSurface },
+                        ]}
+                      >
                         Continue with Google
                       </Text>
                     </>
@@ -386,14 +570,23 @@ export default function LoginScreen() {
                   activeOpacity={0.85}
                   accessibilityLabel="Sign in with Google"
                 >
-                  {loadingProvider === 'google' ? (
+                  {loadingProvider === "google" ? (
                     <ActivityIndicator size="small" color={colors.onPrimary} />
                   ) : (
                     <>
                       <View style={styles.providerIconBg}>
-                        <Ionicons name="logo-google" size={18} color={colors.primary} />
+                        <Ionicons
+                          name="logo-google"
+                          size={18}
+                          color={colors.primary}
+                        />
                       </View>
-                      <Text style={[styles.primaryGoogleBtnText, { color: colors.onPrimary }]}>
+                      <Text
+                        style={[
+                          styles.primaryGoogleBtnText,
+                          { color: colors.onPrimary },
+                        ]}
+                      >
                         Continue with Google
                       </Text>
                     </>
@@ -406,7 +599,10 @@ export default function LoginScreen() {
               <TouchableOpacity
                 style={[
                   styles.providerBtn,
-                  { backgroundColor: colors.surface, borderColor: colors.outlineVariant },
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.outlineVariant,
+                  },
                   isAnyLoading && styles.btnDisabled,
                 ]}
                 onPress={handleGitHubSignIn}
@@ -414,12 +610,22 @@ export default function LoginScreen() {
                 activeOpacity={0.8}
                 accessibilityLabel="Sign in with GitHub"
               >
-                {loadingProvider === 'github' ? (
+                {loadingProvider === "github" ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
                   <>
-                    <Ionicons name="logo-github" size={19} color={colors.onSurface} style={{ marginRight: 10 }} />
-                    <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
+                    <Ionicons
+                      name="logo-github"
+                      size={19}
+                      color={colors.onSurface}
+                      style={{ marginRight: 10 }}
+                    />
+                    <Text
+                      style={[
+                        styles.providerBtnText,
+                        { color: colors.onSurface },
+                      ]}
+                    >
                       Continue with GitHub
                     </Text>
                   </>
@@ -430,11 +636,26 @@ export default function LoginScreen() {
             {/* Divider before Demo (only when local is NOT active and social providers exist) */}
             {!AUTH_PROVIDERS.local?.active &&
               AUTH_PROVIDERS.demo.active &&
-              (AUTH_PROVIDERS.google.active || AUTH_PROVIDERS.github.active) && (
+              (AUTH_PROVIDERS.google.active ||
+                AUTH_PROVIDERS.github.active) && (
                 <View style={styles.orDividerRow}>
-                  <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
-                  <Text style={[styles.orText, { color: colors.onSurfaceVariant }]}>or</Text>
-                  <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
+                  <View
+                    style={[
+                      styles.orLine,
+                      { backgroundColor: colors.outlineVariant },
+                    ]}
+                  />
+                  <Text
+                    style={[styles.orText, { color: colors.onSurfaceVariant }]}
+                  >
+                    or
+                  </Text>
+                  <View
+                    style={[
+                      styles.orLine,
+                      { backgroundColor: colors.outlineVariant },
+                    ]}
+                  />
                 </View>
               )}
 
@@ -443,7 +664,10 @@ export default function LoginScreen() {
               <TouchableOpacity
                 style={[
                   styles.demoBtn,
-                  { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant },
+                  {
+                    backgroundColor: colors.surfaceVariant,
+                    borderColor: colors.outlineVariant,
+                  },
                   isAnyLoading && styles.btnDisabled,
                 ]}
                 onPress={handleDemoSignIn}
@@ -455,8 +679,17 @@ export default function LoginScreen() {
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
                   <>
-                    <Ionicons name="person-circle-outline" size={18} color={colors.onSurface} style={{ marginRight: 8 }} />
-                    <Text style={[styles.demoBtnText, { color: colors.onSurface }]}>Explore Demo Profile</Text>
+                    <Ionicons
+                      name="person-circle-outline"
+                      size={18}
+                      color={colors.onSurface}
+                      style={{ marginRight: 8 }}
+                    />
+                    <Text
+                      style={[styles.demoBtnText, { color: colors.onSurface }]}
+                    >
+                      Explore Demo Profile
+                    </Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -467,8 +700,14 @@ export default function LoginScreen() {
               !AUTH_PROVIDERS.google.active &&
               !AUTH_PROVIDERS.github.active &&
               !AUTH_PROVIDERS.demo.active && (
-                <View style={{ padding: 16, alignItems: 'center' }}>
-                  <Text style={{ color: colors.onSurfaceVariant, textAlign: 'center', fontSize: 14 }}>
+                <View style={{ padding: 16, alignItems: "center" }}>
+                  <Text
+                    style={{
+                      color: colors.onSurfaceVariant,
+                      textAlign: "center",
+                      fontSize: 14,
+                    }}
+                  >
                     No sign-in methods are currently enabled.
                   </Text>
                 </View>
@@ -477,8 +716,18 @@ export default function LoginScreen() {
 
           {/* Footer Privacy Note */}
           <View style={styles.footerNote}>
-            <Ionicons name="lock-closed-outline" size={12} color={colors.onSurfaceVariant} style={{ marginRight: 5 }} />
-            <Text style={[styles.footerNoteText, { color: colors.onSurfaceVariant }]}>
+            <Ionicons
+              name="lock-closed-outline"
+              size={12}
+              color={colors.onSurfaceVariant}
+              style={{ marginRight: 5 }}
+            />
+            <Text
+              style={[
+                styles.footerNoteText,
+                { color: colors.onSurfaceVariant },
+              ]}
+            >
               Clinical data is encrypted and saved locally on your device
             </Text>
           </View>
@@ -496,18 +745,18 @@ const createStyles = (colors: AppThemeColors) =>
     scrollContent: {
       flexGrow: 1,
       paddingHorizontal: 20,
-      justifyContent: 'center',
+      justifyContent: "center",
     },
     topSection: {
-      alignItems: 'center',
+      alignItems: "center",
       marginBottom: 16,
     },
     heroIconBadge: {
       width: 58,
       height: 58,
       borderRadius: 18,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
       marginBottom: 10,
       shadowColor: colors.primary,
       shadowOffset: { width: 0, height: 2 },
@@ -517,21 +766,21 @@ const createStyles = (colors: AppThemeColors) =>
     },
     appTitle: {
       fontSize: 24,
-      fontWeight: '800',
+      fontWeight: "800",
       letterSpacing: -0.4,
-      textAlign: 'center',
+      textAlign: "center",
     },
     appTagline: {
       fontSize: 13,
-      fontWeight: '500',
-      textAlign: 'center',
+      fontWeight: "500",
+      textAlign: "center",
       marginTop: 4,
       maxWidth: 290,
       lineHeight: 18,
     },
     trustBadge: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       paddingHorizontal: 12,
       paddingVertical: 6,
       borderRadius: 20,
@@ -540,11 +789,11 @@ const createStyles = (colors: AppThemeColors) =>
     },
     trustBadgeText: {
       fontSize: 11,
-      fontWeight: '600',
+      fontWeight: "600",
     },
     errorBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       borderRadius: 12,
       padding: 12,
       marginBottom: 14,
@@ -553,21 +802,21 @@ const createStyles = (colors: AppThemeColors) =>
     errorText: {
       fontSize: 13,
       flex: 1,
-      fontWeight: '600',
+      fontWeight: "600",
     },
     localAuthCard: {
       borderRadius: 18,
       borderWidth: 1,
       padding: 16,
       marginBottom: 16,
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.04,
       shadowRadius: 8,
       elevation: 1,
     },
     tabBar: {
-      flexDirection: 'row',
+      flexDirection: "row",
       borderRadius: 12,
       padding: 3,
       marginBottom: 14,
@@ -576,11 +825,11 @@ const createStyles = (colors: AppThemeColors) =>
       flex: 1,
       paddingVertical: 8,
       borderRadius: 9,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
     },
     tabBtnActive: {
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.08,
       shadowRadius: 2,
@@ -588,10 +837,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     tabBtnText: {
       fontSize: 13,
-      fontWeight: '600',
+      fontWeight: "600",
     },
     tabBtnTextActive: {
-      fontWeight: '700',
+      fontWeight: "700",
     },
     formFields: {
       gap: 12,
@@ -601,12 +850,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     inputLabel: {
       fontSize: 12,
-      fontWeight: '600',
+      fontWeight: "600",
       marginLeft: 2,
     },
     inputWrapper: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       borderRadius: 12,
       borderWidth: 1,
       paddingHorizontal: 12,
@@ -624,13 +873,13 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 4,
     },
     primarySubmitBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
       paddingVertical: 13,
       borderRadius: 14,
       marginTop: 4,
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 4,
@@ -638,7 +887,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     primarySubmitBtnText: {
       fontSize: 14,
-      fontWeight: '700',
+      fontWeight: "700",
     },
     bottomSection: {
       paddingBottom: 0,
@@ -647,12 +896,12 @@ const createStyles = (colors: AppThemeColors) =>
       gap: 10,
     },
     primaryGoogleBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
       paddingVertical: 14,
       borderRadius: 16,
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -662,23 +911,23 @@ const createStyles = (colors: AppThemeColors) =>
       width: 26,
       height: 26,
       borderRadius: 13,
-      backgroundColor: '#FFFFFF',
-      alignItems: 'center',
-      justifyContent: 'center',
+      backgroundColor: "#FFFFFF",
+      alignItems: "center",
+      justifyContent: "center",
       marginRight: 10,
     },
     primaryGoogleBtnText: {
       fontSize: 15,
-      fontWeight: '700',
+      fontWeight: "700",
     },
     providerBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
       paddingVertical: 12,
       borderRadius: 14,
       borderWidth: 1,
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.03,
       shadowRadius: 3,
@@ -686,11 +935,11 @@ const createStyles = (colors: AppThemeColors) =>
     },
     providerBtnText: {
       fontSize: 13,
-      fontWeight: '600',
+      fontWeight: "600",
     },
     orDividerRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       marginBottom: 12,
     },
     orLine: {
@@ -699,35 +948,35 @@ const createStyles = (colors: AppThemeColors) =>
     },
     orText: {
       fontSize: 11,
-      fontWeight: '600',
+      fontWeight: "600",
       marginHorizontal: 10,
-      textTransform: 'uppercase',
+      textTransform: "uppercase",
       letterSpacing: 0.5,
     },
     demoBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
       paddingVertical: 12,
       borderRadius: 14,
       borderWidth: 1,
     },
     demoBtnText: {
       fontSize: 13,
-      fontWeight: '600',
+      fontWeight: "600",
     },
     btnDisabled: {
       opacity: 0.6,
     },
     footerNote: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
       marginTop: 14,
     },
     footerNoteText: {
       fontSize: 11,
-      fontWeight: '500',
-      textAlign: 'center',
+      fontWeight: "500",
+      textAlign: "center",
     },
   });

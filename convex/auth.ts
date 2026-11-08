@@ -1,16 +1,22 @@
-import { SignJWT, importPKCS8 } from 'jose';
-import { v } from 'convex/values';
-import { internal } from './_generated/api';
-import { httpAction, internalMutation, internalQuery } from './_generated/server';
+import { SignJWT, importPKCS8 } from "jose";
+import { v } from "convex/values";
+import { internal } from "./_generated/api";
+import {
+  httpAction,
+  internalMutation,
+  internalQuery,
+} from "./_generated/server";
 
-const JWT_ISSUER = 'https://milestone.local-lite';
-const JWT_AUDIENCE = 'milestone-mobile';
-const PRIVATE_KEY_ENV = 'CONVEX_AUTH_PRIVATE_KEY';
+const JWT_ISSUER = "https://milestone.local-lite";
+const JWT_AUDIENCE = "milestone-mobile";
+const PRIVATE_KEY_ENV = "CONVEX_AUTH_PRIVATE_KEY";
 
-type OAuthProvider = 'google' | 'github';
+type OAuthProvider = "google" | "github";
 
 function bytesToHex(bytes: Uint8Array): string {
-  return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 function hexToBytes(hex: string): Uint8Array {
@@ -32,7 +38,7 @@ function timingSafeEqual(a: string, b: string): boolean {
 
 async function hashSha256(data: string): Promise<string> {
   const enc = new TextEncoder();
-  const hashBuffer = await crypto.subtle.digest('SHA-256', enc.encode(data));
+  const hashBuffer = await crypto.subtle.digest("SHA-256", enc.encode(data));
   return bytesToHex(new Uint8Array(hashBuffer));
 }
 
@@ -44,26 +50,28 @@ function generateRefreshToken(): string {
 async function hashPasswordConvex(
   password: string,
   saltHex?: string,
-  iterations = 100000
+  iterations = 100000,
 ): Promise<{ hash: string; salt: string; iterations: number }> {
   const enc = new TextEncoder();
-  const salt = saltHex ? hexToBytes(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const salt = saltHex
+    ? hexToBytes(saltHex)
+    : crypto.getRandomValues(new Uint8Array(16));
   const keyMaterial = await crypto.subtle.importKey(
-    'raw',
+    "raw",
     enc.encode(password),
-    { name: 'PBKDF2' },
+    { name: "PBKDF2" },
     false,
-    ['deriveBits']
+    ["deriveBits"],
   );
   const derivedBits = await crypto.subtle.deriveBits(
     {
-      name: 'PBKDF2',
+      name: "PBKDF2",
       salt: salt as unknown as BufferSource,
       iterations,
-      hash: 'SHA-256',
+      hash: "SHA-256",
     },
     keyMaterial,
-    256
+    256,
   );
   return {
     hash: bytesToHex(new Uint8Array(derivedBits)),
@@ -76,7 +84,7 @@ async function verifyPasswordConvex(
   password: string,
   storedHash: string,
   saltHex: string,
-  iterations: number
+  iterations: number,
 ): Promise<boolean> {
   const result = await hashPasswordConvex(password, saltHex, iterations);
   return timingSafeEqual(result.hash, storedHash);
@@ -86,8 +94,10 @@ export const getLocalUserByEmail = internalQuery({
   args: { email: v.string() },
   handler: async (ctx, args) => {
     return await ctx.db
-      .query('localUsers')
-      .withIndex('by_email', (q) => q.eq('email', args.email.toLowerCase().trim()))
+      .query("localUsers")
+      .withIndex("by_email", (q) =>
+        q.eq("email", args.email.toLowerCase().trim()),
+      )
       .first();
   },
 });
@@ -96,8 +106,8 @@ export const getLocalUserById = internalQuery({
   args: { userId: v.string() },
   handler: async (ctx, args) => {
     return await ctx.db
-      .query('localUsers')
-      .withIndex('by_userId', (q) => q.eq('userId', args.userId))
+      .query("localUsers")
+      .withIndex("by_userId", (q) => q.eq("userId", args.userId))
       .first();
   },
 });
@@ -106,8 +116,10 @@ export const recordFailedAttempt = internalMutation({
   args: { email: v.string() },
   handler: async (ctx, args) => {
     const user = await ctx.db
-      .query('localUsers')
-      .withIndex('by_email', (q) => q.eq('email', args.email.toLowerCase().trim()))
+      .query("localUsers")
+      .withIndex("by_email", (q) =>
+        q.eq("email", args.email.toLowerCase().trim()),
+      )
       .first();
     if (!user) return;
     const failedAttempts = (user.failedAttempts || 0) + 1;
@@ -127,8 +139,8 @@ export const resetFailedAttempts = internalMutation({
   args: { userId: v.string() },
   handler: async (ctx, args) => {
     const user = await ctx.db
-      .query('localUsers')
-      .withIndex('by_userId', (q) => q.eq('userId', args.userId))
+      .query("localUsers")
+      .withIndex("by_userId", (q) => q.eq("userId", args.userId))
       .first();
     if (!user) return;
     if (user.failedAttempts || user.lockoutUntil) {
@@ -152,14 +164,16 @@ export const createLocalUser = internalMutation({
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db
-      .query('localUsers')
-      .withIndex('by_email', (q) => q.eq('email', args.email.toLowerCase().trim()))
+      .query("localUsers")
+      .withIndex("by_email", (q) =>
+        q.eq("email", args.email.toLowerCase().trim()),
+      )
       .first();
     if (existing) {
-      throw new Error('An account with this email already exists.');
+      throw new Error("An account with this email already exists.");
     }
     const now = Date.now();
-    await ctx.db.insert('localUsers', {
+    await ctx.db.insert("localUsers", {
       userId: args.userId,
       email: args.email.toLowerCase().trim(),
       passwordHash: args.passwordHash,
@@ -183,7 +197,7 @@ export const createSession = internalMutation({
   handler: async (ctx, args) => {
     const now = Date.now();
     const expiresAt = now + 30 * 24 * 60 * 60 * 1000; // 30-day session
-    await ctx.db.insert('localSessions', {
+    await ctx.db.insert("localSessions", {
       userId: args.userId,
       tokenHash: args.tokenHash,
       expiresAt,
@@ -199,8 +213,8 @@ export const verifyAndTouchSession = internalMutation({
   },
   handler: async (ctx, args) => {
     const session = await ctx.db
-      .query('localSessions')
-      .withIndex('by_tokenHash', (q) => q.eq('tokenHash', args.tokenHash))
+      .query("localSessions")
+      .withIndex("by_tokenHash", (q) => q.eq("tokenHash", args.tokenHash))
       .first();
     if (!session) return null;
     if (session.expiresAt < Date.now()) {
@@ -221,8 +235,8 @@ export const revokeSession = internalMutation({
   },
   handler: async (ctx, args) => {
     const session = await ctx.db
-      .query('localSessions')
-      .withIndex('by_tokenHash', (q) => q.eq('tokenHash', args.tokenHash))
+      .query("localSessions")
+      .withIndex("by_tokenHash", (q) => q.eq("tokenHash", args.tokenHash))
       .first();
     if (session) {
       await ctx.db.delete(session._id);
@@ -230,55 +244,74 @@ export const revokeSession = internalMutation({
   },
 });
 
-async function verifyProviderToken(provider: OAuthProvider, accessToken: string) {
-  const endpoints: Record<OAuthProvider, { url: string; headers?: Record<string, string> }> = {
-    google: { url: 'https://openidconnect.googleapis.com/v1/userinfo' },
+async function verifyProviderToken(
+  provider: OAuthProvider,
+  accessToken: string,
+) {
+  const endpoints: Record<
+    OAuthProvider,
+    { url: string; headers?: Record<string, string> }
+  > = {
+    google: { url: "https://openidconnect.googleapis.com/v1/userinfo" },
     github: {
-      url: 'https://api.github.com/user',
-      headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      url: "https://api.github.com/user",
+      headers: {
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
     },
   };
   const response = await fetch(endpoints[provider].url, {
-    headers: { Authorization: `Bearer ${accessToken}`, ...endpoints[provider].headers },
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      ...endpoints[provider].headers,
+    },
   });
-  if (!response.ok) throw new Error('OAuth provider rejected the access token.');
+  if (!response.ok)
+    throw new Error("OAuth provider rejected the access token.");
 
   const profile = (await response.json()) as Record<string, unknown>;
-  const id = provider === 'google' ? profile.sub : profile.id;
+  const id = provider === "google" ? profile.sub : profile.id;
   if (id === undefined || id === null || String(id).length === 0) {
-    throw new Error('OAuth provider did not return a stable account identifier.');
+    throw new Error(
+      "OAuth provider did not return a stable account identifier.",
+    );
   }
 
   return {
     subject: `${provider}:${String(id)}`,
     name:
-      typeof profile.name === 'string'
+      typeof profile.name === "string"
         ? profile.name
-        : typeof profile.displayName === 'string'
+        : typeof profile.displayName === "string"
           ? profile.displayName
-          : typeof profile.login === 'string'
+          : typeof profile.login === "string"
             ? profile.login
             : undefined,
-    email: typeof profile.email === 'string' ? profile.email : undefined,
+    email: typeof profile.email === "string" ? profile.email : undefined,
   };
 }
 
 export const exchangeOAuthToken = httpAction(async (ctx, request) => {
   const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
   };
-  if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
-  if (request.method !== 'POST') {
-    return Response.json({ error: 'Method not allowed.' }, { status: 405, headers: corsHeaders });
+  if (request.method === "OPTIONS")
+    return new Response(null, { headers: corsHeaders });
+  if (request.method !== "POST") {
+    return Response.json(
+      { error: "Method not allowed." },
+      { status: 405, headers: corsHeaders },
+    );
   }
 
   try {
     const body = (await request.json()) as {
       provider?: string;
       accessToken?: string;
-      action?: 'signin' | 'signup' | 'refresh' | 'revoke';
+      action?: "signin" | "signup" | "refresh" | "revoke";
       email?: string;
       password?: string;
       displayName?: string;
@@ -290,43 +323,50 @@ export const exchangeOAuthToken = httpAction(async (ctx, request) => {
     let account: { subject: string; name?: string; email?: string };
     let newRefreshToken: string | undefined;
 
-    if (provider === 'local') {
-      const action = body.action || (body.refreshToken ? 'refresh' : 'signin');
+    if (provider === "local") {
+      const action = body.action || (body.refreshToken ? "refresh" : "signin");
 
       // 1. Session Refresh via Opaque Refresh Token
-      if (action === 'refresh') {
-        const refreshToken = typeof body.refreshToken === 'string' ? body.refreshToken.trim() : '';
+      if (action === "refresh") {
+        const refreshToken =
+          typeof body.refreshToken === "string" ? body.refreshToken.trim() : "";
         if (!refreshToken) {
           return Response.json(
-            { error: 'Refresh token is required.' },
-            { status: 400, headers: corsHeaders }
+            { error: "Refresh token is required." },
+            { status: 400, headers: corsHeaders },
           );
         }
         const tokenHash = await hashSha256(refreshToken);
-        const userId = await ctx.runMutation(internal.auth.verifyAndTouchSession, { tokenHash });
+        const userId = await ctx.runMutation(
+          internal.auth.verifyAndTouchSession,
+          { tokenHash },
+        );
         if (!userId) {
           return Response.json(
-            { error: 'Session expired or revoked. Please sign in again.' },
-            { status: 401, headers: corsHeaders }
+            { error: "Session expired or revoked. Please sign in again." },
+            { status: 401, headers: corsHeaders },
           );
         }
-        const user = await ctx.runQuery(internal.auth.getLocalUserById, { userId });
+        const user = await ctx.runQuery(internal.auth.getLocalUserById, {
+          userId,
+        });
         if (!user) {
           return Response.json(
-            { error: 'User not found.' },
-            { status: 404, headers: corsHeaders }
+            { error: "User not found." },
+            { status: 404, headers: corsHeaders },
           );
         }
         account = {
           subject: `local:${user.userId}`,
-          name: user.displayName || user.email.split('@')[0],
+          name: user.displayName || user.email.split("@")[0],
           email: user.email,
         };
       }
 
       // 2. Session Revocation (Sign Out)
-      else if (action === 'revoke') {
-        const refreshToken = typeof body.refreshToken === 'string' ? body.refreshToken.trim() : '';
+      else if (action === "revoke") {
+        const refreshToken =
+          typeof body.refreshToken === "string" ? body.refreshToken.trim() : "";
         if (refreshToken) {
           const tokenHash = await hashSha256(refreshToken);
           await ctx.runMutation(internal.auth.revokeSession, { tokenHash });
@@ -335,32 +375,40 @@ export const exchangeOAuthToken = httpAction(async (ctx, request) => {
       }
 
       // 3. Sign In (Credential verification with brute-force lockout)
-      else if (action === 'signin') {
-        const email = typeof body.email === 'string' ? body.email.toLowerCase().trim() : '';
-        const password = typeof body.password === 'string' ? body.password : '';
+      else if (action === "signin") {
+        const email =
+          typeof body.email === "string" ? body.email.toLowerCase().trim() : "";
+        const password = typeof body.password === "string" ? body.password : "";
         if (!email || !password) {
           return Response.json(
-            { error: 'Email and password are required.' },
-            { status: 400, headers: corsHeaders }
+            { error: "Email and password are required." },
+            { status: 400, headers: corsHeaders },
           );
         }
 
-        const existing = await ctx.runQuery(internal.auth.getLocalUserByEmail, { email });
+        const existing = await ctx.runQuery(internal.auth.getLocalUserByEmail, {
+          email,
+        });
         if (!existing) {
           return Response.json(
-            { error: 'Account not found. Please check your credentials or create an account.' },
-            { status: 404, headers: corsHeaders }
+            {
+              error:
+                "Account not found. Please check your credentials or create an account.",
+            },
+            { status: 404, headers: corsHeaders },
           );
         }
 
         // Account Lockout Check
         if (existing.lockoutUntil && existing.lockoutUntil > Date.now()) {
-          const remainingMins = Math.ceil((existing.lockoutUntil - Date.now()) / 60000);
+          const remainingMins = Math.ceil(
+            (existing.lockoutUntil - Date.now()) / 60000,
+          );
           return Response.json(
             {
               error: `Account temporarily locked due to too many failed attempts. Try again in ${remainingMins} minute(s).`,
             },
-            { status: 429, headers: corsHeaders }
+            { status: 429, headers: corsHeaders },
           );
         }
 
@@ -368,18 +416,20 @@ export const exchangeOAuthToken = httpAction(async (ctx, request) => {
           password,
           existing.passwordHash,
           existing.salt,
-          existing.iterations
+          existing.iterations,
         );
         if (!isValid) {
           await ctx.runMutation(internal.auth.recordFailedAttempt, { email });
           return Response.json(
-            { error: 'Invalid email or password.' },
-            { status: 401, headers: corsHeaders }
+            { error: "Invalid email or password." },
+            { status: 401, headers: corsHeaders },
           );
         }
 
         // Reset failed attempts on successful login
-        await ctx.runMutation(internal.auth.resetFailedAttempts, { userId: existing.userId });
+        await ctx.runMutation(internal.auth.resetFailedAttempts, {
+          userId: existing.userId,
+        });
 
         // Mint a new secure random refresh token
         newRefreshToken = generateRefreshToken();
@@ -391,32 +441,41 @@ export const exchangeOAuthToken = httpAction(async (ctx, request) => {
 
         account = {
           subject: `local:${existing.userId}`,
-          name: existing.displayName || existing.email.split('@')[0],
+          name: existing.displayName || existing.email.split("@")[0],
           email: existing.email,
         };
       }
 
       // 4. Explicit Sign Up
-      else if (action === 'signup') {
-        const email = typeof body.email === 'string' ? body.email.toLowerCase().trim() : '';
-        const password = typeof body.password === 'string' ? body.password : '';
+      else if (action === "signup") {
+        const email =
+          typeof body.email === "string" ? body.email.toLowerCase().trim() : "";
+        const password = typeof body.password === "string" ? body.password : "";
         if (!email || !password || password.length < 6) {
           return Response.json(
-            { error: 'Valid email and password (minimum 6 characters) are required.' },
-            { status: 400, headers: corsHeaders }
+            {
+              error:
+                "Valid email and password (minimum 6 characters) are required.",
+            },
+            { status: 400, headers: corsHeaders },
           );
         }
 
-        const existing = await ctx.runQuery(internal.auth.getLocalUserByEmail, { email });
+        const existing = await ctx.runQuery(internal.auth.getLocalUserByEmail, {
+          email,
+        });
         if (existing) {
           return Response.json(
-            { error: 'An account with this email already exists. Please sign in instead.' },
-            { status: 409, headers: corsHeaders }
+            {
+              error:
+                "An account with this email already exists. Please sign in instead.",
+            },
+            { status: 409, headers: corsHeaders },
           );
         }
 
         const userId =
-          typeof body.userId === 'string' && body.userId.trim()
+          typeof body.userId === "string" && body.userId.trim()
             ? body.userId.trim()
             : crypto.randomUUID();
         const { hash, salt, iterations } = await hashPasswordConvex(password);
@@ -427,7 +486,9 @@ export const exchangeOAuthToken = httpAction(async (ctx, request) => {
           salt,
           iterations,
           displayName:
-            typeof body.displayName === 'string' ? body.displayName.trim() : undefined,
+            typeof body.displayName === "string"
+              ? body.displayName.trim()
+              : undefined,
         });
 
         // Mint a new secure random refresh token
@@ -440,44 +501,48 @@ export const exchangeOAuthToken = httpAction(async (ctx, request) => {
 
         account = {
           subject: `local:${userId}`,
-          name: body.displayName?.trim() || email.split('@')[0],
+          name: body.displayName?.trim() || email.split("@")[0],
           email,
         };
       } else {
         return Response.json(
           { error: `Unsupported local action: ${action}` },
-          { status: 400, headers: corsHeaders }
+          { status: 400, headers: corsHeaders },
         );
       }
-    } else if (['google', 'github'].includes(provider ?? '')) {
+    } else if (["google", "github"].includes(provider ?? "")) {
       if (
-        typeof accessToken !== 'string' ||
+        typeof accessToken !== "string" ||
         accessToken.length < 10 ||
         accessToken.length > 8192
       ) {
         return Response.json(
-          { error: 'Invalid OAuth credentials.' },
-          { status: 400, headers: corsHeaders }
+          { error: "Invalid OAuth credentials." },
+          { status: 400, headers: corsHeaders },
         );
       }
-      account = await verifyProviderToken(provider as OAuthProvider, accessToken);
+      account = await verifyProviderToken(
+        provider as OAuthProvider,
+        accessToken,
+      );
     } else {
       return Response.json(
-        { error: 'Unsupported auth provider.' },
-        { status: 400, headers: corsHeaders }
+        { error: "Unsupported auth provider." },
+        { status: 400, headers: corsHeaders },
       );
     }
 
     const privateKeyPem = process.env[PRIVATE_KEY_ENV];
-    if (!privateKeyPem) throw new Error('Convex auth signing key is not configured.');
-    const privateKey = await importPKCS8(privateKeyPem, 'RS256');
+    if (!privateKeyPem)
+      throw new Error("Convex auth signing key is not configured.");
+    const privateKey = await importPKCS8(privateKeyPem, "RS256");
     const now = Math.floor(Date.now() / 1000);
     const token = await new SignJWT({
       provider,
       name: account.name,
       email: account.email,
     })
-      .setProtectedHeader({ alg: 'RS256', kid: 'milestone-auth-1', typ: 'JWT' })
+      .setProtectedHeader({ alg: "RS256", kid: "milestone-auth-1", typ: "JWT" })
       .setIssuer(JWT_ISSUER)
       .setAudience(JWT_AUDIENCE)
       .setSubject(account.subject)
@@ -489,15 +554,18 @@ export const exchangeOAuthToken = httpAction(async (ctx, request) => {
       {
         token,
         refreshToken: newRefreshToken,
-        userId: account.subject.replace('local:', ''),
+        userId: account.subject.replace("local:", ""),
         name: account.name,
         email: account.email,
       },
-      { headers: corsHeaders }
+      { headers: corsHeaders },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Authentication token exchange failed.';
-    const status = message.includes('signing key') ? 503 : 401;
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Authentication token exchange failed.";
+    const status = message.includes("signing key") ? 503 : 401;
     return Response.json({ error: message }, { status, headers: corsHeaders });
   }
 });

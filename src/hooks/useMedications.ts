@@ -1,10 +1,17 @@
-import { useState, useCallback, useMemo } from 'react';
-import { generateUUID as uuidv4 } from 'local-lite';
-import { Medication } from '../types';
-import { persistInsertMedication, persistUpdateMedication, persistDeleteMedication } from '../db/syncHelpers';
-import type { SafePersistFn } from './useChildren';
+import { useState, useCallback, useMemo } from "react";
+import { generateUUID as uuidv4 } from "local-lite";
+import { Medication } from "../types";
+import {
+  persistInsertMedication,
+  persistUpdateMedication,
+  persistDeleteMedication,
+} from "../db/syncHelpers";
+import type { SafePersistFn } from "./useChildren";
 
-export function useMedications(activeChildId: string | null, safePersist: SafePersistFn) {
+export function useMedications(
+  activeChildId: string | null,
+  safePersist: SafePersistFn,
+) {
   const [medicationsList, setMedicationsList] = useState<Medication[]>([]);
 
   const medications = useMemo(() => {
@@ -13,7 +20,7 @@ export function useMedications(activeChildId: string | null, safePersist: SafePe
   }, [activeChildId, medicationsList]);
 
   const addMedication = useCallback(
-    (med: Omit<Medication, 'id' | 'childId' | 'doseHistory'>) => {
+    (med: Omit<Medication, "id" | "childId" | "doseHistory">) => {
       if (!activeChildId) return;
       const newMed: Medication = {
         ...med,
@@ -24,21 +31,25 @@ export function useMedications(activeChildId: string | null, safePersist: SafePe
       setMedicationsList((prev) => [...prev, newMed]);
       safePersist((client) => persistInsertMedication(client, newMed));
     },
-    [activeChildId, safePersist]
+    [activeChildId, safePersist],
   );
 
   const toggleMedicationActive = useCallback(
     (id: string) => {
       setMedicationsList((prev) => {
-        const updated = prev.map((m) => (m.id === id ? { ...m, isActive: !m.isActive } : m));
+        const updated = prev.map((m) =>
+          m.id === id ? { ...m, isActive: !m.isActive } : m,
+        );
         const target = updated.find((m) => m.id === id);
         if (target) {
-          safePersist((client) => persistUpdateMedication(client, id, { isActive: target.isActive }));
+          safePersist((client) =>
+            persistUpdateMedication(client, id, { isActive: target.isActive }),
+          );
         }
         return updated;
       });
     },
-    [safePersist]
+    [safePersist],
   );
 
   const logMedicationDose = useCallback(
@@ -49,7 +60,10 @@ export function useMedications(activeChildId: string | null, safePersist: SafePe
       setMedicationsList((prev) => {
         const updated = prev.map((m) => {
           if (m.id === medId) {
-            const newHistory = [{ id: doseId, timestamp: now, notes, givenBy }, ...m.doseHistory];
+            const newHistory = [
+              { id: doseId, timestamp: now, notes, givenBy },
+              ...m.doseHistory,
+            ];
             return {
               ...m,
               lastDoseTime: now,
@@ -65,14 +79,14 @@ export function useMedications(activeChildId: string | null, safePersist: SafePe
             persistUpdateMedication(client, medId, {
               lastDoseTime: now,
               doseHistory: target.doseHistory,
-            })
+            }),
           );
         }
 
         return updated;
       });
     },
-    [safePersist]
+    [safePersist],
   );
 
   const deleteMedication = useCallback(
@@ -80,7 +94,7 @@ export function useMedications(activeChildId: string | null, safePersist: SafePe
       setMedicationsList((prev) => prev.filter((m) => m.id !== id));
       safePersist((client) => persistDeleteMedication(client, id));
     },
-    [safePersist]
+    [safePersist],
   );
 
   const clearMedications = useCallback(() => {
