@@ -595,6 +595,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (isMounted) {
         setGoogleUser(null);
         setCurrentUser(null);
+        setIsLoadingAuth(false);
         setAuthError(new Error(reason || 'Your sign-in session expired. Please sign in again.'));
       }
     });
@@ -727,28 +728,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const signOut = useCallback(async () => {
     setIsLoadingAuth(true);
+    setAuthError(null);
     try {
-      const prevUserId = currentUser?.id;
-      if (prevUserId) {
-        await stopSyncClient(prevUserId).catch(() => { });
-      }
+      // 1. Immediately disconnect Convex client to stop queries and token exchanges
       resetSyncClientCache();
       setActiveDatabaseUser(null);
+
+      // 2. Safely stop the sync client
+      const prevUserId = currentUser?.id;
+      if (prevUserId) {
+        await stopSyncClient(prevUserId).catch(() => {});
+      }
+
+      // 3. Sign out of providers
       await Promise.allSettled([
         googleAuthClient.signOut(),
         microsoftAuthClient.signOut(),
         gitHubAuthClient.signOut(),
       ]);
+
+      // 4. Clear all user state and data
       setGoogleUser(null);
       setCurrentUser(null);
       clearUserData();
-      await refreshFamily();
     } catch (err: any) {
+      console.warn('Error during sign out:', err);
       setAuthError(err);
     } finally {
       setIsLoadingAuth(false);
     }
-  }, [clearUserData, currentUser?.id, refreshFamily]);
+  }, [clearUserData, currentUser?.id]);
 
   const activeAge = useMemo(() => {
     if (!activeChild) return { years: 0, months: 0, days: 0, totalMonths: 0, totalDays: 0, formatted: '0 days' };

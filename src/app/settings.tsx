@@ -98,7 +98,13 @@ export default function SettingsScreen() {
           text: 'Sign Out',
           style: 'destructive',
           onPress: async () => {
+            try {
+              if (router.canDismiss()) {
+                router.dismissAll();
+              }
+            } catch {}
             await signOut();
+            router.replace('/login');
           },
         },
       ]

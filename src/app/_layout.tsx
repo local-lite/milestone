@@ -69,6 +69,11 @@ function NavigationGate() {
 
     const timer = setTimeout(() => {
       if (!isSignedIn && !inLogin) {
+        try {
+          if (router.canDismiss()) {
+            router.dismissAll();
+          }
+        } catch {}
         router.replace('/login');
       } else if (isSignedIn && inLogin) {
         router.replace('/(tabs)');

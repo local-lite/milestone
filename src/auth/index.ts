@@ -204,29 +204,20 @@ export function isSessionExpiredError(error: unknown): boolean {
   const message = (error as any)?.message || String(error);
   return (
     message.includes('expired') ||
-    message.includes('Please sign in') ||
-    message.includes('No Google account signed in') ||
-    message.includes('No Microsoft account signed in') ||
-    message.includes('invalid_grant')
+    message.includes('invalid_grant') ||
+    message.includes('token revoked')
   );
 }
 
 /** Gets a current provider access token for the server-side Convex token exchange. */
 export async function getOAuthAccessToken(provider: OAuthProvider): Promise<string> {
-  try {
-    switch (provider) {
-      case 'google':
-        return await googleAuthClient.getValidAccessToken();
-      case 'microsoft':
-        return await microsoftAuthClient.getValidAccessToken();
-      case 'github':
-        return await gitHubAuthClient.getValidAccessToken();
-    }
-  } catch (error) {
-    if (isSessionExpiredError(error)) {
-      notifySessionExpired((error as Error)?.message);
-    }
-    throw error;
+  switch (provider) {
+    case 'google':
+      return await googleAuthClient.getValidAccessToken();
+    case 'microsoft':
+      return await microsoftAuthClient.getValidAccessToken();
+    case 'github':
+      return await gitHubAuthClient.getValidAccessToken();
   }
 }
 

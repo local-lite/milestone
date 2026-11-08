@@ -185,10 +185,14 @@ export async function stopSyncClient(userId: string): Promise<void> {
   const clientPromise = clientPromises.get(dbName);
   if (!clientPromise) return;
 
+  clientPromises.delete(dbName);
   try {
     const client = await clientPromise;
-    await client.close();
-  } finally {
-    clientPromises.delete(dbName);
+    await Promise.race([
+      client.close(),
+      new Promise((resolve) => setTimeout(resolve, 800)),
+    ]);
+  } catch (err) {
+    console.warn('Error closing sync client:', err);
   }
 }
