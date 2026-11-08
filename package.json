@@ -39,8 +39,9 @@
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.0.7",
     "jose": "^6.2.15",
-    "local-lite": "^0.1.2",
+    "local-lite": "^0.2.1",
     "native-access-control": "^0.0.2",
+    "nodemailer": "^10.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -57,6 +58,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "~19.3.0",
     "@types/uuid": "^11.0.0",
     "@typescript-eslint/eslint-plugin": "^8.72.1",

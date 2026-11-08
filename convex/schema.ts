@@ -38,6 +38,19 @@ export default defineSchema({
     .index('by_family_user', ['familyId', 'userId'])
     .index('by_family_status', ['familyId', 'status']),
 
+  familyInvites: defineTable({
+    familyId: v.string(),
+    inviteCode: v.string(),
+    inviterUserId: v.string(),
+    inviterName: v.string(),
+    recipientEmail: v.string(),
+    status: v.union(v.literal('sent'), v.literal('accepted'), v.literal('revoked')),
+    sentAt: v.number(),
+  })
+    .index('by_family', ['familyId'])
+    .index('by_email', ['recipientEmail'])
+    .index('by_code', ['inviteCode']),
+
   children: syncedRow,
   milestones: syncedRow,
   vaccines: syncedRow,
