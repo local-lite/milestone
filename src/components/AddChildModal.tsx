@@ -16,6 +16,7 @@ import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { Child, Gender } from '../types';
 import { DatePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface AddChildModalProps {
   visible: boolean;
@@ -156,32 +157,14 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
             </View>
           </View>
 
-          {/* Avatar Color Picker */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Profile Color Accent</Text>
-            <View style={styles.colorRow}>
-              {AVATAR_COLORS.map((col) => {
-                const isSelected = avatarColor === col;
-                return (
-                  <TouchableOpacity
-                    key={col}
-                    onPress={() => setAvatarColor(col)}
-                    style={[
-                      styles.colorDot,
-                      { backgroundColor: col },
-                      isSelected && styles.colorDotSelected,
-                    ]}
-                  >
-                    {isSelected && <Ionicons name="checkmark" size={16} color={colors.onPrimary} />}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-
-          {/* Blood Type & Allergies */}
-          <View style={styles.row}>
-            <View style={[styles.fieldGroup, { flex: 1 }]}>
+          {/* Collapsible Clinical Details & Profile Accent */}
+          <CollapsibleSection
+            title="Allergies, Blood Type & Profile Color"
+            icon="color-palette-outline"
+            initialExpanded={Boolean(bloodType || allergiesText || avatarColor !== AVATAR_COLORS[0])}
+          >
+            {/* Blood Type & Allergies */}
+            <View style={styles.fieldGroup}>
               <Text style={styles.label}>Blood Type</Text>
               <TextInput
                 style={styles.input}
@@ -191,20 +174,43 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
                 onChangeText={setBloodType}
               />
             </View>
-          </View>
 
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Known Allergies (separated by comma)</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="e.g. Penicillin, Peanuts, Eggs"
-              placeholderTextColor={colors.onSurfaceVariant}
-              value={allergiesText}
-              onChangeText={setAllergiesText}
-            />
-          </View>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Known Allergies (separated by comma)</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. Penicillin, Peanuts, Eggs"
+                placeholderTextColor={colors.onSurfaceVariant}
+                value={allergiesText}
+                onChangeText={setAllergiesText}
+              />
+            </View>
 
-          <View style={{ height: 30 }} />
+            {/* Avatar Color Picker */}
+            <View style={[styles.fieldGroup, { marginBottom: 0 }]}>
+              <Text style={styles.label}>Profile Color Accent</Text>
+              <View style={styles.colorRow}>
+                {AVATAR_COLORS.map((col) => {
+                  const isSelected = avatarColor === col;
+                  return (
+                    <TouchableOpacity
+                      key={col}
+                      onPress={() => setAvatarColor(col)}
+                      style={[
+                        styles.colorDot,
+                        { backgroundColor: col },
+                        isSelected && styles.colorDotSelected,
+                      ]}
+                    >
+                      {isSelected && <Ionicons name="checkmark" size={16} color={colors.onPrimary} />}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          </CollapsibleSection>
+
+          <View style={{ height: 20 }} />
         </KeyboardScrollView>
 
         {/* Action Buttons */}

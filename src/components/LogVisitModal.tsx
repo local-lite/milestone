@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { DatePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface LogVisitModalProps {
   visible: boolean;
@@ -101,9 +102,36 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
 
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Reason for Visit *</Text>
+              <View style={styles.reasonChipsRow}>
+                {['Well-Child Visit', 'Fever & Cold', 'Vaccine Check', 'Teething', 'Routine Checkup'].map(
+                  (suggestion) => {
+                    const isSelected = reason === suggestion;
+                    return (
+                      <TouchableOpacity
+                        key={suggestion}
+                        style={[
+                          styles.reasonChip,
+                          isSelected && styles.reasonChipActive,
+                        ]}
+                        onPress={() => setReason(suggestion)}
+                        activeOpacity={0.7}
+                      >
+                        <Text
+                          style={[
+                            styles.reasonChipText,
+                            isSelected && styles.reasonChipTextActive,
+                          ]}
+                        >
+                          {suggestion}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  }
+                )}
+              </View>
               <TextInput
                 style={styles.input}
-                placeholder="e.g. 15-Month Well Child Check, High Fever, Cough"
+                placeholder="Or enter reason / symptoms"
                 placeholderTextColor={colors.onSurfaceVariant}
                 value={reason}
                 onChangeText={setReason}
@@ -151,75 +179,89 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
               />
             </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Clinic or Medical Center</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Clinic name"
-                placeholderTextColor={colors.onSurfaceVariant}
-                value={clinic}
-                onChangeText={setClinic}
-              />
-            </View>
-
-            <View style={styles.row}>
-              <View style={[styles.fieldGroup, { flex: 1 }]}>
-                <Text style={styles.label}>Vitals: Weight (kg)</Text>
+            {/* Collapsible Vitals & Measurements */}
+            <CollapsibleSection
+              title="Vitals & Clinic Location"
+              icon="scale-outline"
+              initialExpanded={Boolean(weightKg || heightCm || clinic)}
+            >
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>Clinic or Medical Center</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="e.g. 10.4"
+                  placeholder="Clinic name"
                   placeholderTextColor={colors.onSurfaceVariant}
-                  keyboardType="decimal-pad"
-                  value={weightKg}
-                  onChangeText={setWeightKg}
+                  value={clinic}
+                  onChangeText={setClinic}
                 />
               </View>
-              <View style={[styles.fieldGroup, { flex: 1 }]}>
-                <Text style={styles.label}>Vitals: Height (cm)</Text>
+
+              <View style={styles.row}>
+                <View style={[styles.fieldGroup, { flex: 1, marginBottom: 0 }]}>
+                  <Text style={styles.label}>Weight (kg)</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="e.g. 10.4"
+                    placeholderTextColor={colors.onSurfaceVariant}
+                    keyboardType="decimal-pad"
+                    value={weightKg}
+                    onChangeText={setWeightKg}
+                  />
+                </View>
+                <View style={[styles.fieldGroup, { flex: 1, marginBottom: 0 }]}>
+                  <Text style={styles.label}>Height (cm)</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="e.g. 78.5"
+                    placeholderTextColor={colors.onSurfaceVariant}
+                    keyboardType="decimal-pad"
+                    value={heightCm}
+                    onChangeText={setHeightCm}
+                  />
+                </View>
+              </View>
+            </CollapsibleSection>
+
+            {/* Collapsible Clinical Findings & Advice */}
+            <CollapsibleSection
+              title="Diagnosis, Advice & Follow-up"
+              icon="document-text-outline"
+              initialExpanded={Boolean(diagnosis || instructions || followUpDate)}
+            >
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>{"Doctor's Findings / Diagnosis"}</Text>
                 <TextInput
-                  style={styles.input}
-                  placeholder="e.g. 78.5"
+                  style={[styles.input, styles.textArea]}
+                  placeholder="e.g. Clear lungs, throat healthy, teething molars visible"
                   placeholderTextColor={colors.onSurfaceVariant}
-                  keyboardType="decimal-pad"
-                  value={heightCm}
-                  onChangeText={setHeightCm}
+                  multiline
+                  numberOfLines={2}
+                  value={diagnosis}
+                  onChangeText={setDiagnosis}
                 />
               </View>
-            </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>{"Doctor's Findings / Diagnosis"}</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="e.g. Clear lungs, throat healthy, teething molars visible"
-                placeholderTextColor={colors.onSurfaceVariant}
-                multiline
-                numberOfLines={2}
-                value={diagnosis}
-                onChangeText={setDiagnosis}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>{"Doctor's Advice & Instructions"}</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  placeholder="e.g. Continue multivitamin, encourage cup drinking"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  multiline
+                  numberOfLines={2}
+                  value={instructions}
+                  onChangeText={setInstructions}
+                />
+              </View>
+
+              <DatePickerField
+                label="Follow-up Date (Optional)"
+                value={followUpDate}
+                onChange={(str) => setFollowUpDate(str)}
+                minimumDate={new Date()}
+                placeholder="Select future checkup date"
               />
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>{"Doctor's Advice & Instructions"}</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="e.g. Continue multivitamin, encourage cup drinking, recheck in 3 months"
-                placeholderTextColor={colors.onSurfaceVariant}
-                multiline
-                numberOfLines={2}
-                value={instructions}
-                onChangeText={setInstructions}
-              />
-            </View>
-
-            <DatePickerField
-              label="Follow-up Date (Optional)"
-              value={followUpDate}
-              onChange={(str) => setFollowUpDate(str)}
-              minimumDate={new Date()}
-              placeholder="Select future checkup date"
-            />
+            </CollapsibleSection>
           </KeyboardScrollView>
 
           <View style={styles.footer}>
@@ -296,6 +338,33 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurfaceVariant,
       marginBottom: 6,
       textTransform: 'uppercase'
+    },
+    reasonChipsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 6,
+      marginBottom: 8,
+    },
+    reasonChip: {
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      backgroundColor: colors.surfaceVariant,
+    },
+    reasonChipActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    reasonChipText: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      fontWeight: '500',
+    },
+    reasonChipTextActive: {
+      color: colors.onPrimary,
+      fontWeight: '700',
     },
     doctorChipsRow: {
       flexDirection: 'row',

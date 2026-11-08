@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { DatePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface LogGrowthModalProps {
   visible: boolean;
@@ -87,54 +88,64 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({ visible, onClose
               maximumDate={new Date()}
             />
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Weight (kg)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. 9.8"
-                placeholderTextColor={colors.onSurfaceVariant}
-                keyboardType="decimal-pad"
-                value={weightKg}
-                onChangeText={setWeightKg}
-              />
+            {/* Vitals side-by-side */}
+            <View style={styles.vitalsRow}>
+              <View style={[styles.fieldGroup, { flex: 1 }]}>
+                <Text style={styles.label}>Weight (kg)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g. 9.8"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  keyboardType="decimal-pad"
+                  value={weightKg}
+                  onChangeText={setWeightKg}
+                />
+              </View>
+
+              <View style={[styles.fieldGroup, { flex: 1 }]}>
+                <Text style={styles.label}>Height (cm)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g. 76.5"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  keyboardType="decimal-pad"
+                  value={heightCm}
+                  onChangeText={setHeightCm}
+                />
+              </View>
             </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Height / Length (cm)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. 76.5"
-                placeholderTextColor={colors.onSurfaceVariant}
-                keyboardType="decimal-pad"
-                value={heightCm}
-                onChangeText={setHeightCm}
-              />
-            </View>
+            {/* Collapsible infant measurements & clinical notes */}
+            <CollapsibleSection
+              title="Head Circumference & Notes"
+              icon="fitness-outline"
+              initialExpanded={Boolean(headCircumferenceCm || notes)}
+            >
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>Head Circumference (cm)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g. 45.2 (infants < 24 mo)"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  keyboardType="decimal-pad"
+                  value={headCircumferenceCm}
+                  onChangeText={setHeadCircumferenceCm}
+                />
+              </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Head Circumference (cm)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. 45.2"
-                placeholderTextColor={colors.onSurfaceVariant}
-                keyboardType="decimal-pad"
-                value={headCircumferenceCm}
-                onChangeText={setHeadCircumferenceCm}
-              />
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Clinical Notes or Observations</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="e.g. Measured at pediatrician wellness visit"
-                placeholderTextColor={colors.onSurfaceVariant}
-                multiline
-                numberOfLines={3}
-                value={notes}
-                onChangeText={setNotes}
-              />
-            </View>
+              <View style={[styles.fieldGroup, { marginBottom: 0 }]}>
+                <Text style={styles.label}>Clinical Notes or Observations</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  placeholder="e.g. Measured at pediatrician wellness visit"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  multiline
+                  numberOfLines={2}
+                  value={notes}
+                  onChangeText={setNotes}
+                />
+              </View>
+            </CollapsibleSection>
           </KeyboardScrollView>
 
           <View style={styles.footer}>
@@ -195,6 +206,9 @@ const createStyles = (colors: AppThemeColors) =>
     paddingBottom: 24 },
   fieldGroup: {
     marginBottom: 16 },
+  vitalsRow: {
+    flexDirection: 'row',
+    gap: 12 },
   label: {
     fontSize: 11,
     fontWeight: '600',

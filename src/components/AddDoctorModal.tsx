@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { FamilyDoctor } from '../types';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface AddDoctorModalProps {
   visible: boolean;
@@ -230,45 +231,6 @@ const DoctorModalContent: React.FC<{
                 />
               </View>
 
-              <View style={styles.fieldGroup}>
-                <Text style={[styles.label, { color: colors.onSurface }]}>Email Address (Optional)</Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: colors.surfaceVariant,
-                      color: colors.onSurface,
-                      borderColor: colors.outline,
-                    },
-                  ]}
-                  placeholder="e.g. dr.mitchell@clinic.org"
-                  placeholderTextColor={colors.onSurfaceVariant}
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
-              </View>
-
-              {/* Address */}
-              <View style={styles.fieldGroup}>
-                <Text style={[styles.label, { color: colors.onSurface }]}>Clinic Address (Optional)</Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: colors.surfaceVariant,
-                      color: colors.onSurface,
-                      borderColor: colors.outline,
-                    },
-                  ]}
-                  placeholder="e.g. 450 Health Parkway, Suite 200"
-                  placeholderTextColor={colors.onSurfaceVariant}
-                  value={address}
-                  onChangeText={setAddress}
-                />
-              </View>
-
               {/* Primary Doctor Toggle */}
               <View
                 style={[
@@ -284,7 +246,7 @@ const DoctorModalContent: React.FC<{
                     Primary Family Doctor
                   </Text>
                   <Text style={[styles.toggleSubtitle, { color: colors.onSurfaceVariant }]}>
-                    Will appear as the main contact on the home screen and clinical reports
+                    Main contact on dashboard and medical reports
                   </Text>
                 </View>
                 <Switch
@@ -295,27 +257,71 @@ const DoctorModalContent: React.FC<{
                 />
               </View>
 
-              {/* Notes */}
-              <View style={styles.fieldGroup}>
-                <Text style={[styles.label, { color: colors.onSurface }]}>Notes / Office Hours (Optional)</Text>
-                <TextInput
-                  style={[
-                    styles.input,
-                    styles.textArea,
-                    {
-                      backgroundColor: colors.surfaceVariant,
-                      color: colors.onSurface,
-                      borderColor: colors.outline,
-                    },
-                  ]}
-                  placeholder="e.g. Mon-Fri 8am-5pm. Call triage desk after-hours."
-                  placeholderTextColor={colors.onSurfaceVariant}
-                  value={notes}
-                  onChangeText={setNotes}
-                  multiline
-                  numberOfLines={3}
-                />
-              </View>
+              {/* Collapsible Address, Email & Notes */}
+              <CollapsibleSection
+                title="Address, Email & Office Notes"
+                icon="business-outline"
+                initialExpanded={Boolean(email || address || notes)}
+              >
+                <View style={styles.fieldGroup}>
+                  <Text style={[styles.label, { color: colors.onSurface }]}>Email Address</Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: colors.surfaceVariant,
+                        color: colors.onSurface,
+                        borderColor: colors.outline,
+                      },
+                    ]}
+                    placeholder="e.g. dr.mitchell@clinic.org"
+                    placeholderTextColor={colors.onSurfaceVariant}
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                  />
+                </View>
+
+                <View style={styles.fieldGroup}>
+                  <Text style={[styles.label, { color: colors.onSurface }]}>Clinic Address</Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: colors.surfaceVariant,
+                        color: colors.onSurface,
+                        borderColor: colors.outline,
+                      },
+                    ]}
+                    placeholder="e.g. 450 Health Parkway, Suite 200"
+                    placeholderTextColor={colors.onSurfaceVariant}
+                    value={address}
+                    onChangeText={setAddress}
+                  />
+                </View>
+
+                <View style={[styles.fieldGroup, { marginBottom: 0 }]}>
+                  <Text style={[styles.label, { color: colors.onSurface }]}>Office Hours & Notes</Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      styles.textArea,
+                      {
+                        backgroundColor: colors.surfaceVariant,
+                        color: colors.onSurface,
+                        borderColor: colors.outline,
+                      },
+                    ]}
+                    placeholder="e.g. Mon-Fri 8am-5pm. Call triage desk after-hours."
+                    placeholderTextColor={colors.onSurfaceVariant}
+                    value={notes}
+                    onChangeText={setNotes}
+                    multiline
+                    numberOfLines={2}
+                  />
+                </View>
+              </CollapsibleSection>
             </ScrollView>
 
             {/* Footer Buttons */}

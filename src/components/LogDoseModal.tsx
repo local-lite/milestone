@@ -13,6 +13,7 @@ import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { Medication } from '../types';
 import { DateTimePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface LogDoseModalProps {
   visible: boolean;
@@ -67,27 +68,33 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
               onChange={(val) => setDoseTime(val)}
             />
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Administered By</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. Mom, Dad, Babysitter"
-                placeholderTextColor={colors.onSurfaceVariant}
-                value={givenBy}
-                onChangeText={setGivenBy}
-              />
-            </View>
+            <CollapsibleSection
+              title="Caregiver & Notes"
+              icon="person-outline"
+              initialExpanded={Boolean(notes || (givenBy && givenBy !== 'Parent'))}
+            >
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>Administered By</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g. Mom, Dad, Babysitter"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  value={givenBy}
+                  onChangeText={setGivenBy}
+                />
+              </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Notes (Optional)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. Given with apple sauce"
-                placeholderTextColor={colors.onSurfaceVariant}
-                value={notes}
-                onChangeText={setNotes}
-              />
-            </View>
+              <View style={[styles.fieldGroup, { marginBottom: 0 }]}>
+                <Text style={styles.label}>Notes (Optional)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g. Given with apple sauce"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  value={notes}
+                  onChangeText={setNotes}
+                />
+              </View>
+            </CollapsibleSection>
           </KeyboardScrollView>
 
           <View style={styles.footer}>

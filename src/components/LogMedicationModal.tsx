@@ -15,6 +15,7 @@ import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { Medication } from '../types';
 import { DatePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface LogMedicationModalProps {
   visible: boolean;
@@ -106,29 +107,9 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Administration Route</Text>
-              <View style={styles.routeRow}>
-                {ROUTES.map((r) => {
-                  const isSelected = route === r;
-                  return (
-                    <TouchableOpacity
-                      key={r}
-                      style={[styles.routeChip, isSelected && styles.routeChipActive]}
-                      onPress={() => setRoute(r)}
-                    >
-                      <Text style={[styles.routeChipText, isSelected && styles.routeChipTextActive]}>
-                        {r}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            <View style={styles.fieldGroup}>
               <Text style={styles.label}>Frequency & Dose Interval</Text>
               <View style={[styles.routeRow, { marginBottom: 8 }]}>
-                {['Every 4 hours', 'Every 6 hours', 'Every 8 hours', 'Twice daily', 'Once daily', 'As needed'].map((preset) => {
+                {['Once daily', 'Twice daily', 'Every 4-6h', 'As needed'].map((preset) => {
                   const isSelected = frequency.toLowerCase() === preset.toLowerCase();
                   return (
                     <TouchableOpacity
@@ -146,43 +127,70 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({ visible,
               </View>
               <TextInput
                 style={styles.input}
-                placeholder="e.g. Every 4 hours, Twice daily with meals"
+                placeholder="Or custom schedule (e.g. Every 8 hours)"
                 placeholderTextColor={colors.onSurfaceVariant}
                 value={frequency}
                 onChangeText={setFrequency}
               />
             </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Purpose / Indication</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. Ear infection, Teething pain, Daily vitamin"
-                placeholderTextColor={colors.onSurfaceVariant}
-                value={reason}
-                onChangeText={setReason}
-              />
-            </View>
+            {/* Collapsible Administration Route, Purpose & Instructions */}
+            <CollapsibleSection
+              title="Route, Purpose & Instructions"
+              icon="medkit-outline"
+              initialExpanded={Boolean(reason || notes || route !== 'Oral')}
+            >
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>Administration Route</Text>
+                <View style={styles.routeRow}>
+                  {ROUTES.map((r) => {
+                    const isSelected = route === r;
+                    return (
+                      <TouchableOpacity
+                        key={r}
+                        style={[styles.routeChip, isSelected && styles.routeChipActive]}
+                        onPress={() => setRoute(r)}
+                      >
+                        <Text style={[styles.routeChipText, isSelected && styles.routeChipTextActive]}>
+                          {r}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
 
-            <DatePickerField
-              label="Start Date & Time (First Dose)"
-              mode="datetime"
-              value={startDate}
-              onChange={(str) => setStartDate(str)}
-            />
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>Purpose / Indication</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g. Ear infection, Teething pain, Daily vitamin"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  value={reason}
+                  onChangeText={setReason}
+                />
+              </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Instructions or Doctor Advice</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="e.g. Shake bottle well. Keep refrigerated. Finish entire 10-day course."
-                placeholderTextColor={colors.onSurfaceVariant}
-                multiline
-                numberOfLines={2}
-                value={notes}
-                onChangeText={setNotes}
+              <DatePickerField
+                label="Start Date & Time (First Dose)"
+                mode="datetime"
+                value={startDate}
+                onChange={(str) => setStartDate(str)}
               />
-            </View>
+
+              <View style={[styles.fieldGroup, { marginBottom: 0, marginTop: 10 }]}>
+                <Text style={styles.label}>Instructions or Doctor Advice</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  placeholder="e.g. Shake bottle well. Keep refrigerated. Finish entire 10-day course."
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  multiline
+                  numberOfLines={2}
+                  value={notes}
+                  onChangeText={setNotes}
+                />
+              </View>
+            </CollapsibleSection>
           </KeyboardScrollView>
 
           <View style={styles.footer}>

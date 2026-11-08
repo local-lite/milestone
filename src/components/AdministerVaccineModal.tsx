@@ -15,6 +15,7 @@ import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from '../types';
 import { DatePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface AdministerVaccineModalProps {
   visible: boolean;
@@ -107,51 +108,56 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
             </View>
 
             {status === 'completed' && (
-              <>
-                <DatePickerField
-                  label="Date & Time Administered"
-                  mode="datetime"
-                  value={administeredDate}
-                  onChange={(str) => setAdministeredDate(str)}
-                  maximumDate={new Date()}
-                />
-
-                <View style={styles.fieldGroup}>
-                  <Text style={styles.label}>Administering Clinic / Provider</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={clinic}
-                    onChangeText={setClinic}
-                    placeholder="e.g. St. Jude Pediatrics"
-                    placeholderTextColor={colors.onSurfaceVariant}
-                  />
-                </View>
-
-                <View style={styles.fieldGroup}>
-                  <Text style={styles.label}>Batch / Lot Number (Optional)</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={batchLot}
-                    onChangeText={setBatchLot}
-                    placeholder="e.g. DTP-88412"
-                    placeholderTextColor={colors.onSurfaceVariant}
-                  />
-                </View>
-              </>
+              <DatePickerField
+                label="Date & Time Administered"
+                mode="datetime"
+                value={administeredDate}
+                onChange={(str) => setAdministeredDate(str)}
+                maximumDate={new Date()}
+              />
             )}
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Reaction or Notes</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                value={notes}
-                onChangeText={setNotes}
-                placeholder="e.g. Mild low-grade fever next day, resolved with cold compress"
-                placeholderTextColor={colors.onSurfaceVariant}
-                multiline
-                numberOfLines={2}
-              />
-            </View>
+            {/* Collapsible Clinic, Batch & Notes */}
+            <CollapsibleSection
+              title="Clinic, Batch # & Notes"
+              icon="shield-checkmark-outline"
+              initialExpanded={Boolean(batchLot || notes || (clinic && clinic !== 'St. Jude Pediatrics'))}
+            >
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>Administering Clinic / Provider</Text>
+                <TextInput
+                  style={styles.input}
+                  value={clinic}
+                  onChangeText={setClinic}
+                  placeholder="e.g. St. Jude Pediatrics"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                />
+              </View>
+
+              <View style={styles.fieldGroup}>
+                <Text style={styles.label}>Batch / Lot Number (Optional)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={batchLot}
+                  onChangeText={setBatchLot}
+                  placeholder="e.g. DTP-88412"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                />
+              </View>
+
+              <View style={[styles.fieldGroup, { marginBottom: 0 }]}>
+                <Text style={styles.label}>Reaction or Notes</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  value={notes}
+                  onChangeText={setNotes}
+                  placeholder="e.g. Mild low-grade fever next day, resolved"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  multiline
+                  numberOfLines={2}
+                />
+              </View>
+            </CollapsibleSection>
           </KeyboardScrollView>
 
           <View style={styles.footer}>

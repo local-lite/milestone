@@ -885,42 +885,6 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* Clinical Guidelines Standards */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Clinical Catalogs & Standards</Text>
-          <View style={styles.card}>
-            {CLINICAL_STANDARDS.map((standard, index) => {
-              const badgeStyle =
-                standard.badgeType === 'success'
-                  ? styles.badgeSuccess
-                  : standard.badgeType === 'primary'
-                    ? styles.badgePrimary
-                    : styles.badgeInfo;
-              const badgeTextStyle =
-                standard.badgeType === 'success'
-                  ? styles.badgeSuccessText
-                  : standard.badgeType === 'primary'
-                    ? styles.badgePrimaryText
-                    : styles.badgeInfoText;
-
-              return (
-                <View key={standard.title}>
-                  {index > 0 && <View style={styles.divider} />}
-                  <View style={styles.standardItem}>
-                    <View style={styles.standardHeader}>
-                      <Text style={styles.standardTitle}>{standard.title}</Text>
-                      <View style={badgeStyle}>
-                        <Text style={badgeTextStyle}>{standard.badgeText}</Text>
-                      </View>
-                    </View>
-                    <Text style={styles.standardDesc}>{standard.desc}</Text>
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-
         {/* Local Storage & Sync Engine */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Data Storage & Sync</Text>
@@ -996,6 +960,42 @@ export default function SettingsScreen() {
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Clinical Guidelines Standards */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Clinical Catalogs & Standards</Text>
+          <View style={styles.card}>
+            {CLINICAL_STANDARDS.map((standard, index) => {
+              const badgeStyle =
+                standard.badgeType === 'success'
+                  ? styles.badgeSuccess
+                  : standard.badgeType === 'primary'
+                    ? styles.badgePrimary
+                    : styles.badgeInfo;
+              const badgeTextStyle =
+                standard.badgeType === 'success'
+                  ? styles.badgeSuccessText
+                  : standard.badgeType === 'primary'
+                    ? styles.badgePrimaryText
+                    : styles.badgeInfoText;
+
+              return (
+                <View key={standard.title}>
+                  {index > 0 && <View style={styles.divider} />}
+                  <View style={styles.standardItem}>
+                    <View style={styles.standardHeader}>
+                      <Text style={styles.standardTitle}>{standard.title}</Text>
+                      <View style={badgeStyle}>
+                        <Text style={badgeTextStyle}>{standard.badgeText}</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.standardDesc}>{standard.desc}</Text>
+                  </View>
+                </View>
+              );
+            })}
           </View>
         </View>
 

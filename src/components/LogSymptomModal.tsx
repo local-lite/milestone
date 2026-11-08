@@ -15,6 +15,7 @@ import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { SymptomLog } from '../types';
 import { DateTimePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface LogSymptomModalProps {
   visible: boolean;
@@ -78,20 +79,11 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
           </View>
 
           <KeyboardScrollView
-          style={styles.body}
-          contentContainerStyle={styles.bodyContent}
-          showsVerticalScrollIndicator={false}
-          extraHeight={0}
-        >
-            {/* Date & Time Observed */}
-            <DateTimePickerField
-              label="Observed Date & Time"
-              mode="datetime"
-              value={timestamp}
-              onChange={(val) => setTimestamp(val)}
-              maximumDate={new Date()}
-            />
-
+            style={styles.body}
+            contentContainerStyle={styles.bodyContent}
+            showsVerticalScrollIndicator={false}
+            extraHeight={0}
+          >
             {/* Symptom Type */}
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Symptom Type</Text>
@@ -149,19 +141,33 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({ visible, onClo
               </View>
             )}
 
-            {/* Observation Notes */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Observations & Treatments Given</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="e.g. Flushed cheeks, irritable before sleep. Administered infant Tylenol."
-                placeholderTextColor={colors.onSurfaceVariant}
-                multiline
-                numberOfLines={3}
-                value={notes}
-                onChangeText={setNotes}
+            {/* Collapsible Date/Time & Observation Notes */}
+            <CollapsibleSection
+              title="Time & Observation Notes"
+              icon="time-outline"
+              initialExpanded={Boolean(notes)}
+            >
+              <DateTimePickerField
+                label="Observed Date & Time"
+                mode="datetime"
+                value={timestamp}
+                onChange={(val) => setTimestamp(val)}
+                maximumDate={new Date()}
               />
-            </View>
+
+              <View style={[styles.fieldGroup, { marginBottom: 0, marginTop: 10 }]}>
+                <Text style={styles.label}>Observations & Treatments Given</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  placeholder="e.g. Flushed cheeks, irritable before sleep"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  multiline
+                  numberOfLines={2}
+                  value={notes}
+                  onChangeText={setNotes}
+                />
+              </View>
+            </CollapsibleSection>
           </KeyboardScrollView>
 
           <View style={styles.footer}>
