@@ -30,7 +30,17 @@ export async function fetchCurrentFamily(
         pendingFamily: null,
       };
     }
-    return null;
+    return {
+      family: {
+        id: `fam_local_${userId}`,
+        name: 'My Family',
+        ownerId: userId,
+        inviteCode: 'FAM-LOCAL',
+        createdAt: Date.now(),
+      },
+      role: 'owner',
+      pendingFamily: null,
+    };
   }
 
   try {

@@ -14,7 +14,7 @@ import {
 } from '../auth';
 import { ProgressIndicator } from '../components/ProgressIndicator';
 import { type AppTheme, type AppThemeColors, type ThemeMode } from '../constants/theme';
-import { resetSyncClientCache, setActiveDatabaseUser, stopSyncClient } from '../db';
+import { isCloudSyncConfigured, resetSyncClientCache, setActiveDatabaseUser, stopSyncClient } from '../db';
 import { useUserData } from '../hooks';
 import { useFamily } from '../hooks/useFamily';
 import {
@@ -44,6 +44,8 @@ import {
   getMilestoneRemindersSync,
   getTempUnitSync,
   getWeightUnitSync,
+  getCloudSyncEnabledSync,
+  setCloudSyncEnabledSync,
   setDoseRemindersSync,
   setHeightUnitSync,
   setMilestoneRemindersSync,
@@ -162,6 +164,8 @@ interface AppContextValue {
   exportAllDataAsJson: () => Promise<ExportResult>;
 
   // Family & Household Sharing
+  isCloudSyncEnabled: boolean;
+  setCloudSyncEnabled: (enabled: boolean) => Promise<void>;
   family: Family | null;
   familyRole: FamilyRole;
   familyMembers: FamilyMember[];
@@ -341,6 +345,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     updateName: updateFamilyName,
     sendInviteViaEmail,
   } = useFamily(currentUser, isLoadingAuth);
+
+  const [cloudSyncSettingEnabled, setCloudSyncSettingEnabled] = useState<boolean>(() =>
+    getCloudSyncEnabledSync()
+  );
+
+  const isCloudSyncEnabled = Boolean(
+    currentUser &&
+    currentUser.provider !== 'demo' &&
+    cloudSyncSettingEnabled &&
+    isCloudSyncConfigured(currentUser.provider, cloudSyncSettingEnabled)
+  );
+
+  const setCloudSyncEnabled = useCallback(
+    async (enabled: boolean) => {
+      setCloudSyncEnabledSync(enabled);
+      setCloudSyncSettingEnabled(enabled);
+      if (currentUser?.id) {
+        await stopSyncClient(currentUser.id).catch(() => {});
+        resetSyncClientCache(currentUser.id);
+        await reloadUserData();
+      }
+      await refreshFamily();
+    },
+    [currentUser?.id, reloadUserData, refreshFamily]
+  );
 
   const resetToSampleData = useCallback(async () => {
     setDemoDataOperation({ message: 'Preparing demo data', progress: 0 });
@@ -934,6 +963,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       exportAllDataAsJson,
 
       // Family & Household Sharing
+      isCloudSyncEnabled,
+      setCloudSyncEnabled,
       family,
       familyRole,
       familyMembers,
@@ -1048,6 +1079,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       resetToSampleData,
       clearDemoData,
       exportAllDataAsJson,
+      isCloudSyncEnabled,
+      setCloudSyncEnabled,
       family,
       familyRole,
       familyMembers,

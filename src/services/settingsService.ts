@@ -12,6 +12,7 @@ export interface AppSettings {
   tempUnit: TemperatureUnit;
   doseReminders: boolean;
   milestoneReminders: boolean;
+  cloudSyncEnabled: boolean;
   activeChildId: string | null;
 }
 
@@ -22,6 +23,7 @@ export const SETTINGS_KEYS = {
   TEMP_UNIT: 'kinder_setting_temp_unit',
   DOSE_REMINDERS: 'kinder_setting_dose_reminders',
   MILESTONE_REMINDERS: 'kinder_setting_milestone_reminders',
+  CLOUD_SYNC_ENABLED: 'kinder_setting_cloud_sync_enabled',
   ACTIVE_CHILD_ID: 'kinder_active_child_id',
 } as const;
 
@@ -32,6 +34,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   tempUnit: 'C',
   doseReminders: true,
   milestoneReminders: true,
+  cloudSyncEnabled: false,
   activeChildId: null,
 };
 
@@ -95,6 +98,11 @@ export const getMilestoneRemindersSync = (): boolean =>
 
 export const setMilestoneRemindersSync = (enabled: boolean) => setSetting(SETTINGS_KEYS.MILESTONE_REMINDERS, enabled);
 
+export const getCloudSyncEnabledSync = (): boolean =>
+  getSetting(SETTINGS_KEYS.CLOUD_SYNC_ENABLED, DEFAULT_SETTINGS.cloudSyncEnabled);
+
+export const setCloudSyncEnabledSync = (enabled: boolean) => setSetting(SETTINGS_KEYS.CLOUD_SYNC_ENABLED, enabled);
+
 export const getActiveChildIdSync = (): string | null => readSecureSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID);
 
 export const setActiveChildIdSync = (childId: string | null) => {
@@ -113,6 +121,7 @@ export function getAllSettingsSync(): AppSettings {
     tempUnit: getTempUnitSync(),
     doseReminders: getDoseRemindersSync(),
     milestoneReminders: getMilestoneRemindersSync(),
+    cloudSyncEnabled: getCloudSyncEnabledSync(),
     activeChildId: getActiveChildIdSync(),
   };
 }

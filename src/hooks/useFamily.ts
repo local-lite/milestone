@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { isCloudSyncConfigured } from '../db';
 import type { OAuthProvider } from '../auth';
 import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
 import {
@@ -27,9 +28,51 @@ export function useFamily(
   const refreshFamily = useCallback(async () => {
     if (isAuthLoading) return;
     if (!currentUser) {
-      setFamily(null);
+      setFamily({
+        id: 'fam_local_default',
+        name: 'My Family',
+        ownerId: 'local_user',
+        inviteCode: 'FAM-DEMO',
+        createdAt: Date.now(),
+      });
       setFamilyRole('owner');
-      setMembers([]);
+      setMembers([
+        {
+          userId: 'local_user',
+          displayName: 'You',
+          role: 'owner',
+          joinedAt: Date.now(),
+          status: 'active',
+          isSelf: true,
+        },
+      ]);
+      setPendingMembers([]);
+      setPendingFamily(null);
+      setIsLoadingFamily(false);
+      return;
+    }
+
+    // When cloud sync is disabled, provide the logged in user's family locally without Convex
+    if (!isCloudSyncConfigured(currentUser.provider)) {
+      const defaultName = currentUser.name ? `${currentUser.name}'s Family` : 'My Family';
+      setFamily({
+        id: `fam_local_${currentUser.id}`,
+        name: defaultName,
+        ownerId: currentUser.id,
+        inviteCode: 'FAM-LOCAL',
+        createdAt: Date.now(),
+      });
+      setFamilyRole('owner');
+      setMembers([
+        {
+          userId: currentUser.id,
+          displayName: currentUser.name || 'You',
+          role: 'owner',
+          joinedAt: Date.now(),
+          status: 'active',
+          isSelf: true,
+        },
+      ]);
       setPendingMembers([]);
       setPendingFamily(null);
       setIsLoadingFamily(false);
@@ -67,12 +110,49 @@ export function useFamily(
         setMembers(memberList.filter((m) => !m.status || m.status === 'active'));
         setPendingMembers(memberList.filter((m) => m.status === 'pending'));
       } else {
-        setFamily(null);
-        setMembers([]);
+        const defaultName = currentUser.name ? `${currentUser.name}'s Family` : 'My Family';
+        setFamily({
+          id: `fam_local_${currentUser.id}`,
+          name: defaultName,
+          ownerId: currentUser.id,
+          inviteCode: 'FAM-LOCAL',
+          createdAt: Date.now(),
+        });
+        setFamilyRole('owner');
+        setMembers([
+          {
+            userId: currentUser.id,
+            displayName: currentUser.name || 'You',
+            role: 'owner',
+            joinedAt: Date.now(),
+            status: 'active',
+            isSelf: true,
+          },
+        ]);
         setPendingMembers([]);
       }
     } catch (err) {
       console.warn('Could not load family:', err);
+      const defaultName = currentUser.name ? `${currentUser.name}'s Family` : 'My Family';
+      setFamily({
+        id: `fam_local_${currentUser.id}`,
+        name: defaultName,
+        ownerId: currentUser.id,
+        inviteCode: 'FAM-LOCAL',
+        createdAt: Date.now(),
+      });
+      setFamilyRole('owner');
+      setMembers([
+        {
+          userId: currentUser.id,
+          displayName: currentUser.name || 'You',
+          role: 'owner',
+          joinedAt: Date.now(),
+          status: 'active',
+          isSelf: true,
+        },
+      ]);
+      setPendingMembers([]);
     } finally {
       setIsLoadingFamily(false);
     }
@@ -93,6 +173,9 @@ export function useFamily(
   const joinExistingFamily = useCallback(
     async (code: string, displayName?: string, role?: 'parent' | 'caregiver' | 'kid') => {
       if (!currentUser) return { success: false, error: 'Sign in to join a family.' };
+      if (!isCloudSyncConfigured(currentUser.provider)) {
+        return { success: false, error: 'Enable Cloud Sync in settings to join a shared cloud family.' };
+      }
       const res = await joinFamily(code, displayName, role, currentUser.id, currentUser.provider);
       if (res.success) {
         await refreshFamily();
@@ -154,6 +237,9 @@ export function useFamily(
   const sendInviteViaEmail = useCallback(
     async (recipientEmail: string, customMessage?: string) => {
       if (!family) return { success: false, error: 'No active family found.' };
+      if (!currentUser || !isCloudSyncConfigured(currentUser.provider)) {
+        return { success: false, error: 'Enable Cloud Sync in settings to invite family members.' };
+      }
       const inviterName = currentUser?.name || 'A family member';
       return sendEmailInvite(
         recipientEmail,

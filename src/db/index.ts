@@ -3,6 +3,7 @@ import * as SQLite from 'expo-sqlite';
 import type { RelationshipDefinition } from 'local-lite';
 import { createSyncClient, defineSyncConfig, LocalFirstClient } from 'local-lite';
 import { getOAuthAccessToken, isSessionExpiredError, notifySessionExpired, type OAuthProvider } from '../auth';
+import { getCloudSyncEnabledSync } from '../services/settingsService';
 
 export const DEFAULT_DB_NAME = 'milestone.db';
 
@@ -31,11 +32,15 @@ export function getDatabaseName(userId?: string | null): string {
 
 const clientPromises = new Map<string, Promise<LocalFirstClient>>();
 
-export function isCloudSyncConfigured(authProvider?: OAuthProvider | 'demo' | null): boolean {
+export function isCloudSyncConfigured(
+  authProvider?: OAuthProvider | 'demo' | null,
+  overrideEnabled?: boolean
+): boolean {
   const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
   const convexAuthUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
     (convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange'));
-  return Boolean(convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo');
+  const userAllowed = overrideEnabled !== undefined ? overrideEnabled : getCloudSyncEnabledSync();
+  return Boolean(convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo' && userAllowed);
 }
 
 /** Configure relationship delete behavior here; references targets the parent table's id. */

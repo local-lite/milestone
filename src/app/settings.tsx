@@ -21,7 +21,6 @@ import { MedicalReportModal } from '../components/MedicalReportModal';
 import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
-import { isCloudSyncConfigured } from '../db';
 import { formatDateTime } from '../utils/transform';
 
 interface SegmentedUnitRowProps<T extends string> {
@@ -202,9 +201,10 @@ export default function SettingsScreen() {
     removeFamilyMember,
     approveFamilyMember,
     declineFamilyMember,
+    isCloudSyncEnabled,
+    setCloudSyncEnabled,
   } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const isCloudSyncEnabled = isCloudSyncConfigured(currentUser?.provider);
 
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
@@ -322,6 +322,34 @@ export default function SettingsScreen() {
       minute: '2-digit',
     });
   }, [lastBackupTime]);
+
+  const handleToggleCloudSync = (enabled: boolean) => {
+    if (!currentUser || currentUser.provider === 'demo') {
+      Alert.alert(
+        'Cloud Sync Unavailable',
+        'Sign in with Google, Microsoft, or GitHub to enable automatic cloud sync and family sharing.'
+      );
+      return;
+    }
+    if (!enabled) {
+      Alert.alert(
+        'Disable Cloud Sync?',
+        'All your data will stay on this device. Cloud sync and family sharing will be hidden.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Disable Sync',
+            style: 'destructive',
+            onPress: () => {
+              void setCloudSyncEnabled(false);
+            },
+          },
+        ]
+      );
+      return;
+    }
+    void setCloudSyncEnabled(true);
+  };
 
 
   return (
@@ -448,7 +476,7 @@ export default function SettingsScreen() {
           )}
         </View>
 
-        {/* Family & Household Sharing */}
+        {/* Family & Household */}
         <View style={styles.section}>
           <View style={styles.familyHeaderRow}>
             <Text style={styles.sectionTitle}>Family &amp; Household</Text>
@@ -468,36 +496,44 @@ export default function SettingsScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.familyNameHeader}>
-                  {family?.name || 'My Family'}
+                  {family?.name || (currentUser?.name ? `${currentUser.name}'s Family` : 'My Family')}
                 </Text>
-                <Text style={styles.familyCodeSubtitle}>
-                  Invite Code: <Text style={{ fontWeight: '700', color: colors.primary }}>{family?.inviteCode || 'FAM-DEMO'}</Text>
-                </Text>
+                {isCloudSyncEnabled ? (
+                  <Text style={styles.familyCodeSubtitle}>
+                    Invite Code: <Text style={{ fontWeight: '700', color: colors.primary }}>{family?.inviteCode || 'FAM-DEMO'}</Text>
+                  </Text>
+                ) : (
+                  <Text style={styles.familyCodeSubtitle}>
+                    Local Household • Cloud sharing disabled
+                  </Text>
+                )}
               </View>
             </View>
 
-            {/* Quick Actions Row */}
-            <View style={styles.familyActionsRow}>
-              <TouchableOpacity
-                style={styles.familyInviteBtn}
-                onPress={() => setIsInviteFamilyOpen(true)}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="person-add" size={16} color={colors.onPrimary} />
-                <Text style={styles.familyInviteBtnText}>Invite Member</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.familyJoinBtn}
-                onPress={() => setIsJoinFamilyOpen(true)}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="enter-outline" size={16} color={colors.primary} />
-                <Text style={styles.familyJoinBtnText}>Join Family</Text>
-              </TouchableOpacity>
-            </View>
+            {/* Quick Actions Row (Cloud Sharing) */}
+            {isCloudSyncEnabled && (
+              <View style={styles.familyActionsRow}>
+                <TouchableOpacity
+                  style={styles.familyInviteBtn}
+                  onPress={() => setIsInviteFamilyOpen(true)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="person-add" size={16} color={colors.onPrimary} />
+                  <Text style={styles.familyInviteBtnText}>Invite Member</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.familyJoinBtn}
+                  onPress={() => setIsJoinFamilyOpen(true)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="enter-outline" size={16} color={colors.primary} />
+                  <Text style={styles.familyJoinBtnText}>Join Family</Text>
+                </TouchableOpacity>
+              </View>
+            )}
 
             {/* Pending Join Request Banner (User requested to join another family) */}
-            {pendingFamily && (
+            {isCloudSyncEnabled && pendingFamily && (
               <View style={[styles.pendingBanner, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}>
                 <Ionicons name="time" size={20} color={colors.primary} />
                 <View style={{ flex: 1 }}>
@@ -598,7 +634,7 @@ export default function SettingsScreen() {
             </View>
 
             {/* Pending Join Requests (Owner only) */}
-            {familyRole === 'owner' && pendingMembers && pendingMembers.length > 0 && (
+            {isCloudSyncEnabled && familyRole === 'owner' && pendingMembers && pendingMembers.length > 0 && (
               <View style={[styles.familyMembersList, { marginTop: 12, backgroundColor: colors.surfaceVariant, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.outlineVariant }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                   <Ionicons name="person-add" size={16} color={colors.primary} />
@@ -686,7 +722,7 @@ export default function SettingsScreen() {
                           {member.role === 'owner' ? '👑 Family Owner' : member.role === 'parent' ? '🛡️ Parent' : member.role === 'caregiver' ? '🩺 Caregiver' : '👶 Kid'}
                         </Text>
                       </View>
-                      {familyRole === 'owner' && !member.isSelf && (
+                      {isCloudSyncEnabled && familyRole === 'owner' && !member.isSelf && (
                         <TouchableOpacity
                           onPress={() => {
                             Alert.alert(
@@ -891,21 +927,35 @@ export default function SettingsScreen() {
           <View style={styles.card}>
             <View style={styles.storageInfoRow}>
               <View style={styles.storageIconWrap}>
-                <Ionicons name="server-outline" size={24} color={colors.primary} />
+                <Ionicons
+                  name={isCloudSyncEnabled ? 'cloud-done-outline' : 'server-outline'}
+                  size={24}
+                  color={colors.primary}
+                />
               </View>
               <View style={styles.storageTextCol}>
-                <Text style={styles.storageName}>Local Database</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text style={styles.storageName}>Automatic Cloud Sync</Text>
+                  <View style={isCloudSyncEnabled ? styles.badgeActive : styles.badgeInactive}>
+                    <Text style={isCloudSyncEnabled ? styles.badgeActiveText : styles.badgeInactiveText}>
+                      {isCloudSyncEnabled ? 'Sync on' : 'Local only'}
+                    </Text>
+                  </View>
+                </View>
                 <Text style={styles.storageDetails}>
                   {isCloudSyncEnabled
-                    ? 'Synced automatically'
-                    : 'Stored safely on this device'}
+                    ? 'Syncing automatically to Convex cloud. Family sharing is enabled.'
+                    : currentUser?.provider === 'demo'
+                      ? 'Demo mode. Everything remains strictly on this phone.'
+                      : 'Off. Everything remains strictly on this phone. Family sharing is hidden.'}
                 </Text>
               </View>
-              <View style={isCloudSyncEnabled ? styles.badgeActive : styles.badgeInactive}>
-                <Text style={isCloudSyncEnabled ? styles.badgeActiveText : styles.badgeInactiveText}>
-                  {isCloudSyncEnabled ? 'Sync on' : 'Local only'}
-                </Text>
-              </View>
+              <Switch
+                value={isCloudSyncEnabled}
+                onValueChange={handleToggleCloudSync}
+                disabled={currentUser?.provider === 'demo'}
+                trackColor={{ false: colors.outlineVariant, true: colors.primary }}
+              />
             </View>
 
             <View style={styles.divider} />
@@ -1047,15 +1097,19 @@ export default function SettingsScreen() {
       />
 
       {/* Family Sharing Modals */}
-      <InviteFamilyModal
-        visible={isInviteFamilyOpen}
-        onClose={() => setIsInviteFamilyOpen(false)}
-      />
+      {isCloudSyncEnabled && (
+        <>
+          <InviteFamilyModal
+            visible={isInviteFamilyOpen}
+            onClose={() => setIsInviteFamilyOpen(false)}
+          />
 
-      <JoinFamilyModal
-        visible={isJoinFamilyOpen}
-        onClose={() => setIsJoinFamilyOpen(false)}
-      />
+          <JoinFamilyModal
+            visible={isJoinFamilyOpen}
+            onClose={() => setIsJoinFamilyOpen(false)}
+          />
+        </>
+      )}
     </View>
   );
 }
