@@ -9,6 +9,7 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as families from "../families.js";
 import type * as http from "../http.js";
 import type * as sync from "../sync.js";
 
@@ -20,6 +21,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  families: typeof families;
   http: typeof http;
   sync: typeof sync;
 }>;

@@ -2,6 +2,25 @@ export type Gender = 'boy' | 'girl' | 'other';
 
 export type ChildRole = 'owner' | 'editor' | 'viewer';
 
+export type FamilyRole = 'owner' | 'parent' | 'caregiver' | 'kid';
+
+export interface Family {
+  id: string;
+  name: string;
+  ownerId: string;
+  inviteCode: string;
+  createdAt: number;
+}
+
+export interface FamilyMember {
+  userId: string;
+  displayName: string;
+  email?: string;
+  role: FamilyRole;
+  joinedAt: number;
+  isSelf?: boolean;
+}
+
 export interface Child {
   id: string;
   name: string;
@@ -16,6 +35,7 @@ export interface Child {
   avatarColor: string;
   isActive?: boolean;
   role?: ChildRole;
+  familyId?: string;
 }
 
 export type MilestoneCategory = 'motor' | 'cognitive' | 'language' | 'social';

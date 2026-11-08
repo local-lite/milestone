@@ -46,10 +46,12 @@ export const APP_TABLES = [
 /**
  * Populates initial sample records into SQLite via local-lite
  */
-export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
+export async function seedInitialDb(client: LocalFirstClient, familyId?: string): Promise<void> {
   try {
+    const targetFamilyId = familyId || INITIAL_CHILD.familyId || 'fam_local_default';
     const child = {
       ...INITIAL_CHILD,
+      familyId: targetFamilyId,
       isActive: true,
       role: INITIAL_CHILD.role || 'owner',
     };
@@ -64,6 +66,7 @@ export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
       const row = {
         id: `${childId}_${m.milestoneId}`,
         childId,
+        familyId: targetFamilyId,
         milestoneId: m.milestoneId,
         status: m.status,
         achievedDate: m.achievedDate,
@@ -78,6 +81,7 @@ export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
       const row = {
         id: `${childId}_${v.vaccineId}`,
         childId,
+        familyId: targetFamilyId,
         vaccineId: v.vaccineId,
         status: v.status,
         administeredDate: v.administeredDate,
@@ -90,12 +94,22 @@ export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
 
     // 4. Insert medications
     for (const med of INITIAL_MEDICATIONS) {
-      mutations.push({ tableName: 'medications', rowId: med.id, operation: 'INSERT', payload: med });
+      mutations.push({
+        tableName: 'medications',
+        rowId: med.id,
+        operation: 'INSERT',
+        payload: { ...med, familyId: targetFamilyId },
+      });
     }
 
     // 5. Insert growth
     for (const g of INITIAL_GROWTH_RECORDS) {
-      mutations.push({ tableName: 'growth', rowId: g.id, operation: 'INSERT', payload: g });
+      mutations.push({
+        tableName: 'growth',
+        rowId: g.id,
+        operation: 'INSERT',
+        payload: { ...g, familyId: targetFamilyId },
+      });
     }
 
     // 6. Insert teeth
@@ -104,6 +118,7 @@ export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
       const row = {
         id: `${childId}_${t.toothId}`,
         childId,
+        familyId: targetFamilyId,
         toothId: t.toothId,
         isErupted: t.isErupted,
         eruptedDate: t.eruptedDate,
@@ -114,12 +129,22 @@ export async function seedInitialDb(client: LocalFirstClient): Promise<void> {
 
     // 7. Insert visits
     for (const v of INITIAL_VISITS) {
-      mutations.push({ tableName: 'visits', rowId: v.id, operation: 'INSERT', payload: v });
+      mutations.push({
+        tableName: 'visits',
+        rowId: v.id,
+        operation: 'INSERT',
+        payload: { ...v, familyId: targetFamilyId },
+      });
     }
 
     // 8. Insert symptoms
     for (const s of INITIAL_SYMPTOMS) {
-      mutations.push({ tableName: 'symptoms', rowId: s.id, operation: 'INSERT', payload: s });
+      mutations.push({
+        tableName: 'symptoms',
+        rowId: s.id,
+        operation: 'INSERT',
+        payload: { ...s, familyId: targetFamilyId },
+      });
     }
     await client.batch(mutations);
   } catch (err) {
@@ -232,44 +257,67 @@ export async function loadAppDataFromDb(client: LocalFirstClient): Promise<Loade
 /**
  * Truncates all application tables in SQLite and re-seeds sample records
  */
-export async function clearAndReseedDb(client: LocalFirstClient): Promise<void> {
+export async function clearAndReseedDb(client: LocalFirstClient, familyId?: string): Promise<void> {
   await client.transaction(async (tx) => {
     for (const table of APP_TABLES) {
       const rows = await tx.findMany<{ id: string }>(table);
       for (const row of rows) await tx.delete(table, row.id);
     }
+    const targetFamilyId = familyId || INITIAL_CHILD.familyId || 'fam_local_default';
     await tx.insert('children', {
       ...INITIAL_CHILD,
+      familyId: targetFamilyId,
       isActive: true,
       role: INITIAL_CHILD.role || 'owner',
     });
     const childId = INITIAL_CHILD.id;
     for (const m of INITIAL_MILESTONE_RECORDS[childId] || []) {
       await tx.insert('milestones', {
-        id: `${childId}_${m.milestoneId}`, childId,
-        milestoneId: m.milestoneId, status: m.status,
-        achievedDate: m.achievedDate, notes: m.notes,
+        id: `${childId}_${m.milestoneId}`,
+        childId,
+        familyId: targetFamilyId,
+        milestoneId: m.milestoneId,
+        status: m.status,
+        achievedDate: m.achievedDate,
+        notes: m.notes,
       });
     }
     for (const v of INITIAL_VACCINE_RECORDS[childId] || []) {
       await tx.insert('vaccines', {
-        id: `${childId}_${v.vaccineId}`, childId,
-        vaccineId: v.vaccineId, status: v.status,
-        administeredDate: v.administeredDate, clinic: v.clinic,
-        batchLot: v.batchLot, notes: v.notes,
+        id: `${childId}_${v.vaccineId}`,
+        childId,
+        familyId: targetFamilyId,
+        vaccineId: v.vaccineId,
+        status: v.status,
+        administeredDate: v.administeredDate,
+        clinic: v.clinic,
+        batchLot: v.batchLot,
+        notes: v.notes,
       });
     }
-    for (const med of INITIAL_MEDICATIONS) await tx.insert('medications', med);
-    for (const row of INITIAL_GROWTH_RECORDS) await tx.insert('growth', row);
+    for (const med of INITIAL_MEDICATIONS) {
+      await tx.insert('medications', { ...med, familyId: targetFamilyId });
+    }
+    for (const row of INITIAL_GROWTH_RECORDS) {
+      await tx.insert('growth', { ...row, familyId: targetFamilyId });
+    }
     for (const t of INITIAL_TEETH_RECORDS[childId] || []) {
       await tx.insert('teeth', {
-        id: `${childId}_${t.toothId}`, childId,
-        toothId: t.toothId, isErupted: t.isErupted,
-        eruptedDate: t.eruptedDate, notes: t.notes,
+        id: `${childId}_${t.toothId}`,
+        childId,
+        familyId: targetFamilyId,
+        toothId: t.toothId,
+        isErupted: t.isErupted,
+        eruptedDate: t.eruptedDate,
+        notes: t.notes,
       });
     }
-    for (const visit of INITIAL_VISITS) await tx.insert('visits', visit);
-    for (const symptom of INITIAL_SYMPTOMS) await tx.insert('symptoms', symptom);
+    for (const visit of INITIAL_VISITS) {
+      await tx.insert('visits', { ...visit, familyId: targetFamilyId });
+    }
+    for (const symptom of INITIAL_SYMPTOMS) {
+      await tx.insert('symptoms', { ...symptom, familyId: targetFamilyId });
+    }
   });
 }
 

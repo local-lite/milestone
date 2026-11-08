@@ -24,7 +24,7 @@ import {
   loadAppDataFromDb,
   seedInitialDb,
 } from '../db/syncHelpers';
-import { ChildRole } from '../types';
+import { Child, ChildRole } from '../types';
 
 import { getActiveChildIdSync } from '../services/settingsService';
 import { useChildren } from './useChildren';
@@ -206,17 +206,25 @@ export function useUserData(
   }, [currentUser, loadVaultForUser]);
 
   // Reset to sample clinical records
-  const resetToSampleData = useCallback(async (onProgress?: (message: string, progress: number) => void) => {
+  const resetToSampleData = useCallback(async (
+    onProgress?: (message: string, progress: number) => void,
+    familyId?: string
+  ) => {
     setIsLoadingData(true);
     try {
       onProgress?.('Connecting to the local database', 10);
       const client = await getSyncClient(currentUser?.id, currentUser?.provider);
       onProgress?.('Replacing existing records with the demo dataset', 35);
-      await clearAndReseedDb(client);
+      const targetFamilyId = familyId || INITIAL_CHILD.familyId || 'fam_local_default';
+      await clearAndReseedDb(client, targetFamilyId);
 
       onProgress?.('Refreshing the child profile and health records', 85);
-      childrenHook.setChildrenList([INITIAL_CHILD]);
-      childrenHook.setActiveChildIdState(INITIAL_CHILD.id);
+      const seededChild: Child = {
+        ...INITIAL_CHILD,
+        familyId: targetFamilyId,
+      };
+      childrenHook.setChildrenList([seededChild]);
+      childrenHook.setActiveChildIdState(seededChild.id);
       milestonesHook.setMilestonesByChild(INITIAL_MILESTONE_RECORDS);
       vaccinesHook.setVaccinesByChild(INITIAL_VACCINE_RECORDS);
       medicationsHook.setMedicationsList(INITIAL_MEDICATIONS);

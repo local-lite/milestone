@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 
 const syncedRow = defineTable({
   ownerId: v.string(),
+  familyId: v.optional(v.string()),
   rowId: v.string(),
   payload: v.any(),
   updatedAt: v.number(),
@@ -10,9 +11,31 @@ const syncedRow = defineTable({
   lastOperationId: v.string(),
 })
   .index('by_owner_row', ['ownerId', 'rowId'])
-  .index('by_owner_updated', ['ownerId', 'updatedAt']);
+  .index('by_owner_updated', ['ownerId', 'updatedAt'])
+  .index('by_family_updated', ['familyId', 'updatedAt']);
 
 export default defineSchema({
+  families: defineTable({
+    name: v.string(),
+    ownerId: v.string(),
+    inviteCode: v.string(),
+    createdAt: v.number(),
+  })
+    .index('by_code', ['inviteCode'])
+    .index('by_owner', ['ownerId']),
+
+  familyMembers: defineTable({
+    familyId: v.string(),
+    userId: v.string(),
+    displayName: v.string(),
+    email: v.optional(v.string()),
+    role: v.union(v.literal('owner'), v.literal('parent'), v.literal('caregiver'), v.literal('kid')),
+    joinedAt: v.number(),
+  })
+    .index('by_family', ['familyId'])
+    .index('by_user', ['userId'])
+    .index('by_family_user', ['familyId', 'userId']),
+
   children: syncedRow,
   milestones: syncedRow,
   vaccines: syncedRow,

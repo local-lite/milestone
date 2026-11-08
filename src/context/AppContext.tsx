@@ -23,6 +23,9 @@ import {
   ChildToothRecord,
   ChildVaccineRecord,
   DoctorVisit,
+  Family,
+  FamilyMember,
+  FamilyRole,
   GrowthRecord,
   Medication,
   MilestoneStatus,
@@ -30,6 +33,8 @@ import {
   ToothPosition,
   VaccineStatus,
 } from '../types';
+import { useFamily } from '../hooks/useFamily';
+import { resetSyncClientCache, stopSyncClient, setActiveDatabaseUser } from '../db';
 import {
   createCloudBackup,
   deleteCloudBackup,
@@ -143,6 +148,16 @@ interface AppContextValue {
   // Reset
   resetToSampleData: () => Promise<void>;
   clearDemoData: () => Promise<void>;
+
+  // Family & Household Sharing
+  family: Family | null;
+  familyRole: FamilyRole;
+  familyMembers: FamilyMember[];
+  isLoadingFamily: boolean;
+  refreshFamily: () => Promise<void>;
+  joinExistingFamily: (code: string, displayName?: string, role?: 'parent' | 'caregiver' | 'kid') => Promise<{ success: boolean; familyId?: string; name?: string; role?: FamilyRole; error?: string }>;
+  removeFamilyMember: (userId: string) => Promise<boolean>;
+  updateFamilyName: (name: string) => Promise<boolean>;
 
   // Multi-Provider Auth (Google, Microsoft/OneDrive, GitHub, Demo)
   currentUser: AppUser | null;
@@ -288,16 +303,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     reloadUserData,
   } = useUserData(currentUser, isLoadingAuth);
 
+  const {
+    family,
+    familyRole,
+    members: familyMembers,
+    isLoadingFamily,
+    refreshFamily,
+    joinExistingFamily,
+    removeFamilyMember,
+    updateName: updateFamilyName,
+  } = useFamily(currentUser, isLoadingAuth);
+
   const resetToSampleData = useCallback(async () => {
     setDemoDataOperation({ message: 'Preparing demo data', progress: 0 });
     try {
       await resetSampleData((message, progress) => {
         setDemoDataOperation({ message, progress });
-      });
+      }, family?.id);
     } finally {
       setDemoDataOperation(null);
     }
-  }, [resetSampleData]);
+  }, [resetSampleData, family?.id]);
 
   const clearDemoData = useCallback(async () => {
     setDemoDataOperation({ message: 'Preparing to clear records', progress: 0 });
@@ -556,6 +582,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!isMounted) return;
       console.warn('Session expired, redirecting to login:', reason);
       try {
+        resetSyncClientCache();
+        setActiveDatabaseUser(null);
         await Promise.allSettled([
           googleAuthClient.signOut(),
           microsoftAuthClient.signOut(),
@@ -584,6 +612,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsLoadingAuth(true);
     setAuthError(null);
     try {
+      resetSyncClientCache();
       const u = await googleAuthClient.signIn();
       if (u) {
         setGoogleUser(u);
@@ -608,6 +637,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsLoadingAuth(true);
     setAuthError(null);
     try {
+      resetSyncClientCache();
       const u = await microsoftAuthClient.signIn();
       if (u) {
         setCurrentUser({
@@ -633,6 +663,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsLoadingAuth(true);
     setAuthError(null);
     try {
+      resetSyncClientCache();
       const u = await gitHubAuthClient.signIn();
       if (u) {
         setCurrentUser({
@@ -656,6 +687,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsLoadingAuth(true);
     setAuthError(null);
     try {
+      resetSyncClientCache();
       const demoUser: AppUser = {
         id: 'demo-parent-001',
         email: 'sarah.miller@example.com',
@@ -696,6 +728,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const signOut = useCallback(async () => {
     setIsLoadingAuth(true);
     try {
+      const prevUserId = currentUser?.id;
+      if (prevUserId) {
+        await stopSyncClient(prevUserId).catch(() => {});
+      }
+      resetSyncClientCache();
+      setActiveDatabaseUser(null);
       await Promise.allSettled([
         googleAuthClient.signOut(),
         microsoftAuthClient.signOut(),
@@ -704,12 +742,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setGoogleUser(null);
       setCurrentUser(null);
       clearUserData();
+      await refreshFamily();
     } catch (err: any) {
       setAuthError(err);
     } finally {
       setIsLoadingAuth(false);
     }
-  }, [clearUserData]);
+  }, [clearUserData, currentUser?.id, refreshFamily]);
 
   const activeAge = useMemo(() => {
     if (!activeChild) return { years: 0, months: 0, days: 0, totalMonths: 0, totalDays: 0, formatted: '0 days' };
@@ -793,6 +832,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [milestoneReminders, activeChild?.name, activeAge.formatted]);
 
+  // Associate any child without familyId to the active family
+  useEffect(() => {
+    if (family?.id && childrenList.length > 0) {
+      for (const child of childrenList) {
+        if (!child.familyId) {
+          updateChild(child.id, { familyId: family.id });
+        }
+      }
+    }
+  }, [family?.id, childrenList, updateChild]);
+
+  const handleAddChild = useCallback(
+    (childData: Omit<Child, 'id'>) => {
+      return addChild({
+        ...childData,
+        familyId: childData.familyId || family?.id,
+      });
+    },
+    [addChild, family?.id]
+  );
+
   const value = useMemo<AppContextValue>(
     () => ({
       isLoading: isLoadingAuth || isLoadingData,
@@ -801,7 +861,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeChildId,
       activeAge,
       setActiveChildId,
-      addChild,
+      addChild: handleAddChild,
       updateChild,
       deleteChild,
       accessGuard,
@@ -831,6 +891,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toggleSymptomResolved,
       resetToSampleData,
       clearDemoData,
+
+      // Family & Household Sharing
+      family,
+      familyRole,
+      familyMembers,
+      isLoadingFamily,
+      refreshFamily,
+      joinExistingFamily,
+      removeFamilyMember,
+      updateFamilyName,
 
       // Multi-Provider Auth
       currentUser,
@@ -895,7 +965,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeChildId,
       activeAge,
       setActiveChildId,
-      addChild,
+      handleAddChild,
       updateChild,
       deleteChild,
       accessGuard,
@@ -925,6 +995,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toggleSymptomResolved,
       resetToSampleData,
       clearDemoData,
+      family,
+      familyRole,
+      familyMembers,
+      isLoadingFamily,
+      refreshFamily,
+      joinExistingFamily,
+      removeFamilyMember,
+      updateFamilyName,
       currentUser,
       authError,
       themeContext.themeMode,

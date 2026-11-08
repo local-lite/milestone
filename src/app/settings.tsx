@@ -14,6 +14,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackupVaultModal } from '../components/BackupVaultModal';
 import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
+import { InviteFamilyModal } from '../components/InviteFamilyModal';
+import { JoinFamilyModal } from '../components/JoinFamilyModal';
 import { MedicalReportModal } from '../components/MedicalReportModal';
 import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
@@ -50,6 +52,10 @@ export default function SettingsScreen() {
     setMilestoneReminders,
     triggerMedicationNudge,
     triggerMilestoneNudge,
+    family,
+    familyRole,
+    familyMembers,
+    removeFamilyMember,
   } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const isCloudSyncEnabled = isCloudSyncConfigured(currentUser?.provider);
@@ -58,6 +64,8 @@ export default function SettingsScreen() {
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [isInviteFamilyOpen, setIsInviteFamilyOpen] = useState(false);
+  const [isJoinFamilyOpen, setIsJoinFamilyOpen] = useState(false);
   const [isNudgingMed, setIsNudgingMed] = useState(false);
   const [isNudgingMilestone, setIsNudgingMilestone] = useState(false);
 
@@ -270,7 +278,138 @@ export default function SettingsScreen() {
             </View>
           )}
         </View>
-        
+
+        {/* Family & Household Sharing */}
+        <View style={styles.section}>
+          <View style={styles.familyHeaderRow}>
+            <Text style={styles.sectionTitle}>Family &amp; Household</Text>
+            {family && (
+              <View style={styles.familyRoleBadge}>
+                <Text style={styles.familyRoleBadgeText}>
+                  {familyRole.toUpperCase()}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          <View style={[styles.card, { padding: 16 }]}>
+            <View style={styles.familyMainRow}>
+              <View style={styles.familyIconBadge}>
+                <Ionicons name="people" size={24} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.familyNameHeader}>
+                  {family?.name || 'My Family'}
+                </Text>
+                <Text style={styles.familyCodeSubtitle}>
+                  Invite Code: <Text style={{ fontWeight: '700', color: colors.primary }}>{family?.inviteCode || 'FAM-DEMO'}</Text>
+                </Text>
+              </View>
+            </View>
+
+            {/* Quick Actions Row */}
+            <View style={styles.familyActionsRow}>
+              <TouchableOpacity
+                style={styles.familyInviteBtn}
+                onPress={() => setIsInviteFamilyOpen(true)}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="person-add" size={16} color={colors.onPrimary} />
+                <Text style={styles.familyInviteBtnText}>Invite Member</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.familyJoinBtn}
+                onPress={() => setIsJoinFamilyOpen(true)}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="enter-outline" size={16} color={colors.primary} />
+                <Text style={styles.familyJoinBtnText}>Join Family</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Children in Family */}
+            {childrenList.length > 0 && (
+              <View style={styles.familyMembersList}>
+                <Text style={styles.membersListHeader}>
+                  CHILDREN ({childrenList.length})
+                </Text>
+                {childrenList.map((child) => (
+                  <View key={child.id} style={styles.memberRow}>
+                    <View
+                      style={[
+                        styles.memberAvatar,
+                        { backgroundColor: child.avatarColor || colors.primary },
+                      ]}
+                    >
+                      <Text style={styles.memberAvatarText}>
+                        {child.name.charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.memberDisplayName}>
+                        {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {child.name}
+                      </Text>
+                      <Text style={styles.memberRoleText}>
+                        Born {child.birthDate} • Child
+                      </Text>
+                    </View>
+                    <View style={styles.childBadge}>
+                      <Text style={styles.childBadgeText}>Child</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Parents & Guardians / Adult Members */}
+            {familyMembers.length > 0 && (
+              <View style={[styles.familyMembersList, { marginTop: childrenList.length > 0 ? 12 : 0 }]}>
+                <Text style={styles.membersListHeader}>
+                  PARENTS &amp; CAREGIVERS ({familyMembers.length})
+                </Text>
+                {familyMembers.map((member) => (
+                  <View key={member.userId} style={styles.memberRow}>
+                    <View style={styles.memberAvatar}>
+                      <Text style={styles.memberAvatarText}>
+                        {member.displayName.charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.memberDisplayName}>
+                        {member.displayName} {member.isSelf && <Text style={{ color: colors.primary }}> (You)</Text>}
+                      </Text>
+                      <Text style={styles.memberRoleText}>
+                        {member.role === 'owner' ? '👑 Family Owner' : member.role === 'parent' ? '🛡️ Parent' : member.role === 'caregiver' ? '🩺 Caregiver' : '👶 Kid'}
+                      </Text>
+                    </View>
+                    {familyRole === 'owner' && !member.isSelf && (
+                      <TouchableOpacity
+                        onPress={() => {
+                          Alert.alert(
+                            'Remove Member',
+                            `Are you sure you want to remove ${member.displayName} from this family? They will lose access to shared child records.`,
+                            [
+                              { text: 'Cancel', style: 'cancel' },
+                              {
+                                text: 'Remove',
+                                style: 'destructive',
+                                onPress: () => removeFamilyMember(member.userId),
+                              },
+                            ]
+                          );
+                        }}
+                        style={styles.removeMemberBtn}
+                      >
+                        <Ionicons name="trash-outline" size={16} color={colors.error} />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        </View>
+
         {/* Child Profile Quick Card */}
         {activeChild ? (
           <View style={styles.section}>
@@ -728,6 +867,17 @@ export default function SettingsScreen() {
       <MedicalReportModal
         visible={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
+      />
+
+      {/* Family Sharing Modals */}
+      <InviteFamilyModal
+        visible={isInviteFamilyOpen}
+        onClose={() => setIsInviteFamilyOpen(false)}
+      />
+
+      <JoinFamilyModal
+        visible={isJoinFamilyOpen}
+        onClose={() => setIsJoinFamilyOpen(false)}
       />
     </View>
   );
@@ -1220,5 +1370,139 @@ const createStyles = (colors: AppThemeColors) =>
       fontSize: 11,
       lineHeight: 15,
       marginTop: 2,
+    },
+    familyHeaderRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 8,
+    },
+    familyRoleBadge: {
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 6,
+    },
+    familyRoleBadgeText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.primary,
+      letterSpacing: 0.5,
+    },
+    familyMainRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      marginBottom: 16,
+    },
+    familyIconBadge: {
+      width: 44,
+      height: 44,
+      borderRadius: 12,
+      backgroundColor: colors.surfaceVariant,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    familyNameHeader: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    familyCodeSubtitle: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    familyActionsRow: {
+      flexDirection: 'row',
+      gap: 10,
+      marginBottom: 16,
+    },
+    familyInviteBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      backgroundColor: colors.primary,
+      paddingVertical: 10,
+      borderRadius: 10,
+    },
+    familyInviteBtnText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.onPrimary,
+    },
+    familyJoinBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      backgroundColor: colors.surfaceVariant,
+      paddingVertical: 10,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    familyJoinBtnText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    familyMembersList: {
+      borderTopWidth: 1,
+      borderTopColor: colors.outlineVariant,
+      paddingTop: 12,
+    },
+    membersListHeader: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.onSurfaceVariant,
+      letterSpacing: 0.5,
+      marginBottom: 10,
+    },
+    memberRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 8,
+      gap: 10,
+    },
+    memberAvatar: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: colors.primary,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    memberAvatarText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.onPrimary,
+    },
+    memberDisplayName: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.onSurface,
+    },
+    memberRoleText: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 1,
+    },
+    removeMemberBtn: {
+      padding: 6,
+    },
+    childBadge: {
+      backgroundColor: 'rgba(14, 165, 233, 0.12)',
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 6,
+    },
+    childBadgeText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: '#0284C7',
     },
   });

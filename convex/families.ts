@@ -1,0 +1,374 @@
+import { v } from 'convex/values';
+import { mutation, query } from './_generated/server';
+
+function generateInviteCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 4; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return `FAM-${code}`;
+}
+
+async function requireUser(ctx: { auth: { getUserIdentity: () => Promise<any> } }) {
+  const identity = await ctx.auth.getUserIdentity();
+  if (!identity) throw new Error('Authentication required.');
+  return {
+    userId: identity.subject as string,
+    name: (identity.name as string) || (identity.nickname as string) || 'Parent',
+    email: identity.email as string | undefined,
+  };
+}
+
+/**
+ * Retrieves the caller's current family or creates a default family for first-time users.
+ */
+export const getCurrentFamily = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return null;
+    const userId = identity.subject;
+
+    // Find any family membership for this user
+    const membership = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_user', (q) => q.eq('userId', userId))
+      .first();
+
+    if (!membership) {
+      return null;
+    }
+
+    const family = await ctx.db
+      .query('families')
+      .filter((q) => q.eq(q.field('_id'), membership.familyId))
+      .first();
+
+    if (!family) return null;
+
+    return {
+      family: {
+        id: family._id,
+        name: family.name,
+        ownerId: family.ownerId,
+        inviteCode: family.inviteCode,
+        createdAt: family.createdAt,
+      },
+      membership: {
+        role: membership.role,
+        displayName: membership.displayName,
+        joinedAt: membership.joinedAt,
+      },
+    };
+  },
+});
+
+/**
+ * Initializes a default family for a new user if one does not exist.
+ */
+export const ensureFamilyInitialized = mutation({
+  args: {
+    familyName: v.optional(v.string()),
+  },
+  handler: async (ctx, { familyName }) => {
+    const user = await requireUser(ctx);
+
+    // Check if user already belongs to a family
+    const existingMembership = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_user', (q) => q.eq('userId', user.userId))
+      .first();
+
+    if (existingMembership) {
+      const family = await ctx.db
+        .query('families')
+        .filter((q) => q.eq(q.field('_id'), existingMembership.familyId))
+        .first();
+
+      if (family) {
+        return {
+          familyId: family._id,
+          name: family.name,
+          inviteCode: family.inviteCode,
+          role: existingMembership.role,
+        };
+      }
+    }
+
+    // Generate unique invite code
+    let inviteCode = generateInviteCode();
+    let collision = await ctx.db
+      .query('families')
+      .withIndex('by_code', (q) => q.eq('inviteCode', inviteCode))
+      .first();
+
+    while (collision) {
+      inviteCode = generateInviteCode();
+      collision = await ctx.db
+        .query('families')
+        .withIndex('by_code', (q) => q.eq('inviteCode', inviteCode))
+        .first();
+    }
+
+    const name = familyName?.trim() || `${user.name}'s Family`;
+    const createdAt = Date.now();
+
+    const familyDocId = await ctx.db.insert('families', {
+      name,
+      ownerId: user.userId,
+      inviteCode,
+      createdAt,
+    });
+
+    await ctx.db.insert('familyMembers', {
+      familyId: familyDocId,
+      userId: user.userId,
+      displayName: user.name,
+      email: user.email,
+      role: 'owner',
+      joinedAt: createdAt,
+    });
+
+    return {
+      familyId: familyDocId,
+      name,
+      inviteCode,
+      role: 'owner' as const,
+    };
+  },
+});
+
+/**
+ * Previews family details by invite code before joining.
+ */
+export const getFamilyByInviteCode = query({
+  args: {
+    inviteCode: v.string(),
+  },
+  handler: async (ctx, { inviteCode }) => {
+    const formattedCode = inviteCode.trim().toUpperCase();
+    const family = await ctx.db
+      .query('families')
+      .withIndex('by_code', (q) => q.eq('inviteCode', formattedCode))
+      .first();
+
+    if (!family) {
+      return { found: false, error: 'Invalid invite code.' };
+    }
+
+    const members = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family', (q) => q.eq('familyId', family._id))
+      .collect();
+
+    const owner = members.find((m) => m.role === 'owner');
+
+    const childrenRows = await ctx.db
+      .query('children')
+      .withIndex('by_family_updated', (q) => q.eq('familyId', family._id))
+      .filter((q) => q.eq(q.field('deleted'), false))
+      .collect();
+
+    const children = childrenRows.map((c) => ({
+      id: c.rowId,
+      name: c.payload?.name || 'Child',
+      gender: c.payload?.gender || 'other',
+      birthDate: c.payload?.birthDate || '',
+    }));
+
+    return {
+      found: true,
+      familyId: family._id,
+      name: family.name,
+      ownerName: owner?.displayName || 'Family Creator',
+      memberCount: members.length,
+      children,
+    };
+  },
+});
+
+/**
+ * Joins an existing family using a 6-character invite code.
+ */
+export const joinFamilyByCode = mutation({
+  args: {
+    inviteCode: v.string(),
+    displayName: v.optional(v.string()),
+    role: v.optional(v.union(v.literal('parent'), v.literal('caregiver'), v.literal('kid'))),
+  },
+  handler: async (ctx, { inviteCode, displayName, role }) => {
+    const user = await requireUser(ctx);
+    const formattedCode = inviteCode.trim().toUpperCase();
+
+    const family = await ctx.db
+      .query('families')
+      .withIndex('by_code', (q) => q.eq('inviteCode', formattedCode))
+      .first();
+
+    if (!family) {
+      throw new Error('Family invite code not found.');
+    }
+
+    // Check if already a member
+    const existing = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family_user', (q) =>
+        q.eq('familyId', family._id).eq('userId', user.userId)
+      )
+      .first();
+
+    if (existing) {
+      return {
+        success: true,
+        alreadyMember: true,
+        familyId: family._id,
+        name: family.name,
+        role: existing.role,
+      };
+    }
+
+    const assignedRole = role || 'parent';
+    const memberName = displayName?.trim() || user.name;
+
+    await ctx.db.insert('familyMembers', {
+      familyId: family._id,
+      userId: user.userId,
+      displayName: memberName,
+      email: user.email,
+      role: assignedRole,
+      joinedAt: Date.now(),
+    });
+
+    return {
+      success: true,
+      alreadyMember: false,
+      familyId: family._id,
+      name: family.name,
+      role: assignedRole,
+    };
+  },
+});
+
+/**
+ * Lists all members of a family.
+ */
+export const listFamilyMembers = query({
+  args: {
+    familyId: v.string(),
+  },
+  handler: async (ctx, { familyId }) => {
+    const user = await requireUser(ctx);
+
+    // Verify caller is a member
+    const membership = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family_user', (q) =>
+        q.eq('familyId', familyId).eq('userId', user.userId)
+      )
+      .first();
+
+    if (!membership) {
+      throw new Error('Not authorized to view family members.');
+    }
+
+    const members = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family', (q) => q.eq('familyId', familyId))
+      .collect();
+
+    return members.map((m) => ({
+      userId: m.userId,
+      displayName: m.displayName,
+      email: m.email,
+      role: m.role,
+      joinedAt: m.joinedAt,
+      isSelf: m.userId === user.userId,
+    }));
+  },
+});
+
+/**
+ * Removes a member from the family (or leave family).
+ */
+export const removeFamilyMember = mutation({
+  args: {
+    familyId: v.string(),
+    targetUserId: v.string(),
+  },
+  handler: async (ctx, { familyId, targetUserId }) => {
+    const user = await requireUser(ctx);
+
+    const callerMembership = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family_user', (q) =>
+        q.eq('familyId', familyId).eq('userId', user.userId)
+      )
+      .first();
+
+    if (!callerMembership) {
+      throw new Error('You do not belong to this family.');
+    }
+
+    // Only owner or self can remove
+    const isSelf = user.userId === targetUserId;
+    const isOwner = callerMembership.role === 'owner';
+
+    if (!isSelf && !isOwner) {
+      throw new Error('Only the family owner can remove other members.');
+    }
+
+    const targetMembership = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family_user', (q) =>
+        q.eq('familyId', familyId).eq('userId', targetUserId)
+      )
+      .first();
+
+    if (!targetMembership) {
+      throw new Error('Member not found in family.');
+    }
+
+    if (targetMembership.role === 'owner' && !isSelf) {
+      throw new Error('The family owner cannot be removed.');
+    }
+
+    await ctx.db.delete(targetMembership._id);
+    return { success: true };
+  },
+});
+
+/**
+ * Updates the family name.
+ */
+export const updateFamilyName = mutation({
+  args: {
+    familyId: v.string(),
+    name: v.string(),
+  },
+  handler: async (ctx, { familyId, name }) => {
+    const user = await requireUser(ctx);
+
+    const callerMembership = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family_user', (q) =>
+        q.eq('familyId', familyId).eq('userId', user.userId)
+      )
+      .first();
+
+    if (!callerMembership || (callerMembership.role !== 'owner' && callerMembership.role !== 'parent')) {
+      throw new Error('Only family parents or owners can rename the family.');
+    }
+
+    const family = await ctx.db
+      .query('families')
+      .filter((q) => q.eq(q.field('_id'), familyId))
+      .first();
+
+    if (!family) throw new Error('Family not found.');
+
+    await ctx.db.patch(family._id, { name: name.trim() });
+    return { success: true, name: name.trim() };
+  },
+});
+

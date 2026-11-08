@@ -10,6 +10,7 @@ export const INITIAL_CHILD_ID = 'e7b0d244-15c4-42b7-a36a-6ebc41df2a10';
 
 export const INITIAL_CHILD: Child = {
   id: INITIAL_CHILD_ID,
+  familyId: 'fam_local_default',
   name: 'Liam Alexander',
   birthDate: birthDateStr,
   gender: 'boy',

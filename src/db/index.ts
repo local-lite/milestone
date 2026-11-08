@@ -49,6 +49,66 @@ export const APP_RELATIONSHIPS: RelationshipDefinition[] = [
   { table: 'symptoms', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
 ];
 
+let sharedConvexClient: ConvexClient | undefined;
+let sharedConvexClientUserId: string | null = null;
+
+export function getSharedConvexClient(
+  userId?: string | null,
+  authProvider?: OAuthProvider | 'demo'
+): ConvexClient | undefined {
+  const currentUid = userId !== undefined ? userId : getActiveDatabaseUser();
+
+  if (sharedConvexClient && sharedConvexClientUserId === currentUid) {
+    return sharedConvexClient;
+  }
+
+  if (sharedConvexClient) {
+    try {
+      sharedConvexClient.close();
+    } catch {}
+    sharedConvexClient = undefined;
+    sharedConvexClientUserId = null;
+  }
+
+  if (!currentUid) {
+    return undefined;
+  }
+
+  const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
+  const convexAuthUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
+    (convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange'));
+  const canSync = isCloudSyncConfigured(authProvider);
+  if (!canSync || !convexUrl) return undefined;
+
+  const client = new ConvexClient(convexUrl);
+  if (authProvider && authProvider !== 'demo') {
+    client.setAuth(async () => {
+      try {
+        const accessToken = await getOAuthAccessToken(authProvider);
+        const response = await fetch(convexAuthUrl!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: authProvider, accessToken }),
+        });
+        const result = await response.json() as { token?: string; error?: string };
+        if (!response.ok || !result.token) {
+          throw new Error(result.error || 'Convex authentication failed.');
+        }
+        return result.token;
+      } catch (error) {
+        if (isSessionExpiredError(error)) {
+          notifySessionExpired((error as Error)?.message);
+          return null as unknown as string;
+        }
+        throw error;
+      }
+    }, () => {});
+  }
+  sharedConvexClient = client;
+  sharedConvexClientUserId = currentUid;
+  return client;
+}
+
 export function getSyncClient(
   userId?: string | null,
   authProvider?: OAuthProvider | 'demo'
@@ -57,37 +117,8 @@ export function getSyncClient(
   let promise = clientPromises.get(dbName);
 
   if (!promise) {
-    const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
-    const convexAuthUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
-      (convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange'));
     const canSync = isCloudSyncConfigured(authProvider);
-    const convexClient = canSync ? new ConvexClient(convexUrl!) : undefined;
-
-    // Let local-lite's Convex adapter authenticate its own push/pull requests.
-    // OAuth access tokens are exchanged server-side for short-lived Convex JWTs.
-    if (convexClient && authProvider && authProvider !== 'demo') {
-      convexClient.setAuth(async () => {
-        try {
-          const accessToken = await getOAuthAccessToken(authProvider);
-          const response = await fetch(convexAuthUrl!, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ provider: authProvider, accessToken }),
-          });
-          const result = await response.json() as { token?: string; error?: string };
-          if (!response.ok || !result.token) {
-            throw new Error(result.error || 'Convex authentication failed.');
-          }
-          return result.token;
-        } catch (error) {
-          if (isSessionExpiredError(error)) {
-            notifySessionExpired((error as Error)?.message);
-            return null as unknown as string;
-          }
-          throw error;
-        }
-      }, () => {});
-    }
+    const convexClient = getSharedConvexClient(userId, authProvider);
 
     const config = defineSyncConfig({
       database: () => SQLite.openDatabaseAsync(dbName),
@@ -133,6 +164,13 @@ export function getSyncClient(
 }
 
 export function resetSyncClientCache(userId?: string | null): void {
+  if (sharedConvexClient) {
+    try {
+      sharedConvexClient.close();
+    } catch {}
+    sharedConvexClient = undefined;
+    sharedConvexClientUserId = null;
+  }
   if (userId !== undefined) {
     const dbName = getDatabaseName(userId);
     clientPromises.delete(dbName);
