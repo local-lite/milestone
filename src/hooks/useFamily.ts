@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { OAuthProvider } from '../auth';
-import type { Family, FamilyMember, FamilyRole } from '../types';
+import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
 import {
   fetchCurrentFamily,
   initDefaultFamily,
@@ -8,6 +8,8 @@ import {
   joinFamily,
   removeMember,
   renameFamily,
+  approveMember,
+  declineMember,
 } from '../services/familyService';
 
 export function useFamily(
@@ -17,6 +19,8 @@ export function useFamily(
   const [family, setFamily] = useState<Family | null>(null);
   const [familyRole, setFamilyRole] = useState<FamilyRole>('owner');
   const [members, setMembers] = useState<FamilyMember[]>([]);
+  const [pendingMembers, setPendingMembers] = useState<FamilyMember[]>([]);
+  const [pendingFamily, setPendingFamily] = useState<PendingFamily | null>(null);
   const [isLoadingFamily, setIsLoadingFamily] = useState(true);
 
   const refreshFamily = useCallback(async () => {
@@ -25,6 +29,8 @@ export function useFamily(
       setFamily(null);
       setFamilyRole('owner');
       setMembers([]);
+      setPendingMembers([]);
+      setPendingFamily(null);
       setIsLoadingFamily(false);
       return;
     }
@@ -46,18 +52,23 @@ export function useFamily(
               createdAt: Date.now(),
             },
             role: initialized.role,
+            pendingFamily: null,
           };
         }
       }
+
+      setPendingFamily(famData?.pendingFamily || null);
 
       if (famData?.family) {
         setFamily(famData.family);
         setFamilyRole(famData.role);
         const memberList = await fetchFamilyMembers(famData.family.id, currentUser.id, currentUser.provider, currentUser.name);
-        setMembers(memberList);
+        setMembers(memberList.filter((m) => !m.status || m.status === 'active'));
+        setPendingMembers(memberList.filter((m) => m.status === 'pending'));
       } else {
         setFamily(null);
         setMembers([]);
+        setPendingMembers([]);
       }
     } catch (err) {
       console.warn('Could not load family:', err);
@@ -76,6 +87,8 @@ export function useFamily(
           setFamily(null);
           setFamilyRole('owner');
           setMembers([]);
+          setPendingMembers([]);
+          setPendingFamily(null);
           setIsLoadingFamily(false);
         }
         return;
@@ -96,19 +109,26 @@ export function useFamily(
                 createdAt: Date.now(),
               },
               role: initialized.role,
+              pendingFamily: null,
             };
           }
         }
 
         if (isCancelled) return;
+        setPendingFamily(famData?.pendingFamily || null);
+
         if (famData?.family) {
           setFamily(famData.family);
           setFamilyRole(famData.role);
           const memberList = await fetchFamilyMembers(famData.family.id, currentUser.id, currentUser.provider, currentUser.name);
-          if (!isCancelled) setMembers(memberList);
+          if (!isCancelled) {
+            setMembers(memberList.filter((m) => !m.status || m.status === 'active'));
+            setPendingMembers(memberList.filter((m) => m.status === 'pending'));
+          }
         } else {
           setFamily(null);
           setMembers([]);
+          setPendingMembers([]);
         }
       } catch (err) {
         console.warn('Could not load family:', err);
@@ -140,6 +160,31 @@ export function useFamily(
       const success = await removeMember(family.id, targetUserId, currentUser.id, currentUser.provider);
       if (success) {
         setMembers((prev) => prev.filter((m) => m.userId !== targetUserId));
+        setPendingMembers((prev) => prev.filter((m) => m.userId !== targetUserId));
+      }
+      return success;
+    },
+    [family, currentUser]
+  );
+
+  const approveFamilyMember = useCallback(
+    async (targetUserId: string) => {
+      if (!family || !currentUser) return false;
+      const success = await approveMember(family.id, targetUserId, currentUser.id, currentUser.provider);
+      if (success) {
+        await refreshFamily();
+      }
+      return success;
+    },
+    [family, currentUser, refreshFamily]
+  );
+
+  const declineFamilyMember = useCallback(
+    async (targetUserId: string) => {
+      if (!family || !currentUser) return false;
+      const success = await declineMember(family.id, targetUserId, currentUser.id, currentUser.provider);
+      if (success) {
+        setPendingMembers((prev) => prev.filter((m) => m.userId !== targetUserId));
       }
       return success;
     },
@@ -162,10 +207,14 @@ export function useFamily(
     family,
     familyRole,
     members,
+    pendingMembers,
+    pendingFamily,
     isLoadingFamily,
     refreshFamily,
     joinExistingFamily,
     removeFamilyMember,
+    approveFamilyMember,
+    declineFamilyMember,
     updateName,
   };
 }

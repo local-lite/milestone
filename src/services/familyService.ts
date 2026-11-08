@@ -1,18 +1,20 @@
 import { api } from '../../convex/_generated/api';
 import type { OAuthProvider } from '../auth';
 import { getSharedConvexClient } from '../db';
-import type { Family, FamilyMember, FamilyRole } from '../types';
+import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
 
 export interface FamilyState {
   family: Family | null;
   role: FamilyRole;
   members: FamilyMember[];
+  pendingMembers: FamilyMember[];
+  pendingFamily?: PendingFamily | null;
 }
 
 export async function fetchCurrentFamily(
   userId?: string | null,
   authProvider?: OAuthProvider | 'demo'
-): Promise<{ family: Family | null; role: FamilyRole } | null> {
+): Promise<{ family: Family | null; role: FamilyRole; pendingFamily?: PendingFamily | null } | null> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
     if (!userId || authProvider === 'demo') {
@@ -25,6 +27,7 @@ export async function fetchCurrentFamily(
           createdAt: Date.now(),
         },
         role: 'owner',
+        pendingFamily: null,
       };
     }
     return null;
@@ -35,14 +38,17 @@ export async function fetchCurrentFamily(
     if (!result) return null;
 
     return {
-      family: {
-        id: result.family.id,
-        name: result.family.name,
-        ownerId: result.family.ownerId,
-        inviteCode: result.family.inviteCode,
-        createdAt: result.family.createdAt,
-      },
-      role: result.membership.role as FamilyRole,
+      family: result.family
+        ? {
+            id: result.family.id,
+            name: result.family.name,
+            ownerId: result.family.ownerId,
+            inviteCode: result.family.inviteCode,
+            createdAt: result.family.createdAt,
+          }
+        : null,
+      role: (result.membership?.role as FamilyRole) || 'owner',
+      pendingFamily: result.pendingFamily || null,
     };
   } catch (err) {
     console.warn('Error fetching current family from Convex:', err);
@@ -126,7 +132,16 @@ export async function joinFamily(
   role?: 'parent' | 'caregiver' | 'kid',
   userId?: string | null,
   authProvider?: OAuthProvider | 'demo'
-): Promise<{ success: boolean; familyId?: string; name?: string; role?: FamilyRole; error?: string }> {
+): Promise<{
+  success: boolean;
+  familyId?: string;
+  name?: string;
+  role?: FamilyRole;
+  alreadyMember?: boolean;
+  pendingApproval?: boolean;
+  message?: string;
+  error?: string;
+}> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
     return { success: false, error: 'Sign in to join a cloud family.' };
@@ -143,6 +158,9 @@ export async function joinFamily(
       familyId: result.familyId,
       name: result.name,
       role: result.role as FamilyRole,
+      alreadyMember: result.alreadyMember,
+      pendingApproval: result.pendingApproval,
+      message: result.message,
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to join family.' };
@@ -163,6 +181,7 @@ export async function fetchFamilyMembers(
         displayName: userName || 'You',
         role: 'owner',
         joinedAt: Date.now(),
+        status: 'active',
         isSelf: true,
       },
     ];
@@ -176,11 +195,54 @@ export async function fetchFamilyMembers(
       email: m.email,
       role: m.role as FamilyRole,
       joinedAt: m.joinedAt,
+      status: m.status,
       isSelf: m.isSelf,
     }));
   } catch (err) {
     console.warn('Failed to list family members:', err);
     return [];
+  }
+}
+
+export async function approveMember(
+  familyId: string,
+  targetUserId: string,
+  userId?: string | null,
+  authProvider?: OAuthProvider | 'demo'
+): Promise<boolean> {
+  const client = getSharedConvexClient(userId, authProvider);
+  if (!client) return false;
+
+  try {
+    await client.mutation(api.families.approveFamilyMember, {
+      familyId,
+      targetUserId,
+    });
+    return true;
+  } catch (err) {
+    console.error('Failed to approve member:', err);
+    return false;
+  }
+}
+
+export async function declineMember(
+  familyId: string,
+  targetUserId: string,
+  userId?: string | null,
+  authProvider?: OAuthProvider | 'demo'
+): Promise<boolean> {
+  const client = getSharedConvexClient(userId, authProvider);
+  if (!client) return false;
+
+  try {
+    await client.mutation(api.families.declineFamilyMember, {
+      familyId,
+      targetUserId,
+    });
+    return true;
+  } catch (err) {
+    console.error('Failed to decline member:', err);
+    return false;
   }
 }
 

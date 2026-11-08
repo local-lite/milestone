@@ -54,11 +54,25 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({ visible, onClo
     try {
       const res = await joinExistingFamily(code, displayName.trim(), role);
       if (res.success) {
-        Alert.alert(
-          'Welcome to the Family!',
-          `You have joined "${res.name}" as a ${role}. All children and health records will now synchronize with your device.`,
-          [{ text: 'OK', onPress: onClose }]
-        );
+        if (res.alreadyMember) {
+          Alert.alert(
+            'Already a Member',
+            `You are already a member of "${res.name}".`,
+            [{ text: 'OK', onPress: onClose }]
+          );
+        } else if (res.pendingApproval) {
+          Alert.alert(
+            'Approval Required',
+            `Your request to join "${res.name}" has been sent! The family owner must approve your request before shared child records sync to your device.`,
+            [{ text: 'OK', onPress: onClose }]
+          );
+        } else {
+          Alert.alert(
+            'Welcome to the Family!',
+            `You have joined "${res.name}" as a ${role}. All children and health records will now synchronize with your device.`,
+            [{ text: 'OK', onPress: onClose }]
+          );
+        }
       } else {
         Alert.alert('Unable to Join', res.error || 'Please check the invite code and try again.');
       }

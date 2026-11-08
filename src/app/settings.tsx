@@ -56,7 +56,11 @@ export default function SettingsScreen() {
     family,
     familyRole,
     familyMembers,
+    pendingMembers,
+    pendingFamily,
     removeFamilyMember,
+    approveFamilyMember,
+    declineFamilyMember,
   } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const isCloudSyncEnabled = isCloudSyncConfigured(currentUser?.provider);
@@ -98,12 +102,12 @@ export default function SettingsScreen() {
           text: 'Sign Out',
           style: 'destructive',
           onPress: async () => {
+            await signOut();
             try {
               if (router.canDismiss()) {
                 router.dismissAll();
               }
             } catch {}
-            await signOut();
             router.replace('/login');
           },
         },
@@ -334,6 +338,21 @@ export default function SettingsScreen() {
               </TouchableOpacity>
             </View>
 
+            {/* Pending Join Request Banner (User requested to join another family) */}
+            {pendingFamily && (
+              <View style={[styles.pendingBanner, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}>
+                <Ionicons name="time" size={20} color={colors.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.pendingBannerTitle, { color: colors.onSurface }]}>
+                    Join Request Pending
+                  </Text>
+                  <Text style={[styles.pendingBannerText, { color: colors.onSurfaceVariant }]}>
+                    Waiting for approval from the owner of <Text style={{ fontWeight: '700', color: colors.onSurface }}>{pendingFamily.name}</Text>. Shared child records will sync as soon as approved.
+                  </Text>
+                </View>
+              </View>
+            )}
+
             {/* Children in Family (Selectable to switch active child) */}
             <View style={styles.familyMembersList}>
               <View style={styles.membersHeaderRow}>
@@ -419,6 +438,72 @@ export default function SettingsScreen() {
                 </TouchableOpacity>
               )}
             </View>
+
+            {/* Pending Join Requests (Owner only) */}
+            {familyRole === 'owner' && pendingMembers && pendingMembers.length > 0 && (
+              <View style={[styles.familyMembersList, { marginTop: 12, backgroundColor: colors.surfaceVariant, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.outlineVariant }]}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+                  <Ionicons name="person-add" size={16} color={colors.primary} />
+                  <Text style={[styles.membersListHeader, { marginBottom: 0, color: colors.primary }]}>
+                    PENDING APPROVALS ({pendingMembers.length})
+                  </Text>
+                </View>
+                {pendingMembers.map((member) => (
+                  <View key={member.userId} style={[styles.memberRow, { borderBottomWidth: 1, borderBottomColor: colors.outlineVariant, paddingBottom: 8, marginBottom: 4 }]}>
+                    <View style={[styles.memberAvatar, { backgroundColor: colors.secondaryContainer }]}>
+                      <Text style={[styles.memberAvatarText, { color: colors.onSecondaryContainer }]}>
+                        {member.displayName.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase() || member.displayName.charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.memberDisplayName}>{member.displayName}</Text>
+                      <Text style={styles.memberRoleText}>
+                        Requested role: {member.role === 'parent' ? '🛡️ Parent' : member.role === 'caregiver' ? '🩺 Caregiver' : '👶 Kid'}
+                      </Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                      <TouchableOpacity
+                        onPress={async () => {
+                          const ok = await approveFamilyMember(member.userId);
+                          if (ok) {
+                            Alert.alert('Approved', `${member.displayName} has joined your family!`);
+                          }
+                        }}
+                        style={[styles.actionBtnApprove, { backgroundColor: colors.primary }]}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Approve ${member.displayName}`}
+                      >
+                        <Ionicons name="checkmark" size={16} color={colors.onPrimary} />
+                        <Text style={[styles.actionBtnText, { color: colors.onPrimary }]}>Approve</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          Alert.alert(
+                            'Decline Request',
+                            `Decline the request from ${member.displayName}?`,
+                            [
+                              { text: 'Cancel', style: 'cancel' },
+                              {
+                                text: 'Decline',
+                                style: 'destructive',
+                                onPress: async () => {
+                                  await declineFamilyMember(member.userId);
+                                },
+                              },
+                            ]
+                          );
+                        }}
+                        style={[styles.actionBtnDecline, { borderColor: colors.error }]}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Decline ${member.displayName}`}
+                      >
+                        <Ionicons name="close" size={16} color={colors.error} />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
 
             {/* Parents & Guardians / Adult Members */}
             {familyMembers.length > 0 && (
@@ -1522,5 +1607,43 @@ const createStyles = (colors: AppThemeColors) =>
       fontSize: 10,
       fontWeight: '700',
       color: '#0284C7',
+    },
+    pendingBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      padding: 12,
+      borderRadius: 12,
+      borderWidth: 1,
+      marginTop: 12,
+    },
+    pendingBannerTitle: {
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    pendingBannerText: {
+      fontSize: 12,
+      lineHeight: 16,
+      marginTop: 2,
+    },
+    actionBtnApprove: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 8,
+    },
+    actionBtnDecline: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 8,
+      paddingVertical: 5,
+      borderRadius: 8,
+      borderWidth: 1,
+    },
+    actionBtnText: {
+      fontSize: 11,
+      fontWeight: '700',
     },
   });

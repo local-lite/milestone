@@ -30,22 +30,67 @@ export const getCurrentFamily = query({
     if (!identity) return null;
     const userId = identity.subject;
 
-    // Find any family membership for this user
-    const membership = await ctx.db
+    // Find all family memberships for this user
+    const memberships = await ctx.db
       .query('familyMembers')
       .withIndex('by_user', (q) => q.eq('userId', userId))
-      .first();
+      .collect();
 
-    if (!membership) {
+    if (memberships.length === 0) {
       return null;
+    }
+
+    // Check for pending join requests to any other family
+    const pendingMembership = memberships.find((m) => m.status === 'pending');
+    let pendingFamilyData = null;
+    if (pendingMembership) {
+      const pFamily = await ctx.db
+        .query('families')
+        .filter((q) => q.eq(q.field('_id'), pendingMembership.familyId))
+        .first();
+      if (pFamily) {
+        pendingFamilyData = {
+          id: pFamily._id,
+          name: pFamily.name,
+          inviteCode: pFamily.inviteCode,
+          role: pendingMembership.role,
+          requestedAt: pendingMembership.joinedAt,
+        };
+      }
+    }
+
+    // Active memberships (default status is 'active')
+    const activeMemberships = memberships.filter((m) => !m.status || m.status === 'active');
+
+    // Prefer non-owner joined family, or the newest active membership
+    activeMemberships.sort((a, b) => {
+      if (a.role !== 'owner' && b.role === 'owner') return -1;
+      if (a.role === 'owner' && b.role !== 'owner') return 1;
+      return b.joinedAt - a.joinedAt;
+    });
+
+    const activeMembership = activeMemberships[0];
+
+    if (!activeMembership) {
+      return {
+        family: null,
+        membership: null,
+        pendingFamily: pendingFamilyData,
+      };
     }
 
     const family = await ctx.db
       .query('families')
-      .filter((q) => q.eq(q.field('_id'), membership.familyId))
+      .filter((q) => q.eq(q.field('_id'), activeMembership.familyId))
       .first();
 
-    if (!family) return null;
+    if (!family) {
+      return {
+        family: null,
+        membership: null,
+        pendingFamily: pendingFamilyData,
+      };
+    }
 
     return {
       family: {
@@ -56,10 +101,12 @@ export const getCurrentFamily = query({
         createdAt: family.createdAt,
       },
       membership: {
-        role: membership.role,
-        displayName: membership.displayName,
-        joinedAt: membership.joinedAt,
+        role: activeMembership.role,
+        displayName: activeMembership.displayName,
+        joinedAt: activeMembership.joinedAt,
+        status: 'active' as const,
       },
+      pendingFamily: pendingFamilyData,
     };
   },
 });
@@ -74,16 +121,18 @@ export const ensureFamilyInitialized = mutation({
   handler: async (ctx, { familyName }) => {
     const user = await requireUser(ctx);
 
-    // Check if user already belongs to a family
-    const existingMembership = await ctx.db
+    // Check if user already belongs to an active family
+    const existingMemberships = await ctx.db
       .query('familyMembers')
       .withIndex('by_user', (q) => q.eq('userId', user.userId))
-      .first();
+      .collect();
 
-    if (existingMembership) {
+    const activeExisting = existingMemberships.find((m) => !m.status || m.status === 'active');
+
+    if (activeExisting) {
       const family = await ctx.db
         .query('families')
-        .filter((q) => q.eq(q.field('_id'), existingMembership.familyId))
+        .filter((q) => q.eq(q.field('_id'), activeExisting.familyId))
         .first();
 
       if (family) {
@@ -91,7 +140,7 @@ export const ensureFamilyInitialized = mutation({
           familyId: family._id,
           name: family.name,
           inviteCode: family.inviteCode,
-          role: existingMembership.role,
+          role: activeExisting.role,
         };
       }
     }
@@ -128,6 +177,7 @@ export const ensureFamilyInitialized = mutation({
       email: user.email,
       role: 'owner',
       joinedAt: createdAt,
+      status: 'active',
     });
 
     return {
@@ -190,6 +240,7 @@ export const getFamilyByInviteCode = query({
 
 /**
  * Joins an existing family using a 6-character invite code.
+ * Creates a join request with status 'pending' awaiting owner approval.
  */
 export const joinFamilyByCode = mutation({
   args: {
@@ -210,7 +261,7 @@ export const joinFamilyByCode = mutation({
       throw new Error('Family invite code not found.');
     }
 
-    // Check if already a member
+    // Check if already a member or applicant
     const existing = await ctx.db
       .query('familyMembers')
       .withIndex('by_family_user', (q) =>
@@ -219,12 +270,45 @@ export const joinFamilyByCode = mutation({
       .first();
 
     if (existing) {
+      const currentStatus = existing.status || 'active';
+      if (currentStatus === 'active') {
+        return {
+          success: true,
+          alreadyMember: true,
+          pendingApproval: false,
+          status: 'active' as const,
+          familyId: family._id,
+          name: family.name,
+          role: existing.role,
+        };
+      }
+      if (currentStatus === 'pending') {
+        return {
+          success: true,
+          alreadyMember: false,
+          pendingApproval: true,
+          status: 'pending' as const,
+          familyId: family._id,
+          name: family.name,
+          role: existing.role,
+          message: 'Your join request is already pending approval from the family owner.',
+        };
+      }
+      // If declined, allow re-requesting
+      await ctx.db.patch(existing._id, {
+        status: 'pending',
+        joinedAt: Date.now(),
+        role: role || existing.role,
+      });
       return {
         success: true,
-        alreadyMember: true,
+        alreadyMember: false,
+        pendingApproval: true,
+        status: 'pending' as const,
         familyId: family._id,
         name: family.name,
-        role: existing.role,
+        role: role || existing.role,
+        message: 'Join request re-submitted! The owner must approve your request.',
       };
     }
 
@@ -238,20 +322,24 @@ export const joinFamilyByCode = mutation({
       email: user.email,
       role: assignedRole,
       joinedAt: Date.now(),
+      status: 'pending',
     });
 
     return {
       success: true,
       alreadyMember: false,
+      pendingApproval: true,
+      status: 'pending' as const,
       familyId: family._id,
       name: family.name,
       role: assignedRole,
+      message: 'Join request submitted! The family owner must approve your request.',
     };
   },
 });
 
 /**
- * Lists all members of a family.
+ * Lists all members of a family (both active and pending).
  */
 export const listFamilyMembers = query({
   args: {
@@ -283,8 +371,89 @@ export const listFamilyMembers = query({
       email: m.email,
       role: m.role,
       joinedAt: m.joinedAt,
+      status: (m.status || 'active') as 'active' | 'pending' | 'declined',
       isSelf: m.userId === user.userId,
     }));
+  },
+});
+
+/**
+ * Approves a pending family join request (owner only).
+ */
+export const approveFamilyMember = mutation({
+  args: {
+    familyId: v.string(),
+    targetUserId: v.string(),
+  },
+  handler: async (ctx, { familyId, targetUserId }) => {
+    const user = await requireUser(ctx);
+
+    const callerMembership = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family_user', (q) =>
+        q.eq('familyId', familyId).eq('userId', user.userId)
+      )
+      .first();
+
+    if (!callerMembership || callerMembership.role !== 'owner') {
+      throw new Error('Only the family owner can approve join requests.');
+    }
+
+    const targetMembership = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family_user', (q) =>
+        q.eq('familyId', familyId).eq('userId', targetUserId)
+      )
+      .first();
+
+    if (!targetMembership) {
+      throw new Error('Join request not found.');
+    }
+
+    await ctx.db.patch(targetMembership._id, {
+      status: 'active',
+    });
+
+    return { success: true };
+  },
+});
+
+/**
+ * Declines a pending family join request (owner only).
+ */
+export const declineFamilyMember = mutation({
+  args: {
+    familyId: v.string(),
+    targetUserId: v.string(),
+  },
+  handler: async (ctx, { familyId, targetUserId }) => {
+    const user = await requireUser(ctx);
+
+    const callerMembership = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family_user', (q) =>
+        q.eq('familyId', familyId).eq('userId', user.userId)
+      )
+      .first();
+
+    if (!callerMembership || callerMembership.role !== 'owner') {
+      throw new Error('Only the family owner can decline join requests.');
+    }
+
+    const targetMembership = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family_user', (q) =>
+        q.eq('familyId', familyId).eq('userId', targetUserId)
+      )
+      .first();
+
+    if (!targetMembership) {
+      throw new Error('Join request not found.');
+    }
+
+    await ctx.db.delete(targetMembership._id);
+
+    return { success: true };
   },
 });
 

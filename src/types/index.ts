@@ -4,6 +4,14 @@ export type ChildRole = 'owner' | 'editor' | 'viewer';
 
 export type FamilyRole = 'owner' | 'parent' | 'caregiver' | 'kid';
 
+export interface PendingFamily {
+  id: string;
+  name: string;
+  inviteCode: string;
+  role: FamilyRole;
+  requestedAt: number;
+}
+
 export interface Family {
   id: string;
   name: string;
@@ -18,6 +26,7 @@ export interface FamilyMember {
   email?: string;
   role: FamilyRole;
   joinedAt: number;
+  status?: 'active' | 'pending' | 'declined';
   isSelf?: boolean;
 }
 

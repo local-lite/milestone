@@ -65,6 +65,7 @@ import {
   GrowthRecord,
   Medication,
   MilestoneStatus,
+  PendingFamily,
   SymptomLog,
   ToothPosition,
   VaccineStatus,
@@ -153,10 +154,14 @@ interface AppContextValue {
   family: Family | null;
   familyRole: FamilyRole;
   familyMembers: FamilyMember[];
+  pendingMembers: FamilyMember[];
+  pendingFamily: PendingFamily | null;
   isLoadingFamily: boolean;
   refreshFamily: () => Promise<void>;
-  joinExistingFamily: (code: string, displayName?: string, role?: 'parent' | 'caregiver' | 'kid') => Promise<{ success: boolean; familyId?: string; name?: string; role?: FamilyRole; error?: string }>;
+  joinExistingFamily: (code: string, displayName?: string, role?: 'parent' | 'caregiver' | 'kid') => Promise<{ success: boolean; familyId?: string; name?: string; role?: FamilyRole; alreadyMember?: boolean; pendingApproval?: boolean; message?: string; error?: string }>;
   removeFamilyMember: (userId: string) => Promise<boolean>;
+  approveFamilyMember: (userId: string) => Promise<boolean>;
+  declineFamilyMember: (userId: string) => Promise<boolean>;
   updateFamilyName: (name: string) => Promise<boolean>;
 
   // Multi-Provider Auth (Google, Microsoft/OneDrive, GitHub, Demo)
@@ -307,10 +312,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     family,
     familyRole,
     members: familyMembers,
+    pendingMembers,
+    pendingFamily,
     isLoadingFamily,
     refreshFamily,
     joinExistingFamily,
     removeFamilyMember,
+    approveFamilyMember,
+    declineFamilyMember,
     updateName: updateFamilyName,
   } = useFamily(currentUser, isLoadingAuth);
 
@@ -737,7 +746,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // 2. Safely stop the sync client
       const prevUserId = currentUser?.id;
       if (prevUserId) {
-        await stopSyncClient(prevUserId).catch(() => {});
+        await stopSyncClient(prevUserId).catch(() => { });
       }
 
       // 3. Sign out of providers
@@ -917,10 +926,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       family,
       familyRole,
       familyMembers,
+      pendingMembers,
+      pendingFamily,
       isLoadingFamily,
       refreshFamily,
       joinExistingFamily,
       removeFamilyMember,
+      approveFamilyMember,
+      declineFamilyMember,
       updateFamilyName,
 
       // Multi-Provider Auth
@@ -1019,10 +1032,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       family,
       familyRole,
       familyMembers,
+      pendingMembers,
+      pendingFamily,
       isLoadingFamily,
       refreshFamily,
       joinExistingFamily,
       removeFamilyMember,
+      approveFamilyMember,
+      declineFamilyMember,
       updateFamilyName,
       currentUser,
       authError,

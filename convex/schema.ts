@@ -31,10 +31,12 @@ export default defineSchema({
     email: v.optional(v.string()),
     role: v.union(v.literal('owner'), v.literal('parent'), v.literal('caregiver'), v.literal('kid')),
     joinedAt: v.number(),
+    status: v.optional(v.union(v.literal('active'), v.literal('pending'), v.literal('declined'))),
   })
     .index('by_family', ['familyId'])
     .index('by_user', ['userId'])
-    .index('by_family_user', ['familyId', 'userId']),
+    .index('by_family_user', ['familyId', 'userId'])
+    .index('by_family_status', ['familyId', 'status']),
 
   children: syncedRow,
   milestones: syncedRow,

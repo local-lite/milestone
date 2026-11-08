@@ -25,10 +25,11 @@ async function requireUser(ctx: { auth: { getUserIdentity: () => Promise<{ subje
 }
 
 async function getUserFamilyMemberships(ctx: any, userId: string) {
-  return await ctx.db
+  const memberships = await ctx.db
     .query('familyMembers')
     .withIndex('by_user', (q: any) => q.eq('userId', userId))
     .collect();
+  return memberships.filter((m: any) => !m.status || m.status === 'active');
 }
 
 export const pushBatch = mutation({
