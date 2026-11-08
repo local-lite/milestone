@@ -1,4 +1,4 @@
-import { ConfigContext, ExpoConfig } from 'expo/config';
+import type { ConfigContext, ExpoConfig } from 'expo/config';
 import pkg from './package.json' with { type: 'json' };
 
 const APP_VARIANT = process.env.APP_VARIANT || 'production';
@@ -25,7 +25,7 @@ const APP_VERSION = pkg.version;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'Milestone',
+  name: getAppName(),
   slug: 'milestone',
   scheme: 'milestone',
   version: APP_VERSION,

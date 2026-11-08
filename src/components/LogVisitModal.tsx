@@ -1,16 +1,17 @@
-import React, { useState, useMemo } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
-  View,
+  Platform,
+  Pressable,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  Platform,
-  Pressable } from 'react-native';
+  View
+} from 'react-native';
 import { KeyboardScrollView } from 'react-native-keyboard-scroll';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 import { DatePickerField } from './DatePickerField';
@@ -26,8 +27,8 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [date, setDate] = useState(new Date().toISOString());
   const [reason, setReason] = useState('');
-  const [pediatricianName, setPediatricianName] = useState(activeChild?.pediatricianName || 'Dr. Sarah Mitchell');
-  const [clinic, setClinic] = useState(activeChild?.pediatricianClinic || 'St. Jude Pediatrics');
+  const [pediatricianName, setPediatricianName] = useState(activeChild?.pediatricianName || '');
+  const [clinic, setClinic] = useState(activeChild?.pediatricianClinic || '');
   const [weightKg, setWeightKg] = useState('');
   const [heightCm, setHeightCm] = useState('');
   const [diagnosis, setDiagnosis] = useState('');
@@ -49,7 +50,8 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
       heightCm: isNaN(h) ? undefined : h,
       diagnosis: diagnosis.trim() || undefined,
       instructions: instructions.trim() || undefined,
-      followUpDate: followUpDate.trim() || undefined });
+      followUpDate: followUpDate.trim() || undefined
+    });
 
     setReason('');
     setWeightKg('');
@@ -81,11 +83,11 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
           </View>
 
           <KeyboardScrollView
-          style={styles.body}
-          contentContainerStyle={styles.bodyContent}
-          showsVerticalScrollIndicator={false}
-          extraHeight={0}
-        >
+            style={styles.body}
+            contentContainerStyle={styles.bodyContent}
+            showsVerticalScrollIndicator={false}
+            extraHeight={0}
+          >
             <DatePickerField
               label="Visit Date & Time"
               mode="datetime"
@@ -206,88 +208,108 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
 
 const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-    justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    maxHeight: '90%',
-    paddingBottom: Platform.OS === 'ios' ? 28 : 16 },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.outlineVariant },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.onSurface },
-  subtitle: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 2 },
-  closeBtn: {
-    padding: 6 },
-  body: {
-    flexShrink: 1 },
-  bodyContent: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24 },
-  fieldGroup: {
-    marginBottom: 14 },
-  row: {
-    flexDirection: 'row',
-    gap: 12 },
-  label: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.onSurfaceVariant,
-    marginBottom: 6,
-    textTransform: 'uppercase' },
-  input: {
-    backgroundColor: colors.surfaceVariant,
-    borderWidth: 1,
-    borderColor: colors.outlineVariant,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: colors.onSurface },
-  textArea: {
-    height: 60,
-    textAlignVertical: 'top' },
-  footer: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: colors.outlineVariant,
-    gap: 12 },
-  cancelBtn: {
-    flex: 1,
-    paddingVertical: 14,
-    alignItems: 'center',
-    borderRadius: 12,
-    backgroundColor: colors.surfaceVariant },
-  cancelBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.onSurfaceVariant },
-  saveBtn: {
-    flex: 2,
-    paddingVertical: 14,
-    alignItems: 'center',
-    borderRadius: 12,
-    backgroundColor: colors.primary },
-  saveBtnDisabled: {
-    opacity: 0.5 },
-  saveBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.onPrimary } });
+    overlay: {
+      flex: 1,
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end'
+    },
+    sheet: {
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      maxHeight: '90%',
+      paddingBottom: Platform.OS === 'ios' ? 28 : 16
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      padding: 20,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.outlineVariant
+    },
+    title: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.onSurface
+    },
+    subtitle: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 2
+    },
+    closeBtn: {
+      padding: 6
+    },
+    body: {
+      flexShrink: 1
+    },
+    bodyContent: {
+      paddingHorizontal: 20,
+      paddingTop: 16,
+      paddingBottom: 24
+    },
+    fieldGroup: {
+      marginBottom: 14
+    },
+    row: {
+      flexDirection: 'row',
+      gap: 12
+    },
+    label: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant,
+      marginBottom: 6,
+      textTransform: 'uppercase'
+    },
+    input: {
+      backgroundColor: colors.surfaceVariant,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      fontSize: 14,
+      color: colors.onSurface
+    },
+    textArea: {
+      height: 60,
+      textAlignVertical: 'top'
+    },
+    footer: {
+      flexDirection: 'row',
+      paddingHorizontal: 20,
+      paddingTop: 14,
+      borderTopWidth: 1,
+      borderTopColor: colors.outlineVariant,
+      gap: 12
+    },
+    cancelBtn: {
+      flex: 1,
+      paddingVertical: 14,
+      alignItems: 'center',
+      borderRadius: 12,
+      backgroundColor: colors.surfaceVariant
+    },
+    cancelBtnText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.onSurfaceVariant
+    },
+    saveBtn: {
+      flex: 2,
+      paddingVertical: 14,
+      alignItems: 'center',
+      borderRadius: 12,
+      backgroundColor: colors.primary
+    },
+    saveBtnDisabled: {
+      opacity: 0.5
+    },
+    saveBtnText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.onPrimary
+    }
+  });

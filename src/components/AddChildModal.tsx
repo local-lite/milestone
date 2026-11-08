@@ -119,7 +119,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
             <Text style={styles.label}>{"Child's Full Name *"}</Text>
             <TextInput
               style={styles.input}
-              placeholder="e.g. Liam Alexander"
+              placeholder="e.g. Kim Alexandra"
               placeholderTextColor={colors.onSurfaceVariant}
               value={name}
               onChangeText={setName}

@@ -110,7 +110,7 @@ export async function previewFamilyInvite(
         ownerName: 'Demo Parent',
         memberCount: 1,
         children: [
-          { id: 'e7b0d244-15c4-42b7-a36a-6ebc41df2a10', name: 'Liam Alexander', gender: 'boy' },
+          { id: 'e7b0d244-15c4-42b7-a36a-6ebc41df2a10', name: 'Kim Alexandra', gender: 'boy' },
         ],
       };
     }

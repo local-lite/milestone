@@ -175,7 +175,7 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
               />
               <TextInput
                 style={[styles.input, styles.noteInput]}
-                placeholder="Optional personal message (e.g. tracking for Liam)"
+                placeholder="Optional personal message (e.g. tracking for Kim)"
                 placeholderTextColor={colors.onSurfaceVariant}
                 value={customNote}
                 onChangeText={setCustomNote}

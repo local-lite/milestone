@@ -276,7 +276,7 @@ export default function SettingsScreen() {
   const handleResetDemoData = () => {
     Alert.alert(
       'Restore Demo Dataset',
-      'This will reset your data to the sample clinical profile for Liam Alexander (14 months), including standard vaccines, vitals, and CDC milestones.',
+      'This will reset your data to the sample clinical profile for Kim Alexandra (14 months), including standard vaccines, vitals, and CDC milestones.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -284,7 +284,7 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: async () => {
             await resetToSampleData();
-            Alert.alert('Restored', 'Sample profile for Liam Alexander restored successfully.');
+            Alert.alert('Restored', 'Sample profile for Kim Alexandra restored successfully.');
           },
         },
       ]
@@ -979,7 +979,7 @@ export default function SettingsScreen() {
               <Ionicons name="refresh-circle-outline" size={22} color={colors.warning} />
               <View style={styles.actionTextCol}>
                 <Text style={styles.actionTitle}>Seed Demo Data</Text>
-                <Text style={styles.actionSubtitle}>Reset SQLite database to Liam Alexander (14 mo) sample data</Text>
+                <Text style={styles.actionSubtitle}>Reset SQLite database to Kim Alexandra (14 mo) sample data</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
             </TouchableOpacity>

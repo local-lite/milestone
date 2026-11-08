@@ -333,7 +333,7 @@ export default function MilestonesScreen() {
             <Text style={styles.modalMilestoneTitle}>{editingMilestone?.title}</Text>
             <TextInput
               style={styles.modalTextInput}
-              placeholder="e.g. Liam held head steady for 3 minutes without assistance during tummy time"
+              placeholder="e.g. Kim held head steady for 3 minutes without assistance during tummy time"
               placeholderTextColor={colors.onSurfaceVariant}
               multiline
               numberOfLines={4}

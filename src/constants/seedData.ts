@@ -11,7 +11,7 @@ export const INITIAL_CHILD_ID = 'e7b0d244-15c4-42b7-a36a-6ebc41df2a10';
 export const INITIAL_CHILD: Child = {
   id: INITIAL_CHILD_ID,
   familyId: 'fam_local_default',
-  name: 'Liam Alexander',
+  name: 'Kim Alexandra',
   birthDate: birthDateStr,
   gender: 'boy',
   bloodType: 'O+',
@@ -19,7 +19,7 @@ export const INITIAL_CHILD: Child = {
   pediatricianName: 'Dr. Sarah Mitchell, MD',
   pediatricianPhone: '+1 (555) 234-5678',
   pediatricianClinic: 'St. Jude Pediatric Wellness Center',
-  emergencyContact: 'Emma Alexander (Mother): +1 (555) 987-6543',
+  emergencyContact: 'Emma Alexandra (Mother): +1 (555) 987-6543',
   avatarColor: '#0284C7',
   isActive: true,
   role: 'owner',
@@ -149,7 +149,7 @@ export const INITIAL_MEDICATIONS: Medication[] = [
       {
         id: '2c89f134-8c43-4e32-9c17-df47a19e27c0',
         timestamp: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
-        givenBy: 'Liam (Dad)',
+        givenBy: 'Alex Alexandra (Dad)',
         notes: 'Lower canine teething pain before bedtime',
       },
     ],

@@ -845,13 +845,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [family?.id, childrenList, updateChild]);
 
-  // Ensure initial/seeded child profile displays full name "Liam Alexander"
+  // Ensure initial/seeded child profile displays full name "Kim Alexandra"
   useEffect(() => {
     if (childrenList.length > 0) {
       for (const child of childrenList) {
         const trimmed = child.name.trim().toLowerCase();
-        if (trimmed === 'liam' || trimmed === 'liam alexander') {
-          updateChild(child.id, { name: 'Liam Alexander' });
+        if (
+          trimmed === 'liam' ||
+          trimmed === 'liam alexander' ||
+          trimmed === 'liam alexandra' ||
+          trimmed === 'kim'
+        ) {
+          updateChild(child.id, { name: 'Kim Alexandra' });
         }
       }
     }
