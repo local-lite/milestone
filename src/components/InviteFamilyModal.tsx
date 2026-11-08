@@ -3,10 +3,13 @@ import {
   Modal,
   View,
   Text,
+  TextInput,
   TouchableOpacity,
   StyleSheet,
   Pressable,
   Share,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { KeyboardScrollView } from 'react-native-keyboard-scroll';
@@ -21,9 +24,13 @@ interface InviteFamilyModalProps {
 
 export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, onClose }) => {
   const insets = useSafeAreaInsets();
-  const { colors, family, childrenList } = useApp();
+  const { colors, family, childrenList, sendInviteViaEmail } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [copied, setCopied] = useState(false);
+  const [recipientEmail, setRecipientEmail] = useState('');
+  const [customNote, setCustomNote] = useState('');
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
+  const [emailSentSuccess, setEmailSentSuccess] = useState(false);
 
   const inviteCode = family?.inviteCode || 'FAM-DEMO';
   const familyName = family?.name || 'My Family';
@@ -38,6 +45,38 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
       setTimeout(() => setCopied(false), 3000);
     } catch (err) {
       console.warn('Share error:', err);
+    }
+  };
+
+  const handleSendEmailInvite = async () => {
+    const email = recipientEmail.trim();
+    if (!email || !email.includes('@')) {
+      Alert.alert('Invalid Email', 'Please enter a valid email address.');
+      return;
+    }
+
+    setIsSendingEmail(true);
+    try {
+      const res = await sendInviteViaEmail(email, customNote);
+      if (res.success) {
+        setEmailSentSuccess(true);
+        Alert.alert(
+          'Invitation Sent!',
+          res.simulated
+            ? `Demo: Simulated email invite sent to ${email} with code ${inviteCode}.`
+            : `An invitation email with invite code ${inviteCode} was sent to ${email}.`
+        );
+        setRecipientEmail('');
+        setCustomNote('');
+        setTimeout(() => setEmailSentSuccess(false), 4000);
+      } else {
+        Alert.alert('Send Failed', res.error || 'Could not deliver email invitation.');
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Could not send invitation.';
+      Alert.alert('Send Failed', msg);
+    } finally {
+      setIsSendingEmail(false);
     }
   };
 
@@ -111,6 +150,62 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
                 <Text style={styles.shareCodeBtnText}>
                   {copied ? 'Invite Shared!' : 'Share Invite Code'}
                 </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Direct Email Invite Card */}
+            <View style={styles.emailCard}>
+              <View style={styles.emailCardHeader}>
+                <Ionicons name="mail" size={18} color={colors.primary} />
+                <Text style={styles.emailCardTitle}>INVITE VIA EMAIL</Text>
+              </View>
+              <Text style={styles.emailCardSubtitle}>
+                Send an official invitation with your family code and setup instructions directly to their inbox.
+              </Text>
+              <TextInput
+                style={styles.input}
+                placeholder="co-parent@example.com"
+                placeholderTextColor={colors.onSurfaceVariant}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={recipientEmail}
+                onChangeText={setRecipientEmail}
+                editable={!isSendingEmail}
+              />
+              <TextInput
+                style={[styles.input, styles.noteInput]}
+                placeholder="Optional personal message (e.g. tracking for Liam)"
+                placeholderTextColor={colors.onSurfaceVariant}
+                value={customNote}
+                onChangeText={setCustomNote}
+                editable={!isSendingEmail}
+                multiline
+              />
+              <TouchableOpacity
+                style={[
+                  styles.sendEmailBtn,
+                  emailSentSuccess && { backgroundColor: colors.success },
+                  isSendingEmail && { opacity: 0.7 },
+                ]}
+                onPress={handleSendEmailInvite}
+                disabled={isSendingEmail}
+                activeOpacity={0.8}
+              >
+                {isSendingEmail ? (
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
+                ) : (
+                  <>
+                    <Ionicons
+                      name={emailSentSuccess ? 'checkmark-circle' : 'send'}
+                      size={16}
+                      color={colors.onPrimary}
+                    />
+                    <Text style={styles.sendEmailBtnText}>
+                      {emailSentSuccess ? 'Invitation Sent!' : 'Send Email Invite'}
+                    </Text>
+                  </>
+                )}
               </TouchableOpacity>
             </View>
 
@@ -299,6 +394,62 @@ const createStyles = (colors: AppThemeColors) =>
       borderRadius: 12,
     },
     shareCodeBtnText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.onPrimary,
+    },
+    emailCard: {
+      backgroundColor: colors.surfaceVariant,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      marginBottom: 24,
+    },
+    emailCardHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginBottom: 4,
+    },
+    emailCardTitle: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.primary,
+      letterSpacing: 1,
+    },
+    emailCardSubtitle: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      lineHeight: 16,
+      marginBottom: 12,
+    },
+    input: {
+      backgroundColor: colors.surface,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      fontSize: 14,
+      color: colors.onSurface,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      marginBottom: 10,
+    },
+    noteInput: {
+      minHeight: 48,
+      textAlignVertical: 'top',
+    },
+    sendEmailBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      backgroundColor: colors.primary,
+      paddingVertical: 12,
+      borderRadius: 10,
+      marginTop: 2,
+    },
+    sendEmailBtnText: {
       fontSize: 14,
       fontWeight: '700',
       color: colors.onPrimary,

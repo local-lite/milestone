@@ -82,7 +82,7 @@ export interface AppUser {
   id: string;
   name: string;
   email: string;
-  picture?: string;
+  picture?: string | null;
   provider: AuthProviderType;
 }
 
@@ -165,6 +165,7 @@ interface AppContextValue {
   approveFamilyMember: (userId: string) => Promise<boolean>;
   declineFamilyMember: (userId: string) => Promise<boolean>;
   updateFamilyName: (name: string) => Promise<boolean>;
+  sendInviteViaEmail: (recipientEmail: string, customMessage?: string) => Promise<{ success: boolean; simulated?: boolean; message?: string; error?: string }>;
 
   // Multi-Provider Auth (Google, Microsoft/OneDrive, GitHub, Demo)
   currentUser: AppUser | null;
@@ -323,6 +324,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     approveFamilyMember,
     declineFamilyMember,
     updateName: updateFamilyName,
+    sendInviteViaEmail,
   } = useFamily(currentUser, isLoadingAuth);
 
   const resetToSampleData = useCallback(async () => {
@@ -685,12 +687,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
       const gDemo: GoogleUser = {
         id: demoUser.id,
+        userId: demoUser.id,
         email: demoUser.email,
         emailVerified: true,
         name: demoUser.name,
+        displayName: demoUser.name,
         givenName: 'Sarah',
         familyName: 'Miller',
         picture: demoUser.picture,
+        provider: 'google',
+        providerAccountId: 'demo-parent-001',
       };
       setGoogleUser(gDemo);
       setCurrentUser(demoUser);
@@ -914,6 +920,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       approveFamilyMember,
       declineFamilyMember,
       updateFamilyName,
+      sendInviteViaEmail,
 
       // Multi-Provider Auth
       currentUser,
@@ -1021,6 +1028,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       approveFamilyMember,
       declineFamilyMember,
       updateFamilyName,
+      sendInviteViaEmail,
       currentUser,
       authError,
       themeContext.themeMode,

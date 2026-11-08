@@ -287,3 +287,43 @@ export async function renameFamily(
     return false;
   }
 }
+
+/**
+ * Sends a family invitation email via Convex backend using Nodemailer.
+ */
+export async function sendEmailInvite(
+  recipientEmail: string,
+  inviteCode: string,
+  familyName: string,
+  inviterName: string,
+  customMessage?: string,
+  userId?: string | null,
+  authProvider?: OAuthProvider | 'demo'
+): Promise<{ success: boolean; simulated?: boolean; message?: string; error?: string }> {
+  const client = getSharedConvexClient(userId, authProvider);
+  if (!client) {
+    if (!userId || authProvider === 'demo') {
+      return {
+        success: true,
+        simulated: true,
+        message: `Demo mode: Simulated invitation email sent to ${recipientEmail} with code ${inviteCode}.`,
+      };
+    }
+    return { success: false, error: 'Cloud service unavailable.' };
+  }
+
+  try {
+    const res = await client.action(api.emails.sendFamilyInviteEmail, {
+      recipientEmail,
+      inviteCode,
+      familyName,
+      inviterName,
+      customMessage: customMessage?.trim() || undefined,
+    });
+    return res;
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Failed to send email invite.';
+    return { success: false, error: msg };
+  }
+}
+

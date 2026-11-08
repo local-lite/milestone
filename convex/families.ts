@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { internal } from './_generated/api';
 import { mutation, query } from './_generated/server';
 
 function generateInviteCode(): string {
@@ -300,6 +301,25 @@ export const joinFamilyByCode = mutation({
         joinedAt: Date.now(),
         role: role || existing.role,
       });
+
+      // Notify family owner via email
+      const ownerMember = await ctx.db
+        .query('familyMembers')
+        .withIndex('by_family', (q) => q.eq('familyId', family._id))
+        .filter((q) => q.eq(q.field('role'), 'owner'))
+        .first();
+
+      if (ownerMember?.email) {
+        await ctx.scheduler.runAfter(0, internal.emails.sendJoinRequestNotificationEmail, {
+          ownerEmail: ownerMember.email,
+          ownerName: ownerMember.displayName || 'Family Owner',
+          requesterName: existing.displayName || user.name,
+          requesterEmail: user.email,
+          requesterRole: role || existing.role,
+          familyName: family.name,
+        });
+      }
+
       return {
         success: true,
         alreadyMember: false,
@@ -324,6 +344,24 @@ export const joinFamilyByCode = mutation({
       joinedAt: Date.now(),
       status: 'pending',
     });
+
+    // Notify family owner via email
+    const ownerMember = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_family', (q) => q.eq('familyId', family._id))
+      .filter((q) => q.eq(q.field('role'), 'owner'))
+      .first();
+
+    if (ownerMember?.email) {
+      await ctx.scheduler.runAfter(0, internal.emails.sendJoinRequestNotificationEmail, {
+        ownerEmail: ownerMember.email,
+        ownerName: ownerMember.displayName || 'Family Owner',
+        requesterName: memberName,
+        requesterEmail: user.email,
+        requesterRole: assignedRole,
+        familyName: family.name,
+      });
+    }
 
     return {
       success: true,

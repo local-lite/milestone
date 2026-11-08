@@ -10,6 +10,7 @@ import {
   renameFamily,
   approveMember,
   declineMember,
+  sendEmailInvite,
 } from '../services/familyService';
 
 export function useFamily(
@@ -150,6 +151,23 @@ export function useFamily(
     [family, currentUser]
   );
 
+  const sendInviteViaEmail = useCallback(
+    async (recipientEmail: string, customMessage?: string) => {
+      if (!family) return { success: false, error: 'No active family found.' };
+      const inviterName = currentUser?.name || 'A family member';
+      return sendEmailInvite(
+        recipientEmail,
+        family.inviteCode,
+        family.name,
+        inviterName,
+        customMessage,
+        currentUser?.id,
+        currentUser?.provider
+      );
+    },
+    [family, currentUser]
+  );
+
   return {
     family,
     familyRole,
@@ -163,5 +181,6 @@ export function useFamily(
     approveFamilyMember,
     declineFamilyMember,
     updateName,
+    sendInviteViaEmail,
   };
 }
