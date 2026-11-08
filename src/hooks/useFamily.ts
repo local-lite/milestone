@@ -78,69 +78,16 @@ export function useFamily(
   }, [currentUser, isAuthLoading]);
 
   useEffect(() => {
-    let isCancelled = false;
-    if (isAuthLoading) return;
-
-    (async () => {
-      if (!currentUser) {
-        if (!isCancelled) {
-          setFamily(null);
-          setFamilyRole('owner');
-          setMembers([]);
-          setPendingMembers([]);
-          setPendingFamily(null);
-          setIsLoadingFamily(false);
-        }
-        return;
+    let isMounted = true;
+    Promise.resolve().then(() => {
+      if (isMounted) {
+        refreshFamily();
       }
-
-      try {
-        let famData = await fetchCurrentFamily(currentUser.id, currentUser.provider);
-        if (!famData && currentUser.provider !== 'demo') {
-          const defaultName = currentUser.name ? `${currentUser.name}'s Family` : undefined;
-          const initialized = await initDefaultFamily(currentUser.id, defaultName, currentUser.provider);
-          if (initialized) {
-            famData = {
-              family: {
-                id: initialized.familyId,
-                name: initialized.name,
-                ownerId: currentUser.id,
-                inviteCode: initialized.inviteCode,
-                createdAt: Date.now(),
-              },
-              role: initialized.role,
-              pendingFamily: null,
-            };
-          }
-        }
-
-        if (isCancelled) return;
-        setPendingFamily(famData?.pendingFamily || null);
-
-        if (famData?.family) {
-          setFamily(famData.family);
-          setFamilyRole(famData.role);
-          const memberList = await fetchFamilyMembers(famData.family.id, currentUser.id, currentUser.provider, currentUser.name);
-          if (!isCancelled) {
-            setMembers(memberList.filter((m) => !m.status || m.status === 'active'));
-            setPendingMembers(memberList.filter((m) => m.status === 'pending'));
-          }
-        } else {
-          setFamily(null);
-          setMembers([]);
-          setPendingMembers([]);
-        }
-      } catch (err) {
-        console.warn('Could not load family:', err);
-      } finally {
-        if (!isCancelled) setIsLoadingFamily(false);
-      }
-    })();
-
+    });
     return () => {
-      isCancelled = true;
+      isMounted = false;
     };
-  }, [currentUser, isAuthLoading]);
+  }, [refreshFamily]);
 
   const joinExistingFamily = useCallback(
     async (code: string, displayName?: string, role?: 'parent' | 'caregiver' | 'kid') => {

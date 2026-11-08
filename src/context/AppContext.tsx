@@ -410,58 +410,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     let isMounted = true;
 
+    async function checkAuthSession(
+      client: any,
+      provider: AuthProviderType,
+      mapUser: (u: any) => AppUser
+    ): Promise<AppUser | null> {
+      const u = await client.getUser();
+      if (!u) return null;
+      try {
+        if (client.getValidAccessToken) {
+          await client.getValidAccessToken();
+        }
+        return mapUser(u);
+      } catch (err) {
+        if (isSessionExpiredError(err)) {
+          console.warn(`${provider} session expired on startup:`, err);
+          await client.signOut().catch(() => {});
+          throw err;
+        }
+        // Allow offline usage with cached profile if unrevoked
+        return mapUser(u);
+      }
+    }
+
     async function loadActiveUser() {
       try {
         // 1. Check Google / Demo
         if (AUTH_PROVIDERS.google.active || AUTH_PROVIDERS.demo.active) {
           const gUser = await googleAuthClient.getUser();
           if (gUser && isMounted) {
-            if (gUser.id === 'demo-parent-001') {
-              if (AUTH_PROVIDERS.demo.active) {
+            if (gUser.id === 'demo-parent-001' && AUTH_PROVIDERS.demo.active) {
+              setGoogleUser(gUser);
+              setCurrentUser({
+                id: gUser.id,
+                name: gUser.name,
+                email: gUser.email,
+                picture: gUser.picture,
+                provider: 'demo',
+              });
+              return;
+            }
+            if (AUTH_PROVIDERS.google.active) {
+              const user = await checkAuthSession(googleAuthClient, 'google', (u) => ({
+                id: u.id,
+                name: u.name,
+                email: u.email,
+                picture: u.picture,
+                provider: 'google',
+              }));
+              if (user && isMounted) {
                 setGoogleUser(gUser);
-                setCurrentUser({
-                  id: gUser.id,
-                  name: gUser.name,
-                  email: gUser.email,
-                  picture: gUser.picture,
-                  provider: 'demo',
-                });
-                setIsLoadingAuth(false);
-                return;
-              }
-            } else if (AUTH_PROVIDERS.google.active) {
-              try {
-                await googleAuthClient.getValidAccessToken();
-                setGoogleUser(gUser);
-                setCurrentUser({
-                  id: gUser.id,
-                  name: gUser.name,
-                  email: gUser.email,
-                  picture: gUser.picture,
-                  provider: 'google',
-                });
-                setIsLoadingAuth(false);
-                return;
-              } catch (tokenErr) {
-                if (isSessionExpiredError(tokenErr)) {
-                  console.warn('Google session expired on startup:', tokenErr);
-                  await googleAuthClient.signOut().catch(() => { });
-                  setGoogleUser(null);
-                  setCurrentUser(null);
-                  setAuthError(tokenErr as Error);
-                  setIsLoadingAuth(false);
-                  return;
-                }
-                // Allow offline usage with cached profile
-                setGoogleUser(gUser);
-                setCurrentUser({
-                  id: gUser.id,
-                  name: gUser.name,
-                  email: gUser.email,
-                  picture: gUser.picture,
-                  provider: 'google',
-                });
-                setIsLoadingAuth(false);
+                setCurrentUser(user);
                 return;
               }
             }
@@ -470,38 +469,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         // 2. Check Microsoft / OneDrive
         if (AUTH_PROVIDERS.microsoft.active) {
-          const msUser = await microsoftAuthClient.getUser();
-          if (msUser && isMounted) {
-            try {
-              await microsoftAuthClient.getValidAccessToken();
-              setCurrentUser({
-                id: msUser.id,
-                name: msUser.name,
-                email: msUser.email,
-                picture: msUser.picture,
-                provider: 'microsoft',
-              });
-              setIsLoadingAuth(false);
-              return;
-            } catch (tokenErr) {
-              if (isSessionExpiredError(tokenErr)) {
-                console.warn('Microsoft session expired on startup:', tokenErr);
-                await microsoftAuthClient.signOut().catch(() => { });
-                setCurrentUser(null);
-                setAuthError(tokenErr as Error);
-                setIsLoadingAuth(false);
-                return;
-              }
-              setCurrentUser({
-                id: msUser.id,
-                name: msUser.name,
-                email: msUser.email,
-                picture: msUser.picture,
-                provider: 'microsoft',
-              });
-              setIsLoadingAuth(false);
-              return;
-            }
+          const user = await checkAuthSession(microsoftAuthClient, 'microsoft', (u) => ({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            picture: u.picture,
+            provider: 'microsoft',
+          }));
+          if (user && isMounted) {
+            setCurrentUser(user);
+            return;
           }
         }
 
@@ -516,7 +493,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               picture: ghUser.avatarUrl,
               provider: 'github',
             });
-            setIsLoadingAuth(false);
             return;
           }
         }
@@ -618,80 +594,76 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
-  const signInWithGoogle = useCallback(async () => {
-    setIsLoadingAuth(true);
-    setAuthError(null);
-    try {
-      resetSyncClientCache();
-      const u = await googleAuthClient.signIn();
-      if (u) {
-        setGoogleUser(u);
-        setCurrentUser({
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          picture: u.picture,
-          provider: 'google',
-        });
+  const executeSignIn = useCallback(
+    async <T,>(fn: () => Promise<T>, onUser: (user: NonNullable<T>) => void): Promise<T> => {
+      setIsLoadingAuth(true);
+      setAuthError(null);
+      try {
+        resetSyncClientCache();
+        const u = await fn();
+        if (u) onUser(u as NonNullable<T>);
+        return u;
+      } catch (err: any) {
+        setAuthError(err);
+        throw err;
+      } finally {
+        setIsLoadingAuth(false);
       }
-      return u;
-    } catch (err: any) {
-      setAuthError(err);
-      throw err;
-    } finally {
-      setIsLoadingAuth(false);
-    }
-  }, []);
+    },
+    []
+  );
 
-  const signInWithMicrosoft = useCallback(async () => {
-    setIsLoadingAuth(true);
-    setAuthError(null);
-    try {
-      resetSyncClientCache();
-      const u = await microsoftAuthClient.signIn();
-      if (u) {
-        setCurrentUser({
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          picture: u.picture,
-          provider: 'microsoft',
-        });
-      }
-      return u;
-    } catch (err: any) {
-      setAuthError(err);
-      throw err;
-    } finally {
-      setIsLoadingAuth(false);
-    }
-  }, []);
+  const signInWithGoogle = useCallback(
+    () =>
+      executeSignIn(
+        () => googleAuthClient.signIn(),
+        (u) => {
+          setGoogleUser(u);
+          setCurrentUser({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            picture: u.picture,
+            provider: 'google',
+          });
+        }
+      ),
+    [executeSignIn]
+  );
+
+  const signInWithMicrosoft = useCallback(
+    () =>
+      executeSignIn(
+        () => microsoftAuthClient.signIn(),
+        (u) =>
+          setCurrentUser({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            picture: u.picture,
+            provider: 'microsoft',
+          })
+      ),
+    [executeSignIn]
+  );
 
   const signInWithOneDrive = signInWithMicrosoft;
 
-  const signInWithGitHub = useCallback(async () => {
-    setIsLoadingAuth(true);
-    setAuthError(null);
-    try {
-      resetSyncClientCache();
-      const u = await gitHubAuthClient.signIn();
-      if (u) {
-        setCurrentUser({
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          picture: u.avatarUrl,
-          provider: 'github',
-        });
-      }
-      return u;
-    } catch (err: any) {
-      setAuthError(err);
-      throw err;
-    } finally {
-      setIsLoadingAuth(false);
-    }
-  }, []);
+  const signInWithGitHub = useCallback(
+    () =>
+      executeSignIn(
+        () => gitHubAuthClient.signIn(),
+        (u) =>
+          setCurrentUser({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            picture: u.avatarUrl,
+            provider: 'github',
+          })
+      ),
+    [executeSignIn]
+  );
 
   const signInAsDemoUser = useCallback(async () => {
     setIsLoadingAuth(true);

@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
-import { v4 as uuidv4 } from 'uuid';
+import { generateUUID as uuidv4 } from 'local-lite';
 import { SymptomLog } from '../types';
 import { persistInsertSymptom, persistUpdateSymptom } from '../db/syncHelpers';
 import type { SafePersistFn } from './useChildren';

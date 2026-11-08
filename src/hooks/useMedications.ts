@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
-import { v4 as uuidv4 } from 'uuid';
+import { generateUUID as uuidv4 } from 'local-lite';
 import { Medication } from '../types';
 import { persistInsertMedication, persistUpdateMedication, persistDeleteMedication } from '../db/syncHelpers';
 import type { SafePersistFn } from './useChildren';

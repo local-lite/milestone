@@ -53,90 +53,58 @@ function writeSecureSetting(key: string, value: string): void {
   }
 }
 
-/**
- * Synchronous getters backed by expo-secure-store
- */
-export function getThemeModeSync(): ThemeMode {
-  const val = readSecureSetting(SETTINGS_KEYS.THEME_MODE);
-  if (val === 'light' || val === 'dark' || val === 'device') {
-    return val as ThemeMode;
+function getSetting<T>(key: string, defaultValue: T, isValid?: (val: string) => boolean): T {
+  const val = readSecureSetting(key);
+  if (val === null) return defaultValue;
+  if (typeof defaultValue === 'boolean') return (val === 'true') as unknown as T;
+  if (isValid && !isValid(val)) return defaultValue;
+  return val as unknown as T;
+}
+
+function setSetting(key: string, value: string | boolean): void {
+  writeSecureSetting(key, typeof value === 'boolean' ? (value ? 'true' : 'false') : value);
+}
+
+export const getThemeModeSync = (): ThemeMode =>
+  getSetting(SETTINGS_KEYS.THEME_MODE, DEFAULT_SETTINGS.themeMode, (v) => v === 'light' || v === 'dark' || v === 'device');
+
+export const setThemeModeSync = (mode: ThemeMode) => setSetting(SETTINGS_KEYS.THEME_MODE, mode);
+
+export const getWeightUnitSync = (): WeightUnit =>
+  getSetting(SETTINGS_KEYS.WEIGHT_UNIT, DEFAULT_SETTINGS.weightUnit, (v) => v === 'kg' || v === 'lbs');
+
+export const setWeightUnitSync = (unit: WeightUnit) => setSetting(SETTINGS_KEYS.WEIGHT_UNIT, unit);
+
+export const getHeightUnitSync = (): HeightUnit =>
+  getSetting(SETTINGS_KEYS.HEIGHT_UNIT, DEFAULT_SETTINGS.heightUnit, (v) => v === 'cm' || v === 'in');
+
+export const setHeightUnitSync = (unit: HeightUnit) => setSetting(SETTINGS_KEYS.HEIGHT_UNIT, unit);
+
+export const getTempUnitSync = (): TemperatureUnit =>
+  getSetting(SETTINGS_KEYS.TEMP_UNIT, DEFAULT_SETTINGS.tempUnit, (v) => v === 'C' || v === 'F');
+
+export const setTempUnitSync = (unit: TemperatureUnit) => setSetting(SETTINGS_KEYS.TEMP_UNIT, unit);
+
+export const getDoseRemindersSync = (): boolean =>
+  getSetting(SETTINGS_KEYS.DOSE_REMINDERS, DEFAULT_SETTINGS.doseReminders);
+
+export const setDoseRemindersSync = (enabled: boolean) => setSetting(SETTINGS_KEYS.DOSE_REMINDERS, enabled);
+
+export const getMilestoneRemindersSync = (): boolean =>
+  getSetting(SETTINGS_KEYS.MILESTONE_REMINDERS, DEFAULT_SETTINGS.milestoneReminders);
+
+export const setMilestoneRemindersSync = (enabled: boolean) => setSetting(SETTINGS_KEYS.MILESTONE_REMINDERS, enabled);
+
+export const getActiveChildIdSync = (): string | null => readSecureSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID);
+
+export const setActiveChildIdSync = (childId: string | null) => {
+  if (childId) {
+    writeSecureSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID, childId);
+  } else {
+    SecureStore.deleteItemAsync(SETTINGS_KEYS.ACTIVE_CHILD_ID).catch(() => {});
   }
-  return DEFAULT_SETTINGS.themeMode;
-}
+};
 
-export function setThemeModeSync(mode: ThemeMode): void {
-  writeSecureSetting(SETTINGS_KEYS.THEME_MODE, mode);
-}
-
-export function getWeightUnitSync(): WeightUnit {
-  const val = readSecureSetting(SETTINGS_KEYS.WEIGHT_UNIT);
-  if (val === 'kg' || val === 'lbs') return val;
-  return DEFAULT_SETTINGS.weightUnit;
-}
-
-export function setWeightUnitSync(unit: WeightUnit): void {
-  writeSecureSetting(SETTINGS_KEYS.WEIGHT_UNIT, unit);
-}
-
-export function getHeightUnitSync(): HeightUnit {
-  const val = readSecureSetting(SETTINGS_KEYS.HEIGHT_UNIT);
-  if (val === 'cm' || val === 'in') return val;
-  return DEFAULT_SETTINGS.heightUnit;
-}
-
-export function setHeightUnitSync(unit: HeightUnit): void {
-  writeSecureSetting(SETTINGS_KEYS.HEIGHT_UNIT, unit);
-}
-
-export function getTempUnitSync(): TemperatureUnit {
-  const val = readSecureSetting(SETTINGS_KEYS.TEMP_UNIT);
-  if (val === 'C' || val === 'F') return val;
-  return DEFAULT_SETTINGS.tempUnit;
-}
-
-export function setTempUnitSync(unit: TemperatureUnit): void {
-  writeSecureSetting(SETTINGS_KEYS.TEMP_UNIT, unit);
-}
-
-export function getDoseRemindersSync(): boolean {
-  const val = readSecureSetting(SETTINGS_KEYS.DOSE_REMINDERS);
-  if (val !== null) return val === 'true';
-  return DEFAULT_SETTINGS.doseReminders;
-}
-
-export function setDoseRemindersSync(enabled: boolean): void {
-  writeSecureSetting(SETTINGS_KEYS.DOSE_REMINDERS, enabled ? 'true' : 'false');
-}
-
-export function getMilestoneRemindersSync(): boolean {
-  const val = readSecureSetting(SETTINGS_KEYS.MILESTONE_REMINDERS);
-  if (val !== null) return val === 'true';
-  return DEFAULT_SETTINGS.milestoneReminders;
-}
-
-export function setMilestoneRemindersSync(enabled: boolean): void {
-  writeSecureSetting(SETTINGS_KEYS.MILESTONE_REMINDERS, enabled ? 'true' : 'false');
-}
-
-export function getActiveChildIdSync(): string | null {
-  return readSecureSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID);
-}
-
-export function setActiveChildIdSync(childId: string | null): void {
-  try {
-    if (childId) {
-      writeSecureSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID, childId);
-    } else {
-      SecureStore.deleteItemAsync(SETTINGS_KEYS.ACTIVE_CHILD_ID).catch(() => {});
-    }
-  } catch (err) {
-    console.warn('Failed to save active child id to SecureStore:', err);
-  }
-}
-
-/**
- * Retrieve all user settings synchronously from SecureStore
- */
 export function getAllSettingsSync(): AppSettings {
   return {
     themeMode: getThemeModeSync(),

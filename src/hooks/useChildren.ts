@@ -1,6 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
-import type { LocalFirstClient } from 'local-lite';
-import { v4 as uuidv4 } from 'uuid';
+import { generateUUID as uuidv4, type LocalFirstClient } from 'local-lite';
 import { Child } from '../types';
 import {
   persistInsertChild,

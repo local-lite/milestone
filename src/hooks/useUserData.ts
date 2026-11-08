@@ -3,16 +3,6 @@ import type { LocalFirstClient } from 'local-lite';
 import type { OAuthProvider } from '../auth';
 import { accessEngine, MilestoneAccessEvaluator } from '../access';
 import {
-  INITIAL_CHILD,
-  INITIAL_GROWTH_RECORDS,
-  INITIAL_MEDICATIONS,
-  INITIAL_MILESTONE_RECORDS,
-  INITIAL_SYMPTOMS,
-  INITIAL_TEETH_RECORDS,
-  INITIAL_VACCINE_RECORDS,
-  INITIAL_VISITS,
-} from '../constants/seedData';
-import {
   APP_RELATIONSHIPS,
   getActiveDatabaseUser,
   getSyncClient,
@@ -24,7 +14,7 @@ import {
   loadAppDataFromDb,
   seedInitialDb,
 } from '../db/syncHelpers';
-import { Child, ChildRole } from '../types';
+import type { ChildRole } from '../types';
 
 import { getActiveChildIdSync } from '../services/settingsService';
 import { useChildren } from './useChildren';
@@ -86,11 +76,7 @@ export function useUserData(
   const visitsHook = useDoctorVisits(activeChildId, safePersist);
   const symptomsHook = useSymptoms(activeChildId, safePersist);
 
-  const clearUserData = useCallback(() => {
-    if (currentUser?.id) void stopSyncClient(currentUser.id).catch((err) => {
-      console.warn('Could not stop account sync:', err);
-    });
-    setActiveDatabaseUser(null);
+  const resetAllDomainState = useCallback(() => {
     childrenHook.clearChildren();
     milestonesHook.clearMilestones();
     vaccinesHook.clearVaccines();
@@ -99,7 +85,6 @@ export function useUserData(
     teethHook.clearTeeth();
     visitsHook.clearDoctorVisits();
     symptomsHook.clearSymptoms();
-    setIsLoadingData(false);
   }, [
     childrenHook,
     milestonesHook,
@@ -109,8 +94,16 @@ export function useUserData(
     teethHook,
     visitsHook,
     symptomsHook,
-    currentUser,
   ]);
+
+  const clearUserData = useCallback(() => {
+    if (currentUser?.id) void stopSyncClient(currentUser.id).catch((err) => {
+      console.warn('Could not stop account sync:', err);
+    });
+    setActiveDatabaseUser(null);
+    resetAllDomainState();
+    setIsLoadingData(false);
+  }, [currentUser, resetAllDomainState]);
 
   const loadVaultForUser = useCallback(
     async (user: UserIdentifiable | null) => {
@@ -157,14 +150,7 @@ export function useUserData(
           childrenHook.setActiveChildIdState(activeChild.id);
         } else {
           // Fresh user account with no child profiles yet
-          childrenHook.clearChildren();
-          milestonesHook.clearMilestones();
-          vaccinesHook.clearVaccines();
-          medicationsHook.clearMedications();
-          growthHook.clearGrowth();
-          teethHook.clearTeeth();
-          visitsHook.clearDoctorVisits();
-          symptomsHook.clearSymptoms();
+          resetAllDomainState();
         }
       } catch (err) {
         console.warn('User vault database unavailable (continuing in-memory):', err);
@@ -174,6 +160,7 @@ export function useUserData(
     },
     [
       clearUserData,
+      resetAllDomainState,
       childrenHook,
       milestonesHook,
       vaccinesHook,
@@ -215,40 +202,17 @@ export function useUserData(
       onProgress?.('Connecting to the local database', 10);
       const client = await getSyncClient(currentUser?.id, currentUser?.provider);
       onProgress?.('Replacing existing records with the demo dataset', 35);
-      const targetFamilyId = familyId || INITIAL_CHILD.familyId || 'fam_local_default';
-      await clearAndReseedDb(client, targetFamilyId);
+      await clearAndReseedDb(client, familyId);
 
       onProgress?.('Refreshing the child profile and health records', 85);
-      const seededChild: Child = {
-        ...INITIAL_CHILD,
-        familyId: targetFamilyId,
-      };
-      childrenHook.setChildrenList([seededChild]);
-      childrenHook.setActiveChildIdState(seededChild.id);
-      milestonesHook.setMilestonesByChild(INITIAL_MILESTONE_RECORDS);
-      vaccinesHook.setVaccinesByChild(INITIAL_VACCINE_RECORDS);
-      medicationsHook.setMedicationsList(INITIAL_MEDICATIONS);
-      growthHook.setGrowthList(INITIAL_GROWTH_RECORDS);
-      teethHook.setTeethByChild(INITIAL_TEETH_RECORDS);
-      visitsHook.setVisitsList(INITIAL_VISITS);
-      symptomsHook.setSymptomsList(INITIAL_SYMPTOMS);
+      await loadVaultForUser(currentUser);
       onProgress?.('Demo data is ready', 100);
     } catch (err) {
       console.error('Failed to reset to sample data:', err);
     } finally {
       setIsLoadingData(false);
     }
-  }, [
-    currentUser,
-    childrenHook,
-    milestonesHook,
-    vaccinesHook,
-    medicationsHook,
-    growthHook,
-    teethHook,
-    visitsHook,
-    symptomsHook,
-  ]);
+  }, [currentUser, loadVaultForUser]);
 
   // Remove every child profile; configured child relationships cascade its records.
   const clearDemoData = useCallback(async (onProgress?: (message: string, progress: number) => void) => {
@@ -282,14 +246,7 @@ export function useUserData(
       });
 
       onProgress?.('Refreshing the app with the cleared data', 95);
-      childrenHook.clearChildren();
-      milestonesHook.clearMilestones();
-      vaccinesHook.clearVaccines();
-      medicationsHook.clearMedications();
-      growthHook.clearGrowth();
-      teethHook.clearTeeth();
-      visitsHook.clearDoctorVisits();
-      symptomsHook.clearSymptoms();
+      resetAllDomainState();
       onProgress?.('Demo data is cleared', 100);
     } catch (err) {
       console.error('Failed to clear demo data:', err);
@@ -297,17 +254,7 @@ export function useUserData(
     } finally {
       setIsLoadingData(false);
     }
-  }, [
-    currentUser,
-    childrenHook,
-    milestonesHook,
-    vaccinesHook,
-    medicationsHook,
-    growthHook,
-    teethHook,
-    visitsHook,
-    symptomsHook,
-  ]);
+  }, [currentUser, resetAllDomainState]);
 
   return {
     isLoadingData,
