@@ -11,9 +11,9 @@ import {
 } from 'react-native';
 import { KeyboardScrollView } from 'react-native-keyboard-scroll';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AUTH_PROVIDERS } from '../constants/authConfig';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
-import { AUTH_PROVIDERS } from '../constants/authConfig';
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
@@ -180,8 +180,8 @@ export default function LoginScreen() {
             <Ionicons name="shield-checkmark" size={14} color={colors.primary} style={{ marginRight: 6 }} />
             <Text style={[styles.trustBadgeText, { color: colors.onSurfaceVariant }]}>
               {AUTH_PROVIDERS.local?.active
-                ? 'Local SQLite auth • Private on-device vault • CDC Guidelines'
-                : 'Local-first storage • Cloud sync for signed-in accounts • CDC Guidelines'}
+                ? 'Local SQLite auth • Private on-device vault'
+                : 'Local-first storage • Cloud sync for signed-in accounts'}
             </Text>
           </View>
         </View>
@@ -479,9 +479,7 @@ export default function LoginScreen() {
           <View style={styles.footerNote}>
             <Ionicons name="lock-closed-outline" size={12} color={colors.onSurfaceVariant} style={{ marginRight: 5 }} />
             <Text style={[styles.footerNoteText, { color: colors.onSurfaceVariant }]}>
-              {AUTH_PROVIDERS.local?.active
-                ? 'Local accounts use PBKDF2 hashing stored securely in SQLite on your device'
-                : 'Clinical data is encrypted and saved locally on your device'}
+              Clinical data is encrypted and saved locally on your device
             </Text>
           </View>
         </View>

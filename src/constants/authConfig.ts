@@ -7,7 +7,7 @@
 export const AUTH_PROVIDERS = {
   local: {
     name: 'Local Account',
-    active: false,
+    active: true,
   },
   google: {
     name: 'Google',
