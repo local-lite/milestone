@@ -52,7 +52,7 @@ export function useUserData(
           console.warn('Database persistence skipped (running in-memory):', err?.message || err);
         });
     },
-    [currentUser]
+    [currentUser?.id, currentUser?.provider]
   );
 
   // Domain sub-hooks
@@ -76,24 +76,34 @@ export function useUserData(
   const visitsHook = useDoctorVisits(activeChildId, safePersist);
   const symptomsHook = useSymptoms(activeChildId, safePersist);
 
+  // Stable setters and clearers from sub-hooks to avoid invalidating parent callbacks
+  const { clearChildren, setChildrenList, setActiveChildIdState } = childrenHook;
+  const { clearMilestones, setMilestonesByChild } = milestonesHook;
+  const { clearVaccines, setVaccinesByChild } = vaccinesHook;
+  const { clearMedications, setMedicationsList } = medicationsHook;
+  const { clearGrowth, setGrowthList } = growthHook;
+  const { clearTeeth, setTeethByChild } = teethHook;
+  const { clearDoctorVisits, setVisitsList } = visitsHook;
+  const { clearSymptoms, setSymptomsList } = symptomsHook;
+
   const resetAllDomainState = useCallback(() => {
-    childrenHook.clearChildren();
-    milestonesHook.clearMilestones();
-    vaccinesHook.clearVaccines();
-    medicationsHook.clearMedications();
-    growthHook.clearGrowth();
-    teethHook.clearTeeth();
-    visitsHook.clearDoctorVisits();
-    symptomsHook.clearSymptoms();
+    clearChildren();
+    clearMilestones();
+    clearVaccines();
+    clearMedications();
+    clearGrowth();
+    clearTeeth();
+    clearDoctorVisits();
+    clearSymptoms();
   }, [
-    childrenHook,
-    milestonesHook,
-    vaccinesHook,
-    medicationsHook,
-    growthHook,
-    teethHook,
-    visitsHook,
-    symptomsHook,
+    clearChildren,
+    clearMilestones,
+    clearVaccines,
+    clearMedications,
+    clearGrowth,
+    clearTeeth,
+    clearDoctorVisits,
+    clearSymptoms,
   ]);
 
   const clearUserData = useCallback(() => {
@@ -133,21 +143,21 @@ export function useUserData(
         const loaded = await loadAppDataFromDb(client);
 
         if (loaded && loaded.childrenList.length > 0) {
-          childrenHook.setChildrenList(loaded.childrenList);
-          milestonesHook.setMilestonesByChild(loaded.milestonesByChild);
-          vaccinesHook.setVaccinesByChild(loaded.vaccinesByChild);
-          medicationsHook.setMedicationsList(loaded.medicationsList);
-          growthHook.setGrowthList(loaded.growthList);
-          teethHook.setTeethByChild(loaded.teethByChild);
-          visitsHook.setVisitsList(loaded.visitsList);
-          symptomsHook.setSymptomsList(loaded.symptomsList);
+          setChildrenList(loaded.childrenList);
+          setMilestonesByChild(loaded.milestonesByChild);
+          setVaccinesByChild(loaded.vaccinesByChild);
+          setMedicationsList(loaded.medicationsList);
+          setGrowthList(loaded.growthList);
+          setTeethByChild(loaded.teethByChild);
+          setVisitsList(loaded.visitsList);
+          setSymptomsList(loaded.symptomsList);
 
           const persistedChildId = getActiveChildIdSync();
           const activeChild =
             (persistedChildId && loaded.childrenList.find((c) => c.id === persistedChildId)) ||
             loaded.childrenList.find((c) => c.isActive) ||
             loaded.childrenList[0];
-          childrenHook.setActiveChildIdState(activeChild.id);
+          setActiveChildIdState(activeChild.id);
         } else {
           // Fresh user account with no child profiles yet
           resetAllDomainState();
@@ -161,14 +171,15 @@ export function useUserData(
     [
       clearUserData,
       resetAllDomainState,
-      childrenHook,
-      milestonesHook,
-      vaccinesHook,
-      medicationsHook,
-      growthHook,
-      teethHook,
-      visitsHook,
-      symptomsHook,
+      setChildrenList,
+      setActiveChildIdState,
+      setMilestonesByChild,
+      setVaccinesByChild,
+      setMedicationsList,
+      setGrowthList,
+      setTeethByChild,
+      setVisitsList,
+      setSymptomsList,
     ]
   );
 
