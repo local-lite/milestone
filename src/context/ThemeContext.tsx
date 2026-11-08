@@ -1,6 +1,9 @@
 import type React from 'react';
 import { createContext, useContext, useMemo, useState } from 'react';
-import { Appearance, useColorScheme as useNativeColorScheme } from 'react-native';
+import {
+  Appearance,
+  useColorScheme as useNativeColorScheme,
+} from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 import {
   darkTheme,
@@ -9,7 +12,10 @@ import {
   type AppThemeColors,
   type ThemeMode,
 } from '../constants/theme';
-import { getThemeModeSync, setThemeModeSync } from '../services/settingsService';
+import {
+  getThemeModeSync,
+  setThemeModeSync,
+} from '../services/settingsService';
 
 export interface ThemeContextValue {
   themeMode: ThemeMode;
@@ -21,10 +27,14 @@ export interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const nativeScheme = useNativeColorScheme();
   const systemScheme = nativeScheme ?? Appearance.getColorScheme() ?? 'light';
-  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => getThemeModeSync());
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() =>
+    getThemeModeSync(),
+  );
 
   const setThemeMode = (mode: ThemeMode) => {
     setThemeModeState(mode);

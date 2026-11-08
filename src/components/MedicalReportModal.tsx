@@ -15,14 +15,20 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
-import { generateAndShareMedicalReportPdf, printMedicalReport } from '../services/pdfReportService';
+import {
+  generateAndShareMedicalReportPdf,
+  printMedicalReport,
+} from '../services/pdfReportService';
 
 interface MedicalReportModalProps {
   visible: boolean;
   onClose: () => void;
 }
 
-export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible, onClose }) => {
+export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
+  visible,
+  onClose,
+}) => {
   const insets = useSafeAreaInsets();
   const {
     activeChild,
@@ -84,14 +90,21 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible,
       await printMedicalReport(reportData);
     } catch (err: any) {
       console.warn('Print error:', err);
-      Alert.alert('Printing Failed', err?.message || 'Could not send document to printer.');
+      Alert.alert(
+        'Printing Failed',
+        err?.message || 'Could not send document to printer.',
+      );
     } finally {
       setIsPrinting(false);
     }
   };
 
-  const completedVaccines = vaccineRecords.filter((v) => v.status === 'completed').length;
-  const achievedMilestones = milestoneRecords.filter((m) => m.status === 'achieved').length;
+  const completedVaccines = vaccineRecords.filter(
+    (v) => v.status === 'completed',
+  ).length;
+  const achievedMilestones = milestoneRecords.filter(
+    (m) => m.status === 'achieved',
+  ).length;
 
   return (
     <Modal
@@ -108,7 +121,12 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible,
           accessibilityRole="button"
           accessibilityLabel="Close medical report modal"
         />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom + 16, 28) }]}>
+        <View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom + 16, 28) },
+          ]}
+        >
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerTextCol}>
@@ -122,7 +140,11 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible,
               style={styles.closeBtn}
               accessibilityLabel="Close medical report modal"
             >
-              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="close"
+                size={24}
+                color={colors.onSurfaceVariant}
+              />
             </TouchableOpacity>
           </View>
 
@@ -146,7 +168,9 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible,
                   },
                 ]}
               >
-                <Text style={styles.avatarText}>{activeChild.name.charAt(0).toUpperCase()}</Text>
+                <Text style={styles.avatarText}>
+                  {activeChild.name.charAt(0).toUpperCase()}
+                </Text>
               </View>
               <View style={styles.heroMeta}>
                 <Text style={styles.heroName}>{activeChild.name}</Text>
@@ -160,7 +184,8 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible,
                 </Text>
                 {primaryDoctor?.name || activeChild.pediatricianName ? (
                   <Text style={styles.heroPediatrician}>
-                    Family Doctor: {primaryDoctor?.name || activeChild.pediatricianName}
+                    Family Doctor:{' '}
+                    {primaryDoctor?.name || activeChild.pediatricianName}
                   </Text>
                 ) : null}
               </View>
@@ -188,43 +213,75 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible,
 
             {/* Included Sections List */}
             <View style={styles.sectionsCard}>
-              <Text style={styles.sectionsCardTitle}>Included in Clinical Dossier</Text>
+              <Text style={styles.sectionsCardTitle}>
+                Included in Clinical Dossier
+              </Text>
               <View style={styles.includedRow}>
-                <Ionicons name="checkmark-circle" size={17} color={colors.primary} />
+                <Ionicons
+                  name="checkmark-circle"
+                  size={17}
+                  color={colors.primary}
+                />
                 <Text style={styles.includedText}>
                   Demographics, allergies & primary care contacts
                 </Text>
               </View>
               <View style={styles.includedRow}>
-                <Ionicons name="checkmark-circle" size={17} color={colors.primary} />
+                <Ionicons
+                  name="checkmark-circle"
+                  size={17}
+                  color={colors.primary}
+                />
                 <Text style={styles.includedText}>
                   Anthropometric growth table (weight, height, head circ.)
                 </Text>
               </View>
               <View style={styles.includedRow}>
-                <Ionicons name="checkmark-circle" size={17} color={colors.primary} />
+                <Ionicons
+                  name="checkmark-circle"
+                  size={17}
+                  color={colors.primary}
+                />
                 <Text style={styles.includedText}>
                   ACIP & WHO immunization administration history
                 </Text>
               </View>
               <View style={styles.includedRow}>
-                <Ionicons name="checkmark-circle" size={17} color={colors.primary} />
+                <Ionicons
+                  name="checkmark-circle"
+                  size={17}
+                  color={colors.primary}
+                />
                 <Text style={styles.includedText}>
                   Active & past medications with dosage timelines
                 </Text>
               </View>
               <View style={styles.includedRow}>
-                <Ionicons name="checkmark-circle" size={17} color={colors.primary} />
-                <Text style={styles.includedText}>CDC & AAP revised milestone surveillance</Text>
+                <Ionicons
+                  name="checkmark-circle"
+                  size={17}
+                  color={colors.primary}
+                />
+                <Text style={styles.includedText}>
+                  CDC & AAP revised milestone surveillance
+                </Text>
               </View>
               <View style={styles.includedRow}>
-                <Ionicons name="checkmark-circle" size={17} color={colors.primary} />
+                <Ionicons
+                  name="checkmark-circle"
+                  size={17}
+                  color={colors.primary}
+                />
                 <Text style={styles.includedText}>
                   Primary dentition & tooth eruption chronology
                 </Text>
               </View>
               <View style={styles.includedRow}>
-                <Ionicons name="checkmark-circle" size={17} color={colors.primary} />
+                <Ionicons
+                  name="checkmark-circle"
+                  size={17}
+                  color={colors.primary}
+                />
                 <Text style={styles.includedText}>
                   Doctor visits, diagnoses, and caregiver symptom logs
                 </Text>
@@ -234,8 +291,14 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible,
             {/* PDF Format Badge */}
             <View style={styles.badgeFormatRow}>
               <View style={styles.formatPill}>
-                <Ionicons name="document-text" size={14} color={colors.primary} />
-                <Text style={styles.formatPillText}>A4 Executive Clinical Format</Text>
+                <Ionicons
+                  name="document-text"
+                  size={14}
+                  color={colors.primary}
+                />
+                <Text style={styles.formatPillText}>
+                  A4 Executive Clinical Format
+                </Text>
               </View>
               <Text style={styles.formatSubText}>
                 Ready for pediatrician consultation & school enrollment
@@ -246,7 +309,10 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible,
           {/* Action Buttons */}
           <View style={styles.actionsBar}>
             <TouchableOpacity
-              style={[styles.primaryShareBtn, { backgroundColor: colors.primary }]}
+              style={[
+                styles.primaryShareBtn,
+                { backgroundColor: colors.primary },
+              ]}
               onPress={handleSharePdf}
               activeOpacity={0.8}
               disabled={isGenerating || isPrinting}
@@ -255,8 +321,17 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible,
                 <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
                 <>
-                  <Ionicons name="share-outline" size={18} color={colors.onPrimary} />
-                  <Text style={[styles.primaryShareBtnText, { color: colors.onPrimary }]}>
+                  <Ionicons
+                    name="share-outline"
+                    size={18}
+                    color={colors.onPrimary}
+                  />
+                  <Text
+                    style={[
+                      styles.primaryShareBtnText,
+                      { color: colors.onPrimary },
+                    ]}
+                  >
                     Generate & Share PDF
                   </Text>
                 </>
@@ -273,8 +348,16 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({ visible,
                 <ActivityIndicator size="small" color={colors.primary} />
               ) : (
                 <>
-                  <Ionicons name="print-outline" size={18} color={colors.primary} />
-                  <Text style={[styles.printBtnText, { color: colors.primary }]}>Print</Text>
+                  <Ionicons
+                    name="print-outline"
+                    size={18}
+                    color={colors.primary}
+                  />
+                  <Text
+                    style={[styles.printBtnText, { color: colors.primary }]}
+                  >
+                    Print
+                  </Text>
                 </>
               )}
             </TouchableOpacity>

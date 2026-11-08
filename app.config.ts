@@ -5,7 +5,9 @@ const APP_VARIANT = process.env.APP_VARIANT || 'production';
 const IS_DEV = APP_VARIANT === 'development' || APP_VARIANT === 'dev';
 const IS_PREVIEW = APP_VARIANT === 'preview';
 
-const getUniqueIdentifier = (basePackage: string = 'com.ogsadmin.milestone'): string => {
+const getUniqueIdentifier = (
+  basePackage: string = 'com.ogsadmin.milestone',
+): string => {
   if (IS_DEV) return `${basePackage}.dev`;
   if (IS_PREVIEW) return `${basePackage}.preview`;
   return basePackage;

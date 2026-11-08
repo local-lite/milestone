@@ -3,8 +3,13 @@ import type { ChildVaccineRecord, VaccineStatus } from '../types';
 import { persistVaccineRecord } from '../db/syncHelpers';
 import type { SafePersistFn } from './useChildren';
 
-export function useVaccines(activeChildId: string | null, safePersist: SafePersistFn) {
-  const [vaccinesByChild, setVaccinesByChild] = useState<Record<string, ChildVaccineRecord[]>>({});
+export function useVaccines(
+  activeChildId: string | null,
+  safePersist: SafePersistFn,
+) {
+  const [vaccinesByChild, setVaccinesByChild] = useState<
+    Record<string, ChildVaccineRecord[]>
+  >({});
 
   const vaccineRecords = useMemo(() => {
     if (!activeChildId) return [];
@@ -30,7 +35,9 @@ export function useVaccines(activeChildId: string | null, safePersist: SafePersi
         status,
         administeredDate:
           details?.administeredDate ||
-          (status === 'completed' ? new Date().toISOString().split('T')[0] : undefined),
+          (status === 'completed'
+            ? new Date().toISOString().split('T')[0]
+            : undefined),
         clinic: details?.clinic,
         batchLot: details?.batchLot,
         notes: details?.notes,
@@ -38,7 +45,9 @@ export function useVaccines(activeChildId: string | null, safePersist: SafePersi
 
       setVaccinesByChild((prev) => {
         const currentList = prev[childId] || [];
-        const existingIdx = currentList.findIndex((r) => r.vaccineId === vaccineId);
+        const existingIdx = currentList.findIndex(
+          (r) => r.vaccineId === vaccineId,
+        );
         let updated: ChildVaccineRecord[];
 
         if (existingIdx >= 0) {

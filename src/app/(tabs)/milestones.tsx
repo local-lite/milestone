@@ -16,11 +16,22 @@ import { HeaderBar } from '../../components/HeaderBar';
 import { EmptyState } from '../../components/EmptyState';
 import { Badge } from '../../components/Badge';
 import { AGE_TIERS, MILESTONES_CATALOG } from '../../constants/milestonesData';
-import type { MilestoneCategory, MilestoneDefinition, MilestoneStatus } from '../../types';
+import type {
+  MilestoneCategory,
+  MilestoneDefinition,
+  MilestoneStatus,
+} from '../../types';
 import { formatDateTime } from '../../utils/transform';
 
 export default function MilestonesScreen() {
-  const { activeChild, activeAge, milestoneRecords, setMilestoneStatus, cannot, colors } = useApp();
+  const {
+    activeChild,
+    activeAge,
+    milestoneRecords,
+    setMilestoneStatus,
+    cannot,
+    colors,
+  } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   // Pick default age tier closest to active child's age
@@ -30,25 +41,32 @@ export default function MilestonesScreen() {
     return match ? match.months : 12;
   }, [activeAge.totalMonths]);
 
-  const [selectedAgeMonths, setSelectedAgeMonths] = useState<number>(initialTier);
-  const [selectedCategory, setSelectedCategory] = useState<MilestoneCategory | 'all'>('all');
+  const [selectedAgeMonths, setSelectedAgeMonths] =
+    useState<number>(initialTier);
+  const [selectedCategory, setSelectedCategory] = useState<
+    MilestoneCategory | 'all'
+  >('all');
 
   // Notes Modal state
-  const [editingMilestone, setEditingMilestone] = useState<MilestoneDefinition | null>(null);
+  const [editingMilestone, setEditingMilestone] =
+    useState<MilestoneDefinition | null>(null);
   const [noteInput, setNoteInput] = useState('');
 
   // Filter milestones by age tier and category
   const filteredMilestones = useMemo(() => {
     return MILESTONES_CATALOG.filter((m) => {
       const matchAge = m.ageMonthTier === selectedAgeMonths;
-      const matchCat = selectedCategory === 'all' || m.category === selectedCategory;
+      const matchCat =
+        selectedCategory === 'all' || m.category === selectedCategory;
       return matchAge && matchCat;
     });
   }, [selectedAgeMonths, selectedCategory]);
 
   // Calculate statistics for the current selected tier
   const tierMilestones = useMemo(() => {
-    return MILESTONES_CATALOG.filter((m) => m.ageMonthTier === selectedAgeMonths);
+    return MILESTONES_CATALOG.filter(
+      (m) => m.ageMonthTier === selectedAgeMonths,
+    );
   }, [selectedAgeMonths]);
 
   const tierStats = useMemo(() => {
@@ -60,7 +78,9 @@ export default function MilestonesScreen() {
       else if (rec?.status === 'in_progress') inProgress++;
     });
     const percent =
-      tierMilestones.length > 0 ? Math.round((achieved / tierMilestones.length) * 100) : 0;
+      tierMilestones.length > 0
+        ? Math.round((achieved / tierMilestones.length) * 100)
+        : 0;
     return { achieved, inProgress, total: tierMilestones.length, percent };
   }, [tierMilestones, milestoneRecords]);
 
@@ -70,7 +90,10 @@ export default function MilestonesScreen() {
 
   const handleToggleStatus = (milestoneId: string) => {
     if (cannot('update', 'milestones')) {
-      Alert.alert('Read-Only Access', 'You are viewing in read-only mode (Pediatrician / Viewer).');
+      Alert.alert(
+        'Read-Only Access',
+        'You are viewing in read-only mode (Pediatrician / Viewer).',
+      );
       return;
     }
     const current = getRecordForMilestone(milestoneId)?.status || 'not_yet';
@@ -91,11 +114,18 @@ export default function MilestonesScreen() {
   const handleSaveNotes = () => {
     if (!editingMilestone) return;
     if (cannot('update', 'milestones')) {
-      Alert.alert('Read-Only Access', 'You are viewing in read-only mode (Pediatrician / Viewer).');
+      Alert.alert(
+        'Read-Only Access',
+        'You are viewing in read-only mode (Pediatrician / Viewer).',
+      );
       return;
     }
     const existing = getRecordForMilestone(editingMilestone.id);
-    setMilestoneStatus(editingMilestone.id, existing?.status || 'in_progress', noteInput.trim());
+    setMilestoneStatus(
+      editingMilestone.id,
+      existing?.status || 'in_progress',
+      noteInput.trim(),
+    );
     setEditingMilestone(null);
   };
 
@@ -141,7 +171,10 @@ export default function MilestonesScreen() {
                     style={[
                       styles.tierPill,
                       { backgroundColor: colors.surfaceVariant },
-                      isSelected && [styles.tierPillActive, { backgroundColor: colors.primary }],
+                      isSelected && [
+                        styles.tierPillActive,
+                        { backgroundColor: colors.primary },
+                      ],
                     ]}
                     onPress={() => setSelectedAgeMonths(tier.months)}
                   >
@@ -173,15 +206,31 @@ export default function MilestonesScreen() {
             >
               <View style={styles.progressTopRow}>
                 <View>
-                  <Text style={[styles.progressTitle, { color: colors.onSurface }]}>
-                    {AGE_TIERS.find((t) => t.months === selectedAgeMonths)?.label} Developmental
-                    Stage
+                  <Text
+                    style={[styles.progressTitle, { color: colors.onSurface }]}
+                  >
+                    {
+                      AGE_TIERS.find((t) => t.months === selectedAgeMonths)
+                        ?.label
+                    }{' '}
+                    Developmental Stage
                   </Text>
-                  <Text style={[styles.progressSubtitle, { color: colors.onSurfaceVariant }]}>
-                    {tierStats.achieved} of {tierStats.total} milestones achieved
+                  <Text
+                    style={[
+                      styles.progressSubtitle,
+                      { color: colors.onSurfaceVariant },
+                    ]}
+                  >
+                    {tierStats.achieved} of {tierStats.total} milestones
+                    achieved
                   </Text>
                 </View>
-                <View style={[styles.percentBadge, { backgroundColor: colors.primaryContainer }]}>
+                <View
+                  style={[
+                    styles.percentBadge,
+                    { backgroundColor: colors.primaryContainer },
+                  ]}
+                >
                   <Text style={[styles.percentText, { color: colors.primary }]}>
                     {tierStats.percent}%
                   </Text>
@@ -190,7 +239,12 @@ export default function MilestonesScreen() {
 
               {/* Clean Progress Track */}
               <View style={styles.progressTrack}>
-                <View style={[styles.progressBar, { width: `${tierStats.percent}%` }]} />
+                <View
+                  style={[
+                    styles.progressBar,
+                    { width: `${tierStats.percent}%` },
+                  ]}
+                />
               </View>
             </View>
 
@@ -213,11 +267,17 @@ export default function MilestonesScreen() {
                 return (
                   <TouchableOpacity
                     key={cat.id}
-                    style={[styles.filterChip, isSelected && styles.filterChipActive]}
+                    style={[
+                      styles.filterChip,
+                      isSelected && styles.filterChipActive,
+                    ]}
                     onPress={() => setSelectedCategory(cat.id)}
                   >
                     <Text
-                      style={[styles.filterChipText, isSelected && styles.filterChipTextActive]}
+                      style={[
+                        styles.filterChipText,
+                        isSelected && styles.filterChipTextActive,
+                      ]}
                     >
                       {cat.label}
                     </Text>
@@ -250,7 +310,10 @@ export default function MilestonesScreen() {
                         {getCategoryBadge(item.category)}
                         {record?.achievedDate && (
                           <Text
-                            style={[styles.achievedDateText, { color: colors.onSurfaceVariant }]}
+                            style={[
+                              styles.achievedDateText,
+                              { color: colors.onSurfaceVariant },
+                            ]}
                           >
                             • Met at {formatDateTime(record.achievedDate)}
                           </Text>
@@ -305,7 +368,11 @@ export default function MilestonesScreen() {
                               },
                           ]}
                         >
-                          {isAchieved ? 'Achieved' : isInProgress ? 'In Progress' : 'Not Yet'}
+                          {isAchieved
+                            ? 'Achieved'
+                            : isInProgress
+                              ? 'In Progress'
+                              : 'Not Yet'}
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -320,15 +387,26 @@ export default function MilestonesScreen() {
                     >
                       {item.title}
                     </Text>
-                    <Text style={[styles.milestoneDesc, { color: colors.onSurfaceVariant }]}>
+                    <Text
+                      style={[
+                        styles.milestoneDesc,
+                        { color: colors.onSurfaceVariant },
+                      ]}
+                    >
                       {item.description}
                     </Text>
 
                     {/* Red Flag Warning */}
                     {item.redFlagWarning && (
                       <View style={styles.redFlagBox}>
-                        <Ionicons name="medical" size={14} color={colors.error} />
-                        <Text style={styles.redFlagText}>{item.redFlagWarning}</Text>
+                        <Ionicons
+                          name="medical"
+                          size={14}
+                          color={colors.error}
+                        />
+                        <Text style={styles.redFlagText}>
+                          {item.redFlagWarning}
+                        </Text>
                       </View>
                     )}
 
@@ -338,7 +416,11 @@ export default function MilestonesScreen() {
                         style={styles.notesBox}
                         onPress={() => handleOpenNotes(item)}
                       >
-                        <Ionicons name="document-text-outline" size={14} color={colors.primary} />
+                        <Ionicons
+                          name="document-text-outline"
+                          size={14}
+                          color={colors.primary}
+                        />
                         <Text style={styles.notesSnippetText} numberOfLines={2}>
                           {`"${record.notes}"`}
                         </Text>
@@ -348,7 +430,11 @@ export default function MilestonesScreen() {
                         style={styles.addNoteBtn}
                         onPress={() => handleOpenNotes(item)}
                       >
-                        <Ionicons name="pencil-outline" size={14} color={colors.onSurfaceVariant} />
+                        <Ionicons
+                          name="pencil-outline"
+                          size={14}
+                          color={colors.onSurfaceVariant}
+                        />
                         <Text style={styles.addNoteBtnText}>
                           Add observations or milestone notes
                         </Text>
@@ -369,10 +455,16 @@ export default function MilestonesScreen() {
                 <View style={styles.modalHeader}>
                   <Text style={styles.modalTitle}>Milestone Observations</Text>
                   <TouchableOpacity onPress={() => setEditingMilestone(null)}>
-                    <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+                    <Ionicons
+                      name="close"
+                      size={24}
+                      color={colors.onSurfaceVariant}
+                    />
                   </TouchableOpacity>
                 </View>
-                <Text style={styles.modalMilestoneTitle}>{editingMilestone?.title}</Text>
+                <Text style={styles.modalMilestoneTitle}>
+                  {editingMilestone?.title}
+                </Text>
                 <TextInput
                   style={styles.modalTextInput}
                   placeholder="e.g. Kim held head steady for 3 minutes without assistance during tummy time"
@@ -389,7 +481,10 @@ export default function MilestonesScreen() {
                   >
                     <Text style={styles.modalCancelText}>Cancel</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.modalSaveBtn} onPress={handleSaveNotes}>
+                  <TouchableOpacity
+                    style={styles.modalSaveBtn}
+                    onPress={handleSaveNotes}
+                  >
                     <Text style={styles.modalSaveText}>Save Notes</Text>
                   </TouchableOpacity>
                 </View>

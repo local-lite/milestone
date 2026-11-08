@@ -23,13 +23,23 @@ interface ChildSwitcherModalProps {
   onClose: () => void;
 }
 
-export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible, onClose }) => {
+export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
+  visible,
+  onClose,
+}) => {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const { childrenList, activeChild, setActiveChildId, addChild, updateChild, deleteChild, can } =
-    useApp();
+  const {
+    childrenList,
+    activeChild,
+    setActiveChildId,
+    addChild,
+    updateChild,
+    deleteChild,
+    can,
+  } = useApp();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingChild, setEditingChild] = useState<Child | null>(null);
@@ -65,7 +75,12 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
 
   return (
     <>
-      <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <Modal
+        visible={visible}
+        animationType="slide"
+        transparent
+        onRequestClose={onClose}
+      >
         <View style={styles.overlay}>
           <Pressable
             style={StyleSheet.absoluteFill}
@@ -73,7 +88,12 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
             accessibilityRole="button"
             accessibilityLabel="Close switch child backdrop"
           />
-          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <View
+            style={[
+              styles.sheet,
+              { paddingBottom: Math.max(insets.bottom, 16) },
+            ]}
+          >
             {/* Drag handle */}
             <View style={styles.handleBar} />
 
@@ -81,10 +101,16 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
             <View style={styles.header}>
               <View style={styles.headerTextCol}>
                 <Text style={styles.title}>Switch Child</Text>
-                <Text style={styles.subtitle}>Select a profile or add a new family member</Text>
+                <Text style={styles.subtitle}>
+                  Select a profile or add a new family member
+                </Text>
               </View>
               <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-                <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+                <Ionicons
+                  name="close"
+                  size={24}
+                  color={colors.onSurfaceVariant}
+                />
               </TouchableOpacity>
             </View>
 
@@ -101,11 +127,17 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
             >
               {childrenList.length === 0 ? (
                 <View style={styles.emptyListWrap}>
-                  <Ionicons name="people-outline" size={44} color={colors.outline} />
-                  <Text style={styles.emptyListTitle}>No Child Profiles Yet</Text>
+                  <Ionicons
+                    name="people-outline"
+                    size={44}
+                    color={colors.outline}
+                  />
+                  <Text style={styles.emptyListTitle}>
+                    No Child Profiles Yet
+                  </Text>
                   <Text style={styles.emptyListDesc}>
-                    Add your first child profile below to begin tracking milestones, growth, and
-                    vaccines.
+                    Add your first child profile below to begin tracking
+                    milestones, growth, and vaccines.
                   </Text>
                 </View>
               ) : (
@@ -116,7 +148,10 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
                   return (
                     <TouchableOpacity
                       key={child.id}
-                      style={[styles.childItem, isActive && styles.childItemActive]}
+                      style={[
+                        styles.childItem,
+                        isActive && styles.childItemActive,
+                      ]}
                       onPress={() => handleSelectChild(child.id)}
                       activeOpacity={0.7}
                     >
@@ -124,11 +159,14 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
                         style={[
                           styles.avatar,
                           {
-                            backgroundColor: child.avatarColor || colors.primary,
+                            backgroundColor:
+                              child.avatarColor || colors.primary,
                           },
                         ]}
                       >
-                        <Text style={styles.avatarText}>{child.name.charAt(0)}</Text>
+                        <Text style={styles.avatarText}>
+                          {child.name.charAt(0)}
+                        </Text>
                       </View>
                       <View style={styles.childInfo}>
                         <View style={styles.nameRow}>
@@ -140,7 +178,11 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
                           )}
                         </View>
                         <Text style={styles.childAge}>
-                          {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'}{' '}
+                          {child.gender === 'boy'
+                            ? '👦'
+                            : child.gender === 'girl'
+                              ? '👧'
+                              : '✨'}{' '}
                           {age.formatted} • Born {child.birthDate}
                         </Text>
                       </View>
@@ -172,9 +214,15 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
                 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
+                <Ionicons
+                  name="add-circle-outline"
+                  size={20}
+                  color={colors.primary}
+                />
                 <Text style={styles.addChildBtnText}>
-                  {childrenList.length === 0 ? 'Add First Child' : 'Add Another Child'}
+                  {childrenList.length === 0
+                    ? 'Add First Child'
+                    : 'Add Another Child'}
                 </Text>
               </TouchableOpacity>
             </ScrollView>
@@ -215,7 +263,12 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
             accessibilityRole="button"
             accessibilityLabel="Close menu backdrop"
           />
-          <View style={[styles.actionMenuSheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <View
+            style={[
+              styles.actionMenuSheet,
+              { paddingBottom: Math.max(insets.bottom, 16) },
+            ]}
+          >
             {menuChild && (
               <>
                 <View style={styles.actionMenuHeader}>
@@ -223,22 +276,33 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
                     style={[
                       styles.actionMenuAvatar,
                       {
-                        backgroundColor: menuChild.avatarColor || colors.primary,
+                        backgroundColor:
+                          menuChild.avatarColor || colors.primary,
                       },
                     ]}
                   >
-                    <Text style={styles.actionMenuAvatarText}>{menuChild.name.charAt(0)}</Text>
+                    <Text style={styles.actionMenuAvatarText}>
+                      {menuChild.name.charAt(0)}
+                    </Text>
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.actionMenuTitle} numberOfLines={1}>
                       {menuChild.name}
                     </Text>
                     <Text style={styles.actionMenuSubtitle}>
-                      {computeAge(menuChild.birthDate).formatted} • Born {menuChild.birthDate}
+                      {computeAge(menuChild.birthDate).formatted} • Born{' '}
+                      {menuChild.birthDate}
                     </Text>
                   </View>
-                  <TouchableOpacity onPress={() => setMenuChild(null)} style={styles.closeBtn}>
-                    <Ionicons name="close" size={22} color={colors.onSurfaceVariant} />
+                  <TouchableOpacity
+                    onPress={() => setMenuChild(null)}
+                    style={styles.closeBtn}
+                  >
+                    <Ionicons
+                      name="close"
+                      size={22}
+                      color={colors.onSurfaceVariant}
+                    />
                   </TouchableOpacity>
                 </View>
 
@@ -259,21 +323,34 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
                           { backgroundColor: colors.primaryContainer },
                         ]}
                       >
-                        <Ionicons name="pencil-outline" size={18} color={colors.primary} />
+                        <Ionicons
+                          name="pencil-outline"
+                          size={18}
+                          color={colors.primary}
+                        />
                       </View>
                       <View style={styles.actionMenuTextCol}>
-                        <Text style={styles.actionMenuItemTitle}>Edit Details</Text>
+                        <Text style={styles.actionMenuItemTitle}>
+                          Edit Details
+                        </Text>
                         <Text style={styles.actionMenuItemDesc}>
                           Update name, birth date, blood type, or doctor
                         </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={16} color={colors.outline} />
+                      <Ionicons
+                        name="chevron-forward"
+                        size={16}
+                        color={colors.outline}
+                      />
                     </TouchableOpacity>
                   )}
 
                   {can('delete', 'children') && (
                     <TouchableOpacity
-                      style={[styles.actionMenuItem, styles.actionMenuItemDestructive]}
+                      style={[
+                        styles.actionMenuItem,
+                        styles.actionMenuItemDestructive,
+                      ]}
                       onPress={() => {
                         const childToDelete = menuChild;
                         setMenuChild(null);
@@ -287,17 +364,30 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({ visible,
                           { backgroundColor: colors.errorContainer },
                         ]}
                       >
-                        <Ionicons name="trash-outline" size={18} color={colors.error} />
+                        <Ionicons
+                          name="trash-outline"
+                          size={18}
+                          color={colors.error}
+                        />
                       </View>
                       <View style={styles.actionMenuTextCol}>
-                        <Text style={[styles.actionMenuItemTitle, { color: colors.error }]}>
+                        <Text
+                          style={[
+                            styles.actionMenuItemTitle,
+                            { color: colors.error },
+                          ]}
+                        >
                           Delete Profile
                         </Text>
                         <Text style={styles.actionMenuItemDesc}>
                           Permanently remove this child profile
                         </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={16} color={colors.error} />
+                      <Ionicons
+                        name="chevron-forward"
+                        size={16}
+                        color={colors.error}
+                      />
                     </TouchableOpacity>
                   )}
                 </View>

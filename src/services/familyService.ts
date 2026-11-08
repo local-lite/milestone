@@ -362,7 +362,8 @@ export async function sendEmailInvite(
     });
     return res;
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Failed to send email invite.';
+    const msg =
+      err instanceof Error ? err.message : 'Failed to send email invite.';
     return { success: false, error: msg };
   }
 }

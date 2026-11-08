@@ -1,15 +1,15 @@
 import type React from 'react';
-import { View, Text, StyleSheet, type ViewStyle, type TextStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  type ViewStyle,
+  type TextStyle,
+} from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 
 export type BadgeVariant =
-  | 'primary'
-  | 'success'
-  | 'warning'
-  | 'danger'
-  | 'teal'
-  | 'neutral'
-  | 'purple';
+  'primary' | 'success' | 'warning' | 'danger' | 'teal' | 'neutral' | 'purple';
 
 interface BadgeProps {
   label: string;

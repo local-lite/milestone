@@ -61,9 +61,16 @@ export default function LoginScreen() {
       }
       try {
         setLoadingProvider('local');
-        await signUpWithLocal(trimmedEmail, trimmedPassword, displayName.trim() || undefined);
+        await signUpWithLocal(
+          trimmedEmail,
+          trimmedPassword,
+          displayName.trim() || undefined,
+        );
       } catch (err: any) {
-        setLocalError(err?.message || 'Could not create account. Account may already exist.');
+        setLocalError(
+          err?.message ||
+            'Could not create account. Account may already exist.',
+        );
       } finally {
         setLoadingProvider(null);
       }
@@ -72,7 +79,9 @@ export default function LoginScreen() {
         setLoadingProvider('local');
         await signInWithLocal(trimmedEmail, trimmedPassword);
       } catch (err: any) {
-        setLocalError(err?.message || 'Invalid credentials or account does not exist.');
+        setLocalError(
+          err?.message || 'Invalid credentials or account does not exist.',
+        );
       } finally {
         setLoadingProvider(null);
       }
@@ -145,14 +154,18 @@ export default function LoginScreen() {
       setIsDemoSigningIn(true);
       await signInAsDemoUser();
     } catch (err: any) {
-      Alert.alert('Demo Sign In Failed', err?.message || 'Could not sign in with demo profile.');
+      Alert.alert(
+        'Demo Sign In Failed',
+        err?.message || 'Could not sign in with demo profile.',
+      );
     } finally {
       setIsDemoSigningIn(false);
       setLoadingProvider(null);
     }
   };
 
-  const isAnyLoading = isLoadingAuth || isDemoSigningIn || loadingProvider !== null;
+  const isAnyLoading =
+    isLoadingAuth || isDemoSigningIn || loadingProvider !== null;
   const isLocalLoading = loadingProvider === 'local';
 
   return (
@@ -171,10 +184,17 @@ export default function LoginScreen() {
       >
         {/* Brand Header */}
         <View style={styles.topSection}>
-          <View style={[styles.heroIconBadge, { backgroundColor: colors.primaryContainer }]}>
+          <View
+            style={[
+              styles.heroIconBadge,
+              { backgroundColor: colors.primaryContainer },
+            ]}
+          >
             <Ionicons name="heart" size={32} color={colors.primary} />
           </View>
-          <Text style={[styles.appTitle, { color: colors.onSurface }]}>Milestone Health</Text>
+          <Text style={[styles.appTitle, { color: colors.onSurface }]}>
+            Milestone Health
+          </Text>
           <Text style={[styles.appTagline, { color: colors.onSurfaceVariant }]}>
             Pediatric Health & Developmental Milestones
           </Text>
@@ -195,7 +215,12 @@ export default function LoginScreen() {
               color={colors.primary}
               style={{ marginRight: 6 }}
             />
-            <Text style={[styles.trustBadgeText, { color: colors.onSurfaceVariant }]}>
+            <Text
+              style={[
+                styles.trustBadgeText,
+                { color: colors.onSurfaceVariant },
+              ]}
+            >
               {AUTH_PROVIDERS.local?.active
                 ? 'Local SQLite auth • Private on-device vault'
                 : 'Local-first storage • Cloud sync for signed-in accounts'}
@@ -205,10 +230,17 @@ export default function LoginScreen() {
 
         {/* Global or Local Error Banner */}
         {(localError || authError) && (
-          <View style={[styles.errorBanner, { backgroundColor: colors.errorContainer }]}>
+          <View
+            style={[
+              styles.errorBanner,
+              { backgroundColor: colors.errorContainer },
+            ]}
+          >
             <Ionicons name="alert-circle" size={18} color={colors.error} />
             <Text style={[styles.errorText, { color: colors.error }]}>
-              {localError || authError?.message || 'Authentication error. Please try again.'}
+              {localError ||
+                authError?.message ||
+                'Authentication error. Please try again.'}
             </Text>
           </View>
         )}
@@ -225,7 +257,12 @@ export default function LoginScreen() {
             ]}
           >
             {/* Mode Switch Tabs */}
-            <View style={[styles.tabBar, { backgroundColor: colors.surfaceVariant }]}>
+            <View
+              style={[
+                styles.tabBar,
+                { backgroundColor: colors.surfaceVariant },
+              ]}
+            >
               <TouchableOpacity
                 style={[
                   styles.tabBtn,
@@ -244,7 +281,10 @@ export default function LoginScreen() {
                   style={[
                     styles.tabBtnText,
                     {
-                      color: authMode === 'signin' ? colors.primary : colors.onSurfaceVariant,
+                      color:
+                        authMode === 'signin'
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
                     },
                     authMode === 'signin' && styles.tabBtnTextActive,
                   ]}
@@ -270,7 +310,10 @@ export default function LoginScreen() {
                   style={[
                     styles.tabBtnText,
                     {
-                      color: authMode === 'signup' ? colors.primary : colors.onSurfaceVariant,
+                      color:
+                        authMode === 'signup'
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
                     },
                     authMode === 'signup' && styles.tabBtnTextActive,
                   ]}
@@ -284,7 +327,12 @@ export default function LoginScreen() {
             <View style={styles.formFields}>
               {authMode === 'signup' && (
                 <View style={styles.inputGroup}>
-                  <Text style={[styles.inputLabel, { color: colors.onSurfaceVariant }]}>
+                  <Text
+                    style={[
+                      styles.inputLabel,
+                      { color: colors.onSurfaceVariant },
+                    ]}
+                  >
                     Parent / Caregiver Name
                   </Text>
                   <View
@@ -316,7 +364,12 @@ export default function LoginScreen() {
               )}
 
               <View style={styles.inputGroup}>
-                <Text style={[styles.inputLabel, { color: colors.onSurfaceVariant }]}>
+                <Text
+                  style={[
+                    styles.inputLabel,
+                    { color: colors.onSurfaceVariant },
+                  ]}
+                >
                   Email or Username
                 </Text>
                 <View
@@ -349,7 +402,12 @@ export default function LoginScreen() {
               </View>
 
               <View style={styles.inputGroup}>
-                <Text style={[styles.inputLabel, { color: colors.onSurfaceVariant }]}>
+                <Text
+                  style={[
+                    styles.inputLabel,
+                    { color: colors.onSurfaceVariant },
+                  ]}
+                >
                   Password
                 </Text>
                 <View
@@ -408,13 +466,24 @@ export default function LoginScreen() {
                 ) : (
                   <>
                     <Ionicons
-                      name={authMode === 'signin' ? 'log-in-outline' : 'person-add-outline'}
+                      name={
+                        authMode === 'signin'
+                          ? 'log-in-outline'
+                          : 'person-add-outline'
+                      }
                       size={18}
                       color={colors.onPrimary}
                       style={{ marginRight: 8 }}
                     />
-                    <Text style={[styles.primarySubmitBtnText, { color: colors.onPrimary }]}>
-                      {authMode === 'signin' ? 'Sign In to Vault' : 'Create Local Account'}
+                    <Text
+                      style={[
+                        styles.primarySubmitBtnText,
+                        { color: colors.onPrimary },
+                      ]}
+                    >
+                      {authMode === 'signin'
+                        ? 'Sign In to Vault'
+                        : 'Create Local Account'}
                     </Text>
                   </>
                 )}
@@ -430,11 +499,23 @@ export default function LoginScreen() {
               AUTH_PROVIDERS.github.active ||
               AUTH_PROVIDERS.demo.active) && (
               <View style={styles.orDividerRow}>
-                <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
-                <Text style={[styles.orText, { color: colors.onSurfaceVariant }]}>
+                <View
+                  style={[
+                    styles.orLine,
+                    { backgroundColor: colors.outlineVariant },
+                  ]}
+                />
+                <Text
+                  style={[styles.orText, { color: colors.onSurfaceVariant }]}
+                >
                   or continue with
                 </Text>
-                <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
+                <View
+                  style={[
+                    styles.orLine,
+                    { backgroundColor: colors.outlineVariant },
+                  ]}
+                />
               </View>
             )}
 
@@ -466,7 +547,12 @@ export default function LoginScreen() {
                         color={colors.primary}
                         style={{ marginRight: 10 }}
                       />
-                      <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
+                      <Text
+                        style={[
+                          styles.providerBtnText,
+                          { color: colors.onSurface },
+                        ]}
+                      >
                         Continue with Google
                       </Text>
                     </>
@@ -489,9 +575,18 @@ export default function LoginScreen() {
                   ) : (
                     <>
                       <View style={styles.providerIconBg}>
-                        <Ionicons name="logo-google" size={18} color={colors.primary} />
+                        <Ionicons
+                          name="logo-google"
+                          size={18}
+                          color={colors.primary}
+                        />
                       </View>
-                      <Text style={[styles.primaryGoogleBtnText, { color: colors.onPrimary }]}>
+                      <Text
+                        style={[
+                          styles.primaryGoogleBtnText,
+                          { color: colors.onPrimary },
+                        ]}
+                      >
                         Continue with Google
                       </Text>
                     </>
@@ -525,7 +620,12 @@ export default function LoginScreen() {
                       color={colors.onSurface}
                       style={{ marginRight: 10 }}
                     />
-                    <Text style={[styles.providerBtnText, { color: colors.onSurface }]}>
+                    <Text
+                      style={[
+                        styles.providerBtnText,
+                        { color: colors.onSurface },
+                      ]}
+                    >
                       Continue with GitHub
                     </Text>
                   </>
@@ -536,11 +636,26 @@ export default function LoginScreen() {
             {/* Divider before Demo (only when local is NOT active and social providers exist) */}
             {!AUTH_PROVIDERS.local?.active &&
               AUTH_PROVIDERS.demo.active &&
-              (AUTH_PROVIDERS.google.active || AUTH_PROVIDERS.github.active) && (
+              (AUTH_PROVIDERS.google.active ||
+                AUTH_PROVIDERS.github.active) && (
                 <View style={styles.orDividerRow}>
-                  <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
-                  <Text style={[styles.orText, { color: colors.onSurfaceVariant }]}>or</Text>
-                  <View style={[styles.orLine, { backgroundColor: colors.outlineVariant }]} />
+                  <View
+                    style={[
+                      styles.orLine,
+                      { backgroundColor: colors.outlineVariant },
+                    ]}
+                  />
+                  <Text
+                    style={[styles.orText, { color: colors.onSurfaceVariant }]}
+                  >
+                    or
+                  </Text>
+                  <View
+                    style={[
+                      styles.orLine,
+                      { backgroundColor: colors.outlineVariant },
+                    ]}
+                  />
                 </View>
               )}
 
@@ -570,7 +685,9 @@ export default function LoginScreen() {
                       color={colors.onSurface}
                       style={{ marginRight: 8 }}
                     />
-                    <Text style={[styles.demoBtnText, { color: colors.onSurface }]}>
+                    <Text
+                      style={[styles.demoBtnText, { color: colors.onSurface }]}
+                    >
                       Explore Demo Profile
                     </Text>
                   </>
@@ -605,7 +722,12 @@ export default function LoginScreen() {
               color={colors.onSurfaceVariant}
               style={{ marginRight: 5 }}
             />
-            <Text style={[styles.footerNoteText, { color: colors.onSurfaceVariant }]}>
+            <Text
+              style={[
+                styles.footerNoteText,
+                { color: colors.onSurfaceVariant },
+              ]}
+            >
               Clinical data is encrypted and saved locally on your device
             </Text>
           </View>

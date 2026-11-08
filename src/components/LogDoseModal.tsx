@@ -23,7 +23,11 @@ interface LogDoseModalProps {
   onClose: () => void;
 }
 
-export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication, onClose }) => {
+export const LogDoseModal: React.FC<LogDoseModalProps> = ({
+  visible,
+  medication,
+  onClose,
+}) => {
   const { logMedicationDose, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [doseTime, setDoseTime] = useState(() => new Date().toISOString());
@@ -44,7 +48,12 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
   };
 
   return (
-    <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="fade"
+      transparent
+      onRequestClose={onClose}
+    >
       <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -61,7 +70,11 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="close"
+                size={24}
+                color={colors.onSurfaceVariant}
+              />
             </TouchableOpacity>
           </View>
 
@@ -80,7 +93,9 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
             <CollapsibleSection
               title="Caregiver & Notes"
               icon="person-outline"
-              initialExpanded={Boolean(notes || (givenBy && givenBy !== 'Parent'))}
+              initialExpanded={Boolean(
+                notes || (givenBy && givenBy !== 'Parent'),
+              )}
             >
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>Administered By</Text>
@@ -111,7 +126,11 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({ visible, medication,
               <Text style={styles.cancelBtnText}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.confirmBtn} onPress={handleSave}>
-              <Ionicons name="checkmark-circle" size={18} color={colors.onPrimary} />
+              <Ionicons
+                name="checkmark-circle"
+                size={18}
+                color={colors.onPrimary}
+              />
               <Text style={styles.confirmBtnText}>Record Dose</Text>
             </TouchableOpacity>
           </View>

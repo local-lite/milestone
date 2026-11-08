@@ -1,5 +1,8 @@
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance, SchedulableTriggerInputTypes } from 'expo-notifications';
+import {
+  AndroidImportance,
+  SchedulableTriggerInputTypes,
+} from 'expo-notifications';
 import { Platform } from 'react-native';
 import type { Medication } from '../types';
 
@@ -26,29 +29,43 @@ export async function setupNotificationChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
 
   try {
-    await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNELS.MEDICATIONS, {
-      name: 'Medication Dose Reminders',
-      description: 'Alerts and daily reminders for scheduled pediatric medication doses',
-      importance: AndroidImportance.HIGH,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#208AEF',
-    });
+    await Notifications.setNotificationChannelAsync(
+      NOTIFICATION_CHANNELS.MEDICATIONS,
+      {
+        name: 'Medication Dose Reminders',
+        description:
+          'Alerts and daily reminders for scheduled pediatric medication doses',
+        importance: AndroidImportance.HIGH,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#208AEF',
+      },
+    );
 
-    await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNELS.MILESTONES, {
-      name: 'Milestone Check-ins',
-      description: 'Reminders to record developmental milestones and surveillance checks',
-      importance: AndroidImportance.DEFAULT,
-      vibrationPattern: [0, 200, 200, 200],
-      lightColor: '#10B981',
-    });
+    await Notifications.setNotificationChannelAsync(
+      NOTIFICATION_CHANNELS.MILESTONES,
+      {
+        name: 'Milestone Check-ins',
+        description:
+          'Reminders to record developmental milestones and surveillance checks',
+        importance: AndroidImportance.DEFAULT,
+        vibrationPattern: [0, 200, 200, 200],
+        lightColor: '#10B981',
+      },
+    );
 
-    await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNELS.GENERAL, {
-      name: 'General Health Alerts',
-      description: 'General updates and surveillance tips',
-      importance: AndroidImportance.DEFAULT,
-    });
+    await Notifications.setNotificationChannelAsync(
+      NOTIFICATION_CHANNELS.GENERAL,
+      {
+        name: 'General Health Alerts',
+        description: 'General updates and surveillance tips',
+        importance: AndroidImportance.DEFAULT,
+      },
+    );
   } catch (error) {
-    console.warn('[NotificationService] Error creating notification channels:', error);
+    console.warn(
+      '[NotificationService] Error creating notification channels:',
+      error,
+    );
   }
 }
 
@@ -64,7 +81,8 @@ export async function requestNotificationPermissions(): Promise<boolean> {
   try {
     await setupNotificationChannels();
 
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    const { status: existingStatus } =
+      await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
 
     if (existingStatus !== 'granted') {
@@ -74,7 +92,10 @@ export async function requestNotificationPermissions(): Promise<boolean> {
 
     return finalStatus === 'granted';
   } catch (error) {
-    console.warn('[NotificationService] Error requesting notification permissions:', error);
+    console.warn(
+      '[NotificationService] Error requesting notification permissions:',
+      error,
+    );
     return false;
   }
 }
@@ -105,7 +126,10 @@ export async function triggerLocalNotification(options: {
 
     return identifier;
   } catch (error) {
-    console.warn('[NotificationService] Error delivering local notification:', error);
+    console.warn(
+      '[NotificationService] Error delivering local notification:',
+      error,
+    );
     return null;
   }
 }
@@ -181,7 +205,11 @@ function formatScheduleTime(date: Date, referenceDate: Date): string {
     referenceDate.getMonth(),
     referenceDate.getDate(),
   ).getTime();
-  const targetDay = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const targetDay = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  ).getTime();
   const diffDays = Math.round((targetDay - refDay) / (24 * 3600 * 1000));
 
   if (diffDays === 0) {
@@ -212,8 +240,9 @@ export function parseMedicationSchedule(
 
   // Match: "every 4 hours", "every 4–6 hours", "every 4 to 6 hours", "every 4 hrs", "every 4h", "q4h", "4 hours"
   const hourlyMatch =
-    clean.match(/(?:every|q)?\s*(\d+)(?:\s*(?:–|-|to)\s*(\d+))?\s*(?:hours?|hrs?|h)\b/i) ||
-    clean.match(/every\s*(\d+)\s*$/i);
+    clean.match(
+      /(?:every|q)?\s*(\d+)(?:\s*(?:–|-|to)\s*(\d+))?\s*(?:hours?|hrs?|h)\b/i,
+    ) || clean.match(/every\s*(\d+)\s*$/i);
   let intervalHours: number | null = null;
 
   if (hourlyMatch) {
@@ -221,7 +250,11 @@ export function parseMedicationSchedule(
     if (val > 0 && val <= 48) {
       intervalHours = val;
     }
-  } else if (clean.includes('twice') || clean.includes('bid') || clean.includes('every 12')) {
+  } else if (
+    clean.includes('twice') ||
+    clean.includes('bid') ||
+    clean.includes('every 12')
+  ) {
     intervalHours = 12;
   } else if (
     clean.includes('3 times') ||
@@ -315,7 +348,8 @@ export function parseMedicationSchedule(
 
     if (med.lastDoseTime) {
       const lastDoseDate = new Date(med.lastDoseTime);
-      const isTakenToday = lastDoseDate.toDateString() === referenceDate.toDateString();
+      const isTakenToday =
+        lastDoseDate.toDateString() === referenceDate.toDateString();
       if (isTakenToday) {
         candidate.setDate(candidate.getDate() + 1);
         dueTimestamp = candidate.getTime();
@@ -408,7 +442,8 @@ export async function scheduleMedicationReminders(
         // 2. Pre-schedule subsequent sequential dose reminders (e.g. +4h, +8h, +12h)
         for (let i = 1; i <= 3; i++) {
           const subsequentDate = new Date(
-            schedule.nextDoseTime.getTime() + i * schedule.intervalHours * 3600 * 1000,
+            schedule.nextDoseTime.getTime() +
+              i * schedule.intervalHours * 3600 * 1000,
           );
           await Notifications.scheduleNotificationAsync({
             identifier: `medication-dose-${med.id}-seq-${i}`,
@@ -453,7 +488,10 @@ export async function scheduleMedicationReminders(
       }
     }
   } catch (error) {
-    console.warn('[NotificationService] Error scheduling medication reminders:', error);
+    console.warn(
+      '[NotificationService] Error scheduling medication reminders:',
+      error,
+    );
   }
 }
 
@@ -470,11 +508,16 @@ export async function cancelMedicationReminders(): Promise<void> {
         notification.identifier.startsWith('medication-dose-') ||
         notification.content.data?.type === 'medication'
       ) {
-        await Notifications.cancelScheduledNotificationAsync(notification.identifier);
+        await Notifications.cancelScheduledNotificationAsync(
+          notification.identifier,
+        );
       }
     }
   } catch (error) {
-    console.warn('[NotificationService] Error canceling medication reminders:', error);
+    console.warn(
+      '[NotificationService] Error canceling medication reminders:',
+      error,
+    );
   }
 }
 
@@ -510,7 +553,10 @@ export async function scheduleMilestoneCheckins(
       },
     });
   } catch (error) {
-    console.warn('[NotificationService] Error scheduling milestone check-ins:', error);
+    console.warn(
+      '[NotificationService] Error scheduling milestone check-ins:',
+      error,
+    );
   }
 }
 
@@ -527,10 +573,15 @@ export async function cancelMilestoneCheckins(): Promise<void> {
         notification.identifier.startsWith('milestone-') ||
         notification.content.data?.type === 'milestone'
       ) {
-        await Notifications.cancelScheduledNotificationAsync(notification.identifier);
+        await Notifications.cancelScheduledNotificationAsync(
+          notification.identifier,
+        );
       }
     }
   } catch (error) {
-    console.warn('[NotificationService] Error canceling milestone check-ins:', error);
+    console.warn(
+      '[NotificationService] Error canceling milestone check-ins:',
+      error,
+    );
   }
 }

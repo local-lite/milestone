@@ -9,7 +9,10 @@ import {
 } from '../db/syncHelpers';
 import type { SafePersistFn } from './useChildren';
 
-export function useFamilyDoctors(familyId: string | null | undefined, safePersist: SafePersistFn) {
+export function useFamilyDoctors(
+  familyId: string | null | undefined,
+  safePersist: SafePersistFn,
+) {
   const [doctorsList, setDoctorsList] = useState<FamilyDoctor[]>([]);
 
   const primaryDoctor = useMemo(() => {

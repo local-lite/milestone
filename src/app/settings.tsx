@@ -45,7 +45,12 @@ function SegmentedUnitRow<T extends string>({
   return (
     <View style={styles.row}>
       <View style={styles.rowLabelCol}>
-        <Ionicons name={icon} size={20} color={colors.onSurface} style={styles.rowIcon} />
+        <Ionicons
+          name={icon}
+          size={20}
+          color={colors.onSurface}
+          style={styles.rowIcon}
+        />
         <View>
           <Text style={styles.rowTitle}>{title}</Text>
           <Text style={styles.rowSubtitle}>{subtitle}</Text>
@@ -60,7 +65,12 @@ function SegmentedUnitRow<T extends string>({
               style={[styles.segmentBtn, isActive && styles.segmentBtnActive]}
               onPress={() => onChange(opt.value)}
             >
-              <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>
+              <Text
+                style={[
+                  styles.segmentText,
+                  isActive && styles.segmentTextActive,
+                ]}
+              >
                 {opt.label}
               </Text>
             </TouchableOpacity>
@@ -100,10 +110,21 @@ function ReminderAlertRow({
     <View style={{ paddingVertical: 10 }}>
       <View style={styles.rowTop}>
         <View style={styles.rowLabelCol}>
-          <Ionicons name={icon} size={20} color={colors.primary} style={styles.rowIcon} />
+          <Ionicons
+            name={icon}
+            size={20}
+            color={colors.primary}
+            style={styles.rowIcon}
+          />
           <View style={{ flex: 1, paddingRight: 8 }}>
-            <Text style={[styles.rowTitle, { color: colors.onSurface }]}>{title}</Text>
-            <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]}>{subtitle}</Text>
+            <Text style={[styles.rowTitle, { color: colors.onSurface }]}>
+              {title}
+            </Text>
+            <Text
+              style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]}
+            >
+              {subtitle}
+            </Text>
           </View>
         </View>
         <Switch
@@ -116,7 +137,10 @@ function ReminderAlertRow({
       {enabled && (
         <View style={styles.nudgeActionRow}>
           <TouchableOpacity
-            style={[styles.nudgeBtn, { backgroundColor: colors.primaryContainer }]}
+            style={[
+              styles.nudgeBtn,
+              { backgroundColor: colors.primaryContainer },
+            ]}
             onPress={onNudge}
             disabled={isNudging}
             activeOpacity={0.7}
@@ -130,7 +154,9 @@ function ReminderAlertRow({
               {isNudging ? 'Nudge Sent!' : 'Send Test Nudge'}
             </Text>
           </TouchableOpacity>
-          <Text style={[styles.nudgeHint, { color: colors.onSurfaceVariant }]}>{nudgeHint}</Text>
+          <Text style={[styles.nudgeHint, { color: colors.onSurfaceVariant }]}>
+            {nudgeHint}
+          </Text>
         </View>
       )}
     </View>
@@ -217,7 +243,10 @@ export default function SettingsScreen() {
         `Successfully exported ${res.rowCount} records across ${res.tablesCount} tables to ${res.fileName}.`,
       );
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : 'Could not export database records.';
+      const errorMsg =
+        err instanceof Error
+          ? err.message
+          : 'Could not export database records.';
       Alert.alert('Export Failed', errorMsg);
     } finally {
       setIsExportingJson(false);
@@ -276,7 +305,10 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: async () => {
             await resetToSampleData();
-            Alert.alert('Restored', 'Sample profile for Kim Alexandra restored successfully.');
+            Alert.alert(
+              'Restored',
+              'Sample profile for Kim Alexandra restored successfully.',
+            );
           },
         },
       ],
@@ -295,7 +327,10 @@ export default function SettingsScreen() {
           onPress: async () => {
             try {
               await clearDemoData();
-              Alert.alert('Data Cleared', 'All records were removed from this profile.');
+              Alert.alert(
+                'Data Cleared',
+                'All records were removed from this profile.',
+              );
             } catch {
               Alert.alert('Unable to Clear Data', 'Please try again.');
             }
@@ -358,7 +393,9 @@ export default function SettingsScreen() {
           <Text style={[styles.headerTitle, { color: colors.onSurface }]}>
             Settings & Preferences
           </Text>
-          <Text style={[styles.headerSubtitle, { color: colors.onSurfaceVariant }]}>
+          <Text
+            style={[styles.headerSubtitle, { color: colors.onSurfaceVariant }]}
+          >
             Appearance, database, units & guidelines
           </Text>
         </View>
@@ -375,14 +412,19 @@ export default function SettingsScreen() {
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Account & Identity */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>
+          <Text
+            style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}
+          >
             Account & Identity
           </Text>
           {isSignedIn && currentUser ? (
             <View style={styles.card}>
               <View style={styles.accountRow}>
                 {currentUser.picture ? (
-                  <Image source={{ uri: currentUser.picture }} style={styles.accountAvatar} />
+                  <Image
+                    source={{ uri: currentUser.picture }}
+                    style={styles.accountAvatar}
+                  />
                 ) : (
                   <View style={styles.accountInitialWrap}>
                     <Text style={styles.accountInitialText}>
@@ -427,26 +469,41 @@ export default function SettingsScreen() {
                 onPress={handleSignOut}
                 activeOpacity={0.7}
               >
-                <Ionicons name="log-out-outline" size={20} color={colors.error} />
+                <Ionicons
+                  name="log-out-outline"
+                  size={20}
+                  color={colors.error}
+                />
                 <View style={styles.actionTextCol}>
                   <Text style={[styles.actionTitle, { color: colors.error }]}>
                     Sign Out of Account
                   </Text>
-                  <Text style={styles.actionSubtitle}>Sign out from this device</Text>
+                  <Text style={styles.actionSubtitle}>
+                    Sign out from this device
+                  </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+                <Ionicons
+                  name="chevron-forward"
+                  size={18}
+                  color={colors.onSurfaceVariant}
+                />
               </TouchableOpacity>
             </View>
           ) : (
             <View style={styles.card}>
               <View style={styles.guestBanner}>
                 <View style={styles.googleIconBadge}>
-                  <Ionicons name="cloud-done" size={24} color={colors.primary} />
+                  <Ionicons
+                    name="cloud-done"
+                    size={24}
+                    color={colors.primary}
+                  />
                 </View>
                 <View style={styles.guestTextCol}>
                   <Text style={styles.guestTitle}>Connect Cloud Account</Text>
                   <Text style={styles.guestSubtitle}>
-                    Sign in with Google or GitHub to sync your pediatric profiles.
+                    Sign in with Google or GitHub to sync your pediatric
+                    profiles.
                   </Text>
                 </View>
               </View>
@@ -460,7 +517,9 @@ export default function SettingsScreen() {
             <Text style={styles.sectionTitle}>Family &amp; Household</Text>
             {family && (
               <View style={styles.familyRoleBadge}>
-                <Text style={styles.familyRoleBadgeText}>{familyRole.toUpperCase()}</Text>
+                <Text style={styles.familyRoleBadgeText}>
+                  {familyRole.toUpperCase()}
+                </Text>
               </View>
             )}
           </View>
@@ -473,7 +532,9 @@ export default function SettingsScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.familyNameHeader}>
                   {family?.name ||
-                    (currentUser?.name ? `${currentUser.name}'s Family` : 'My Family')}
+                    (currentUser?.name
+                      ? `${currentUser.name}'s Family`
+                      : 'My Family')}
                 </Text>
                 {isCloudSyncEnabled ? (
                   <Text style={styles.familyCodeSubtitle}>
@@ -498,7 +559,11 @@ export default function SettingsScreen() {
                   onPress={() => setIsInviteFamilyOpen(true)}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="person-add" size={16} color={colors.onPrimary} />
+                  <Ionicons
+                    name="person-add"
+                    size={16}
+                    color={colors.onPrimary}
+                  />
                   <Text style={styles.familyInviteBtnText}>Invite Member</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -506,7 +571,11 @@ export default function SettingsScreen() {
                   onPress={() => setIsJoinFamilyOpen(true)}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="enter-outline" size={16} color={colors.primary} />
+                  <Ionicons
+                    name="enter-outline"
+                    size={16}
+                    color={colors.primary}
+                  />
                   <Text style={styles.familyJoinBtnText}>Join Family</Text>
                 </TouchableOpacity>
               </View>
@@ -525,12 +594,24 @@ export default function SettingsScreen() {
               >
                 <Ionicons name="time" size={20} color={colors.primary} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.pendingBannerTitle, { color: colors.onSurface }]}>
+                  <Text
+                    style={[
+                      styles.pendingBannerTitle,
+                      { color: colors.onSurface },
+                    ]}
+                  >
                     Join Request Pending
                   </Text>
-                  <Text style={[styles.pendingBannerText, { color: colors.onSurfaceVariant }]}>
+                  <Text
+                    style={[
+                      styles.pendingBannerText,
+                      { color: colors.onSurfaceVariant },
+                    ]}
+                  >
                     Waiting for approval from the owner of{' '}
-                    <Text style={{ fontWeight: '700', color: colors.onSurface }}>
+                    <Text
+                      style={{ fontWeight: '700', color: colors.onSurface }}
+                    >
                       {pendingFamily.name}
                     </Text>
                     . Shared child records will sync as soon as approved.
@@ -542,14 +623,22 @@ export default function SettingsScreen() {
             {/* Children in Family (Selectable to switch active child) */}
             <View style={styles.familyMembersList}>
               <View style={styles.membersHeaderRow}>
-                <Text style={styles.membersListHeader}>CHILDREN ({childrenList.length})</Text>
+                <Text style={styles.membersListHeader}>
+                  CHILDREN ({childrenList.length})
+                </Text>
                 <TouchableOpacity
                   style={styles.manageChildrenBtn}
                   onPress={() => setIsSwitcherOpen(true)}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="swap-horizontal" size={13} color={colors.primary} />
-                  <Text style={styles.manageChildrenBtnText}>Switch / Manage</Text>
+                  <Ionicons
+                    name="swap-horizontal"
+                    size={13}
+                    color={colors.primary}
+                  />
+                  <Text style={styles.manageChildrenBtnText}>
+                    Switch / Manage
+                  </Text>
                 </TouchableOpacity>
               </View>
 
@@ -571,7 +660,8 @@ export default function SettingsScreen() {
                         style={[
                           styles.memberAvatar,
                           {
-                            backgroundColor: child.avatarColor || colors.primary,
+                            backgroundColor:
+                              child.avatarColor || colors.primary,
                           },
                         ]}
                       >
@@ -581,7 +671,8 @@ export default function SettingsScreen() {
                             .map((p) => p[0])
                             .join('')
                             .slice(0, 2)
-                            .toUpperCase() || child.name.charAt(0).toUpperCase()}
+                            .toUpperCase() ||
+                            child.name.charAt(0).toUpperCase()}
                         </Text>
                       </View>
                       <View style={{ flex: 1 }}>
@@ -602,7 +693,11 @@ export default function SettingsScreen() {
                               },
                             ]}
                           >
-                            {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'}{' '}
+                            {child.gender === 'boy'
+                              ? '👦'
+                              : child.gender === 'girl'
+                                ? '👧'
+                                : '✨'}{' '}
                             {child.name}
                           </Text>
                           {isActive && (
@@ -619,7 +714,11 @@ export default function SettingsScreen() {
                       </View>
                       <View style={styles.childSelectionIndicator}>
                         {isActive ? (
-                          <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
+                          <Ionicons
+                            name="checkmark-circle"
+                            size={20}
+                            color={colors.primary}
+                          />
                         ) : (
                           <Ionicons
                             name="ellipse-outline"
@@ -637,14 +736,24 @@ export default function SettingsScreen() {
                   onPress={() => setIsSwitcherOpen(true)}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
+                  <Ionicons
+                    name="add-circle-outline"
+                    size={20}
+                    color={colors.primary}
+                  />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.noChildrenTitle}>No child profiles yet</Text>
+                    <Text style={styles.noChildrenTitle}>
+                      No child profiles yet
+                    </Text>
                     <Text style={styles.noChildrenSubtitle}>
                       Tap to add your child to this family
                     </Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color={colors.onSurfaceVariant} />
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={colors.onSurfaceVariant}
+                  />
                 </TouchableOpacity>
               )}
             </View>
@@ -675,9 +784,16 @@ export default function SettingsScreen() {
                       marginBottom: 8,
                     }}
                   >
-                    <Ionicons name="person-add" size={16} color={colors.primary} />
+                    <Ionicons
+                      name="person-add"
+                      size={16}
+                      color={colors.primary}
+                    />
                     <Text
-                      style={[styles.membersListHeader, { marginBottom: 0, color: colors.primary }]}
+                      style={[
+                        styles.membersListHeader,
+                        { marginBottom: 0, color: colors.primary },
+                      ]}
                     >
                       PENDING APPROVALS ({pendingMembers.length})
                     </Text>
@@ -702,18 +818,24 @@ export default function SettingsScreen() {
                         ]}
                       >
                         <Text
-                          style={[styles.memberAvatarText, { color: colors.onSecondaryContainer }]}
+                          style={[
+                            styles.memberAvatarText,
+                            { color: colors.onSecondaryContainer },
+                          ]}
                         >
                           {member.displayName
                             .split(' ')
                             .map((p) => p[0])
                             .join('')
                             .slice(0, 2)
-                            .toUpperCase() || member.displayName.charAt(0).toUpperCase()}
+                            .toUpperCase() ||
+                            member.displayName.charAt(0).toUpperCase()}
                         </Text>
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.memberDisplayName}>{member.displayName}</Text>
+                        <Text style={styles.memberDisplayName}>
+                          {member.displayName}
+                        </Text>
                         <Text style={styles.memberRoleText}>
                           Requested role:{' '}
                           {member.role === 'parent'
@@ -740,12 +862,24 @@ export default function SettingsScreen() {
                               );
                             }
                           }}
-                          style={[styles.actionBtnApprove, { backgroundColor: colors.primary }]}
+                          style={[
+                            styles.actionBtnApprove,
+                            { backgroundColor: colors.primary },
+                          ]}
                           accessibilityRole="button"
                           accessibilityLabel={`Approve ${member.displayName}`}
                         >
-                          <Ionicons name="checkmark" size={16} color={colors.onPrimary} />
-                          <Text style={[styles.actionBtnText, { color: colors.onPrimary }]}>
+                          <Ionicons
+                            name="checkmark"
+                            size={16}
+                            color={colors.onPrimary}
+                          />
+                          <Text
+                            style={[
+                              styles.actionBtnText,
+                              { color: colors.onPrimary },
+                            ]}
+                          >
                             Approve
                           </Text>
                         </TouchableOpacity>
@@ -766,11 +900,18 @@ export default function SettingsScreen() {
                               ],
                             );
                           }}
-                          style={[styles.actionBtnDecline, { borderColor: colors.error }]}
+                          style={[
+                            styles.actionBtnDecline,
+                            { borderColor: colors.error },
+                          ]}
                           accessibilityRole="button"
                           accessibilityLabel={`Decline ${member.displayName}`}
                         >
-                          <Ionicons name="close" size={16} color={colors.error} />
+                          <Ionicons
+                            name="close"
+                            size={16}
+                            color={colors.error}
+                          />
                         </TouchableOpacity>
                       </View>
                     </View>
@@ -786,7 +927,9 @@ export default function SettingsScreen() {
                 </Text>
                 {familyMembers.map((member) => {
                   const memberFullName =
-                    member.isSelf && currentUser?.name ? currentUser.name : member.displayName;
+                    member.isSelf && currentUser?.name
+                      ? currentUser.name
+                      : member.displayName;
                   return (
                     <View key={member.userId} style={styles.memberRow}>
                       <View style={styles.memberAvatar}>
@@ -796,13 +939,19 @@ export default function SettingsScreen() {
                             .map((p) => p[0])
                             .join('')
                             .slice(0, 2)
-                            .toUpperCase() || memberFullName.charAt(0).toUpperCase()}
+                            .toUpperCase() ||
+                            memberFullName.charAt(0).toUpperCase()}
                         </Text>
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.memberDisplayName}>
                           {memberFullName}{' '}
-                          {member.isSelf && <Text style={{ color: colors.primary }}> (You)</Text>}
+                          {member.isSelf && (
+                            <Text style={{ color: colors.primary }}>
+                              {' '}
+                              (You)
+                            </Text>
+                          )}
                         </Text>
                         <Text style={styles.memberRoleText}>
                           {member.role === 'owner'
@@ -814,27 +963,34 @@ export default function SettingsScreen() {
                                 : '👶 Kid'}
                         </Text>
                       </View>
-                      {isCloudSyncEnabled && familyRole === 'owner' && !member.isSelf && (
-                        <TouchableOpacity
-                          onPress={() => {
-                            Alert.alert(
-                              'Remove Member',
-                              `Are you sure you want to remove ${member.displayName} from this family? They will lose access to shared child records.`,
-                              [
-                                { text: 'Cancel', style: 'cancel' },
-                                {
-                                  text: 'Remove',
-                                  style: 'destructive',
-                                  onPress: () => removeFamilyMember(member.userId),
-                                },
-                              ],
-                            );
-                          }}
-                          style={styles.removeMemberBtn}
-                        >
-                          <Ionicons name="trash-outline" size={16} color={colors.error} />
-                        </TouchableOpacity>
-                      )}
+                      {isCloudSyncEnabled &&
+                        familyRole === 'owner' &&
+                        !member.isSelf && (
+                          <TouchableOpacity
+                            onPress={() => {
+                              Alert.alert(
+                                'Remove Member',
+                                `Are you sure you want to remove ${member.displayName} from this family? They will lose access to shared child records.`,
+                                [
+                                  { text: 'Cancel', style: 'cancel' },
+                                  {
+                                    text: 'Remove',
+                                    style: 'destructive',
+                                    onPress: () =>
+                                      removeFamilyMember(member.userId),
+                                  },
+                                ],
+                              );
+                            }}
+                            style={styles.removeMemberBtn}
+                          >
+                            <Ionicons
+                              name="trash-outline"
+                              size={16}
+                              color={colors.error}
+                            />
+                          </TouchableOpacity>
+                        )}
                     </View>
                   );
                 })}
@@ -857,28 +1013,46 @@ export default function SettingsScreen() {
             onPress={() => setIsReportModalOpen(true)}
             activeOpacity={0.75}
           >
-            <View style={[styles.reportIconBox, { backgroundColor: colors.primaryContainer }]}>
+            <View
+              style={[
+                styles.reportIconBox,
+                { backgroundColor: colors.primaryContainer },
+              ]}
+            >
               <Ionicons name="document-text" size={22} color={colors.primary} />
             </View>
             <View style={styles.reportTextCol}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+              >
                 <Text style={[styles.reportTitle, { color: colors.onSurface }]}>
                   Export Medical Record (PDF)
                 </Text>
               </View>
-              <Text style={[styles.reportSubtitle, { color: colors.onSurfaceVariant }]}>
+              <Text
+                style={[
+                  styles.reportSubtitle,
+                  { color: colors.onSurfaceVariant },
+                ]}
+              >
                 {activeChild
                   ? `Clinical summary report for ${activeChild.name} with vitals, vaccines, medications & CDC milestones`
                   : 'Generate clinical summary report with vitals, vaccines, medications & CDC milestones'}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={colors.onSurfaceVariant}
+            />
           </TouchableOpacity>
         </View>
 
         {/* Appearance & Theme Mode (Opens Modal) */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>
+          <Text
+            style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}
+          >
             Application Settings
           </Text>
           <View
@@ -912,7 +1086,12 @@ export default function SettingsScreen() {
                   <Text style={[styles.rowTitle, { color: colors.onSurface }]}>
                     Interface Theme
                   </Text>
-                  <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]}>
+                  <Text
+                    style={[
+                      styles.rowSubtitle,
+                      { color: colors.onSurfaceVariant },
+                    ]}
+                  >
                     {themeMode === 'device'
                       ? 'System Mode (Match phone)'
                       : themeMode === 'dark'
@@ -922,10 +1101,23 @@ export default function SettingsScreen() {
                 </View>
               </View>
               <View style={styles.themeSelectorSummaryRow}>
-                <Text style={[styles.themeSelectorSummaryText, { color: colors.primary }]}>
-                  {themeMode === 'device' ? 'System' : themeMode === 'dark' ? 'Dark' : 'Light'}
+                <Text
+                  style={[
+                    styles.themeSelectorSummaryText,
+                    { color: colors.primary },
+                  ]}
+                >
+                  {themeMode === 'device'
+                    ? 'System'
+                    : themeMode === 'dark'
+                      ? 'Dark'
+                      : 'Light'}
                 </Text>
-                <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+                <Ionicons
+                  name="chevron-forward"
+                  size={18}
+                  color={colors.onSurfaceVariant}
+                />
               </View>
             </TouchableOpacity>
           </View>
@@ -985,7 +1177,9 @@ export default function SettingsScreen() {
 
         {/* Reminders & Notifications */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>
+          <Text
+            style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}
+          >
             Reminders & Alerts (Local Notifications)
           </Text>
           <View
@@ -1046,17 +1240,31 @@ export default function SettingsScreen() {
             <View style={styles.storageInfoRow}>
               <View style={styles.storageIconWrap}>
                 <Ionicons
-                  name={isCloudSyncEnabled ? 'cloud-done-outline' : 'server-outline'}
+                  name={
+                    isCloudSyncEnabled ? 'cloud-done-outline' : 'server-outline'
+                  }
                   size={24}
                   color={colors.primary}
                 />
               </View>
               <View style={styles.storageTextCol}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+                >
                   <Text style={styles.storageName}>Automatic Cloud Sync</Text>
-                  <View style={isCloudSyncEnabled ? styles.badgeActive : styles.badgeInactive}>
+                  <View
+                    style={
+                      isCloudSyncEnabled
+                        ? styles.badgeActive
+                        : styles.badgeInactive
+                    }
+                  >
                     <Text
-                      style={isCloudSyncEnabled ? styles.badgeActiveText : styles.badgeInactiveText}
+                      style={
+                        isCloudSyncEnabled
+                          ? styles.badgeActiveText
+                          : styles.badgeInactiveText
+                      }
                     >
                       {isCloudSyncEnabled ? 'Sync on' : 'Local only'}
                     </Text>
@@ -1090,7 +1298,11 @@ export default function SettingsScreen() {
               activeOpacity={0.7}
               disabled={isExportingJson}
             >
-              <Ionicons name="code-download-outline" size={22} color={colors.primary} />
+              <Ionicons
+                name="code-download-outline"
+                size={22}
+                color={colors.primary}
+              />
               <View style={styles.actionTextCol}>
                 <Text style={styles.actionTitle}>Export All Data (JSON)</Text>
                 <Text style={styles.actionSubtitle}>
@@ -1102,7 +1314,11 @@ export default function SettingsScreen() {
               {isExportingJson ? (
                 <ActivityIndicator size="small" color={colors.primary} />
               ) : (
-                <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+                <Ionicons
+                  name="chevron-forward"
+                  size={18}
+                  color={colors.onSurfaceVariant}
+                />
               )}
             </TouchableOpacity>
 
@@ -1113,14 +1329,22 @@ export default function SettingsScreen() {
               onPress={handleResetDemoData}
               activeOpacity={0.7}
             >
-              <Ionicons name="refresh-circle-outline" size={22} color={colors.warning} />
+              <Ionicons
+                name="refresh-circle-outline"
+                size={22}
+                color={colors.warning}
+              />
               <View style={styles.actionTextCol}>
                 <Text style={styles.actionTitle}>Seed Demo Data</Text>
                 <Text style={styles.actionSubtitle}>
                   Reset SQLite database to Kim Alexandra (14 mo) sample data
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.onSurfaceVariant}
+              />
             </TouchableOpacity>
             <View style={styles.divider} />
             <TouchableOpacity
@@ -1135,7 +1359,11 @@ export default function SettingsScreen() {
                   Delete all records from this local profile
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.onSurfaceVariant}
+              />
             </TouchableOpacity>
           </View>
         </View>
@@ -1181,8 +1409,14 @@ export default function SettingsScreen() {
           <Text style={styles.sectionTitle}>Privacy & Clinical Disclaimer</Text>
           <View style={styles.disclaimerCard}>
             <View style={styles.privacyRow}>
-              <Ionicons name="shield-checkmark" size={18} color={colors.success} />
-              <Text style={styles.privacyTitle}>Local Storage & Cloud Sync</Text>
+              <Ionicons
+                name="shield-checkmark"
+                size={18}
+                color={colors.success}
+              />
+              <Text style={styles.privacyTitle}>
+                Local Storage & Cloud Sync
+              </Text>
             </View>
             <Text style={styles.privacyBody}>
               {isCloudSyncEnabled
@@ -1191,22 +1425,32 @@ export default function SettingsScreen() {
             </Text>
             <View style={styles.disclaimerDivider} />
             <Text style={styles.disclaimerNotice}>
-              Milestone Health Tracker is intended for personal health record tracking and
-              developmental surveillance. It does not provide medical diagnoses and is not a
-              substitute for clinical advice from a board-certified pediatrician.
+              Milestone Health Tracker is intended for personal health record
+              tracking and developmental surveillance. It does not provide
+              medical diagnoses and is not a substitute for clinical advice from
+              a board-certified pediatrician.
             </Text>
           </View>
         </View>
       </ScrollView>
 
       {/* Child Switcher Bottom Sheet */}
-      <ChildSwitcherModal visible={isSwitcherOpen} onClose={() => setIsSwitcherOpen(false)} />
+      <ChildSwitcherModal
+        visible={isSwitcherOpen}
+        onClose={() => setIsSwitcherOpen(false)}
+      />
 
       {/* Theme Picker Modal */}
-      <ThemeModal visible={isThemeModalOpen} onClose={() => setIsThemeModalOpen(false)} />
+      <ThemeModal
+        visible={isThemeModalOpen}
+        onClose={() => setIsThemeModalOpen(false)}
+      />
 
       {/* Pediatric Medical Report PDF Modal */}
-      <MedicalReportModal visible={isReportModalOpen} onClose={() => setIsReportModalOpen(false)} />
+      <MedicalReportModal
+        visible={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+      />
 
       {/* Family Sharing Modals */}
       {isCloudSyncEnabled && (
@@ -1216,7 +1460,10 @@ export default function SettingsScreen() {
             onClose={() => setIsInviteFamilyOpen(false)}
           />
 
-          <JoinFamilyModal visible={isJoinFamilyOpen} onClose={() => setIsJoinFamilyOpen(false)} />
+          <JoinFamilyModal
+            visible={isJoinFamilyOpen}
+            onClose={() => setIsJoinFamilyOpen(false)}
+          />
         </>
       )}
     </View>

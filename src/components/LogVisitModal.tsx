@@ -23,9 +23,13 @@ interface LogVisitModalProps {
   onClose: () => void;
 }
 
-export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }) => {
+export const LogVisitModal: React.FC<LogVisitModalProps> = ({
+  visible,
+  onClose,
+}) => {
   const insets = useSafeAreaInsets();
-  const { addDoctorVisit, activeChild, doctors, primaryDoctor, colors } = useApp();
+  const { addDoctorVisit, activeChild, doctors, primaryDoctor, colors } =
+    useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [date, setDate] = useState(new Date().toISOString());
   const [reason, setReason] = useState('');
@@ -69,7 +73,12 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onClose}
+    >
       <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -77,14 +86,22 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
           accessibilityRole="button"
           accessibilityLabel="Close visit modal backdrop"
         />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+        <View
+          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
+        >
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Log Pediatrician Visit</Text>
-              <Text style={styles.subtitle}>Doctor summary, diagnosis & care plan</Text>
+              <Text style={styles.subtitle}>
+                Doctor summary, diagnosis & care plan
+              </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="close"
+                size={24}
+                color={colors.onSurfaceVariant}
+              />
             </TouchableOpacity>
           </View>
 
@@ -115,12 +132,18 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
                   return (
                     <TouchableOpacity
                       key={suggestion}
-                      style={[styles.reasonChip, isSelected && styles.reasonChipActive]}
+                      style={[
+                        styles.reasonChip,
+                        isSelected && styles.reasonChipActive,
+                      ]}
                       onPress={() => setReason(suggestion)}
                       activeOpacity={0.7}
                     >
                       <Text
-                        style={[styles.reasonChipText, isSelected && styles.reasonChipTextActive]}
+                        style={[
+                          styles.reasonChipText,
+                          isSelected && styles.reasonChipTextActive,
+                        ]}
                       >
                         {suggestion}
                       </Text>
@@ -146,7 +169,10 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
                     return (
                       <TouchableOpacity
                         key={doc.id}
-                        style={[styles.doctorChip, isSelected && styles.doctorChipActive]}
+                        style={[
+                          styles.doctorChip,
+                          isSelected && styles.doctorChipActive,
+                        ]}
                         onPress={() => {
                           setPediatricianName(doc.name);
                           if (doc.clinic) setClinic(doc.clinic);
@@ -154,7 +180,10 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
                         activeOpacity={0.7}
                       >
                         <Text
-                          style={[styles.doctorChipText, isSelected && styles.doctorChipTextActive]}
+                          style={[
+                            styles.doctorChipText,
+                            isSelected && styles.doctorChipTextActive,
+                          ]}
                         >
                           {doc.name} {doc.specialty ? `• ${doc.specialty}` : ''}
                         </Text>
@@ -219,10 +248,14 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
             <CollapsibleSection
               title="Diagnosis, Advice & Follow-up"
               icon="document-text-outline"
-              initialExpanded={Boolean(diagnosis || instructions || followUpDate)}
+              initialExpanded={Boolean(
+                diagnosis || instructions || followUpDate,
+              )}
             >
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>{"Doctor's Findings / Diagnosis"}</Text>
+                <Text style={styles.label}>
+                  {"Doctor's Findings / Diagnosis"}
+                </Text>
                 <TextInput
                   style={[styles.input, styles.textArea]}
                   placeholder="e.g. Clear lungs, throat healthy, teething molars visible"
@@ -235,7 +268,9 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
               </View>
 
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>{"Doctor's Advice & Instructions"}</Text>
+                <Text style={styles.label}>
+                  {"Doctor's Advice & Instructions"}
+                </Text>
                 <TextInput
                   style={[styles.input, styles.textArea]}
                   placeholder="e.g. Continue multivitamin, encourage cup drinking"

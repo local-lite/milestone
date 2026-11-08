@@ -1,34 +1,58 @@
 import { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
 import { EmptyState } from '../../components/EmptyState';
 import { Badge } from '../../components/Badge';
-import { getVaccineStatus, VACCINES_CATALOG } from '../../constants/vaccinesData';
+import {
+  getVaccineStatus,
+  VACCINES_CATALOG,
+} from '../../constants/vaccinesData';
 import { AdministerVaccineModal } from '../../components/AdministerVaccineModal';
-import type { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from '../../types';
+import type {
+  VaccineDefinition,
+  VaccineStatus,
+  ChildVaccineRecord,
+} from '../../types';
 
 export default function VaccinesScreen() {
   const { activeChild, activeAge, vaccineRecords, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const [activeTab, setActiveTab] = useState<'all' | 'due' | 'completed' | 'upcoming'>('all');
-  const [selectedVaccine, setSelectedVaccine] = useState<VaccineDefinition | null>(null);
+  const [activeTab, setActiveTab] = useState<
+    'all' | 'due' | 'completed' | 'upcoming'
+  >('all');
+  const [selectedVaccine, setSelectedVaccine] =
+    useState<VaccineDefinition | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
   // Map each vaccine definition with child's record
   const vaccinesWithStatus = useMemo(() => {
     return VACCINES_CATALOG.map((v) => {
       const rec = vaccineRecords.find((r) => r.vaccineId === v.id);
-      const status = getVaccineStatus(v.dueAgeMonths, activeAge.totalMonths, rec);
+      const status = getVaccineStatus(
+        v.dueAgeMonths,
+        activeAge.totalMonths,
+        rec,
+      );
 
       // Estimate due date from child birthDate
       let estimatedDueDate = '';
       if (activeChild?.birthDate) {
         const b = new Date(activeChild.birthDate);
-        const due = new Date(b.getFullYear(), b.getMonth() + v.dueAgeMonths, b.getDate());
+        const due = new Date(
+          b.getFullYear(),
+          b.getMonth() + v.dueAgeMonths,
+          b.getDate(),
+        );
         estimatedDueDate = due.toISOString().split('T')[0];
       }
 
@@ -43,21 +67,28 @@ export default function VaccinesScreen() {
 
   // Statistics
   const totalCount = vaccinesWithStatus.length;
-  const completedCount = vaccinesWithStatus.filter((v) => v.status === 'completed').length;
+  const completedCount = vaccinesWithStatus.filter(
+    (v) => v.status === 'completed',
+  ).length;
   const dueCount = vaccinesWithStatus.filter(
     (v) => v.status === 'due' || v.status === 'delayed',
   ).length;
-  const upcomingCount = vaccinesWithStatus.filter((v) => v.status === 'upcoming').length;
+  const upcomingCount = vaccinesWithStatus.filter(
+    (v) => v.status === 'upcoming',
+  ).length;
   const percentCompleted = Math.round((completedCount / totalCount) * 100);
 
   // Filter by active tab
   const filteredList = useMemo(() => {
     if (activeTab === 'all') return vaccinesWithStatus;
     if (activeTab === 'due')
-      return vaccinesWithStatus.filter((v) => v.status === 'due' || v.status === 'delayed');
+      return vaccinesWithStatus.filter(
+        (v) => v.status === 'due' || v.status === 'delayed',
+      );
     if (activeTab === 'completed')
       return vaccinesWithStatus.filter((v) => v.status === 'completed');
-    if (activeTab === 'upcoming') return vaccinesWithStatus.filter((v) => v.status === 'upcoming');
+    if (activeTab === 'upcoming')
+      return vaccinesWithStatus.filter((v) => v.status === 'upcoming');
     return vaccinesWithStatus;
   }, [vaccinesWithStatus, activeTab]);
 
@@ -104,15 +135,29 @@ export default function VaccinesScreen() {
             >
               <View style={styles.summaryTopRow}>
                 <View>
-                  <Text style={[styles.summaryTitle, { color: colors.onSurface }]}>
+                  <Text
+                    style={[styles.summaryTitle, { color: colors.onSurface }]}
+                  >
                     CDC / WHO Immunization Schedule
                   </Text>
-                  <Text style={[styles.summarySubtitle, { color: colors.onSurfaceVariant }]}>
+                  <Text
+                    style={[
+                      styles.summarySubtitle,
+                      { color: colors.onSurfaceVariant },
+                    ]}
+                  >
                     {completedCount} of {totalCount} vaccinations administered
                   </Text>
                 </View>
-                <View style={[styles.percentBadge, { backgroundColor: colors.tertiaryContainer }]}>
-                  <Text style={[styles.percentText, { color: colors.tertiary }]}>
+                <View
+                  style={[
+                    styles.percentBadge,
+                    { backgroundColor: colors.tertiaryContainer },
+                  ]}
+                >
+                  <Text
+                    style={[styles.percentText, { color: colors.tertiary }]}
+                  >
                     {percentCompleted}%
                   </Text>
                 </View>
@@ -120,21 +165,37 @@ export default function VaccinesScreen() {
 
               {/* Progress Bar */}
               <View style={styles.progressTrack}>
-                <View style={[styles.progressBar, { width: `${percentCompleted}%` }]} />
+                <View
+                  style={[
+                    styles.progressBar,
+                    { width: `${percentCompleted}%` },
+                  ]}
+                />
               </View>
 
               {/* Status Breakdown Chips */}
               <View style={styles.statusChipsRow}>
                 <View style={styles.statusChipItem}>
-                  <View style={[styles.dot, { backgroundColor: colors.success }]} />
-                  <Text style={styles.chipLabel}>{completedCount} Completed</Text>
+                  <View
+                    style={[styles.dot, { backgroundColor: colors.success }]}
+                  />
+                  <Text style={styles.chipLabel}>
+                    {completedCount} Completed
+                  </Text>
                 </View>
                 <View style={styles.statusChipItem}>
-                  <View style={[styles.dot, { backgroundColor: colors.warning }]} />
+                  <View
+                    style={[styles.dot, { backgroundColor: colors.warning }]}
+                  />
                   <Text style={styles.chipLabel}>{dueCount} Due Now</Text>
                 </View>
                 <View style={styles.statusChipItem}>
-                  <View style={[styles.dot, { backgroundColor: colors.onSurfaceVariant }]} />
+                  <View
+                    style={[
+                      styles.dot,
+                      { backgroundColor: colors.onSurfaceVariant },
+                    ]}
+                  />
                   <Text style={styles.chipLabel}>{upcomingCount} Upcoming</Text>
                 </View>
               </View>
@@ -155,7 +216,12 @@ export default function VaccinesScreen() {
                     style={[styles.tabBtn, isSelected && styles.tabBtnActive]}
                     onPress={() => setActiveTab(tab.id as any)}
                   >
-                    <Text style={[styles.tabBtnText, isSelected && styles.tabBtnTextActive]}>
+                    <Text
+                      style={[
+                        styles.tabBtnText,
+                        isSelected && styles.tabBtnTextActive,
+                      ]}
+                    >
                       {tab.label}
                     </Text>
                   </TouchableOpacity>
@@ -171,7 +237,10 @@ export default function VaccinesScreen() {
                 const isDue = item.status === 'due';
 
                 return (
-                  <View key={v.id} style={[styles.vaccineCard, isDue && styles.vaccineCardDue]}>
+                  <View
+                    key={v.id}
+                    style={[styles.vaccineCard, isDue && styles.vaccineCardDue]}
+                  >
                     <View style={styles.vaccineTop}>
                       <View style={styles.vaccineHeaderLeft}>
                         <View style={styles.codeBadge}>
@@ -180,7 +249,8 @@ export default function VaccinesScreen() {
                         <View style={styles.nameBlock}>
                           <Text style={styles.vaccineName}>{v.name}</Text>
                           <Text style={styles.doseMeta}>
-                            Dose {v.doseNumber} of {v.totalDoses} • Recommended at {v.dueAgeLabel}
+                            Dose {v.doseNumber} of {v.totalDoses} • Recommended
+                            at {v.dueAgeLabel}
                           </Text>
                         </View>
                       </View>
@@ -193,20 +263,32 @@ export default function VaccinesScreen() {
                     {/* Administered Details or Due Date banner */}
                     {isCompleted && item.record?.administeredDate ? (
                       <View style={styles.adminDetailsBox}>
-                        <Ionicons name="checkmark-done" size={15} color={colors.success} />
+                        <Ionicons
+                          name="checkmark-done"
+                          size={15}
+                          color={colors.success}
+                        />
                         <View style={{ flex: 1 }}>
                           <Text style={styles.adminDateText}>
                             Given on {item.record.administeredDate}
-                            {item.record.clinic ? ` at ${item.record.clinic}` : ''}
+                            {item.record.clinic
+                              ? ` at ${item.record.clinic}`
+                              : ''}
                           </Text>
                           {item.record.batchLot ? (
-                            <Text style={styles.adminLotText}>Lot: {item.record.batchLot}</Text>
+                            <Text style={styles.adminLotText}>
+                              Lot: {item.record.batchLot}
+                            </Text>
                           ) : null}
                         </View>
                       </View>
                     ) : isDue ? (
                       <View style={styles.dueAlertBox}>
-                        <Ionicons name="time" size={15} color={colors.warning} />
+                        <Ionicons
+                          name="time"
+                          size={15}
+                          color={colors.warning}
+                        />
                         <Text style={styles.dueAlertText}>
                           Due for immunization now (Recommended {v.dueAgeLabel})
                         </Text>
@@ -220,12 +302,18 @@ export default function VaccinesScreen() {
                       activeOpacity={0.7}
                     >
                       <Ionicons
-                        name={isCompleted ? 'create-outline' : 'shield-checkmark-outline'}
+                        name={
+                          isCompleted
+                            ? 'create-outline'
+                            : 'shield-checkmark-outline'
+                        }
                         size={16}
                         color={colors.primary}
                       />
                       <Text style={styles.updateRecordBtnText}>
-                        {isCompleted ? 'Edit Administration Details' : 'Record Vaccination Dose'}
+                        {isCompleted
+                          ? 'Edit Administration Details'
+                          : 'Record Vaccination Dose'}
                       </Text>
                     </TouchableOpacity>
                   </View>

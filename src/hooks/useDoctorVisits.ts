@@ -1,10 +1,16 @@
 import { useState, useCallback, useMemo } from 'react';
 import { generateUUID as uuidv4 } from 'local-lite';
 import type { DoctorVisit } from '../types';
-import { persistInsertDoctorVisit, persistDeleteDoctorVisit } from '../db/syncHelpers';
+import {
+  persistInsertDoctorVisit,
+  persistDeleteDoctorVisit,
+} from '../db/syncHelpers';
 import type { SafePersistFn } from './useChildren';
 
-export function useDoctorVisits(activeChildId: string | null, safePersist: SafePersistFn) {
+export function useDoctorVisits(
+  activeChildId: string | null,
+  safePersist: SafePersistFn,
+) {
   const [visitsList, setVisitsList] = useState<DoctorVisit[]>([]);
 
   const doctorVisits = useMemo(() => {

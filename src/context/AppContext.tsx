@@ -1,5 +1,12 @@
 import type React from 'react';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { Alert } from 'react-native';
 import { AccessProvider, type MilestoneAccessEvaluator } from '../access';
 import {
@@ -36,7 +43,10 @@ import {
   sendMedicationActivationNudge,
   sendMilestoneActivationNudge,
 } from '../services/notificationService';
-import { exportDatabaseToJson, type ExportResult } from '../services/exportService';
+import {
+  exportDatabaseToJson,
+  type ExportResult,
+} from '../services/exportService';
 import {
   getDoseRemindersSync,
   getHeightUnitSync,
@@ -134,9 +144,16 @@ interface AppContextValue {
 
   // Medications
   medications: Medication[];
-  addMedication: (med: Omit<Medication, 'id' | 'childId' | 'doseHistory'>) => void;
+  addMedication: (
+    med: Omit<Medication, 'id' | 'childId' | 'doseHistory'>,
+  ) => void;
   toggleMedicationActive: (id: string) => void;
-  logMedicationDose: (medId: string, notes?: string, givenBy?: string, timestamp?: string) => void;
+  logMedicationDose: (
+    medId: string,
+    notes?: string,
+    givenBy?: string,
+    timestamp?: string,
+  ) => void;
   deleteMedication: (id: string) => void;
 
   // Growth
@@ -146,7 +163,11 @@ interface AppContextValue {
 
   // Teeth
   teethRecords: ChildToothRecord[];
-  toggleToothErupted: (toothId: ToothPosition, eruptedDate?: string, notes?: string) => void;
+  toggleToothErupted: (
+    toothId: ToothPosition,
+    eruptedDate?: string,
+    notes?: string,
+  ) => void;
 
   // Doctor Visits
   doctorVisits: DoctorVisit[];
@@ -219,7 +240,11 @@ interface AppContextValue {
   signInWithGoogle: () => Promise<GoogleUser | null>;
   signInWithGitHub: () => Promise<GitHubUser | null>;
   signInWithLocal: (identifier: string, password: string) => Promise<AppUser>;
-  signUpWithLocal: (email: string, password: string, displayName?: string) => Promise<AppUser>;
+  signUpWithLocal: (
+    email: string,
+    password: string,
+    displayName?: string,
+  ) => Promise<AppUser>;
   signInAsDemoUser: () => Promise<AppUser>;
   signOut: () => Promise<void>;
 
@@ -254,7 +279,9 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   // Theme & Appearance
   const themeContext = useTheme();
 
@@ -269,12 +296,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   } | null>(null);
 
   // Simple App Settings (expo-secure-store)
-  const [weightUnit, setWeightUnitState] = useState<WeightUnit>(() => getWeightUnitSync());
-  const [heightUnit, setHeightUnitState] = useState<HeightUnit>(() => getHeightUnitSync());
-  const [tempUnit, setTempUnitState] = useState<TemperatureUnit>(() => getTempUnitSync());
-  const [doseReminders, setDoseRemindersState] = useState<boolean>(() => getDoseRemindersSync());
-  const [milestoneReminders, setMilestoneRemindersState] = useState<boolean>(() =>
-    getMilestoneRemindersSync(),
+  const [weightUnit, setWeightUnitState] = useState<WeightUnit>(() =>
+    getWeightUnitSync(),
+  );
+  const [heightUnit, setHeightUnitState] = useState<HeightUnit>(() =>
+    getHeightUnitSync(),
+  );
+  const [tempUnit, setTempUnitState] = useState<TemperatureUnit>(() =>
+    getTempUnitSync(),
+  );
+  const [doseReminders, setDoseRemindersState] = useState<boolean>(() =>
+    getDoseRemindersSync(),
+  );
+  const [milestoneReminders, setMilestoneRemindersState] = useState<boolean>(
+    () => getMilestoneRemindersSync(),
   );
 
   const setWeightUnit = useCallback((unit: WeightUnit) => {
@@ -355,15 +390,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     sendInviteViaEmail,
   } = useFamily(currentUser, isLoadingAuth);
 
-  const [cloudSyncSettingEnabled, setCloudSyncSettingEnabled] = useState<boolean>(() =>
-    getCloudSyncEnabledSync(),
-  );
+  const [cloudSyncSettingEnabled, setCloudSyncSettingEnabled] =
+    useState<boolean>(() => getCloudSyncEnabledSync());
 
   const isCloudSyncEnabled = Boolean(
     currentUser &&
-      currentUser.provider !== 'demo' &&
-      cloudSyncSettingEnabled &&
-      isCloudSyncConfigured(currentUser.provider, cloudSyncSettingEnabled),
+    currentUser.provider !== 'demo' &&
+    cloudSyncSettingEnabled &&
+    isCloudSyncConfigured(currentUser.provider, cloudSyncSettingEnabled),
   );
 
   const setCloudSyncEnabled = useCallback(
@@ -445,7 +479,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             if (lUser && isMounted) {
               setCurrentUser({
                 id: lUser.id,
-                name: lUser.displayName || lUser.username || lUser.email.split('@')[0],
+                name:
+                  lUser.displayName ||
+                  lUser.username ||
+                  lUser.email.split('@')[0],
                 email: lUser.email,
                 provider: 'local',
               });
@@ -472,13 +509,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               return;
             }
             if (AUTH_PROVIDERS.google.active) {
-              const user = await checkAuthSession(googleAuthClient, 'google', (u) => ({
-                id: u.id,
-                name: u.name,
-                email: u.email,
-                picture: u.picture,
-                provider: 'google',
-              }));
+              const user = await checkAuthSession(
+                googleAuthClient,
+                'google',
+                (u) => ({
+                  id: u.id,
+                  name: u.name,
+                  email: u.email,
+                  picture: u.picture,
+                  provider: 'google',
+                }),
+              );
               if (user && isMounted) {
                 setGoogleUser(gUser);
                 setCurrentUser(user);
@@ -531,7 +572,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         });
       } else {
         setCurrentUser((prev) =>
-          prev?.provider === 'google' || prev?.provider === 'demo' ? null : prev,
+          prev?.provider === 'google' || prev?.provider === 'demo'
+            ? null
+            : prev,
         );
       }
     });
@@ -548,7 +591,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               provider: 'github',
             });
           } else {
-            setCurrentUser((prev) => (prev?.provider === 'github' ? null : prev));
+            setCurrentUser((prev) =>
+              prev?.provider === 'github' ? null : prev,
+            );
           }
         })
       : () => {};
@@ -587,7 +632,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setGoogleUser(null);
         setCurrentUser(null);
         setIsLoadingAuth(false);
-        setAuthError(new Error(reason || 'Your sign-in session expired. Please sign in again.'));
+        setAuthError(
+          new Error(
+            reason || 'Your sign-in session expired. Please sign in again.',
+          ),
+        );
       }
     });
 
@@ -601,7 +650,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const executeSignIn = useCallback(
-    async <T,>(fn: () => Promise<T>, onUser: (user: NonNullable<T>) => void): Promise<T> => {
+    async <T,>(
+      fn: () => Promise<T>,
+      onUser: (user: NonNullable<T>) => void,
+    ): Promise<T> => {
       setIsLoadingAuth(true);
       setAuthError(null);
       try {
@@ -662,7 +714,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const res = await signInLocal(identifier, password);
         const user: AppUser = {
           id: res.user.id,
-          name: res.user.displayName || res.user.username || res.user.email.split('@')[0],
+          name:
+            res.user.displayName ||
+            res.user.username ||
+            res.user.email.split('@')[0],
           email: res.user.email,
           provider: 'local',
         };
@@ -679,7 +734,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const signUpWithLocal = useCallback(
-    async (email: string, password: string, displayName?: string): Promise<AppUser> => {
+    async (
+      email: string,
+      password: string,
+      displayName?: string,
+    ): Promise<AppUser> => {
       setIsLoadingAuth(true);
       setAuthError(null);
       try {
@@ -691,7 +750,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         });
         const user: AppUser = {
           id: res.user.id,
-          name: res.user.displayName || res.user.username || res.user.email.split('@')[0],
+          name:
+            res.user.displayName ||
+            res.user.username ||
+            res.user.email.split('@')[0],
           email: res.user.email,
           provider: 'local',
         };
@@ -716,7 +778,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         id: 'demo-parent-001',
         email: 'sarah.miller@example.com',
         name: 'Sarah Miller',
-        picture: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
+        picture:
+          'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
         provider: 'demo',
       };
       const gDemo: GoogleUser = {
@@ -841,7 +904,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setMilestoneRemindersState(true);
         setMilestoneRemindersSync(true);
         await scheduleMilestoneCheckins(activeChild?.name, activeAge.formatted);
-        await sendMilestoneActivationNudge(activeChild?.name, activeAge.formatted);
+        await sendMilestoneActivationNudge(
+          activeChild?.name,
+          activeAge.formatted,
+        );
         return true;
       } else {
         setMilestoneRemindersState(false);

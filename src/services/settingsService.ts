@@ -56,16 +56,24 @@ function writeSecureSetting(key: string, value: string): void {
   }
 }
 
-function getSetting<T>(key: string, defaultValue: T, isValid?: (val: string) => boolean): T {
+function getSetting<T>(
+  key: string,
+  defaultValue: T,
+  isValid?: (val: string) => boolean,
+): T {
   const val = readSecureSetting(key);
   if (val === null) return defaultValue;
-  if (typeof defaultValue === 'boolean') return (val === 'true') as unknown as T;
+  if (typeof defaultValue === 'boolean')
+    return (val === 'true') as unknown as T;
   if (isValid && !isValid(val)) return defaultValue;
   return val as unknown as T;
 }
 
 function setSetting(key: string, value: string | boolean): void {
-  writeSecureSetting(key, typeof value === 'boolean' ? (value ? 'true' : 'false') : value);
+  writeSecureSetting(
+    key,
+    typeof value === 'boolean' ? (value ? 'true' : 'false') : value,
+  );
 }
 
 export const getThemeModeSync = (): ThemeMode =>
@@ -75,7 +83,8 @@ export const getThemeModeSync = (): ThemeMode =>
     (v) => v === 'light' || v === 'dark' || v === 'device',
   );
 
-export const setThemeModeSync = (mode: ThemeMode) => setSetting(SETTINGS_KEYS.THEME_MODE, mode);
+export const setThemeModeSync = (mode: ThemeMode) =>
+  setSetting(SETTINGS_KEYS.THEME_MODE, mode);
 
 export const getWeightUnitSync = (): WeightUnit =>
   getSetting(
@@ -84,7 +93,8 @@ export const getWeightUnitSync = (): WeightUnit =>
     (v) => v === 'kg' || v === 'lbs',
   );
 
-export const setWeightUnitSync = (unit: WeightUnit) => setSetting(SETTINGS_KEYS.WEIGHT_UNIT, unit);
+export const setWeightUnitSync = (unit: WeightUnit) =>
+  setSetting(SETTINGS_KEYS.WEIGHT_UNIT, unit);
 
 export const getHeightUnitSync = (): HeightUnit =>
   getSetting(
@@ -93,12 +103,18 @@ export const getHeightUnitSync = (): HeightUnit =>
     (v) => v === 'cm' || v === 'in',
   );
 
-export const setHeightUnitSync = (unit: HeightUnit) => setSetting(SETTINGS_KEYS.HEIGHT_UNIT, unit);
+export const setHeightUnitSync = (unit: HeightUnit) =>
+  setSetting(SETTINGS_KEYS.HEIGHT_UNIT, unit);
 
 export const getTempUnitSync = (): TemperatureUnit =>
-  getSetting(SETTINGS_KEYS.TEMP_UNIT, DEFAULT_SETTINGS.tempUnit, (v) => v === 'C' || v === 'F');
+  getSetting(
+    SETTINGS_KEYS.TEMP_UNIT,
+    DEFAULT_SETTINGS.tempUnit,
+    (v) => v === 'C' || v === 'F',
+  );
 
-export const setTempUnitSync = (unit: TemperatureUnit) => setSetting(SETTINGS_KEYS.TEMP_UNIT, unit);
+export const setTempUnitSync = (unit: TemperatureUnit) =>
+  setSetting(SETTINGS_KEYS.TEMP_UNIT, unit);
 
 export const getDoseRemindersSync = (): boolean =>
   getSetting(SETTINGS_KEYS.DOSE_REMINDERS, DEFAULT_SETTINGS.doseReminders);
@@ -107,13 +123,19 @@ export const setDoseRemindersSync = (enabled: boolean) =>
   setSetting(SETTINGS_KEYS.DOSE_REMINDERS, enabled);
 
 export const getMilestoneRemindersSync = (): boolean =>
-  getSetting(SETTINGS_KEYS.MILESTONE_REMINDERS, DEFAULT_SETTINGS.milestoneReminders);
+  getSetting(
+    SETTINGS_KEYS.MILESTONE_REMINDERS,
+    DEFAULT_SETTINGS.milestoneReminders,
+  );
 
 export const setMilestoneRemindersSync = (enabled: boolean) =>
   setSetting(SETTINGS_KEYS.MILESTONE_REMINDERS, enabled);
 
 export const getCloudSyncEnabledSync = (): boolean =>
-  getSetting(SETTINGS_KEYS.CLOUD_SYNC_ENABLED, DEFAULT_SETTINGS.cloudSyncEnabled);
+  getSetting(
+    SETTINGS_KEYS.CLOUD_SYNC_ENABLED,
+    DEFAULT_SETTINGS.cloudSyncEnabled,
+  );
 
 export const setCloudSyncEnabledSync = (enabled: boolean) =>
   setSetting(SETTINGS_KEYS.CLOUD_SYNC_ENABLED, enabled);

@@ -1,7 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import type React from 'react';
 import { useMemo } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppThemeColors, ThemeMode } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -59,12 +66,19 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({ visible, onClose }) => {
           accessibilityRole="button"
           accessibilityLabel="Close theme picker backdrop"
         />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom + 16, 28) }]}>
+        <View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom + 16, 28) },
+          ]}
+        >
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerTextCol}>
               <Text style={styles.title}>Choose Theme</Text>
-              <Text style={styles.subtitle}>Select your preferred theme mode</Text>
+              <Text style={styles.subtitle}>
+                Select your preferred theme mode
+              </Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
@@ -72,7 +86,11 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({ visible, onClose }) => {
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityLabel="Close theme picker"
             >
-              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="close"
+                size={24}
+                color={colors.onSurfaceVariant}
+              />
             </TouchableOpacity>
           </View>
 
@@ -98,12 +116,19 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({ visible, onClose }) => {
                     style={[
                       styles.radioOuter,
                       {
-                        borderColor: isSelected ? colors.primary : colors.outlineVariant,
+                        borderColor: isSelected
+                          ? colors.primary
+                          : colors.outlineVariant,
                       },
                     ]}
                   >
                     {isSelected && (
-                      <View style={[styles.radioInner, { backgroundColor: colors.primary }]} />
+                      <View
+                        style={[
+                          styles.radioInner,
+                          { backgroundColor: colors.primary },
+                        ]}
+                      />
                     )}
                   </View>
 

@@ -71,26 +71,44 @@ export default function HealthScreen() {
 
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const [activeSubTab, setActiveSubTab] = useState<'meds' | 'growth' | 'teeth'>('meds');
-  const [activeJawTab, setActiveJawTab] = useState<'both' | 'upper' | 'lower'>('both');
-  const [selectedToothId, setSelectedToothId] = useState<ToothPosition | null>(null);
+  const [activeSubTab, setActiveSubTab] = useState<'meds' | 'growth' | 'teeth'>(
+    'meds',
+  );
+  const [activeJawTab, setActiveJawTab] = useState<'both' | 'upper' | 'lower'>(
+    'both',
+  );
+  const [selectedToothId, setSelectedToothId] = useState<ToothPosition | null>(
+    null,
+  );
   const [recordSearch, setRecordSearch] = useState('');
   const normalizedRecordSearch = recordSearch.trim().toLowerCase();
   const filteredMedications = medications.filter((med) =>
     [med.name, med.dosage, med.frequency, med.reason, med.route, med.notes]
       .filter(Boolean)
-      .some((value) => String(value).toLowerCase().includes(normalizedRecordSearch)),
+      .some((value) =>
+        String(value).toLowerCase().includes(normalizedRecordSearch),
+      ),
   );
   const filteredGrowthRecords = growthRecords.filter((record) =>
-    [record.date, record.notes, record.weightKg, record.heightCm, record.headCircumferenceCm]
+    [
+      record.date,
+      record.notes,
+      record.weightKg,
+      record.heightCm,
+      record.headCircumferenceCm,
+    ]
       .filter((value) => value !== null && value !== undefined)
-      .some((value) => String(value).toLowerCase().includes(normalizedRecordSearch)),
+      .some((value) =>
+        String(value).toLowerCase().includes(normalizedRecordSearch),
+      ),
   );
 
   // Modals
   const [growthModalOpen, setGrowthModalOpen] = useState(false);
   const [medModalOpen, setMedModalOpen] = useState(false);
-  const [selectedDoseMed, setSelectedDoseMed] = useState<Medication | null>(null);
+  const [selectedDoseMed, setSelectedDoseMed] = useState<Medication | null>(
+    null,
+  );
 
   // Teeth calculation
   const totalTeeth = PRIMARY_TEETH.length; // 20
@@ -103,7 +121,9 @@ export default function HealthScreen() {
   ).length;
 
   const incisorsErupted = teethRecords.filter(
-    (t) => t.isErupted && (t.toothId.includes('central') || t.toothId.includes('lateral')),
+    (t) =>
+      t.isErupted &&
+      (t.toothId.includes('central') || t.toothId.includes('lateral')),
   ).length;
   const caninesErupted = teethRecords.filter(
     (t) => t.isErupted && t.toothId.includes('canine'),
@@ -112,7 +132,9 @@ export default function HealthScreen() {
     (t) => t.isErupted && t.toothId.includes('molar'),
   ).length;
 
-  const childAgeInfo = activeChild?.birthDate ? computeAge(activeChild.birthDate) : null;
+  const childAgeInfo = activeChild?.birthDate
+    ? computeAge(activeChild.birthDate)
+    : null;
   const nextTooth = PRIMARY_TEETH.find(
     (t) => !teethRecords.some((r) => r.toothId === t.id && r.isErupted),
   );
@@ -127,7 +149,10 @@ export default function HealthScreen() {
 
   const handleToothPress = (toothId: ToothPosition, name: string) => {
     if (cannot('update', 'teeth')) {
-      Alert.alert('Read-Only Access', 'You are viewing in read-only mode (Pediatrician / Viewer).');
+      Alert.alert(
+        'Read-Only Access',
+        'You are viewing in read-only mode (Pediatrician / Viewer).',
+      );
       return;
     }
     const existing = teethRecords.find((t) => t.toothId === toothId);
@@ -135,7 +160,9 @@ export default function HealthScreen() {
 
     Alert.alert(
       name,
-      willBeErupted ? 'Mark this tooth as erupted today?' : 'Mark this tooth as not yet erupted?',
+      willBeErupted
+        ? 'Mark this tooth as erupted today?'
+        : 'Mark this tooth as not yet erupted?',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -183,7 +210,12 @@ export default function HealthScreen() {
               },
             ]}
           >
-            <View style={[styles.subTabs, { backgroundColor: colors.surfaceVariant }]}>
+            <View
+              style={[
+                styles.subTabs,
+                { backgroundColor: colors.surfaceVariant },
+              ]}
+            >
               {[
                 { id: 'meds', label: 'Medications', icon: 'medkit-outline' },
                 { id: 'growth', label: 'Growth', icon: 'scale-outline' },
@@ -195,7 +227,10 @@ export default function HealthScreen() {
                     key={t.id}
                     style={[
                       styles.subTabBtn,
-                      isSelected && [styles.subTabBtnActive, { backgroundColor: colors.surface }],
+                      isSelected && [
+                        styles.subTabBtnActive,
+                        { backgroundColor: colors.surface },
+                      ],
                     ]}
                     onPress={() => setActiveSubTab(t.id as any)}
                     activeOpacity={0.7}
@@ -203,7 +238,9 @@ export default function HealthScreen() {
                     <Ionicons
                       name={t.icon as any}
                       size={15}
-                      color={isSelected ? colors.primary : colors.onSurfaceVariant}
+                      color={
+                        isSelected ? colors.primary : colors.onSurfaceVariant
+                      }
                     />
                     <Text
                       numberOfLines={1}
@@ -211,7 +248,10 @@ export default function HealthScreen() {
                       style={[
                         styles.subTabText,
                         { color: colors.onSurfaceVariant },
-                        isSelected && [styles.subTabTextActive, { color: colors.primary }],
+                        isSelected && [
+                          styles.subTabTextActive,
+                          { color: colors.primary },
+                        ],
                       ]}
                     >
                       {t.label}
@@ -222,7 +262,8 @@ export default function HealthScreen() {
             </View>
           </View>
 
-          {(activeSubTab === 'meds' || activeSubTab === 'growth') && activeChild ? (
+          {(activeSubTab === 'meds' || activeSubTab === 'growth') &&
+          activeChild ? (
             <View
               style={[
                 styles.searchBox,
@@ -232,7 +273,11 @@ export default function HealthScreen() {
                 },
               ]}
             >
-              <Ionicons name="search-outline" size={18} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="search-outline"
+                size={18}
+                color={colors.onSurfaceVariant}
+              />
               <TextInput
                 accessibilityLabel={`Search ${activeSubTab === 'meds' ? 'medications' : 'growth records'}`}
                 placeholder={
@@ -255,34 +300,48 @@ export default function HealthScreen() {
             {activeSubTab === 'meds' &&
               (!activeChild ? (
                 <View style={styles.emptyCard}>
-                  <Ionicons name="medical-outline" size={44} color={colors.onSurfaceVariant} />
+                  <Ionicons
+                    name="medical-outline"
+                    size={44}
+                    color={colors.onSurfaceVariant}
+                  />
                   <Text style={styles.emptyCardTitle}>No Child Selected</Text>
                   <Text style={styles.emptyCardSubtitle}>
-                    Select or add a child profile in the header to manage prescriptions, vitamins,
-                    and supplements.
+                    Select or add a child profile in the header to manage
+                    prescriptions, vitamins, and supplements.
                   </Text>
                 </View>
               ) : (
                 <View>
                   {/* Allergies Banner */}
-                  {activeChild?.allergies && activeChild.allergies.length > 0 && (
-                    <View style={styles.allergyBanner}>
-                      <Ionicons name="warning" size={20} color={colors.error} />
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.allergyBannerTitle}>Known Drug & Food Allergies</Text>
-                        <Text style={styles.allergyBannerDesc}>
-                          {activeChild.allergies.join(' • ')}
-                        </Text>
+                  {activeChild?.allergies &&
+                    activeChild.allergies.length > 0 && (
+                      <View style={styles.allergyBanner}>
+                        <Ionicons
+                          name="warning"
+                          size={20}
+                          color={colors.error}
+                        />
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.allergyBannerTitle}>
+                            Known Drug & Food Allergies
+                          </Text>
+                          <Text style={styles.allergyBannerDesc}>
+                            {activeChild.allergies.join(' • ')}
+                          </Text>
+                        </View>
                       </View>
-                    </View>
-                  )}
+                    )}
 
                   {/* Header with Add Button */}
                   <View style={styles.sectionHeaderRow}>
                     <View>
-                      <Text style={styles.sectionTitle}>Prescriptions & Supplements</Text>
+                      <Text style={styles.sectionTitle}>
+                        Prescriptions & Supplements
+                      </Text>
                       <Text style={styles.sectionSubtitle}>
-                        {medications.filter((m) => m.isActive).length} active medication(s)
+                        {medications.filter((m) => m.isActive).length} active
+                        medication(s)
                       </Text>
                     </View>
                     {can('create', 'medications') ? (
@@ -290,12 +349,20 @@ export default function HealthScreen() {
                         style={styles.addPrimaryBtn}
                         onPress={() => setMedModalOpen(true)}
                       >
-                        <Ionicons name="add" size={18} color={colors.onPrimary} />
+                        <Ionicons
+                          name="add"
+                          size={18}
+                          color={colors.onPrimary}
+                        />
                         <Text style={styles.addPrimaryBtnText}>Add Med</Text>
                       </TouchableOpacity>
                     ) : (
                       <View style={styles.readOnlyTag}>
-                        <Ionicons name="eye-outline" size={13} color="#7E22CE" />
+                        <Ionicons
+                          name="eye-outline"
+                          size={13}
+                          color="#7E22CE"
+                        />
                         <Text style={styles.readOnlyTagText}>Read-Only</Text>
                       </View>
                     )}
@@ -303,7 +370,11 @@ export default function HealthScreen() {
 
                   {filteredMedications.length === 0 ? (
                     <View style={styles.emptyCard}>
-                      <Ionicons name="medical-outline" size={36} color={colors.onSurfaceVariant} />
+                      <Ionicons
+                        name="medical-outline"
+                        size={36}
+                        color={colors.onSurfaceVariant}
+                      />
                       <Text style={styles.emptyCardTitle}>
                         {normalizedRecordSearch
                           ? 'No Matching Medications'
@@ -332,11 +403,16 @@ export default function HealthScreen() {
                         return (
                           <View
                             key={med.id}
-                            style={[styles.medCard, !med.isActive && styles.medCardInactive]}
+                            style={[
+                              styles.medCard,
+                              !med.isActive && styles.medCardInactive,
+                            ]}
                           >
                             <View style={styles.medCardTop}>
                               <View style={styles.medTitleBlock}>
-                                <Text style={styles.medCardName}>{med.name}</Text>
+                                <Text style={styles.medCardName}>
+                                  {med.name}
+                                </Text>
                                 <Text style={styles.medCardDosage}>
                                   {med.dosage} • {med.frequency}
                                 </Text>
@@ -351,15 +427,22 @@ export default function HealthScreen() {
                             {/* Indication / Route info */}
                             <View style={styles.medMetaRow}>
                               <View style={styles.medMetaPill}>
-                                <Text style={styles.medMetaPillText}>{med.route}</Text>
+                                <Text style={styles.medMetaPillText}>
+                                  {med.route}
+                                </Text>
                               </View>
-                              <Text style={styles.medReasonText} numberOfLines={1}>
+                              <Text
+                                style={styles.medReasonText}
+                                numberOfLines={1}
+                              >
                                 For: {med.reason}
                               </Text>
                             </View>
 
                             {med.notes ? (
-                              <Text style={styles.medNotesText}>{`"${med.notes}"`}</Text>
+                              <Text
+                                style={styles.medNotesText}
+                              >{`"${med.notes}"`}</Text>
                             ) : null}
 
                             {/* Last Dose & Next Alarm Info */}
@@ -379,11 +462,24 @@ export default function HealthScreen() {
                                 </View>
 
                                 {med.isActive && (
-                                  <View style={[styles.lastDoseBlock, { marginTop: 3 }]}>
+                                  <View
+                                    style={[
+                                      styles.lastDoseBlock,
+                                      { marginTop: 3 },
+                                    ]}
+                                  >
                                     <Ionicons
-                                      name={schedule.isOverdue ? 'alert-circle' : 'alarm-outline'}
+                                      name={
+                                        schedule.isOverdue
+                                          ? 'alert-circle'
+                                          : 'alarm-outline'
+                                      }
                                       size={13}
-                                      color={schedule.isOverdue ? colors.warning : colors.primary}
+                                      color={
+                                        schedule.isOverdue
+                                          ? colors.warning
+                                          : colors.primary
+                                      }
                                     />
                                     <Text
                                       style={[
@@ -407,25 +503,34 @@ export default function HealthScreen() {
                                 {can('delete', 'medications') && (
                                   <TouchableOpacity
                                     style={styles.deleteMedBtn}
-                                    onPress={() => handleDeleteMed(med.id, med.name)}
+                                    onPress={() =>
+                                      handleDeleteMed(med.id, med.name)
+                                    }
                                   >
-                                    <Ionicons name="trash-outline" size={16} color={colors.error} />
+                                    <Ionicons
+                                      name="trash-outline"
+                                      size={16}
+                                      color={colors.error}
+                                    />
                                   </TouchableOpacity>
                                 )}
 
-                                {med.isActive && can('update', 'medications') && (
-                                  <TouchableOpacity
-                                    style={styles.giveDoseBtn}
-                                    onPress={() => setSelectedDoseMed(med)}
-                                  >
-                                    <Ionicons
-                                      name="checkmark-circle"
-                                      size={15}
-                                      color={colors.onPrimary}
-                                    />
-                                    <Text style={styles.giveDoseBtnText}>Log Dose</Text>
-                                  </TouchableOpacity>
-                                )}
+                                {med.isActive &&
+                                  can('update', 'medications') && (
+                                    <TouchableOpacity
+                                      style={styles.giveDoseBtn}
+                                      onPress={() => setSelectedDoseMed(med)}
+                                    >
+                                      <Ionicons
+                                        name="checkmark-circle"
+                                        size={15}
+                                        color={colors.onPrimary}
+                                      />
+                                      <Text style={styles.giveDoseBtnText}>
+                                        Log Dose
+                                      </Text>
+                                    </TouchableOpacity>
+                                  )}
                               </View>
                             </View>
                           </View>
@@ -440,18 +545,24 @@ export default function HealthScreen() {
             {activeSubTab === 'growth' &&
               (!activeChild ? (
                 <View style={styles.emptyCard}>
-                  <Ionicons name="scale-outline" size={44} color={colors.onSurfaceVariant} />
+                  <Ionicons
+                    name="scale-outline"
+                    size={44}
+                    color={colors.onSurfaceVariant}
+                  />
                   <Text style={styles.emptyCardTitle}>No Child Selected</Text>
                   <Text style={styles.emptyCardSubtitle}>
-                    Select or add a child profile in the header to record and track pediatric growth
-                    measurements.
+                    Select or add a child profile in the header to record and
+                    track pediatric growth measurements.
                   </Text>
                 </View>
               ) : (
                 <View>
                   <View style={styles.sectionHeaderRow}>
                     <View>
-                      <Text style={styles.sectionTitle}>Pediatric Growth Measurements</Text>
+                      <Text style={styles.sectionTitle}>
+                        Pediatric Growth Measurements
+                      </Text>
                       <Text style={styles.sectionSubtitle}>
                         Weight, height & head circumference
                       </Text>
@@ -469,9 +580,13 @@ export default function HealthScreen() {
                   {growthRecords.length > 0 && (
                     <View style={styles.growthSummaryRow}>
                       <View style={styles.growthMetricBox}>
-                        <Text style={styles.growthMetricLabel}>Current Weight</Text>
+                        <Text style={styles.growthMetricLabel}>
+                          Current Weight
+                        </Text>
                         <Text style={styles.growthMetricVal}>
-                          {growthRecords[0].weightKg ? `${growthRecords[0].weightKg} kg` : '—'}
+                          {growthRecords[0].weightKg
+                            ? `${growthRecords[0].weightKg} kg`
+                            : '—'}
                         </Text>
                         <Text style={styles.growthMetricDate}>
                           Measured {growthRecords[0].date}
@@ -479,9 +594,13 @@ export default function HealthScreen() {
                       </View>
 
                       <View style={styles.growthMetricBox}>
-                        <Text style={styles.growthMetricLabel}>Current Height</Text>
+                        <Text style={styles.growthMetricLabel}>
+                          Current Height
+                        </Text>
                         <Text style={styles.growthMetricVal}>
-                          {growthRecords[0].heightCm ? `${growthRecords[0].heightCm} cm` : '—'}
+                          {growthRecords[0].heightCm
+                            ? `${growthRecords[0].heightCm} cm`
+                            : '—'}
                         </Text>
                         <Text style={styles.growthMetricDate}>
                           Measured {growthRecords[0].date}
@@ -505,9 +624,15 @@ export default function HealthScreen() {
                   {/* Growth History List or Empty State */}
                   {filteredGrowthRecords.length === 0 ? (
                     <View style={styles.emptyCard}>
-                      <Ionicons name="scale-outline" size={36} color={colors.onSurfaceVariant} />
+                      <Ionicons
+                        name="scale-outline"
+                        size={36}
+                        color={colors.onSurfaceVariant}
+                      />
                       <Text style={styles.emptyCardTitle}>
-                        {normalizedRecordSearch ? 'No Matching Measurements' : 'No Growth Records'}
+                        {normalizedRecordSearch
+                          ? 'No Matching Measurements'
+                          : 'No Growth Records'}
                       </Text>
                       <Text style={styles.emptyCardSubtitle}>
                         {normalizedRecordSearch
@@ -517,23 +642,39 @@ export default function HealthScreen() {
                     </View>
                   ) : (
                     <View style={styles.growthHistoryCard}>
-                      <Text style={styles.historyCardTitle}>Measurement History</Text>
+                      <Text style={styles.historyCardTitle}>
+                        Measurement History
+                      </Text>
                       {filteredGrowthRecords.map((item) => {
-                        const index = growthRecords.findIndex((record) => record.id === item.id);
+                        const index = growthRecords.findIndex(
+                          (record) => record.id === item.id,
+                        );
                         const isLatest = index === 0;
                         return (
                           <View key={item.id} style={styles.growthHistoryItem}>
                             <View style={styles.growthItemLeft}>
                               <View style={styles.dateCol}>
-                                <Text style={styles.growthDate}>{item.date}</Text>
-                                {isLatest && <Badge label="Latest" variant="primary" size="sm" />}
+                                <Text style={styles.growthDate}>
+                                  {item.date}
+                                </Text>
+                                {isLatest && (
+                                  <Badge
+                                    label="Latest"
+                                    variant="primary"
+                                    size="sm"
+                                  />
+                                )}
                               </View>
                               <View style={styles.vitalsRow}>
                                 {item.weightKg ? (
-                                  <Text style={styles.vitalTag}>⚖️ {item.weightKg} kg</Text>
+                                  <Text style={styles.vitalTag}>
+                                    ⚖️ {item.weightKg} kg
+                                  </Text>
                                 ) : null}
                                 {item.heightCm ? (
-                                  <Text style={styles.vitalTag}>📏 {item.heightCm} cm</Text>
+                                  <Text style={styles.vitalTag}>
+                                    📏 {item.heightCm} cm
+                                  </Text>
                                 ) : null}
                                 {item.headCircumferenceCm ? (
                                   <Text style={styles.vitalTag}>
@@ -542,11 +683,15 @@ export default function HealthScreen() {
                                 ) : null}
                               </View>
                               {item.notes ? (
-                                <Text style={styles.growthNotesText}>{item.notes}</Text>
+                                <Text style={styles.growthNotesText}>
+                                  {item.notes}
+                                </Text>
                               ) : null}
                             </View>
                             <TouchableOpacity
-                              onPress={() => handleDeleteGrowth(item.id, item.date)}
+                              onPress={() =>
+                                handleDeleteGrowth(item.id, item.date)
+                              }
                               style={styles.deleteGrowthBtn}
                             >
                               <Ionicons
@@ -567,11 +712,15 @@ export default function HealthScreen() {
             {activeSubTab === 'teeth' &&
               (!activeChild ? (
                 <View style={styles.emptyCard}>
-                  <Ionicons name="happy-outline" size={44} color={colors.onSurfaceVariant} />
+                  <Ionicons
+                    name="happy-outline"
+                    size={44}
+                    color={colors.onSurfaceVariant}
+                  />
                   <Text style={styles.emptyCardTitle}>No Child Selected</Text>
                   <Text style={styles.emptyCardSubtitle}>
-                    Select or add a child profile in the header to track baby teeth eruption and
-                    view their anatomical dental chart.
+                    Select or add a child profile in the header to track baby
+                    teeth eruption and view their anatomical dental chart.
                   </Text>
                 </View>
               ) : (
@@ -580,7 +729,9 @@ export default function HealthScreen() {
                   <View style={styles.teethSummaryBanner}>
                     <View style={styles.teethSummaryTopRow}>
                       <View style={styles.teethSummaryLeft}>
-                        <Text style={styles.teethBannerTitle}>Primary Dentition (Baby Teeth)</Text>
+                        <Text style={styles.teethBannerTitle}>
+                          Primary Dentition (Baby Teeth)
+                        </Text>
                         <Text style={styles.teethBannerSubtitle}>
                           {eruptedTeethCount} of {totalTeeth} teeth erupted (
                           {Math.round((eruptedTeethCount / totalTeeth) * 100)}%)
@@ -588,7 +739,9 @@ export default function HealthScreen() {
                         </Text>
                       </View>
                       <View style={styles.teethCountBadge}>
-                        <Text style={styles.teethCountText}>{eruptedTeethCount} / 20</Text>
+                        <Text style={styles.teethCountText}>
+                          {eruptedTeethCount} / 20
+                        </Text>
                       </View>
                     </View>
 
@@ -607,16 +760,28 @@ export default function HealthScreen() {
                     {/* Category Breakdown Chips */}
                     <View style={styles.teethBreakdownRow}>
                       <View style={styles.teethBreakdownChip}>
-                        <Text style={styles.teethBreakdownChipLabel}>Incisors</Text>
-                        <Text style={styles.teethBreakdownChipVal}>{incisorsErupted} / 8</Text>
+                        <Text style={styles.teethBreakdownChipLabel}>
+                          Incisors
+                        </Text>
+                        <Text style={styles.teethBreakdownChipVal}>
+                          {incisorsErupted} / 8
+                        </Text>
                       </View>
                       <View style={styles.teethBreakdownChip}>
-                        <Text style={styles.teethBreakdownChipLabel}>Canines</Text>
-                        <Text style={styles.teethBreakdownChipVal}>{caninesErupted} / 4</Text>
+                        <Text style={styles.teethBreakdownChipLabel}>
+                          Canines
+                        </Text>
+                        <Text style={styles.teethBreakdownChipVal}>
+                          {caninesErupted} / 4
+                        </Text>
                       </View>
                       <View style={styles.teethBreakdownChip}>
-                        <Text style={styles.teethBreakdownChipLabel}>Molars</Text>
-                        <Text style={styles.teethBreakdownChipVal}>{molarsErupted} / 8</Text>
+                        <Text style={styles.teethBreakdownChipLabel}>
+                          Molars
+                        </Text>
+                        <Text style={styles.teethBreakdownChipVal}>
+                          {molarsErupted} / 8
+                        </Text>
                       </View>
                     </View>
 
@@ -647,12 +812,18 @@ export default function HealthScreen() {
                       return (
                         <TouchableOpacity
                           key={tab.id}
-                          style={[styles.archTabBtn, isSelected && styles.archTabBtnActive]}
+                          style={[
+                            styles.archTabBtn,
+                            isSelected && styles.archTabBtnActive,
+                          ]}
                           onPress={() => setActiveJawTab(tab.id as any)}
                           activeOpacity={0.7}
                         >
                           <Text
-                            style={[styles.archTabText, isSelected && styles.archTabTextActive]}
+                            style={[
+                              styles.archTabText,
+                              isSelected && styles.archTabTextActive,
+                            ]}
                           >
                             {tab.label}
                           </Text>
@@ -668,7 +839,9 @@ export default function HealthScreen() {
                       : null;
 
                     if (selectedTooth) {
-                      const record = teethRecords.find((r) => r.toothId === selectedTooth.id);
+                      const record = teethRecords.find(
+                        (r) => r.toothId === selectedTooth.id,
+                      );
                       const isErupted = !!record?.isErupted;
                       const toothType = getToothType(selectedTooth.id);
 
@@ -684,7 +857,11 @@ export default function HealthScreen() {
                               <Ionicons
                                 name="happy"
                                 size={20}
-                                color={isErupted ? colors.onPrimary : colors.onSurfaceVariant}
+                                color={
+                                  isErupted
+                                    ? colors.onPrimary
+                                    : colors.onSurfaceVariant
+                                }
                               />
                             </View>
                             <View style={{ flex: 1 }}>
@@ -695,7 +872,9 @@ export default function HealthScreen() {
                                   gap: 6,
                                 }}
                               >
-                                <Text style={styles.selectedToothTitle}>{selectedTooth.name}</Text>
+                                <Text style={styles.selectedToothTitle}>
+                                  {selectedTooth.name}
+                                </Text>
                                 <View style={styles.toothTypeBadge}>
                                   <Text style={styles.toothTypeBadgeText}>
                                     {toothType.toUpperCase()}
@@ -703,7 +882,8 @@ export default function HealthScreen() {
                                 </View>
                               </View>
                               <Text style={styles.selectedToothSub}>
-                                Typical window: {selectedTooth.typicalEruptionMonthRange[0]}–
+                                Typical window:{' '}
+                                {selectedTooth.typicalEruptionMonthRange[0]}–
                                 {selectedTooth.typicalEruptionMonthRange[1]} mo
                                 {isErupted && record?.eruptedDate
                                   ? ` • Erupted: ${record.eruptedDate}`
@@ -714,15 +894,28 @@ export default function HealthScreen() {
                           <TouchableOpacity
                             style={[
                               styles.toggleEruptBtn,
-                              isErupted ? styles.toggleEruptBtnRemove : styles.toggleEruptBtnAdd,
+                              isErupted
+                                ? styles.toggleEruptBtnRemove
+                                : styles.toggleEruptBtnAdd,
                             ]}
-                            onPress={() => handleToothPress(selectedTooth.id, selectedTooth.name)}
+                            onPress={() =>
+                              handleToothPress(
+                                selectedTooth.id,
+                                selectedTooth.name,
+                              )
+                            }
                             activeOpacity={0.8}
                           >
                             <Ionicons
-                              name={isErupted ? 'close-circle-outline' : 'checkmark-circle-outline'}
+                              name={
+                                isErupted
+                                  ? 'close-circle-outline'
+                                  : 'checkmark-circle-outline'
+                              }
                               size={16}
-                              color={isErupted ? colors.error : colors.onPrimary}
+                              color={
+                                isErupted ? colors.error : colors.onPrimary
+                              }
                             />
                             <Text
                               style={[
@@ -739,9 +932,14 @@ export default function HealthScreen() {
 
                     return (
                       <View style={styles.toothTapPromptCard}>
-                        <Ionicons name="finger-print-outline" size={16} color={colors.primary} />
+                        <Ionicons
+                          name="finger-print-outline"
+                          size={16}
+                          color={colors.primary}
+                        />
                         <Text style={styles.toothTapPromptText}>
-                          Tap any tooth along the jaw arch to view details or toggle eruption.
+                          Tap any tooth along the jaw arch to view details or
+                          toggle eruption.
                         </Text>
                       </View>
                     );
@@ -763,10 +961,14 @@ export default function HealthScreen() {
                             size={18}
                             color={colors.primary}
                           />
-                          <Text style={styles.archTitle}>Upper Jaw (Maxilla)</Text>
+                          <Text style={styles.archTitle}>
+                            Upper Jaw (Maxilla)
+                          </Text>
                         </View>
                         <View style={styles.archBadge}>
-                          <Text style={styles.archBadgeText}>{upperEruptedCount} / 10 Erupted</Text>
+                          <Text style={styles.archBadgeText}>
+                            {upperEruptedCount} / 10 Erupted
+                          </Text>
                         </View>
                       </View>
 
@@ -778,10 +980,20 @@ export default function HealthScreen() {
                         <View style={styles.dentalMidlineUpper} />
 
                         {/* Patient Quadrant Orientation (R on Left, L on Right) */}
-                        <View style={[styles.quadrantMarker, { left: 8, top: '48%' }]}>
+                        <View
+                          style={[
+                            styles.quadrantMarker,
+                            { left: 8, top: '48%' },
+                          ]}
+                        >
                           <Text style={styles.quadrantText}>R</Text>
                         </View>
-                        <View style={[styles.quadrantMarker, { right: 8, top: '48%' }]}>
+                        <View
+                          style={[
+                            styles.quadrantMarker,
+                            { right: 8, top: '48%' },
+                          ]}
+                        >
                           <Text style={styles.quadrantText}>L</Text>
                         </View>
 
@@ -792,50 +1004,68 @@ export default function HealthScreen() {
                         </View>
 
                         {/* 10 Upper Teeth with Spaced Coordinates */}
-                        {PRIMARY_TEETH.filter((t) => t.jaw === 'upper').map((tooth, idx) => {
-                          const coord = UPPER_TEETH_COORDS[idx];
-                          const record = teethRecords.find((r) => r.toothId === tooth.id);
-                          const isErupted = !!record?.isErupted;
-                          const isSelected = selectedToothId === tooth.id;
-                          const toothType = getToothType(tooth.id);
+                        {PRIMARY_TEETH.filter((t) => t.jaw === 'upper').map(
+                          (tooth, idx) => {
+                            const coord = UPPER_TEETH_COORDS[idx];
+                            const record = teethRecords.find(
+                              (r) => r.toothId === tooth.id,
+                            );
+                            const isErupted = !!record?.isErupted;
+                            const isSelected = selectedToothId === tooth.id;
+                            const toothType = getToothType(tooth.id);
 
-                          return (
-                            <TouchableOpacity
-                              key={tooth.id}
-                              style={[
-                                styles.jawToothBtn,
-                                toothType === 'molar' && styles.jawToothBtnMolar,
-                                toothType === 'canine' && styles.jawToothBtnCanine,
-                                toothType === 'incisor' && styles.jawToothBtnIncisor,
-                                { left: coord.x as any, top: coord.y as any },
-                                isErupted && styles.jawToothBtnErupted,
-                                isSelected && styles.jawToothBtnSelected,
-                              ]}
-                              onPress={() => handleToothSelect(tooth.id, tooth.name)}
-                              activeOpacity={0.7}
-                            >
-                              {isErupted ? (
-                                <View style={styles.eruptedToothContent}>
-                                  <Ionicons name="happy" size={16} color={colors.success} />
-                                  <View style={styles.eruptedToothDot} />
-                                </View>
-                              ) : (
-                                <View style={styles.uneruptedToothContent}>
-                                  <Text style={styles.jawToothMonthText}>
-                                    {tooth.typicalEruptionMonthRange[0]}m
-                                  </Text>
-                                </View>
-                              )}
-                            </TouchableOpacity>
-                          );
-                        })}
+                            return (
+                              <TouchableOpacity
+                                key={tooth.id}
+                                style={[
+                                  styles.jawToothBtn,
+                                  toothType === 'molar' &&
+                                    styles.jawToothBtnMolar,
+                                  toothType === 'canine' &&
+                                    styles.jawToothBtnCanine,
+                                  toothType === 'incisor' &&
+                                    styles.jawToothBtnIncisor,
+                                  { left: coord.x as any, top: coord.y as any },
+                                  isErupted && styles.jawToothBtnErupted,
+                                  isSelected && styles.jawToothBtnSelected,
+                                ]}
+                                onPress={() =>
+                                  handleToothSelect(tooth.id, tooth.name)
+                                }
+                                activeOpacity={0.7}
+                              >
+                                {isErupted ? (
+                                  <View style={styles.eruptedToothContent}>
+                                    <Ionicons
+                                      name="happy"
+                                      size={16}
+                                      color={colors.success}
+                                    />
+                                    <View style={styles.eruptedToothDot} />
+                                  </View>
+                                ) : (
+                                  <View style={styles.uneruptedToothContent}>
+                                    <Text style={styles.jawToothMonthText}>
+                                      {tooth.typicalEruptionMonthRange[0]}m
+                                    </Text>
+                                  </View>
+                                )}
+                              </TouchableOpacity>
+                            );
+                          },
+                        )}
                       </View>
                     </View>
                   )}
 
                   {/* Lower Arch (Mandible) */}
                   {(activeJawTab === 'both' || activeJawTab === 'lower') && (
-                    <View style={[styles.archCard, activeJawTab === 'both' && { marginTop: 14 }]}>
+                    <View
+                      style={[
+                        styles.archCard,
+                        activeJawTab === 'both' && { marginTop: 14 },
+                      ]}
+                    >
                       <View style={styles.archHeader}>
                         <View
                           style={{
@@ -849,10 +1079,14 @@ export default function HealthScreen() {
                             size={18}
                             color={colors.tertiary}
                           />
-                          <Text style={styles.archTitle}>Lower Jaw (Mandible)</Text>
+                          <Text style={styles.archTitle}>
+                            Lower Jaw (Mandible)
+                          </Text>
                         </View>
                         <View style={styles.archBadge}>
-                          <Text style={styles.archBadgeText}>{lowerEruptedCount} / 10 Erupted</Text>
+                          <Text style={styles.archBadgeText}>
+                            {lowerEruptedCount} / 10 Erupted
+                          </Text>
                         </View>
                       </View>
 
@@ -864,10 +1098,20 @@ export default function HealthScreen() {
                         <View style={styles.dentalMidlineLower} />
 
                         {/* Patient Quadrant Orientation */}
-                        <View style={[styles.quadrantMarker, { left: 8, top: '48%' }]}>
+                        <View
+                          style={[
+                            styles.quadrantMarker,
+                            { left: 8, top: '48%' },
+                          ]}
+                        >
                           <Text style={styles.quadrantText}>R</Text>
                         </View>
-                        <View style={[styles.quadrantMarker, { right: 8, top: '48%' }]}>
+                        <View
+                          style={[
+                            styles.quadrantMarker,
+                            { right: 8, top: '48%' },
+                          ]}
+                        >
                           <Text style={styles.quadrantText}>L</Text>
                         </View>
 
@@ -878,43 +1122,56 @@ export default function HealthScreen() {
                         </View>
 
                         {/* 10 Lower Teeth with Spaced Coordinates */}
-                        {PRIMARY_TEETH.filter((t) => t.jaw === 'lower').map((tooth, idx) => {
-                          const coord = LOWER_TEETH_COORDS[idx];
-                          const record = teethRecords.find((r) => r.toothId === tooth.id);
-                          const isErupted = !!record?.isErupted;
-                          const isSelected = selectedToothId === tooth.id;
-                          const toothType = getToothType(tooth.id);
+                        {PRIMARY_TEETH.filter((t) => t.jaw === 'lower').map(
+                          (tooth, idx) => {
+                            const coord = LOWER_TEETH_COORDS[idx];
+                            const record = teethRecords.find(
+                              (r) => r.toothId === tooth.id,
+                            );
+                            const isErupted = !!record?.isErupted;
+                            const isSelected = selectedToothId === tooth.id;
+                            const toothType = getToothType(tooth.id);
 
-                          return (
-                            <TouchableOpacity
-                              key={tooth.id}
-                              style={[
-                                styles.jawToothBtn,
-                                toothType === 'molar' && styles.jawToothBtnMolar,
-                                toothType === 'canine' && styles.jawToothBtnCanine,
-                                toothType === 'incisor' && styles.jawToothBtnIncisor,
-                                { left: coord.x as any, top: coord.y as any },
-                                isErupted && styles.jawToothBtnErupted,
-                                isSelected && styles.jawToothBtnSelected,
-                              ]}
-                              onPress={() => handleToothSelect(tooth.id, tooth.name)}
-                              activeOpacity={0.7}
-                            >
-                              {isErupted ? (
-                                <View style={styles.eruptedToothContent}>
-                                  <Ionicons name="happy" size={16} color={colors.success} />
-                                  <View style={styles.eruptedToothDot} />
-                                </View>
-                              ) : (
-                                <View style={styles.uneruptedToothContent}>
-                                  <Text style={styles.jawToothMonthText}>
-                                    {tooth.typicalEruptionMonthRange[0]}m
-                                  </Text>
-                                </View>
-                              )}
-                            </TouchableOpacity>
-                          );
-                        })}
+                            return (
+                              <TouchableOpacity
+                                key={tooth.id}
+                                style={[
+                                  styles.jawToothBtn,
+                                  toothType === 'molar' &&
+                                    styles.jawToothBtnMolar,
+                                  toothType === 'canine' &&
+                                    styles.jawToothBtnCanine,
+                                  toothType === 'incisor' &&
+                                    styles.jawToothBtnIncisor,
+                                  { left: coord.x as any, top: coord.y as any },
+                                  isErupted && styles.jawToothBtnErupted,
+                                  isSelected && styles.jawToothBtnSelected,
+                                ]}
+                                onPress={() =>
+                                  handleToothSelect(tooth.id, tooth.name)
+                                }
+                                activeOpacity={0.7}
+                              >
+                                {isErupted ? (
+                                  <View style={styles.eruptedToothContent}>
+                                    <Ionicons
+                                      name="happy"
+                                      size={16}
+                                      color={colors.success}
+                                    />
+                                    <View style={styles.eruptedToothDot} />
+                                  </View>
+                                ) : (
+                                  <View style={styles.uneruptedToothContent}>
+                                    <Text style={styles.jawToothMonthText}>
+                                      {tooth.typicalEruptionMonthRange[0]}m
+                                    </Text>
+                                  </View>
+                                )}
+                              </TouchableOpacity>
+                            );
+                          },
+                        )}
                       </View>
                     </View>
                   )}
@@ -922,15 +1179,29 @@ export default function HealthScreen() {
                   {/* Dental Orientation Legend */}
                   <View style={styles.jawLegendRow}>
                     <View style={styles.jawLegendItem}>
-                      <View style={[styles.jawLegendDot, styles.jawLegendDotErupted]} />
+                      <View
+                        style={[
+                          styles.jawLegendDot,
+                          styles.jawLegendDotErupted,
+                        ]}
+                      />
                       <Text style={styles.jawLegendText}>Erupted</Text>
                     </View>
                     <View style={styles.jawLegendItem}>
-                      <View style={[styles.jawLegendDot, styles.jawLegendDotPending]} />
-                      <Text style={styles.jawLegendText}>Not Yet Erupted (Month window)</Text>
+                      <View
+                        style={[
+                          styles.jawLegendDot,
+                          styles.jawLegendDotPending,
+                        ]}
+                      />
+                      <Text style={styles.jawLegendText}>
+                        Not Yet Erupted (Month window)
+                      </Text>
                     </View>
                     <View style={styles.jawLegendItem}>
-                      <Text style={[styles.jawLegendText, { fontStyle: 'italic' }]}>
+                      <Text
+                        style={[styles.jawLegendText, { fontStyle: 'italic' }]}
+                      >
                         R / L = Patient View
                       </Text>
                     </View>
@@ -950,9 +1221,15 @@ export default function HealthScreen() {
       )}
 
       {/* Modals */}
-      <LogGrowthModal visible={growthModalOpen} onClose={() => setGrowthModalOpen(false)} />
+      <LogGrowthModal
+        visible={growthModalOpen}
+        onClose={() => setGrowthModalOpen(false)}
+      />
       {medModalOpen && (
-        <LogMedicationModal visible={medModalOpen} onClose={() => setMedModalOpen(false)} />
+        <LogMedicationModal
+          visible={medModalOpen}
+          onClose={() => setMedModalOpen(false)}
+        />
       )}
       {selectedDoseMed && (
         <LogDoseModal

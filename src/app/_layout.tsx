@@ -56,7 +56,8 @@ function NavigationGate() {
       }
     });
 
-    const subscription = Notifications.addNotificationResponseReceivedListener(handleResponse);
+    const subscription =
+      Notifications.addNotificationResponseReceivedListener(handleResponse);
     return () => {
       subscription.remove();
     };
@@ -84,14 +85,19 @@ function NavigationGate() {
   }, [isSignedIn, isLoadingAuth, segments, router]);
 
   return (
-    <View style={[styles.rootContainer, { backgroundColor: colors.background }]}>
+    <View
+      style={[styles.rootContainer, { backgroundColor: colors.background }]}
+    >
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
         }}
       >
-        <Stack.Screen name="login" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen
+          name="login"
+          options={{ headerShown: false, animation: 'fade' }}
+        />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="settings"
@@ -103,15 +109,27 @@ function NavigationGate() {
       </Stack>
 
       {isLoadingAuth && (
-        <View style={[styles.splashOverlay, { backgroundColor: colors.background }]}>
-          <View style={[styles.splashBadge, { backgroundColor: colors.primary }]}>
+        <View
+          style={[styles.splashOverlay, { backgroundColor: colors.background }]}
+        >
+          <View
+            style={[styles.splashBadge, { backgroundColor: colors.primary }]}
+          >
             <Ionicons name="heart" size={36} color={colors.onPrimary} />
           </View>
-          <Text style={[styles.splashTitle, { color: colors.onSurface }]}>Milestone Health</Text>
-          <Text style={[styles.splashSubtitle, { color: colors.onSurfaceVariant }]}>
+          <Text style={[styles.splashTitle, { color: colors.onSurface }]}>
+            Milestone Health
+          </Text>
+          <Text
+            style={[styles.splashSubtitle, { color: colors.onSurfaceVariant }]}
+          >
             Pediatric Development & Health Surveillance
           </Text>
-          <ActivityIndicator size="small" color={colors.primary} style={styles.spinner} />
+          <ActivityIndicator
+            size="small"
+            color={colors.primary}
+            style={styles.spinner}
+          />
         </View>
       )}
     </View>
@@ -122,7 +140,9 @@ function RootApp() {
   const { isDark, colors } = useTheme();
 
   return (
-    <View style={[styles.rootContainer, { backgroundColor: colors.background }]}>
+    <View
+      style={[styles.rootContainer, { backgroundColor: colors.background }]}
+    >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <NavigationGate />
     </View>

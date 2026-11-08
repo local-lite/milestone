@@ -23,7 +23,10 @@ interface InviteFamilyModalProps {
   onClose: () => void;
 }
 
-export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, onClose }) => {
+export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
+  visible,
+  onClose,
+}) => {
   const insets = useSafeAreaInsets();
   const { colors, family, childrenList, sendInviteViaEmail } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -71,10 +74,14 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
         setCustomNote('');
         setTimeout(() => setEmailSentSuccess(false), 4000);
       } else {
-        Alert.alert('Send Failed', res.error || 'Could not deliver email invitation.');
+        Alert.alert(
+          'Send Failed',
+          res.error || 'Could not deliver email invitation.',
+        );
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Could not send invitation.';
+      const msg =
+        err instanceof Error ? err.message : 'Could not send invitation.';
       Alert.alert('Send Failed', msg);
     } finally {
       setIsSendingEmail(false);
@@ -82,7 +89,12 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onClose}
+    >
       <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -90,7 +102,9 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
           accessibilityRole="button"
           accessibilityLabel="Close invite family modal backdrop"
         />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+        <View
+          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
+        >
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>Invite to Family</Text>
@@ -99,7 +113,11 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="close"
+                size={24}
+                color={colors.onSurfaceVariant}
+              />
             </TouchableOpacity>
           </View>
 
@@ -116,7 +134,8 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
               </View>
               <Text style={styles.familyNameText}>{familyName}</Text>
               <Text style={styles.familyInfoText}>
-                Anyone with this invite code can join this family and collaborate on child records.
+                Anyone with this invite code can join this family and
+                collaborate on child records.
               </Text>
             </View>
 
@@ -130,7 +149,12 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
                   {childrenList.map((c) => (
                     <View key={c.id} style={styles.childChip}>
                       <Text style={styles.childChipText}>
-                        {c.gender === 'boy' ? '👦' : c.gender === 'girl' ? '👧' : '✨'} {c.name}
+                        {c.gender === 'boy'
+                          ? '👦'
+                          : c.gender === 'girl'
+                            ? '👧'
+                            : '✨'}{' '}
+                        {c.name}
                       </Text>
                     </View>
                   ))}
@@ -165,8 +189,8 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
                 <Text style={styles.emailCardTitle}>INVITE VIA EMAIL</Text>
               </View>
               <Text style={styles.emailCardSubtitle}>
-                Send an official invitation with your family code and setup instructions directly to
-                their inbox.
+                Send an official invitation with your family code and setup
+                instructions directly to their inbox.
               </Text>
               <TextInput
                 style={styles.input}
@@ -208,7 +232,9 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
                       color={colors.onPrimary}
                     />
                     <Text style={styles.sendEmailBtnText}>
-                      {emailSentSuccess ? 'Invitation Sent!' : 'Send Email Invite'}
+                      {emailSentSuccess
+                        ? 'Invitation Sent!'
+                        : 'Send Email Invite'}
                     </Text>
                   </>
                 )}
@@ -219,39 +245,46 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({ visible, o
             <Text style={styles.sectionHeader}>FAMILY ROLES & ACCESS</Text>
 
             <View style={styles.roleCard}>
-              <View style={[styles.roleIconBadge, { backgroundColor: '#3B82F6' }]}>
+              <View
+                style={[styles.roleIconBadge, { backgroundColor: '#3B82F6' }]}
+              >
                 <Ionicons name="shield-checkmark" size={18} color="#FFFFFF" />
               </View>
               <View style={styles.roleInfo}>
                 <Text style={styles.roleTitle}>Parent / Guardian</Text>
                 <Text style={styles.roleDesc}>
-                  Full management: add/edit children, log growth, doses, vaccines, and invite
-                  others.
+                  Full management: add/edit children, log growth, doses,
+                  vaccines, and invite others.
                 </Text>
               </View>
             </View>
 
             <View style={styles.roleCard}>
-              <View style={[styles.roleIconBadge, { backgroundColor: '#10B981' }]}>
+              <View
+                style={[styles.roleIconBadge, { backgroundColor: '#10B981' }]}
+              >
                 <Ionicons name="medkit" size={18} color="#FFFFFF" />
               </View>
               <View style={styles.roleInfo}>
                 <Text style={styles.roleTitle}>Caregiver / Nanny</Text>
                 <Text style={styles.roleDesc}>
-                  Daily logging: give medication doses, track symptoms, log growth, and record
-                  visits.
+                  Daily logging: give medication doses, track symptoms, log
+                  growth, and record visits.
                 </Text>
               </View>
             </View>
 
             <View style={styles.roleCard}>
-              <View style={[styles.roleIconBadge, { backgroundColor: '#8B5CF6' }]}>
+              <View
+                style={[styles.roleIconBadge, { backgroundColor: '#8B5CF6' }]}
+              >
                 <Ionicons name="person" size={18} color="#FFFFFF" />
               </View>
               <View style={styles.roleInfo}>
                 <Text style={styles.roleTitle}>Child (Own Device)</Text>
                 <Text style={styles.roleDesc}>
-                  Personal view: see their milestones, growth charts, teeth eruptions, and vaccines.
+                  Personal view: see their milestones, growth charts, teeth
+                  eruptions, and vaccines.
                 </Text>
               </View>
             </View>

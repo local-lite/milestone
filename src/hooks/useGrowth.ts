@@ -4,7 +4,10 @@ import type { GrowthRecord } from '../types';
 import { persistInsertGrowth, persistDeleteGrowth } from '../db/syncHelpers';
 import type { SafePersistFn } from './useChildren';
 
-export function useGrowth(activeChildId: string | null, safePersist: SafePersistFn) {
+export function useGrowth(
+  activeChildId: string | null,
+  safePersist: SafePersistFn,
+) {
   const [growthList, setGrowthList] = useState<GrowthRecord[]>([]);
 
   const growthRecords = useMemo(() => {
@@ -21,7 +24,9 @@ export function useGrowth(activeChildId: string | null, safePersist: SafePersist
         childId: activeChildId,
       };
       setGrowthList((prev) =>
-        [...prev, newRec].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
+        [...prev, newRec].sort(
+          (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+        ),
       );
       safePersist((client) => persistInsertGrowth(client, newRec));
     },

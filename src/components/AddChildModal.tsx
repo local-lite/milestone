@@ -48,7 +48,11 @@ function parseAllergies(allergies?: string[] | string): string {
   return '';
 }
 
-const ChildFormContent: React.FC<AddChildModalProps> = ({ onClose, onSubmit, initialData }) => {
+const ChildFormContent: React.FC<AddChildModalProps> = ({
+  onClose,
+  onSubmit,
+  initialData,
+}) => {
   const { colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
@@ -58,8 +62,12 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({ onClose, onSubmit, ini
   );
   const [gender, setGender] = useState<Gender>(initialData?.gender || 'boy');
   const [bloodType, setBloodType] = useState(initialData?.bloodType || '');
-  const [allergiesText, setAllergiesText] = useState(parseAllergies(initialData?.allergies));
-  const [avatarColor, setAvatarColor] = useState(initialData?.avatarColor || AVATAR_COLORS[0]);
+  const [allergiesText, setAllergiesText] = useState(
+    parseAllergies(initialData?.allergies),
+  );
+  const [avatarColor, setAvatarColor] = useState(
+    initialData?.avatarColor || AVATAR_COLORS[0],
+  );
 
   const handleSave = () => {
     if (!name.trim()) return;
@@ -89,14 +97,21 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({ onClose, onSubmit, ini
         accessibilityRole="button"
         accessibilityLabel="Close add child modal backdrop"
       />
-      <View style={[styles.sheetContainer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+      <View
+        style={[
+          styles.sheetContainer,
+          { paddingBottom: Math.max(insets.bottom, 16) },
+        ]}
+      >
         {/* Header */}
         <View style={styles.header}>
           <View>
             <Text style={styles.title}>
               {initialData ? 'Edit Child Profile' : 'Add Child Profile'}
             </Text>
-            <Text style={styles.subtitle}>Enter birth and pediatric health details</Text>
+            <Text style={styles.subtitle}>
+              Enter birth and pediatric health details
+            </Text>
           </View>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
             <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
@@ -138,11 +153,23 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({ onClose, onSubmit, ini
                 return (
                   <TouchableOpacity
                     key={g}
-                    style={[styles.segmentBtn, isSelected && styles.segmentBtnActive]}
+                    style={[
+                      styles.segmentBtn,
+                      isSelected && styles.segmentBtnActive,
+                    ]}
                     onPress={() => setGender(g)}
                   >
-                    <Text style={[styles.segmentText, isSelected && styles.segmentTextActive]}>
-                      {g === 'boy' ? '👦 Boy' : g === 'girl' ? '👧 Girl' : '✨ Other'}
+                    <Text
+                      style={[
+                        styles.segmentText,
+                        isSelected && styles.segmentTextActive,
+                      ]}
+                    >
+                      {g === 'boy'
+                        ? '👦 Boy'
+                        : g === 'girl'
+                          ? '👧 Girl'
+                          : '✨ Other'}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -171,7 +198,9 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({ onClose, onSubmit, ini
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Known Allergies (separated by comma)</Text>
+              <Text style={styles.label}>
+                Known Allergies (separated by comma)
+              </Text>
               <TextInput
                 style={styles.input}
                 placeholder="e.g. Penicillin, Peanuts, Eggs"
@@ -198,7 +227,11 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({ onClose, onSubmit, ini
                       ]}
                     >
                       {isSelected && (
-                        <Ionicons name="checkmark" size={16} color={colors.onPrimary} />
+                        <Ionicons
+                          name="checkmark"
+                          size={16}
+                          color={colors.onPrimary}
+                        />
                       )}
                     </TouchableOpacity>
                   );
@@ -230,8 +263,18 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({ onClose, onSubmit, ini
 
 export const AddChildModal: React.FC<AddChildModalProps> = (props) => {
   return (
-    <Modal visible={props.visible} animationType="slide" transparent onRequestClose={props.onClose}>
-      {props.visible && <ChildFormContent key={props.initialData?.id || 'new_child'} {...props} />}
+    <Modal
+      visible={props.visible}
+      animationType="slide"
+      transparent
+      onRequestClose={props.onClose}
+    >
+      {props.visible && (
+        <ChildFormContent
+          key={props.initialData?.id || 'new_child'}
+          {...props}
+        />
+      )}
     </Modal>
   );
 };

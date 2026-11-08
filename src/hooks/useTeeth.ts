@@ -3,8 +3,13 @@ import type { ChildToothRecord, ToothPosition } from '../types';
 import { persistToothRecord } from '../db/syncHelpers';
 import type { SafePersistFn } from './useChildren';
 
-export function useTeeth(activeChildId: string | null, safePersist: SafePersistFn) {
-  const [teethByChild, setTeethByChild] = useState<Record<string, ChildToothRecord[]>>({});
+export function useTeeth(
+  activeChildId: string | null,
+  safePersist: SafePersistFn,
+) {
+  const [teethByChild, setTeethByChild] = useState<
+    Record<string, ChildToothRecord[]>
+  >({});
 
   const teethRecords = useMemo(() => {
     if (!activeChildId) return [];
@@ -29,7 +34,9 @@ export function useTeeth(activeChildId: string | null, safePersist: SafePersistF
           notes,
         };
 
-        const updated = currentList.filter((t) => t.toothId !== toothId).concat(newRecord);
+        const updated = currentList
+          .filter((t) => t.toothId !== toothId)
+          .concat(newRecord);
         safePersist((client) => persistToothRecord(client, childId, newRecord));
         return { ...prev, [childId]: updated };
       });

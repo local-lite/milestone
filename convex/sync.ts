@@ -60,7 +60,8 @@ export const pushBatch = mutation({
     let lastUpdatedAt = metadata?.lastUpdatedAt ?? 0;
 
     for (const operation of operations) {
-      if (!isSyncTable(operation.tableName)) throw new Error('Unsupported sync table.');
+      if (!isSyncTable(operation.tableName))
+        throw new Error('Unsupported sync table.');
       if (!['INSERT', 'UPDATE', 'DELETE'].includes(operation.operation)) {
         throw new Error('Unsupported sync operation.');
       }
@@ -88,13 +89,17 @@ export const pushBatch = mutation({
       // Search by owner + rowId, or if familyId is known, search within family
       let existing = await ctx.db
         .query(table)
-        .withIndex('by_owner_row', (q) => q.eq('ownerId', userId).eq('rowId', operation.rowId))
+        .withIndex('by_owner_row', (q) =>
+          q.eq('ownerId', userId).eq('rowId', operation.rowId),
+        )
         .unique();
 
       if (!existing && targetFamilyId) {
         const familyRows = await ctx.db
           .query(table)
-          .withIndex('by_family_updated', (q) => q.eq('familyId', targetFamilyId))
+          .withIndex('by_family_updated', (q) =>
+            q.eq('familyId', targetFamilyId),
+          )
           .filter((q) => q.eq(q.field('rowId'), operation.rowId))
           .first();
         if (familyRows) {
@@ -115,7 +120,11 @@ export const pushBatch = mutation({
             familyId: targetFamilyId || existing?.familyId,
           };
 
-      const updatedAt = Math.max(Date.now(), operation.timestamp, lastUpdatedAt + 1);
+      const updatedAt = Math.max(
+        Date.now(),
+        operation.timestamp,
+        lastUpdatedAt + 1,
+      );
       lastUpdatedAt = updatedAt;
       const row = {
         ownerId: existing?.ownerId || userId,

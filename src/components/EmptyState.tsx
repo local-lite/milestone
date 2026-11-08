@@ -11,16 +11,26 @@ type EmptyStateProps = {
   onAction?: () => void;
 };
 
-export function EmptyState({ icon, title, message, actionLabel, onAction }: EmptyStateProps) {
+export function EmptyState({
+  icon,
+  title,
+  message,
+  actionLabel,
+  onAction,
+}: EmptyStateProps) {
   const { colors } = useApp();
 
   return (
     <View style={styles.container}>
-      <View style={[styles.iconWrap, { backgroundColor: colors.primaryContainer }]}>
+      <View
+        style={[styles.iconWrap, { backgroundColor: colors.primaryContainer }]}
+      >
         <Ionicons name={icon} size={28} color={colors.primary} />
       </View>
       <Text style={[styles.title, { color: colors.onSurface }]}>{title}</Text>
-      <Text style={[styles.message, { color: colors.onSurfaceVariant }]}>{message}</Text>
+      <Text style={[styles.message, { color: colors.onSurfaceVariant }]}>
+        {message}
+      </Text>
       {actionLabel && onAction ? (
         <TouchableOpacity
           accessibilityRole="button"
@@ -28,7 +38,9 @@ export function EmptyState({ icon, title, message, actionLabel, onAction }: Empt
           onPress={onAction}
           activeOpacity={0.8}
         >
-          <Text style={[styles.actionText, { color: colors.onPrimary }]}>{actionLabel}</Text>
+          <Text style={[styles.actionText, { color: colors.onPrimary }]}>
+            {actionLabel}
+          </Text>
         </TouchableOpacity>
       ) : null}
     </View>

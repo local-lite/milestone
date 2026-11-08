@@ -1,5 +1,11 @@
 import type React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, type ViewStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  type ViewStyle,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 
@@ -40,18 +46,32 @@ export const StatCard: React.FC<StatCardProps> = ({
       ]}
     >
       <View style={styles.topRow}>
-        <View style={[styles.iconContainer, { backgroundColor: effectiveIconBgColor }]}>
+        <View
+          style={[
+            styles.iconContainer,
+            { backgroundColor: effectiveIconBgColor },
+          ]}
+        >
           <Ionicons name={iconName} size={20} color={effectiveIconColor} />
         </View>
-        <Text style={[styles.title, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
+        <Text
+          style={[styles.title, { color: colors.onSurfaceVariant }]}
+          numberOfLines={1}
+        >
           {title}
         </Text>
       </View>
-      <Text style={[styles.value, { color: colors.onSurface }]} numberOfLines={1}>
+      <Text
+        style={[styles.value, { color: colors.onSurface }]}
+        numberOfLines={1}
+      >
         {value}
       </Text>
       {subtitle ? (
-        <Text style={[styles.subtitle, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
+        <Text
+          style={[styles.subtitle, { color: colors.onSurfaceVariant }]}
+          numberOfLines={1}
+        >
           {subtitle}
         </Text>
       ) : null}
@@ -60,7 +80,11 @@ export const StatCard: React.FC<StatCardProps> = ({
 
   if (onPress) {
     return (
-      <TouchableOpacity activeOpacity={0.7} onPress={onPress} style={styles.touchable}>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={onPress}
+        style={styles.touchable}
+      >
         {content}
       </TouchableOpacity>
     );

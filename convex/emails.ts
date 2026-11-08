@@ -48,7 +48,10 @@ export const sendFamilyInviteEmail = action({
     inviterName: v.string(),
     customMessage: v.optional(v.string()),
   },
-  handler: async (_ctx, { recipientEmail, inviteCode, familyName, inviterName, customMessage }) => {
+  handler: async (
+    _ctx,
+    { recipientEmail, inviteCode, familyName, inviterName, customMessage },
+  ) => {
     const emailTarget = recipientEmail.trim().toLowerCase();
     if (!emailTarget || !emailTarget.includes('@')) {
       throw new Error('Please provide a valid recipient email address.');
@@ -141,8 +144,12 @@ export const sendFamilyInviteEmail = action({
 
     const transporter = getTransporter();
     if (!transporter) {
-      console.log(`[Email:Invite] SMTP not configured. Simulated invite to ${emailTarget}:`);
-      console.log(`  Family: ${familyName} | Inviter: ${inviterName} | Code: ${inviteCode}`);
+      console.log(
+        `[Email:Invite] SMTP not configured. Simulated invite to ${emailTarget}:`,
+      );
+      console.log(
+        `  Family: ${familyName} | Inviter: ${inviterName} | Code: ${inviteCode}`,
+      );
       return {
         success: true,
         simulated: true,
@@ -165,7 +172,10 @@ export const sendFamilyInviteEmail = action({
         messageId: info.messageId,
       };
     } catch (err: any) {
-      console.error('[Email:Invite] Error delivering email via Nodemailer:', err);
+      console.error(
+        '[Email:Invite] Error delivering email via Nodemailer:',
+        err,
+      );
       throw new Error(`Failed to send invite email: ${err?.message || err}`);
     }
   },
@@ -185,7 +195,14 @@ export const sendJoinRequestNotificationEmail = internalAction({
   },
   handler: async (
     _ctx,
-    { ownerEmail, ownerName, requesterName, requesterEmail, requesterRole, familyName },
+    {
+      ownerEmail,
+      ownerName,
+      requesterName,
+      requesterEmail,
+      requesterRole,
+      familyName,
+    },
   ) => {
     const emailTarget = ownerEmail.trim().toLowerCase();
     if (!emailTarget || !emailTarget.includes('@')) {
@@ -197,8 +214,13 @@ export const sendJoinRequestNotificationEmail = internalAction({
     }
 
     const roleEmoji =
-      requesterRole === 'parent' ? '🛡️' : requesterRole === 'caregiver' ? '🩺' : '👶';
-    const roleTitle = requesterRole.charAt(0).toUpperCase() + requesterRole.slice(1);
+      requesterRole === 'parent'
+        ? '🛡️'
+        : requesterRole === 'caregiver'
+          ? '🩺'
+          : '👶';
+    const roleTitle =
+      requesterRole.charAt(0).toUpperCase() + requesterRole.slice(1);
     const subject = `👶 New Family Request: ${requesterName} wants to join ${familyName}`;
 
     const html = `
@@ -317,7 +339,10 @@ export const sendJoinRequestNotificationEmail = internalAction({
 
       return { success: true, simulated: false, messageId: info.messageId };
     } catch (err: any) {
-      console.error('[Email:JoinNotification] Error delivering notification email to owner:', err);
+      console.error(
+        '[Email:JoinNotification] Error delivering notification email to owner:',
+        err,
+      );
       return { success: false, error: err?.message || err };
     }
   },
