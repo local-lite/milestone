@@ -15,7 +15,7 @@ import {
 } from '../services/familyService';
 
 export function useFamily(
-  currentUser: { id: string; provider?: OAuthProvider | 'demo'; name?: string } | null,
+  currentUser: { id: string; provider?: OAuthProvider | 'local' | 'demo'; name?: string } | null,
   isAuthLoading: boolean = false
 ) {
   const [family, setFamily] = useState<Family | null>(null);

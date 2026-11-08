@@ -31,7 +31,7 @@ import { useVaccines } from './useVaccines';
 
 export interface UserIdentifiable {
   id: string;
-  provider?: OAuthProvider | 'demo';
+  provider?: OAuthProvider | 'local' | 'demo';
   name?: string;
   email?: string;
 }

@@ -1,21 +1,21 @@
+import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import {
+  Alert,
   Modal,
-  View,
+  Pressable,
+  ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  Pressable,
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import type { AppThemeColors } from '../constants/theme';
-import { useApp, computeAge } from '../context/AppContext';
+import { computeAge, useApp } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
-import { AddChildModal } from './AddChildModal';
 import { Child } from '../types';
+import { AddChildModal } from './AddChildModal';
 
 interface ChildSwitcherModalProps {
   visible: boolean;
@@ -37,7 +37,6 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
     addChild,
     updateChild,
     deleteChild,
-    resetToSampleData,
     can,
   } = useApp();
 
@@ -67,24 +66,6 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
           onPress: () => {
             deleteChild(child.id);
             setMenuChild(null);
-          },
-        },
-      ]
-    );
-  };
-
-  const handleReset = () => {
-    Alert.alert(
-      'Restore Demo Dataset',
-      'This will reset your data to the sample clinical profile for Kim Alexandra (14 months), including standard vaccines, vitals, and CDC milestones.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Restore',
-          style: 'default',
-          onPress: async () => {
-            await resetToSampleData();
-            onClose();
           },
         },
       ]
@@ -134,78 +115,73 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
               overScrollMode="never"
               bounces={true}
             >
-                  {childrenList.length === 0 ? (
-                    <View style={styles.emptyListWrap}>
-                      <Ionicons name="people-outline" size={44} color={colors.outline} />
-                      <Text style={styles.emptyListTitle}>No Child Profiles Yet</Text>
-                      <Text style={styles.emptyListDesc}>
-                        Add your first child profile below to begin tracking milestones, growth, and vaccines.
-                      </Text>
-                    </View>
-                  ) : (
-                    childrenList.map((child) => {
-                      const isActive = child.id === activeChild?.id;
-                      const age = computeAge(child.birthDate);
+              {childrenList.length === 0 ? (
+                <View style={styles.emptyListWrap}>
+                  <Ionicons name="people-outline" size={44} color={colors.outline} />
+                  <Text style={styles.emptyListTitle}>No Child Profiles Yet</Text>
+                  <Text style={styles.emptyListDesc}>
+                    Add your first child profile below to begin tracking milestones, growth, and vaccines.
+                  </Text>
+                </View>
+              ) : (
+                childrenList.map((child) => {
+                  const isActive = child.id === activeChild?.id;
+                  const age = computeAge(child.birthDate);
 
-                      return (
-                        <TouchableOpacity
-                          key={child.id}
-                          style={[styles.childItem, isActive && styles.childItemActive]}
-                          onPress={() => handleSelectChild(child.id)}
-                          activeOpacity={0.7}
-                        >
-                          <View style={[styles.avatar, { backgroundColor: child.avatarColor || colors.primary }]}>
-                            <Text style={styles.avatarText}>{child.name.charAt(0)}</Text>
-                          </View>
-                          <View style={styles.childInfo}>
-                            <View style={styles.nameRow}>
-                              <Text style={styles.childName}>{child.name}</Text>
-                              {isActive && (
-                                <View style={styles.activePill}>
-                                  <Text style={styles.activePillText}>Active</Text>
-                                </View>
-                              )}
+                  return (
+                    <TouchableOpacity
+                      key={child.id}
+                      style={[styles.childItem, isActive && styles.childItemActive]}
+                      onPress={() => handleSelectChild(child.id)}
+                      activeOpacity={0.7}
+                    >
+                      <View style={[styles.avatar, { backgroundColor: child.avatarColor || colors.primary }]}>
+                        <Text style={styles.avatarText}>{child.name.charAt(0)}</Text>
+                      </View>
+                      <View style={styles.childInfo}>
+                        <View style={styles.nameRow}>
+                          <Text style={styles.childName}>{child.name}</Text>
+                          {isActive && (
+                            <View style={styles.activePill}>
+                              <Text style={styles.activePillText}>Active</Text>
                             </View>
-                            <Text style={styles.childAge}>
-                              {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {age.formatted} • Born {child.birthDate}
-                            </Text>
-                          </View>
-                          <TouchableOpacity
-                            onPress={(e) => {
-                              e.stopPropagation();
-                              setMenuChild(child);
-                            }}
-                            style={styles.ellipsisBtn}
-                            activeOpacity={0.7}
-                            accessibilityLabel={`Options for ${child.name}`}
-                          >
-                            <Ionicons name="ellipsis-vertical" size={19} color={colors.onSurfaceVariant} />
-                          </TouchableOpacity>
-                        </TouchableOpacity>
-                      );
-                    })
-                  )}
+                          )}
+                        </View>
+                        <Text style={styles.childAge}>
+                          {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {age.formatted} • Born {child.birthDate}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          setMenuChild(child);
+                        }}
+                        style={styles.ellipsisBtn}
+                        activeOpacity={0.7}
+                        accessibilityLabel={`Options for ${child.name}`}
+                      >
+                        <Ionicons name="ellipsis-vertical" size={19} color={colors.onSurfaceVariant} />
+                      </TouchableOpacity>
+                    </TouchableOpacity>
+                  );
+                })
+              )}
 
-                  <TouchableOpacity
-                    style={styles.addChildBtn}
-                    onPress={() => {
-                      setEditingChild(null);
-                      setIsAddModalOpen(true);
-                    }}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
-                    <Text style={styles.addChildBtnText}>
-                      {childrenList.length === 0 ? 'Add First Child' : 'Add Another Child'}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.resetBtn} onPress={handleReset} activeOpacity={0.7}>
-                    <Ionicons name="refresh-outline" size={16} color={colors.outline} />
-                    <Text style={styles.resetBtnText}>Restore Demo Dataset</Text>
-                  </TouchableOpacity>
-                </ScrollView>
-              </View>
+              <TouchableOpacity
+                style={styles.addChildBtn}
+                onPress={() => {
+                  setEditingChild(null);
+                  setIsAddModalOpen(true);
+                }}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
+                <Text style={styles.addChildBtnText}>
+                  {childrenList.length === 0 ? 'Add First Child' : 'Add Another Child'}
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
         </View>
       </Modal>
 
@@ -244,86 +220,86 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
           />
           <View style={[styles.actionMenuSheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
             {menuChild && (
-                  <>
-                    <View style={styles.actionMenuHeader}>
-                      <View
-                        style={[
-                          styles.actionMenuAvatar,
-                          { backgroundColor: menuChild.avatarColor || colors.primary },
-                        ]}
-                      >
-                        <Text style={styles.actionMenuAvatarText}>
-                          {menuChild.name.charAt(0)}
+              <>
+                <View style={styles.actionMenuHeader}>
+                  <View
+                    style={[
+                      styles.actionMenuAvatar,
+                      { backgroundColor: menuChild.avatarColor || colors.primary },
+                    ]}
+                  >
+                    <Text style={styles.actionMenuAvatarText}>
+                      {menuChild.name.charAt(0)}
+                    </Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.actionMenuTitle} numberOfLines={1}>
+                      {menuChild.name}
+                    </Text>
+                    <Text style={styles.actionMenuSubtitle}>
+                      {computeAge(menuChild.birthDate).formatted} • Born {menuChild.birthDate}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => setMenuChild(null)}
+                    style={styles.closeBtn}
+                  >
+                    <Ionicons name="close" size={22} color={colors.onSurfaceVariant} />
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.actionMenuList}>
+                  {can('update', 'children') && (
+                    <TouchableOpacity
+                      style={styles.actionMenuItem}
+                      onPress={() => {
+                        const childToEdit = menuChild;
+                        setMenuChild(null);
+                        handleEdit(childToEdit);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <View style={[styles.actionMenuIconWrap, { backgroundColor: colors.primaryContainer }]}>
+                        <Ionicons name="pencil-outline" size={18} color={colors.primary} />
+                      </View>
+                      <View style={styles.actionMenuTextCol}>
+                        <Text style={styles.actionMenuItemTitle}>Edit Details</Text>
+                        <Text style={styles.actionMenuItemDesc}>
+                          Update name, birth date, blood type, or doctor
                         </Text>
                       </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.actionMenuTitle} numberOfLines={1}>
-                          {menuChild.name}
+                      <Ionicons name="chevron-forward" size={16} color={colors.outline} />
+                    </TouchableOpacity>
+                  )}
+
+                  {can('delete', 'children') && (
+                    <TouchableOpacity
+                      style={[styles.actionMenuItem, styles.actionMenuItemDestructive]}
+                      onPress={() => {
+                        const childToDelete = menuChild;
+                        setMenuChild(null);
+                        handleDelete(childToDelete);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <View style={[styles.actionMenuIconWrap, { backgroundColor: colors.errorContainer }]}>
+                        <Ionicons name="trash-outline" size={18} color={colors.error} />
+                      </View>
+                      <View style={styles.actionMenuTextCol}>
+                        <Text style={[styles.actionMenuItemTitle, { color: colors.error }]}>
+                          Delete Profile
                         </Text>
-                        <Text style={styles.actionMenuSubtitle}>
-                          {computeAge(menuChild.birthDate).formatted} • Born {menuChild.birthDate}
+                        <Text style={styles.actionMenuItemDesc}>
+                          Permanently remove this child profile
                         </Text>
                       </View>
-                      <TouchableOpacity
-                        onPress={() => setMenuChild(null)}
-                        style={styles.closeBtn}
-                      >
-                        <Ionicons name="close" size={22} color={colors.onSurfaceVariant} />
-                      </TouchableOpacity>
-                    </View>
-
-                    <View style={styles.actionMenuList}>
-                      {can('update', 'children') && (
-                        <TouchableOpacity
-                          style={styles.actionMenuItem}
-                          onPress={() => {
-                            const childToEdit = menuChild;
-                            setMenuChild(null);
-                            handleEdit(childToEdit);
-                          }}
-                          activeOpacity={0.7}
-                        >
-                          <View style={[styles.actionMenuIconWrap, { backgroundColor: colors.primaryContainer }]}>
-                            <Ionicons name="pencil-outline" size={18} color={colors.primary} />
-                          </View>
-                          <View style={styles.actionMenuTextCol}>
-                            <Text style={styles.actionMenuItemTitle}>Edit Details</Text>
-                            <Text style={styles.actionMenuItemDesc}>
-                              Update name, birth date, blood type, or doctor
-                            </Text>
-                          </View>
-                          <Ionicons name="chevron-forward" size={16} color={colors.outline} />
-                        </TouchableOpacity>
-                      )}
-
-                      {can('delete', 'children') && (
-                        <TouchableOpacity
-                          style={[styles.actionMenuItem, styles.actionMenuItemDestructive]}
-                          onPress={() => {
-                            const childToDelete = menuChild;
-                            setMenuChild(null);
-                            handleDelete(childToDelete);
-                          }}
-                          activeOpacity={0.7}
-                        >
-                          <View style={[styles.actionMenuIconWrap, { backgroundColor: colors.errorContainer }]}>
-                            <Ionicons name="trash-outline" size={18} color={colors.error} />
-                          </View>
-                          <View style={styles.actionMenuTextCol}>
-                            <Text style={[styles.actionMenuItemTitle, { color: colors.error }]}>
-                              Delete Profile
-                            </Text>
-                            <Text style={styles.actionMenuItemDesc}>
-                              Permanently remove this child profile
-                            </Text>
-                          </View>
-                          <Ionicons name="chevron-forward" size={16} color={colors.error} />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  </>
-                )}
-              </View>
+                      <Ionicons name="chevron-forward" size={16} color={colors.error} />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </>
+            )}
+          </View>
         </View>
       </Modal>
     </>

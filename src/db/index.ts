@@ -33,14 +33,14 @@ export function getDatabaseName(userId?: string | null): string {
 const clientPromises = new Map<string, Promise<LocalFirstClient>>();
 
 export function isCloudSyncConfigured(
-  authProvider?: OAuthProvider | 'demo' | null,
+  authProvider?: OAuthProvider | 'local' | 'demo' | null,
   overrideEnabled?: boolean
 ): boolean {
   const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
   const convexAuthUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
     (convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange'));
   const userAllowed = overrideEnabled !== undefined ? overrideEnabled : getCloudSyncEnabledSync();
-  return Boolean(convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo' && userAllowed);
+  return Boolean(convexUrl && convexAuthUrl && authProvider && authProvider !== 'demo' && authProvider !== 'local' && userAllowed);
 }
 
 /** Configure relationship delete behavior here; references targets the parent table's id. */
@@ -59,7 +59,7 @@ let sharedConvexClientUserId: string | null = null;
 
 export function getSharedConvexClient(
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: OAuthProvider | 'local' | 'demo'
 ): ConvexClient | undefined {
   const currentUid = userId !== undefined ? userId : getActiveDatabaseUser();
 
@@ -86,7 +86,7 @@ export function getSharedConvexClient(
   if (!canSync || !convexUrl) return undefined;
 
   const client = new ConvexClient(convexUrl);
-  if (authProvider && authProvider !== 'demo') {
+  if (authProvider && authProvider !== 'demo' && authProvider !== 'local') {
     client.setAuth(async () => {
       try {
         const accessToken = await getOAuthAccessToken(authProvider);
@@ -116,7 +116,7 @@ export function getSharedConvexClient(
 
 export function getSyncClient(
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: OAuthProvider | 'local' | 'demo'
 ): Promise<LocalFirstClient> {
   const dbName = getDatabaseName(userId);
   let promise = clientPromises.get(dbName);

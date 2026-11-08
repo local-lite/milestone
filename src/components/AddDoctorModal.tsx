@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import {
-  KeyboardAvoidingView,
   Modal,
-  Platform,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -11,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
@@ -82,42 +80,38 @@ const DoctorModalContent: React.FC<{
 
   return (
     <View style={styles.overlay}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardAvoid}
-        >
-          <View
-            style={[
-              styles.modalSheet,
-              {
-                backgroundColor: colors.surface,
-                paddingBottom: Math.max(insets.bottom, 16),
-              },
-            ]}
+      <View
+        style={[
+          styles.modalSheet,
+          {
+            backgroundColor: colors.surface,
+            paddingBottom: Math.max(insets.bottom, 16),
+          },
+        ]}
+      >
+        {/* Header */}
+        <View style={[styles.headerRow, { borderBottomColor: colors.outline }]}>
+          <View style={styles.headerTitleWrap}>
+            <Ionicons name="medkit" size={20} color={colors.primary} />
+            <Text style={[styles.headerTitle, { color: colors.onSurface }]}>
+              {doctorToEdit ? 'Edit Family Doctor' : 'Add Family Doctor'}
+            </Text>
+          </View>
+          <TouchableOpacity
+            onPress={onClose}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            style={styles.closeBtn}
           >
-            {/* Header */}
-            <View style={[styles.headerRow, { borderBottomColor: colors.outline }]}>
-              <View style={styles.headerTitleWrap}>
-                <Ionicons name="medkit" size={20} color={colors.primary} />
-                <Text style={[styles.headerTitle, { color: colors.onSurface }]}>
-                  {doctorToEdit ? 'Edit Family Doctor' : 'Add Family Doctor'}
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={onClose}
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                style={styles.closeBtn}
-              >
-                <Ionicons name="close" size={22} color={colors.onSurfaceVariant} />
-              </TouchableOpacity>
-            </View>
+            <Ionicons name="close" size={22} color={colors.onSurfaceVariant} />
+          </TouchableOpacity>
+        </View>
 
-            <ScrollView
-              style={styles.body}
-              contentContainerStyle={styles.bodyContent}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-            >
+        <KeyboardScrollView
+          style={styles.body}
+          contentContainerStyle={styles.bodyContent}
+          showsVerticalScrollIndicator={false}
+          extraHeight={0}
+        >
               {/* Doctor Name */}
               <View style={styles.fieldGroup}>
                 <Text style={[styles.label, { color: colors.onSurface }]}>
@@ -322,39 +316,38 @@ const DoctorModalContent: React.FC<{
                   />
                 </View>
               </CollapsibleSection>
-            </ScrollView>
+        </KeyboardScrollView>
 
-            {/* Footer Buttons */}
-            <View style={[styles.footerRow, { borderTopColor: colors.outline }]}>
-              <TouchableOpacity
-                style={[styles.cancelBtn, { borderColor: colors.outline }]}
-                onPress={onClose}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.cancelBtnText, { color: colors.onSurfaceVariant }]}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.saveBtn,
-                  { backgroundColor: isSaveEnabled ? colors.primary : colors.surfaceVariant },
-                ]}
-                onPress={handleSave}
-                disabled={!isSaveEnabled}
-                activeOpacity={0.8}
-              >
-                <Text
-                  style={[
-                    styles.saveBtnText,
-                    { color: isSaveEnabled ? colors.onPrimary : colors.onSurfaceVariant },
-                  ]}
-                >
-                  {doctorToEdit ? 'Save Changes' : 'Add Doctor'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
+        {/* Footer Buttons */}
+        <View style={[styles.footerRow, { borderTopColor: colors.outline }]}>
+          <TouchableOpacity
+            style={[styles.cancelBtn, { borderColor: colors.outline }]}
+            onPress={onClose}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.cancelBtnText, { color: colors.onSurfaceVariant }]}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.saveBtn,
+              { backgroundColor: isSaveEnabled ? colors.primary : colors.surfaceVariant },
+            ]}
+            onPress={handleSave}
+            disabled={!isSaveEnabled}
+            activeOpacity={0.8}
+          >
+            <Text
+              style={[
+                styles.saveBtnText,
+                { color: isSaveEnabled ? colors.onPrimary : colors.onSurfaceVariant },
+              ]}
+            >
+              {doctorToEdit ? 'Save Changes' : 'Add Doctor'}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
+    </View>
   );
 };
 
@@ -387,15 +380,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.55)',
     justifyContent: 'flex-end',
   },
-  keyboardAvoid: {
-    width: '100%',
-    maxHeight: '92%',
-  },
   modalSheet: {
+    width: '100%',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     overflow: 'hidden',
-    maxHeight: '100%',
+    maxHeight: '92%',
   },
   headerRow: {
     flexDirection: 'row',

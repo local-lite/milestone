@@ -5,8 +5,13 @@ import {
   AUTH_PROVIDERS,
   gitHubAuthClient,
   googleAuthClient,
+  getLocalAuthEngine,
+  initLocalAuthEngine,
   isSessionExpiredError,
   onSessionExpired,
+  signInLocal,
+  signOutLocal,
+  signUpLocal,
   type GitHubUser,
   type GoogleUser,
 } from '../auth';
@@ -66,7 +71,7 @@ import { useTheme } from './ThemeContext';
 
 export type { HeightUnit, TemperatureUnit, WeightUnit };
 
-export type AuthProviderType = 'google' | 'github' | 'demo';
+export type AuthProviderType = 'google' | 'github' | 'local' | 'demo';
 
 export interface AppUser {
   id: string;
@@ -167,7 +172,7 @@ interface AppContextValue {
   updateFamilyName: (name: string) => Promise<boolean>;
   sendInviteViaEmail: (recipientEmail: string, customMessage?: string) => Promise<{ success: boolean; simulated?: boolean; message?: string; error?: string }>;
 
-  // Multi-Provider Auth (Google, GitHub, Demo)
+  // Multi-Provider Auth (Google, GitHub, Local, Demo)
   currentUser: AppUser | null;
   isSignedIn: boolean;
   isLoadingAuth: boolean;
@@ -176,6 +181,8 @@ interface AppContextValue {
 
   signInWithGoogle: () => Promise<GoogleUser | null>;
   signInWithGitHub: () => Promise<GitHubUser | null>;
+  signInWithLocal: (identifier: string, password: string) => Promise<AppUser>;
+  signUpWithLocal: (email: string, password: string, displayName?: string) => Promise<AppUser>;
   signInAsDemoUser: () => Promise<AppUser>;
   signOut: () => Promise<void>;
 
@@ -388,7 +395,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     async function loadActiveUser() {
       try {
-        // 1. Check Google / Demo
+        // 1. Check Local Auth (local-lite)
+        if (AUTH_PROVIDERS.local.active) {
+          try {
+            const localEngine = await initLocalAuthEngine();
+            const lUser = await localEngine.getCurrentUser();
+            if (lUser && isMounted) {
+              setCurrentUser({
+                id: lUser.id,
+                name: lUser.displayName || lUser.username || lUser.email.split('@')[0],
+                email: lUser.email,
+                provider: 'local',
+              });
+              return;
+            }
+          } catch (e) {
+            console.warn('Error checking local auth session:', e);
+          }
+        }
+
+        // 2. Check Google / Demo
         if (AUTH_PROVIDERS.google.active || AUTH_PROVIDERS.demo.active) {
           const gUser = await googleAuthClient.getUser();
           if (gUser && isMounted) {
@@ -483,6 +509,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
       : () => { };
 
+    const localEngine = getLocalAuthEngine();
+    const unsubLocal = localEngine.onAuthStateChange((u) => {
+      if (!isMounted) return;
+      if (u) {
+        setCurrentUser({
+          id: u.id,
+          name: u.displayName || u.username || u.email.split('@')[0],
+          email: u.email,
+          provider: 'local',
+        });
+      } else {
+        setCurrentUser((prev) => (prev?.provider === 'local' ? null : prev));
+      }
+    });
+
     // Handle session expired events from background sync or Convex
     const unsubExpired = onSessionExpired(async (reason) => {
       if (!isMounted) return;
@@ -493,6 +534,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         await Promise.allSettled([
           googleAuthClient.signOut(),
           gitHubAuthClient.signOut(),
+          signOutLocal(),
         ]);
       } catch (err) {
         console.warn('Error during session expired cleanup:', err);
@@ -509,6 +551,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       isMounted = false;
       unsubGoogle();
       unsubGh();
+      unsubLocal();
       unsubExpired();
     };
   }, []);
@@ -564,6 +607,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           })
       ),
     [executeSignIn]
+  );
+
+  const signInWithLocal = useCallback(
+    async (identifier: string, password: string): Promise<AppUser> => {
+      setIsLoadingAuth(true);
+      setAuthError(null);
+      try {
+        resetSyncClientCache();
+        const res = await signInLocal(identifier, password);
+        const user: AppUser = {
+          id: res.user.id,
+          name: res.user.displayName || res.user.username || res.user.email.split('@')[0],
+          email: res.user.email,
+          provider: 'local',
+        };
+        setCurrentUser(user);
+        return user;
+      } catch (err: any) {
+        setAuthError(err);
+        throw err;
+      } finally {
+        setIsLoadingAuth(false);
+      }
+    },
+    []
+  );
+
+  const signUpWithLocal = useCallback(
+    async (email: string, password: string, displayName?: string): Promise<AppUser> => {
+      setIsLoadingAuth(true);
+      setAuthError(null);
+      try {
+        resetSyncClientCache();
+        const res = await signUpLocal({
+          email,
+          password,
+          displayName: displayName || undefined,
+        });
+        const user: AppUser = {
+          id: res.user.id,
+          name: res.user.displayName || res.user.username || res.user.email.split('@')[0],
+          email: res.user.email,
+          provider: 'local',
+        };
+        setCurrentUser(user);
+        return user;
+      } catch (err: any) {
+        setAuthError(err);
+        throw err;
+      } finally {
+        setIsLoadingAuth(false);
+      }
+    },
+    []
   );
 
   const signInAsDemoUser = useCallback(async () => {
@@ -630,6 +727,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await Promise.allSettled([
         googleAuthClient.signOut(),
         gitHubAuthClient.signOut(),
+        signOutLocal(),
       ]);
 
       // 4. Clear all user state and data
@@ -835,6 +933,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       authProvider: currentUser?.provider || null,
       signInWithGoogle,
       signInWithGitHub,
+      signInWithLocal,
+      signUpWithLocal,
       signInAsDemoUser,
       signOut,
 
@@ -935,6 +1035,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       themeContext.colors,
       signInWithGoogle,
       signInWithGitHub,
+      signInWithLocal,
+      signUpWithLocal,
       signInAsDemoUser,
       signOut,
       googleUser,

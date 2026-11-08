@@ -3,6 +3,8 @@ import type { OAuthProvider } from '../auth';
 import { getSharedConvexClient } from '../db';
 import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
 
+export type FamilyAuthProvider = OAuthProvider | 'local' | 'demo';
+
 export interface FamilyState {
   family: Family | null;
   role: FamilyRole;
@@ -13,7 +15,7 @@ export interface FamilyState {
 
 export async function fetchCurrentFamily(
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: FamilyAuthProvider
 ): Promise<{ family: Family | null; role: FamilyRole; pendingFamily?: PendingFamily | null } | null> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
@@ -69,7 +71,7 @@ export async function fetchCurrentFamily(
 export async function initDefaultFamily(
   userId?: string | null,
   familyName?: string,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: FamilyAuthProvider
 ): Promise<{ familyId: string; name: string; inviteCode: string; role: FamilyRole } | null> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
@@ -100,7 +102,7 @@ export async function initDefaultFamily(
 export async function previewFamilyInvite(
   inviteCode: string,
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: FamilyAuthProvider
 ): Promise<{
   found: boolean;
   familyId?: string;
@@ -141,7 +143,7 @@ export async function joinFamily(
   displayName?: string,
   role?: 'parent' | 'caregiver' | 'kid',
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: FamilyAuthProvider
 ): Promise<{
   success: boolean;
   familyId?: string;
@@ -180,7 +182,7 @@ export async function joinFamily(
 export async function fetchFamilyMembers(
   familyId: string,
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo',
+  authProvider?: FamilyAuthProvider,
   userName?: string
 ): Promise<FamilyMember[]> {
   const client = getSharedConvexClient(userId, authProvider);
@@ -218,7 +220,7 @@ export async function approveMember(
   familyId: string,
   targetUserId: string,
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: FamilyAuthProvider
 ): Promise<boolean> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) return false;
@@ -239,7 +241,7 @@ export async function declineMember(
   familyId: string,
   targetUserId: string,
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: FamilyAuthProvider
 ): Promise<boolean> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) return false;
@@ -260,7 +262,7 @@ export async function removeMember(
   familyId: string,
   targetUserId: string,
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: FamilyAuthProvider
 ): Promise<boolean> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) return false;
@@ -281,7 +283,7 @@ export async function renameFamily(
   familyId: string,
   name: string,
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: FamilyAuthProvider
 ): Promise<boolean> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) return false;
@@ -308,7 +310,7 @@ export async function sendEmailInvite(
   inviterName: string,
   customMessage?: string,
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: FamilyAuthProvider
 ): Promise<{ success: boolean; simulated?: boolean; message?: string; error?: string }> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {

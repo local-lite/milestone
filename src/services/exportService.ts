@@ -18,7 +18,7 @@ export interface ExportResult {
  */
 export async function exportDatabaseToJson(
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: OAuthProvider | 'local' | 'demo'
 ): Promise<ExportResult> {
   const client = await getSyncClient(userId, authProvider);
   const jsonString = await exportTablesToJson(client, undefined, { pretty: true });

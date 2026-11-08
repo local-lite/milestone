@@ -5,6 +5,10 @@
  * option to appear on the login screen.
  */
 export const AUTH_PROVIDERS = {
+  local: {
+    name: 'Local Account',
+    active: false,
+  },
   google: {
     name: 'Google',
     active: true || process.env.EXPO_PUBLIC_ENABLE_GOOGLE_AUTH === 'true',
