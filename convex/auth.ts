@@ -7,23 +7,38 @@ const PRIVATE_KEY_ENV = 'CONVEX_AUTH_PRIVATE_KEY';
 
 type OAuthProvider = 'google' | 'github';
 
-async function verifyProviderToken(provider: OAuthProvider, accessToken: string) {
-  const endpoints: Record<OAuthProvider, { url: string; headers?: Record<string, string> }> = {
+async function verifyProviderToken(
+  provider: OAuthProvider,
+  accessToken: string,
+) {
+  const endpoints: Record<
+    OAuthProvider,
+    { url: string; headers?: Record<string, string> }
+  > = {
     google: { url: 'https://openidconnect.googleapis.com/v1/userinfo' },
     github: {
       url: 'https://api.github.com/user',
-      headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
     },
   };
   const response = await fetch(endpoints[provider].url, {
-    headers: { Authorization: `Bearer ${accessToken}`, ...endpoints[provider].headers },
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      ...endpoints[provider].headers,
+    },
   });
-  if (!response.ok) throw new Error('OAuth provider rejected the access token.');
+  if (!response.ok)
+    throw new Error('OAuth provider rejected the access token.');
 
   const profile = (await response.json()) as Record<string, unknown>;
   const id = provider === 'google' ? profile.sub : profile.id;
   if (id === undefined || id === null || String(id).length === 0) {
-    throw new Error('OAuth provider did not return a stable account identifier.');
+    throw new Error(
+      'OAuth provider did not return a stable account identifier.',
+    );
   }
 
   return {
@@ -46,9 +61,13 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
   };
-  if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  if (request.method === 'OPTIONS')
+    return new Response(null, { headers: corsHeaders });
   if (request.method !== 'POST') {
-    return Response.json({ error: 'Method not allowed.' }, { status: 405, headers: corsHeaders });
+    return Response.json(
+      { error: 'Method not allowed.' },
+      { status: 405, headers: corsHeaders },
+    );
   }
 
   try {
@@ -66,11 +85,12 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
 
     if (provider === 'local') {
       const userId = typeof body.userId === 'string' ? body.userId.trim() : '';
-      const sessionToken = typeof body.sessionToken === 'string' ? body.sessionToken.trim() : '';
+      const sessionToken =
+        typeof body.sessionToken === 'string' ? body.sessionToken.trim() : '';
       if (!userId || !sessionToken || sessionToken.length < 8) {
         return Response.json(
           { error: 'Valid local-lite user session is required.' },
-          { status: 400, headers: corsHeaders }
+          { status: 400, headers: corsHeaders },
         );
       }
 
@@ -82,7 +102,10 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
             : typeof body.email === 'string' && body.email.includes('@')
               ? body.email.split('@')[0]
               : 'Local User',
-        email: typeof body.email === 'string' && body.email.includes('@') ? body.email.trim().toLowerCase() : undefined,
+        email:
+          typeof body.email === 'string' && body.email.includes('@')
+            ? body.email.trim().toLowerCase()
+            : undefined,
       };
     } else if (['google', 'github'].includes(provider ?? '')) {
       if (
@@ -92,19 +115,23 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
       ) {
         return Response.json(
           { error: 'Invalid OAuth credentials.' },
-          { status: 400, headers: corsHeaders }
+          { status: 400, headers: corsHeaders },
         );
       }
-      account = await verifyProviderToken(provider as OAuthProvider, accessToken);
+      account = await verifyProviderToken(
+        provider as OAuthProvider,
+        accessToken,
+      );
     } else {
       return Response.json(
         { error: 'Unsupported auth provider.' },
-        { status: 400, headers: corsHeaders }
+        { status: 400, headers: corsHeaders },
       );
     }
 
     const privateKeyPem = process.env[PRIVATE_KEY_ENV];
-    if (!privateKeyPem) throw new Error('Convex auth signing key is not configured.');
+    if (!privateKeyPem)
+      throw new Error('Convex auth signing key is not configured.');
     const privateKey = await importPKCS8(privateKeyPem, 'RS256');
     const now = Math.floor(Date.now() / 1000);
     const token = await new SignJWT({
@@ -127,10 +154,13 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
         name: account.name,
         email: account.email,
       },
-      { headers: corsHeaders }
+      { headers: corsHeaders },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Authentication token exchange failed.';
+    const message =
+      error instanceof Error
+        ? error.message
+        : 'Authentication token exchange failed.';
     const status = message.includes('signing key') ? 503 : 401;
     return Response.json({ error: message }, { status, headers: corsHeaders });
   }

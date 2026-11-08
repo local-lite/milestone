@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -8,27 +8,27 @@ import {
   StyleSheet,
   Platform,
   Pressable,
-} from "react-native";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
-import { Medication } from "../types";
-import { DatePickerField } from "./DatePickerField";
-import { CollapsibleSection } from "./CollapsibleSection";
+} from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { Medication } from '../types';
+import { DatePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface LogMedicationModalProps {
   visible: boolean;
   onClose: () => void;
 }
 
-const ROUTES: Medication["route"][] = [
-  "Oral",
-  "Drops",
-  "Topical",
-  "Inhaler",
-  "Other",
+const ROUTES: Medication['route'][] = [
+  'Oral',
+  'Drops',
+  'Topical',
+  'Inhaler',
+  'Other',
 ];
 
 export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
@@ -38,13 +38,13 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
   const insets = useSafeAreaInsets();
   const { addMedication, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const [name, setName] = useState("");
-  const [dosage, setDosage] = useState("");
-  const [frequency, setFrequency] = useState("");
-  const [route, setRoute] = useState<Medication["route"]>("Oral");
-  const [reason, setReason] = useState("");
+  const [name, setName] = useState('');
+  const [dosage, setDosage] = useState('');
+  const [frequency, setFrequency] = useState('');
+  const [route, setRoute] = useState<Medication['route']>('Oral');
+  const [reason, setReason] = useState('');
   const [startDate, setStartDate] = useState(() => new Date().toISOString());
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState('');
 
   const handleSave = () => {
     if (!name.trim() || !dosage.trim()) return;
@@ -52,20 +52,20 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
     addMedication({
       name: name.trim(),
       dosage: dosage.trim(),
-      frequency: frequency.trim() || "As directed",
+      frequency: frequency.trim() || 'As directed',
       route,
-      reason: reason.trim() || "Health support",
+      reason: reason.trim() || 'Health support',
       startDate,
       isActive: true,
       notes: notes.trim() || undefined,
     });
 
-    setName("");
-    setDosage("");
-    setFrequency("");
-    setReason("");
+    setName('');
+    setDosage('');
+    setFrequency('');
+    setReason('');
     setStartDate(new Date().toISOString());
-    setNotes("");
+    setNotes('');
     onClose();
   };
 
@@ -133,7 +133,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Frequency & Dose Interval</Text>
               <View style={[styles.routeRow, { marginBottom: 8 }]}>
-                {["Once daily", "Twice daily", "Every 4-6h", "As needed"].map(
+                {['Once daily', 'Twice daily', 'Every 4-6h', 'As needed'].map(
                   (preset) => {
                     const isSelected =
                       frequency.toLowerCase() === preset.toLowerCase();
@@ -173,7 +173,7 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
             <CollapsibleSection
               title="Route, Purpose & Instructions"
               icon="medkit-outline"
-              initialExpanded={Boolean(reason || notes || route !== "Oral")}
+              initialExpanded={Boolean(reason || notes || route !== 'Oral')}
             >
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>Administration Route</Text>
@@ -263,27 +263,27 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end',
     },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
-      maxHeight: "90%",
-      paddingBottom: Platform.OS === "ios" ? 28 : 16,
+      maxHeight: '90%',
+      paddingBottom: Platform.OS === 'ios' ? 28 : 16,
     },
     header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       padding: 20,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
     },
     title: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     subtitle: {
@@ -307,10 +307,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     label: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
       marginBottom: 6,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
       letterSpacing: 0.3,
     },
     input: {
@@ -324,8 +324,8 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     routeRow: {
-      flexDirection: "row",
-      flexWrap: "wrap",
+      flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: 8,
     },
     routeChip: {
@@ -342,7 +342,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     routeChipText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     routeChipTextActive: {
@@ -350,10 +350,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     textArea: {
       height: 60,
-      textAlignVertical: "top",
+      textAlignVertical: 'top',
     },
     footer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       paddingHorizontal: 20,
       paddingTop: 14,
       borderTopWidth: 1,
@@ -363,19 +363,19 @@ const createStyles = (colors: AppThemeColors) =>
     cancelBtn: {
       flex: 1,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
     },
     cancelBtnText: {
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     saveBtn: {
       flex: 2,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.primary,
     },
@@ -384,7 +384,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     saveBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
   });

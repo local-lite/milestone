@@ -1,11 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import React, { useMemo, useState } from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
-import { ChildSwitcherModal } from "./ChildSwitcherModal";
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React, { useMemo, useState } from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { ChildSwitcherModal } from './ChildSwitcherModal';
 
 interface HeaderBarProps {
   title?: string;
@@ -100,7 +100,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           ) : (
             <View>
               <Text style={styles.headerTitle}>
-                {title || "Milestone Health"}
+                {title || 'Milestone Health'}
               </Text>
               {subtitle && (
                 <Text style={styles.headerSubtitle}>{subtitle}</Text>
@@ -112,7 +112,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           <View style={styles.rightActions}>
             <TouchableOpacity
               style={styles.profileBtn}
-              onPress={() => router.push("/settings")}
+              onPress={() => router.push('/settings')}
               activeOpacity={0.7}
               accessibilityLabel="User Profile & Settings"
             >
@@ -151,16 +151,16 @@ const createStyles = (colors: AppThemeColors) =>
       borderBottomColor: colors.outlineVariant,
     },
     container: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
       paddingHorizontal: 16,
       paddingVertical: 10,
       backgroundColor: colors.surface,
     },
     childSelector: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 10,
       flex: 1,
     },
@@ -168,36 +168,36 @@ const createStyles = (colors: AppThemeColors) =>
       width: 38,
       height: 38,
       borderRadius: 19,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     avatarText: {
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     childMeta: {
-      justifyContent: "center",
+      justifyContent: 'center',
       flex: 1,
     },
     nameRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
     },
     childName: {
       fontSize: 17,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     childAge: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
-      fontWeight: "500",
+      fontWeight: '500',
     },
     headerTitle: {
       fontSize: 20,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     headerSubtitle: {
@@ -205,35 +205,35 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurfaceVariant,
     },
     rightActions: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 8,
     },
     profileBtn: {
       width: 36,
       height: 36,
       borderRadius: 18,
-      overflow: "hidden",
+      overflow: 'hidden',
       backgroundColor: colors.surfaceVariant,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       borderWidth: 1.5,
       borderColor: colors.primary,
     },
     profileAvatar: {
-      width: "100%",
-      height: "100%",
+      width: '100%',
+      height: '100%',
     },
     profileInitialWrap: {
-      width: "100%",
-      height: "100%",
+      width: '100%',
+      height: '100%',
       backgroundColor: colors.primary,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     profileInitialText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
   });

@@ -1,10 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
-import type { ComponentProps } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useApp } from "../context/AppContext";
+import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useApp } from '../context/AppContext';
 
 type EmptyStateProps = {
-  icon: ComponentProps<typeof Ionicons>["name"];
+  icon: ComponentProps<typeof Ionicons>['name'];
   title: string;
   message: string;
   actionLabel?: string;
@@ -50,27 +50,27 @@ export function EmptyState({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: 32,
   },
   iconWrap: {
     width: 58,
     height: 58,
     borderRadius: 29,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 16,
   },
   title: {
     fontSize: 18,
-    fontWeight: "700",
-    textAlign: "center",
+    fontWeight: '700',
+    textAlign: 'center',
   },
   message: {
     fontSize: 14,
     lineHeight: 21,
-    textAlign: "center",
+    textAlign: 'center',
     marginTop: 8,
   },
   action: {
@@ -81,6 +81,6 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: '700',
   },
 });

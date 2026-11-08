@@ -1,10 +1,10 @@
-import * as Notifications from "expo-notifications";
+import * as Notifications from 'expo-notifications';
 import {
   AndroidImportance,
   SchedulableTriggerInputTypes,
-} from "expo-notifications";
-import { Platform } from "react-native";
-import { Medication } from "../types";
+} from 'expo-notifications';
+import { Platform } from 'react-native';
+import { Medication } from '../types';
 
 // Configure foreground notification presentation
 Notifications.setNotificationHandler({
@@ -17,53 +17,53 @@ Notifications.setNotificationHandler({
 });
 
 export const NOTIFICATION_CHANNELS = {
-  MEDICATIONS: "medications",
-  MILESTONES: "milestones",
-  GENERAL: "general",
+  MEDICATIONS: 'medications',
+  MILESTONES: 'milestones',
+  GENERAL: 'general',
 } as const;
 
 /**
  * Configure Android notification channels for distinct notification priority and sounds
  */
 export async function setupNotificationChannels(): Promise<void> {
-  if (Platform.OS !== "android") return;
+  if (Platform.OS !== 'android') return;
 
   try {
     await Notifications.setNotificationChannelAsync(
       NOTIFICATION_CHANNELS.MEDICATIONS,
       {
-        name: "Medication Dose Reminders",
+        name: 'Medication Dose Reminders',
         description:
-          "Alerts and daily reminders for scheduled pediatric medication doses",
+          'Alerts and daily reminders for scheduled pediatric medication doses',
         importance: AndroidImportance.HIGH,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: "#208AEF",
+        lightColor: '#208AEF',
       },
     );
 
     await Notifications.setNotificationChannelAsync(
       NOTIFICATION_CHANNELS.MILESTONES,
       {
-        name: "Milestone Check-ins",
+        name: 'Milestone Check-ins',
         description:
-          "Reminders to record developmental milestones and surveillance checks",
+          'Reminders to record developmental milestones and surveillance checks',
         importance: AndroidImportance.DEFAULT,
         vibrationPattern: [0, 200, 200, 200],
-        lightColor: "#10B981",
+        lightColor: '#10B981',
       },
     );
 
     await Notifications.setNotificationChannelAsync(
       NOTIFICATION_CHANNELS.GENERAL,
       {
-        name: "General Health Alerts",
-        description: "General updates and surveillance tips",
+        name: 'General Health Alerts',
+        description: 'General updates and surveillance tips',
         importance: AndroidImportance.DEFAULT,
       },
     );
   } catch (error) {
     console.warn(
-      "[NotificationService] Error creating notification channels:",
+      '[NotificationService] Error creating notification channels:',
       error,
     );
   }
@@ -74,7 +74,7 @@ export async function setupNotificationChannels(): Promise<void> {
  * On Android 13+, channels must be established first.
  */
 export async function requestNotificationPermissions(): Promise<boolean> {
-  if (Platform.OS === "web") {
+  if (Platform.OS === 'web') {
     return false;
   }
 
@@ -85,15 +85,15 @@ export async function requestNotificationPermissions(): Promise<boolean> {
       await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
 
-    if (existingStatus !== "granted") {
+    if (existingStatus !== 'granted') {
       const { status } = await Notifications.requestPermissionsAsync();
       finalStatus = status;
     }
 
-    return finalStatus === "granted";
+    return finalStatus === 'granted';
   } catch (error) {
     console.warn(
-      "[NotificationService] Error requesting notification permissions:",
+      '[NotificationService] Error requesting notification permissions:',
       error,
     );
     return false;
@@ -119,7 +119,7 @@ export async function triggerLocalNotification(options: {
         title: options.title,
         body: options.body,
         data: options.data,
-        sound: "default",
+        sound: 'default',
       },
       trigger,
     });
@@ -127,7 +127,7 @@ export async function triggerLocalNotification(options: {
     return identifier;
   } catch (error) {
     console.warn(
-      "[NotificationService] Error delivering local notification:",
+      '[NotificationService] Error delivering local notification:',
       error,
     );
     return null;
@@ -141,19 +141,19 @@ export async function sendMedicationActivationNudge(
   activeMedications: Medication[],
   childName?: string,
 ): Promise<string | null> {
-  const child = childName ? childName.trim() : "your child";
+  const child = childName ? childName.trim() : 'your child';
   const activeCount = activeMedications.filter((m) => m.isActive).length;
 
-  let title = "💊 Medication Reminders Active";
-  let body = "";
+  let title = '💊 Medication Reminders Active';
+  let body = '';
 
   if (activeCount > 0) {
     const medNames = activeMedications
       .filter((m) => m.isActive)
       .slice(0, 2)
       .map((m) => m.name)
-      .join(", ");
-    const suffix = activeCount > 2 ? ` and ${activeCount - 2} more` : "";
+      .join(', ');
+    const suffix = activeCount > 2 ? ` and ${activeCount - 2} more` : '';
     body = `Daily dose reminders are set for ${child}: ${medNames}${suffix}. Tap to view schedule.`;
   } else {
     body = `Daily dose notifications enabled for ${child}. Add prescriptions in the Health tab to schedule specific alerts.`;
@@ -162,7 +162,7 @@ export async function sendMedicationActivationNudge(
   return triggerLocalNotification({
     title,
     body,
-    data: { url: "/(tabs)/health", type: "medication_nudge" },
+    data: { url: '/(tabs)/health', type: 'medication_nudge' },
     channelId: NOTIFICATION_CHANNELS.MEDICATIONS,
   });
 }
@@ -174,13 +174,13 @@ export async function sendMilestoneActivationNudge(
   childName?: string,
   ageDescription?: string,
 ): Promise<string | null> {
-  const child = childName ? childName.trim() : "your child";
-  const age = ageDescription ? ` (${ageDescription})` : "";
+  const child = childName ? childName.trim() : 'your child';
+  const age = ageDescription ? ` (${ageDescription})` : '';
 
   return triggerLocalNotification({
-    title: "🌟 Milestone Check-ins Active",
+    title: '🌟 Milestone Check-ins Active',
     body: `We'll help you track developmental milestones for ${child}${age}. Tap to see CDC milestone checklists.`,
-    data: { url: "/(tabs)/milestones", type: "milestone_nudge" },
+    data: { url: '/(tabs)/milestones', type: 'milestone_nudge' },
     channelId: NOTIFICATION_CHANNELS.MILESTONES,
   });
 }
@@ -196,8 +196,8 @@ export interface MedicationScheduleInfo {
 
 function formatScheduleTime(date: Date, referenceDate: Date): string {
   const timeStr = date.toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
+    hour: '2-digit',
+    minute: '2-digit',
     hour12: false,
   });
   const refDay = new Date(
@@ -220,8 +220,8 @@ function formatScheduleTime(date: Date, referenceDate: Date): string {
     return `Yesterday at ${timeStr}`;
   } else {
     const monthStr = date.toLocaleDateString([], {
-      month: "short",
-      day: "numeric",
+      month: 'short',
+      day: 'numeric',
     });
     return `${monthStr} at ${timeStr}`;
   }
@@ -235,7 +235,7 @@ export function parseMedicationSchedule(
   med: Medication,
   referenceDate: Date = new Date(),
 ): MedicationScheduleInfo {
-  const clean = (med.frequency || "").toLowerCase().trim();
+  const clean = (med.frequency || '').toLowerCase().trim();
   const refTime = referenceDate.getTime();
 
   // Match: "every 4 hours", "every 4–6 hours", "every 4 to 6 hours", "every 4 hrs", "every 4h", "q4h", "4 hours"
@@ -251,23 +251,23 @@ export function parseMedicationSchedule(
       intervalHours = val;
     }
   } else if (
-    clean.includes("twice") ||
-    clean.includes("bid") ||
-    clean.includes("every 12")
+    clean.includes('twice') ||
+    clean.includes('bid') ||
+    clean.includes('every 12')
   ) {
     intervalHours = 12;
   } else if (
-    clean.includes("3 times") ||
-    clean.includes("three times") ||
-    clean.includes("tid") ||
-    clean.includes("every 8")
+    clean.includes('3 times') ||
+    clean.includes('three times') ||
+    clean.includes('tid') ||
+    clean.includes('every 8')
   ) {
     intervalHours = 8;
   } else if (
-    clean.includes("4 times") ||
-    clean.includes("four times") ||
-    clean.includes("qid") ||
-    clean.includes("every 6")
+    clean.includes('4 times') ||
+    clean.includes('four times') ||
+    clean.includes('qid') ||
+    clean.includes('every 6')
   ) {
     intervalHours = 6;
   }
@@ -337,7 +337,7 @@ export function parseMedicationSchedule(
     let targetMinute = 0;
     if (med.startDate) {
       const parsedStart = new Date(med.startDate);
-      if (!isNaN(parsedStart.getTime()) && med.startDate.includes("T")) {
+      if (!isNaN(parsedStart.getTime()) && med.startDate.includes('T')) {
         targetHour = parsedStart.getHours();
         targetMinute = parsedStart.getMinutes();
       }
@@ -385,7 +385,7 @@ export function parseMedicationSchedule(
   const nextDoseTime = new Date(nextAlarmTimestamp);
   const displayDate = isOverdue ? dueTime : nextDoseTime;
   const nextDoseDisplay = formatScheduleTime(displayDate, referenceDate);
-  const statusLabel = isOverdue ? "Overdue: " : "Next alarm: ";
+  const statusLabel = isOverdue ? 'Overdue: ' : 'Next alarm: ';
 
   return {
     intervalHours,
@@ -404,7 +404,7 @@ export async function scheduleMedicationReminders(
   activeMedications: Medication[],
   childName?: string,
 ): Promise<void> {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === 'web') return;
 
   try {
     await setupNotificationChannels();
@@ -413,7 +413,7 @@ export async function scheduleMedicationReminders(
     const activeList = activeMedications.filter((m) => m.isActive);
     if (activeList.length === 0) return;
 
-    const child = childName ? childName.trim() : "your child";
+    const child = childName ? childName.trim() : 'your child';
 
     for (const med of activeList) {
       const schedule = parseMedicationSchedule(med);
@@ -424,13 +424,13 @@ export async function scheduleMedicationReminders(
           identifier: `medication-dose-${med.id}-next`,
           content: {
             title: `💊 Dose Reminder: ${med.name}`,
-            body: `Time for ${child}'s dose: ${med.dosage || "Prescribed dose"} (${med.frequency}).`,
+            body: `Time for ${child}'s dose: ${med.dosage || 'Prescribed dose'} (${med.frequency}).`,
             data: {
-              url: "/(tabs)/health",
-              type: "medication",
+              url: '/(tabs)/health',
+              type: 'medication',
               medicationId: med.id,
             },
-            sound: "default",
+            sound: 'default',
           },
           trigger: {
             type: SchedulableTriggerInputTypes.DATE,
@@ -449,13 +449,13 @@ export async function scheduleMedicationReminders(
             identifier: `medication-dose-${med.id}-seq-${i}`,
             content: {
               title: `💊 Dose Reminder: ${med.name}`,
-              body: `Time for ${child}'s dose: ${med.dosage || "Prescribed dose"} (${med.frequency}).`,
+              body: `Time for ${child}'s dose: ${med.dosage || 'Prescribed dose'} (${med.frequency}).`,
               data: {
-                url: "/(tabs)/health",
-                type: "medication",
+                url: '/(tabs)/health',
+                type: 'medication',
                 medicationId: med.id,
               },
-              sound: "default",
+              sound: 'default',
             },
             trigger: {
               type: SchedulableTriggerInputTypes.DATE,
@@ -470,13 +470,13 @@ export async function scheduleMedicationReminders(
           identifier: `medication-dose-${med.id}-daily`,
           content: {
             title: `💊 Dose Reminder: ${med.name}`,
-            body: `Time for ${child}'s dose: ${med.dosage || "Prescribed dose"} (${med.frequency || "Daily"}).`,
+            body: `Time for ${child}'s dose: ${med.dosage || 'Prescribed dose'} (${med.frequency || 'Daily'}).`,
             data: {
-              url: "/(tabs)/health",
-              type: "medication",
+              url: '/(tabs)/health',
+              type: 'medication',
               medicationId: med.id,
             },
-            sound: "default",
+            sound: 'default',
           },
           trigger: {
             type: SchedulableTriggerInputTypes.DAILY,
@@ -489,7 +489,7 @@ export async function scheduleMedicationReminders(
     }
   } catch (error) {
     console.warn(
-      "[NotificationService] Error scheduling medication reminders:",
+      '[NotificationService] Error scheduling medication reminders:',
       error,
     );
   }
@@ -499,14 +499,14 @@ export async function scheduleMedicationReminders(
  * Cancel all scheduled medication reminders
  */
 export async function cancelMedicationReminders(): Promise<void> {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === 'web') return;
 
   try {
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
     for (const notification of scheduled) {
       if (
-        notification.identifier.startsWith("medication-dose-") ||
-        notification.content.data?.type === "medication"
+        notification.identifier.startsWith('medication-dose-') ||
+        notification.content.data?.type === 'medication'
       ) {
         await Notifications.cancelScheduledNotificationAsync(
           notification.identifier,
@@ -515,7 +515,7 @@ export async function cancelMedicationReminders(): Promise<void> {
     }
   } catch (error) {
     console.warn(
-      "[NotificationService] Error canceling medication reminders:",
+      '[NotificationService] Error canceling medication reminders:',
       error,
     );
   }
@@ -528,22 +528,22 @@ export async function scheduleMilestoneCheckins(
   childName?: string,
   ageDescription?: string,
 ): Promise<void> {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === 'web') return;
 
   try {
     await setupNotificationChannels();
     await cancelMilestoneCheckins();
 
-    const child = childName ? childName.trim() : "your child";
-    const age = ageDescription ? ` for ${ageDescription}` : "";
+    const child = childName ? childName.trim() : 'your child';
+    const age = ageDescription ? ` for ${ageDescription}` : '';
 
     await Notifications.scheduleNotificationAsync({
-      identifier: "milestone-periodic-checkin",
+      identifier: 'milestone-periodic-checkin',
       content: {
         title: `🌟 Milestone Check-in: ${child}`,
         body: `Time to check off new developmental milestones${age}! Track motor, cognitive & social progress.`,
-        data: { url: "/(tabs)/milestones", type: "milestone" },
-        sound: "default",
+        data: { url: '/(tabs)/milestones', type: 'milestone' },
+        sound: 'default',
       },
       trigger: {
         type: SchedulableTriggerInputTypes.TIME_INTERVAL,
@@ -554,7 +554,7 @@ export async function scheduleMilestoneCheckins(
     });
   } catch (error) {
     console.warn(
-      "[NotificationService] Error scheduling milestone check-ins:",
+      '[NotificationService] Error scheduling milestone check-ins:',
       error,
     );
   }
@@ -564,14 +564,14 @@ export async function scheduleMilestoneCheckins(
  * Cancel all scheduled milestone check-ins
  */
 export async function cancelMilestoneCheckins(): Promise<void> {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === 'web') return;
 
   try {
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
     for (const notification of scheduled) {
       if (
-        notification.identifier.startsWith("milestone-") ||
-        notification.content.data?.type === "milestone"
+        notification.identifier.startsWith('milestone-') ||
+        notification.content.data?.type === 'milestone'
       ) {
         await Notifications.cancelScheduledNotificationAsync(
           notification.identifier,
@@ -580,7 +580,7 @@ export async function cancelMilestoneCheckins(): Promise<void> {
     }
   } catch (error) {
     console.warn(
-      "[NotificationService] Error canceling milestone check-ins:",
+      '[NotificationService] Error canceling milestone check-ins:',
       error,
     );
   }

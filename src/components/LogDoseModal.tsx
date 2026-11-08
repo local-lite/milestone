@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -7,14 +7,14 @@ import {
   TouchableOpacity,
   StyleSheet,
   Pressable,
-} from "react-native";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { Ionicons } from "@expo/vector-icons";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
-import { Medication } from "../types";
-import { DateTimePickerField } from "./DatePickerField";
-import { CollapsibleSection } from "./CollapsibleSection";
+} from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { Ionicons } from '@expo/vector-icons';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { Medication } from '../types';
+import { DateTimePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface LogDoseModalProps {
   visible: boolean;
@@ -30,8 +30,8 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({
   const { logMedicationDose, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [doseTime, setDoseTime] = useState(() => new Date().toISOString());
-  const [givenBy, setGivenBy] = useState("Parent");
-  const [notes, setNotes] = useState("");
+  const [givenBy, setGivenBy] = useState('Parent');
+  const [notes, setNotes] = useState('');
 
   if (!medication) return null;
 
@@ -39,10 +39,10 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({
     logMedicationDose(
       medication.id,
       notes.trim() || undefined,
-      givenBy.trim() || "Parent",
+      givenBy.trim() || 'Parent',
       doseTime,
     );
-    setNotes("");
+    setNotes('');
     onClose();
   };
 
@@ -93,7 +93,7 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({
               title="Caregiver & Notes"
               icon="person-outline"
               initialExpanded={Boolean(
-                notes || (givenBy && givenBy !== "Parent"),
+                notes || (givenBy && givenBy !== 'Parent'),
               )}
             >
               <View style={styles.fieldGroup}>
@@ -143,37 +143,37 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "center",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'center',
       padding: 20,
     },
     content: {
       backgroundColor: colors.surface,
       borderRadius: 20,
-      overflow: "hidden",
-      shadowColor: "#000",
+      overflow: 'hidden',
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.05,
       shadowRadius: 8,
       elevation: 2,
     },
     header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       padding: 20,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
     },
     title: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     subtitle: {
       fontSize: 11,
       color: colors.primary,
-      fontWeight: "600",
+      fontWeight: '600',
       marginTop: 2,
     },
     closeBtn: {
@@ -187,10 +187,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     label: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
       marginBottom: 6,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
     },
     input: {
       backgroundColor: colors.surfaceVariant,
@@ -203,7 +203,7 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     footer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       paddingHorizontal: 20,
       paddingVertical: 14,
       borderTopWidth: 1,
@@ -213,20 +213,20 @@ const createStyles = (colors: AppThemeColors) =>
     cancelBtn: {
       flex: 1,
       paddingVertical: 12,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
     },
     cancelBtnText: {
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     confirmBtn: {
       flex: 2,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       paddingVertical: 12,
       borderRadius: 12,
       backgroundColor: colors.primary,
@@ -234,7 +234,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     confirmBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
   });

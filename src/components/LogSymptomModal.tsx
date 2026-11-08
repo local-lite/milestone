@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -8,29 +8,29 @@ import {
   StyleSheet,
   Platform,
   Pressable,
-} from "react-native";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
-import { SymptomLog } from "../types";
-import { DateTimePickerField } from "./DatePickerField";
-import { CollapsibleSection } from "./CollapsibleSection";
+} from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { SymptomLog } from '../types';
+import { DateTimePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface LogSymptomModalProps {
   visible: boolean;
   onClose: () => void;
 }
 
-const SYMPTOM_TYPES: SymptomLog["symptomType"][] = [
-  "Fever",
-  "Cough",
-  "Rash",
-  "Vomiting",
-  "Diarrhea",
-  "Pain/Fussiness",
-  "Other",
+const SYMPTOM_TYPES: SymptomLog['symptomType'][] = [
+  'Fever',
+  'Cough',
+  'Rash',
+  'Vomiting',
+  'Diarrhea',
+  'Pain/Fussiness',
+  'Other',
 ];
 
 export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
@@ -42,10 +42,10 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [timestamp, setTimestamp] = useState(new Date().toISOString());
   const [symptomType, setSymptomType] =
-    useState<SymptomLog["symptomType"]>("Fever");
-  const [severity, setSeverity] = useState<SymptomLog["severity"]>("Mild");
-  const [temperatureC, setTemperatureC] = useState("");
-  const [notes, setNotes] = useState("");
+    useState<SymptomLog['symptomType']>('Fever');
+  const [severity, setSeverity] = useState<SymptomLog['severity']>('Mild');
+  const [temperatureC, setTemperatureC] = useState('');
+  const [notes, setNotes] = useState('');
 
   const handleSave = () => {
     const temp = parseFloat(temperatureC);
@@ -59,8 +59,8 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
       resolved: false,
     });
 
-    setTemperatureC("");
-    setNotes("");
+    setTemperatureC('');
+    setNotes('');
     onClose();
   };
 
@@ -134,7 +134,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
               <Text style={styles.label}>Severity Level</Text>
               <View style={styles.segmentContainer}>
                 {(
-                  ["Mild", "Moderate", "Severe"] as SymptomLog["severity"][]
+                  ['Mild', 'Moderate', 'Severe'] as SymptomLog['severity'][]
                 ).map((s) => {
                   const isSelected = severity === s;
                   return (
@@ -161,7 +161,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
             </View>
 
             {/* If fever: Temperature Input */}
-            {symptomType === "Fever" && (
+            {symptomType === 'Fever' && (
               <View style={styles.fieldGroup}>
                 <Text style={styles.label}>Measured Temperature (°C)</Text>
                 <TextInput
@@ -226,27 +226,27 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end',
     },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
-      maxHeight: "85%",
-      paddingBottom: Platform.OS === "ios" ? 28 : 16,
+      maxHeight: '85%',
+      paddingBottom: Platform.OS === 'ios' ? 28 : 16,
     },
     header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       padding: 20,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
     },
     title: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     subtitle: {
@@ -270,14 +270,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     label: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
       marginBottom: 6,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
     },
     chipRow: {
-      flexDirection: "row",
-      flexWrap: "wrap",
+      flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: 8,
     },
     chip: {
@@ -294,14 +294,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     chipText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     chipTextActive: {
       color: colors.primary,
     },
     segmentContainer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       backgroundColor: colors.surfaceVariant,
       borderRadius: 12,
       padding: 3,
@@ -309,12 +309,12 @@ const createStyles = (colors: AppThemeColors) =>
     segmentBtn: {
       flex: 1,
       paddingVertical: 8,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 8,
     },
     segmentBtnActive: {
       backgroundColor: colors.surface,
-      shadowColor: "#000",
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.04,
       shadowRadius: 3,
@@ -322,11 +322,11 @@ const createStyles = (colors: AppThemeColors) =>
     },
     segmentText: {
       fontSize: 12,
-      fontWeight: "500",
+      fontWeight: '500',
       color: colors.onSurfaceVariant,
     },
     segmentTextActive: {
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.primary,
     },
     input: {
@@ -341,10 +341,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     textArea: {
       height: 70,
-      textAlignVertical: "top",
+      textAlignVertical: 'top',
     },
     footer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       paddingHorizontal: 20,
       paddingTop: 14,
       borderTopWidth: 1,
@@ -354,25 +354,25 @@ const createStyles = (colors: AppThemeColors) =>
     cancelBtn: {
       flex: 1,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
     },
     cancelBtnText: {
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     saveBtn: {
       flex: 2,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.primary,
     },
     saveBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
   });

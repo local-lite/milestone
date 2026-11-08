@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
+import { Ionicons } from '@expo/vector-icons';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -8,12 +8,12 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from "react-native";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AUTH_PROVIDERS } from "../constants/authConfig";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
+} from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AUTH_PROVIDERS } from '../constants/authConfig';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
@@ -33,10 +33,10 @@ export default function LoginScreen() {
   const [isDemoSigningIn, setIsDemoSigningIn] = useState(false);
 
   // Local Auth Form State
-  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -46,21 +46,21 @@ export default function LoginScreen() {
     const trimmedPassword = password;
 
     if (!trimmedEmail) {
-      setLocalError("Please enter your email or username.");
+      setLocalError('Please enter your email or username.');
       return;
     }
     if (!trimmedPassword) {
-      setLocalError("Please enter your password.");
+      setLocalError('Please enter your password.');
       return;
     }
 
-    if (authMode === "signup") {
+    if (authMode === 'signup') {
       if (trimmedPassword.length < 6) {
-        setLocalError("Password must be at least 6 characters.");
+        setLocalError('Password must be at least 6 characters.');
         return;
       }
       try {
-        setLoadingProvider("local");
+        setLoadingProvider('local');
         await signUpWithLocal(
           trimmedEmail,
           trimmedPassword,
@@ -69,18 +69,18 @@ export default function LoginScreen() {
       } catch (err: any) {
         setLocalError(
           err?.message ||
-            "Could not create account. Account may already exist.",
+            'Could not create account. Account may already exist.',
         );
       } finally {
         setLoadingProvider(null);
       }
     } else {
       try {
-        setLoadingProvider("local");
+        setLoadingProvider('local');
         await signInWithLocal(trimmedEmail, trimmedPassword);
       } catch (err: any) {
         setLocalError(
-          err?.message || "Invalid credentials or account does not exist.",
+          err?.message || 'Invalid credentials or account does not exist.',
         );
       } finally {
         setLoadingProvider(null);
@@ -90,27 +90,27 @@ export default function LoginScreen() {
 
   const handleGoogleSignIn = async () => {
     try {
-      setLoadingProvider("google");
+      setLoadingProvider('google');
       await signInWithGoogle();
     } catch (err: any) {
-      const rawMessage = err?.message || "";
+      const rawMessage = err?.message || '';
       let message =
         rawMessage ||
-        "Could not complete Google Sign-In. You may try again or use another provider.";
+        'Could not complete Google Sign-In. You may try again or use another provider.';
 
-      if (rawMessage.toLowerCase().includes("client_secret is missing")) {
-        message = "Client Secret missing";
+      if (rawMessage.toLowerCase().includes('client_secret is missing')) {
+        message = 'Client Secret missing';
       }
 
       Alert.alert(
-        "Sign In Failed",
+        'Sign In Failed',
         message,
-        rawMessage.toLowerCase().includes("client_secret is missing")
+        rawMessage.toLowerCase().includes('client_secret is missing')
           ? [
-              { text: "Use Demo Account", onPress: handleDemoSignIn },
-              { text: "OK", style: "cancel" },
+              { text: 'Use Demo Account', onPress: handleDemoSignIn },
+              { text: 'OK', style: 'cancel' },
             ]
-          : [{ text: "OK" }],
+          : [{ text: 'OK' }],
       );
     } finally {
       setLoadingProvider(null);
@@ -124,24 +124,24 @@ export default function LoginScreen() {
         !process.env.EXPO_PUBLIC_GITHUB_TOKEN_EXCHANGE_URL)
     ) {
       Alert.alert(
-        "GitHub OAuth Not Configured",
-        "GitHub OAuth requires EXPO_PUBLIC_GITHUB_CLIENT_ID and EXPO_PUBLIC_GITHUB_CLIENT_SECRET in your configuration.\n\nPlease sign in with a local account, Google, or explore using the Demo Account.",
+        'GitHub OAuth Not Configured',
+        'GitHub OAuth requires EXPO_PUBLIC_GITHUB_CLIENT_ID and EXPO_PUBLIC_GITHUB_CLIENT_SECRET in your configuration.\n\nPlease sign in with a local account, Google, or explore using the Demo Account.',
         [
-          { text: "Use Demo Account", onPress: handleDemoSignIn },
-          { text: "OK", style: "cancel" },
+          { text: 'Use Demo Account', onPress: handleDemoSignIn },
+          { text: 'OK', style: 'cancel' },
         ],
       );
       return;
     }
 
     try {
-      setLoadingProvider("github");
+      setLoadingProvider('github');
       await signInWithGitHub();
     } catch (err: any) {
       Alert.alert(
-        "Sign In Failed",
+        'Sign In Failed',
         err?.message ||
-          "Could not complete GitHub Sign-In. Please check your network and try again.",
+          'Could not complete GitHub Sign-In. Please check your network and try again.',
       );
     } finally {
       setLoadingProvider(null);
@@ -150,13 +150,13 @@ export default function LoginScreen() {
 
   const handleDemoSignIn = async () => {
     try {
-      setLoadingProvider("demo");
+      setLoadingProvider('demo');
       setIsDemoSigningIn(true);
       await signInAsDemoUser();
     } catch (err: any) {
       Alert.alert(
-        "Demo Sign In Failed",
-        err?.message || "Could not sign in with demo profile.",
+        'Demo Sign In Failed',
+        err?.message || 'Could not sign in with demo profile.',
       );
     } finally {
       setIsDemoSigningIn(false);
@@ -166,7 +166,7 @@ export default function LoginScreen() {
 
   const isAnyLoading =
     isLoadingAuth || isDemoSigningIn || loadingProvider !== null;
-  const isLocalLoading = loadingProvider === "local";
+  const isLocalLoading = loadingProvider === 'local';
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -222,8 +222,8 @@ export default function LoginScreen() {
               ]}
             >
               {AUTH_PROVIDERS.local?.active
-                ? "Local SQLite auth • Private on-device vault"
-                : "Local-first storage • Cloud sync for signed-in accounts"}
+                ? 'Local SQLite auth • Private on-device vault'
+                : 'Local-first storage • Cloud sync for signed-in accounts'}
             </Text>
           </View>
         </View>
@@ -240,7 +240,7 @@ export default function LoginScreen() {
             <Text style={[styles.errorText, { color: colors.error }]}>
               {localError ||
                 authError?.message ||
-                "Authentication error. Please try again."}
+                'Authentication error. Please try again.'}
             </Text>
           </View>
         )}
@@ -266,13 +266,13 @@ export default function LoginScreen() {
               <TouchableOpacity
                 style={[
                   styles.tabBtn,
-                  authMode === "signin" && [
+                  authMode === 'signin' && [
                     styles.tabBtnActive,
                     { backgroundColor: colors.surface },
                   ],
                 ]}
                 onPress={() => {
-                  setAuthMode("signin");
+                  setAuthMode('signin');
                   setLocalError(null);
                 }}
                 activeOpacity={0.75}
@@ -282,11 +282,11 @@ export default function LoginScreen() {
                     styles.tabBtnText,
                     {
                       color:
-                        authMode === "signin"
+                        authMode === 'signin'
                           ? colors.primary
                           : colors.onSurfaceVariant,
                     },
-                    authMode === "signin" && styles.tabBtnTextActive,
+                    authMode === 'signin' && styles.tabBtnTextActive,
                   ]}
                 >
                   Sign In
@@ -295,13 +295,13 @@ export default function LoginScreen() {
               <TouchableOpacity
                 style={[
                   styles.tabBtn,
-                  authMode === "signup" && [
+                  authMode === 'signup' && [
                     styles.tabBtnActive,
                     { backgroundColor: colors.surface },
                   ],
                 ]}
                 onPress={() => {
-                  setAuthMode("signup");
+                  setAuthMode('signup');
                   setLocalError(null);
                 }}
                 activeOpacity={0.75}
@@ -311,11 +311,11 @@ export default function LoginScreen() {
                     styles.tabBtnText,
                     {
                       color:
-                        authMode === "signup"
+                        authMode === 'signup'
                           ? colors.primary
                           : colors.onSurfaceVariant,
                     },
-                    authMode === "signup" && styles.tabBtnTextActive,
+                    authMode === 'signup' && styles.tabBtnTextActive,
                   ]}
                 >
                   Create Account
@@ -325,7 +325,7 @@ export default function LoginScreen() {
 
             {/* Form Fields */}
             <View style={styles.formFields}>
-              {authMode === "signup" && (
+              {authMode === 'signup' && (
                 <View style={styles.inputGroup}>
                   <Text
                     style={[
@@ -442,7 +442,7 @@ export default function LoginScreen() {
                     activeOpacity={0.7}
                   >
                     <Ionicons
-                      name={showPassword ? "eye-off-outline" : "eye-outline"}
+                      name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                       size={18}
                       color={colors.onSurfaceVariant}
                     />
@@ -467,9 +467,9 @@ export default function LoginScreen() {
                   <>
                     <Ionicons
                       name={
-                        authMode === "signin"
-                          ? "log-in-outline"
-                          : "person-add-outline"
+                        authMode === 'signin'
+                          ? 'log-in-outline'
+                          : 'person-add-outline'
                       }
                       size={18}
                       color={colors.onPrimary}
@@ -481,9 +481,9 @@ export default function LoginScreen() {
                         { color: colors.onPrimary },
                       ]}
                     >
-                      {authMode === "signin"
-                        ? "Sign In to Vault"
-                        : "Create Local Account"}
+                      {authMode === 'signin'
+                        ? 'Sign In to Vault'
+                        : 'Create Local Account'}
                     </Text>
                   </>
                 )}
@@ -537,7 +537,7 @@ export default function LoginScreen() {
                   activeOpacity={0.8}
                   accessibilityLabel="Sign in with Google"
                 >
-                  {loadingProvider === "google" ? (
+                  {loadingProvider === 'google' ? (
                     <ActivityIndicator size="small" color={colors.primary} />
                   ) : (
                     <>
@@ -570,7 +570,7 @@ export default function LoginScreen() {
                   activeOpacity={0.85}
                   accessibilityLabel="Sign in with Google"
                 >
-                  {loadingProvider === "google" ? (
+                  {loadingProvider === 'google' ? (
                     <ActivityIndicator size="small" color={colors.onPrimary} />
                   ) : (
                     <>
@@ -610,7 +610,7 @@ export default function LoginScreen() {
                 activeOpacity={0.8}
                 accessibilityLabel="Sign in with GitHub"
               >
-                {loadingProvider === "github" ? (
+                {loadingProvider === 'github' ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
                   <>
@@ -700,11 +700,11 @@ export default function LoginScreen() {
               !AUTH_PROVIDERS.google.active &&
               !AUTH_PROVIDERS.github.active &&
               !AUTH_PROVIDERS.demo.active && (
-                <View style={{ padding: 16, alignItems: "center" }}>
+                <View style={{ padding: 16, alignItems: 'center' }}>
                   <Text
                     style={{
                       color: colors.onSurfaceVariant,
-                      textAlign: "center",
+                      textAlign: 'center',
                       fontSize: 14,
                     }}
                   >
@@ -745,18 +745,18 @@ const createStyles = (colors: AppThemeColors) =>
     scrollContent: {
       flexGrow: 1,
       paddingHorizontal: 20,
-      justifyContent: "center",
+      justifyContent: 'center',
     },
     topSection: {
-      alignItems: "center",
+      alignItems: 'center',
       marginBottom: 16,
     },
     heroIconBadge: {
       width: 58,
       height: 58,
       borderRadius: 18,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       marginBottom: 10,
       shadowColor: colors.primary,
       shadowOffset: { width: 0, height: 2 },
@@ -766,21 +766,21 @@ const createStyles = (colors: AppThemeColors) =>
     },
     appTitle: {
       fontSize: 24,
-      fontWeight: "800",
+      fontWeight: '800',
       letterSpacing: -0.4,
-      textAlign: "center",
+      textAlign: 'center',
     },
     appTagline: {
       fontSize: 13,
-      fontWeight: "500",
-      textAlign: "center",
+      fontWeight: '500',
+      textAlign: 'center',
       marginTop: 4,
       maxWidth: 290,
       lineHeight: 18,
     },
     trustBadge: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       paddingHorizontal: 12,
       paddingVertical: 6,
       borderRadius: 20,
@@ -789,11 +789,11 @@ const createStyles = (colors: AppThemeColors) =>
     },
     trustBadgeText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
     },
     errorBanner: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       borderRadius: 12,
       padding: 12,
       marginBottom: 14,
@@ -802,21 +802,21 @@ const createStyles = (colors: AppThemeColors) =>
     errorText: {
       fontSize: 13,
       flex: 1,
-      fontWeight: "600",
+      fontWeight: '600',
     },
     localAuthCard: {
       borderRadius: 18,
       borderWidth: 1,
       padding: 16,
       marginBottom: 16,
-      shadowColor: "#000",
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.04,
       shadowRadius: 8,
       elevation: 1,
     },
     tabBar: {
-      flexDirection: "row",
+      flexDirection: 'row',
       borderRadius: 12,
       padding: 3,
       marginBottom: 14,
@@ -825,11 +825,11 @@ const createStyles = (colors: AppThemeColors) =>
       flex: 1,
       paddingVertical: 8,
       borderRadius: 9,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     tabBtnActive: {
-      shadowColor: "#000",
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.08,
       shadowRadius: 2,
@@ -837,10 +837,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     tabBtnText: {
       fontSize: 13,
-      fontWeight: "600",
+      fontWeight: '600',
     },
     tabBtnTextActive: {
-      fontWeight: "700",
+      fontWeight: '700',
     },
     formFields: {
       gap: 12,
@@ -850,12 +850,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     inputLabel: {
       fontSize: 12,
-      fontWeight: "600",
+      fontWeight: '600',
       marginLeft: 2,
     },
     inputWrapper: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       borderRadius: 12,
       borderWidth: 1,
       paddingHorizontal: 12,
@@ -873,13 +873,13 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 4,
     },
     primarySubmitBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       paddingVertical: 13,
       borderRadius: 14,
       marginTop: 4,
-      shadowColor: "#000",
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 4,
@@ -887,7 +887,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     primarySubmitBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     bottomSection: {
       paddingBottom: 0,
@@ -896,12 +896,12 @@ const createStyles = (colors: AppThemeColors) =>
       gap: 10,
     },
     primaryGoogleBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       paddingVertical: 14,
       borderRadius: 16,
-      shadowColor: "#000",
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -911,23 +911,23 @@ const createStyles = (colors: AppThemeColors) =>
       width: 26,
       height: 26,
       borderRadius: 13,
-      backgroundColor: "#FFFFFF",
-      alignItems: "center",
-      justifyContent: "center",
+      backgroundColor: '#FFFFFF',
+      alignItems: 'center',
+      justifyContent: 'center',
       marginRight: 10,
     },
     primaryGoogleBtnText: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     providerBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       paddingVertical: 12,
       borderRadius: 14,
       borderWidth: 1,
-      shadowColor: "#000",
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.03,
       shadowRadius: 3,
@@ -935,11 +935,11 @@ const createStyles = (colors: AppThemeColors) =>
     },
     providerBtnText: {
       fontSize: 13,
-      fontWeight: "600",
+      fontWeight: '600',
     },
     orDividerRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       marginBottom: 12,
     },
     orLine: {
@@ -948,35 +948,35 @@ const createStyles = (colors: AppThemeColors) =>
     },
     orText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       marginHorizontal: 10,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
       letterSpacing: 0.5,
     },
     demoBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       paddingVertical: 12,
       borderRadius: 14,
       borderWidth: 1,
     },
     demoBtnText: {
       fontSize: 13,
-      fontWeight: "600",
+      fontWeight: '600',
     },
     btnDisabled: {
       opacity: 0.6,
     },
     footerNote: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       marginTop: 14,
     },
     footerNoteText: {
       fontSize: 11,
-      fontWeight: "500",
-      textAlign: "center",
+      fontWeight: '500',
+      textAlign: 'center',
     },
   });

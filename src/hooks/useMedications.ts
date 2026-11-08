@@ -1,12 +1,12 @@
-import { useState, useCallback, useMemo } from "react";
-import { generateUUID as uuidv4 } from "local-lite";
-import { Medication } from "../types";
+import { useState, useCallback, useMemo } from 'react';
+import { generateUUID as uuidv4 } from 'local-lite';
+import { Medication } from '../types';
 import {
   persistInsertMedication,
   persistUpdateMedication,
   persistDeleteMedication,
-} from "../db/syncHelpers";
-import type { SafePersistFn } from "./useChildren";
+} from '../db/syncHelpers';
+import type { SafePersistFn } from './useChildren';
 
 export function useMedications(
   activeChildId: string | null,
@@ -20,7 +20,7 @@ export function useMedications(
   }, [activeChildId, medicationsList]);
 
   const addMedication = useCallback(
-    (med: Omit<Medication, "id" | "childId" | "doseHistory">) => {
+    (med: Omit<Medication, 'id' | 'childId' | 'doseHistory'>) => {
       if (!activeChildId) return;
       const newMed: Medication = {
         ...med,

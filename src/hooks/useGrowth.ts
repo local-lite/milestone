@@ -1,8 +1,8 @@
-import { useState, useCallback, useMemo } from "react";
-import { generateUUID as uuidv4 } from "local-lite";
-import { GrowthRecord } from "../types";
-import { persistInsertGrowth, persistDeleteGrowth } from "../db/syncHelpers";
-import type { SafePersistFn } from "./useChildren";
+import { useState, useCallback, useMemo } from 'react';
+import { generateUUID as uuidv4 } from 'local-lite';
+import { GrowthRecord } from '../types';
+import { persistInsertGrowth, persistDeleteGrowth } from '../db/syncHelpers';
+import type { SafePersistFn } from './useChildren';
 
 export function useGrowth(
   activeChildId: string | null,
@@ -16,7 +16,7 @@ export function useGrowth(
   }, [activeChildId, growthList]);
 
   const addGrowthRecord = useCallback(
-    (record: Omit<GrowthRecord, "id" | "childId">) => {
+    (record: Omit<GrowthRecord, 'id' | 'childId'>) => {
       if (!activeChildId) return;
       const newRec: GrowthRecord = {
         ...record,

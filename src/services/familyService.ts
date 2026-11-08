@@ -1,9 +1,9 @@
-import { api } from "../../convex/_generated/api";
-import type { OAuthProvider } from "../auth";
-import { getSharedConvexClient } from "../db";
-import type { Family, FamilyMember, FamilyRole, PendingFamily } from "../types";
+import { api } from '../../convex/_generated/api';
+import type { OAuthProvider } from '../auth';
+import { getSharedConvexClient } from '../db';
+import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
 
-export type FamilyAuthProvider = OAuthProvider | "local" | "demo";
+export type FamilyAuthProvider = OAuthProvider | 'local' | 'demo';
 
 export interface FamilyState {
   family: Family | null;
@@ -23,28 +23,28 @@ export async function fetchCurrentFamily(
 } | null> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
-    if (!userId || authProvider === "demo") {
+    if (!userId || authProvider === 'demo') {
       return {
         family: {
-          id: "fam_local_default",
-          name: "My Family",
-          ownerId: "local_user",
-          inviteCode: "FAM-DEMO",
+          id: 'fam_local_default',
+          name: 'My Family',
+          ownerId: 'local_user',
+          inviteCode: 'FAM-DEMO',
           createdAt: Date.now(),
         },
-        role: "owner",
+        role: 'owner',
         pendingFamily: null,
       };
     }
     return {
       family: {
         id: `fam_local_${userId}`,
-        name: "My Family",
+        name: 'My Family',
         ownerId: userId,
-        inviteCode: "FAM-LOCAL",
+        inviteCode: 'FAM-LOCAL',
         createdAt: Date.now(),
       },
-      role: "owner",
+      role: 'owner',
       pendingFamily: null,
     };
   }
@@ -63,11 +63,11 @@ export async function fetchCurrentFamily(
             createdAt: result.family.createdAt,
           }
         : null,
-      role: (result.membership?.role as FamilyRole) || "owner",
+      role: (result.membership?.role as FamilyRole) || 'owner',
       pendingFamily: result.pendingFamily || null,
     };
   } catch (err) {
-    console.warn("Error fetching current family from Convex:", err);
+    console.warn('Error fetching current family from Convex:', err);
     return null;
   }
 }
@@ -85,10 +85,10 @@ export async function initDefaultFamily(
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
     return {
-      familyId: "fam_local_default",
-      name: familyName || "My Family",
-      inviteCode: "FAM-DEMO",
-      role: "owner",
+      familyId: 'fam_local_default',
+      name: familyName || 'My Family',
+      inviteCode: 'FAM-DEMO',
+      role: 'owner',
     };
   }
 
@@ -103,7 +103,7 @@ export async function initDefaultFamily(
       role: res.role as FamilyRole,
     };
   } catch (err) {
-    console.error("Failed to initialize family in Convex:", err);
+    console.error('Failed to initialize family in Convex:', err);
     return null;
   }
 }
@@ -128,23 +128,23 @@ export async function previewFamilyInvite(
 }> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
-    if (inviteCode.trim().toUpperCase() === "FAM-DEMO") {
+    if (inviteCode.trim().toUpperCase() === 'FAM-DEMO') {
       return {
         found: true,
-        familyId: "fam_local_default",
-        name: "Demo Family",
-        ownerName: "Demo Parent",
+        familyId: 'fam_local_default',
+        name: 'Demo Family',
+        ownerName: 'Demo Parent',
         memberCount: 1,
         children: [
           {
-            id: "e7b0d244-15c4-42b7-a36a-6ebc41df2a10",
-            name: "Kim Alexandra",
-            gender: "boy",
+            id: 'e7b0d244-15c4-42b7-a36a-6ebc41df2a10',
+            name: 'Kim Alexandra',
+            gender: 'boy',
           },
         ],
       };
     }
-    return { found: false, error: "Sign in to join cloud families." };
+    return { found: false, error: 'Sign in to join cloud families.' };
   }
 
   try {
@@ -154,7 +154,7 @@ export async function previewFamilyInvite(
   } catch (err: any) {
     return {
       found: false,
-      error: err?.message || "Could not verify invite code.",
+      error: err?.message || 'Could not verify invite code.',
     };
   }
 }
@@ -162,7 +162,7 @@ export async function previewFamilyInvite(
 export async function joinFamily(
   inviteCode: string,
   displayName?: string,
-  role?: "parent" | "caregiver" | "kid",
+  role?: 'parent' | 'caregiver' | 'kid',
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
 ): Promise<{
@@ -177,7 +177,7 @@ export async function joinFamily(
 }> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
-    return { success: false, error: "Sign in to join a cloud family." };
+    return { success: false, error: 'Sign in to join a cloud family.' };
   }
 
   try {
@@ -196,7 +196,7 @@ export async function joinFamily(
       message: result.message,
     };
   } catch (err: any) {
-    return { success: false, error: err?.message || "Failed to join family." };
+    return { success: false, error: err?.message || 'Failed to join family.' };
   }
 }
 
@@ -207,14 +207,14 @@ export async function fetchFamilyMembers(
   userName?: string,
 ): Promise<FamilyMember[]> {
   const client = getSharedConvexClient(userId, authProvider);
-  if (!client || familyId === "fam_local_default") {
+  if (!client || familyId === 'fam_local_default') {
     return [
       {
-        userId: userId || "local_user",
-        displayName: userName || "You",
-        role: "owner",
+        userId: userId || 'local_user',
+        displayName: userName || 'You',
+        role: 'owner',
         joinedAt: Date.now(),
-        status: "active",
+        status: 'active',
         isSelf: true,
       },
     ];
@@ -234,7 +234,7 @@ export async function fetchFamilyMembers(
       isSelf: m.isSelf,
     }));
   } catch (err) {
-    console.warn("Failed to list family members:", err);
+    console.warn('Failed to list family members:', err);
     return [];
   }
 }
@@ -255,7 +255,7 @@ export async function approveMember(
     });
     return true;
   } catch (err) {
-    console.error("Failed to approve member:", err);
+    console.error('Failed to approve member:', err);
     return false;
   }
 }
@@ -276,7 +276,7 @@ export async function declineMember(
     });
     return true;
   } catch (err) {
-    console.error("Failed to decline member:", err);
+    console.error('Failed to decline member:', err);
     return false;
   }
 }
@@ -297,7 +297,7 @@ export async function removeMember(
     });
     return true;
   } catch (err) {
-    console.error("Failed to remove member:", err);
+    console.error('Failed to remove member:', err);
     return false;
   }
 }
@@ -318,7 +318,7 @@ export async function renameFamily(
     });
     return true;
   } catch (err) {
-    console.error("Failed to rename family:", err);
+    console.error('Failed to rename family:', err);
     return false;
   }
 }
@@ -342,14 +342,14 @@ export async function sendEmailInvite(
 }> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
-    if (!userId || authProvider === "demo") {
+    if (!userId || authProvider === 'demo') {
       return {
         success: true,
         simulated: true,
         message: `Demo mode: Simulated invitation email sent to ${recipientEmail} with code ${inviteCode}.`,
       };
     }
-    return { success: false, error: "Cloud service unavailable." };
+    return { success: false, error: 'Cloud service unavailable.' };
   }
 
   try {
@@ -363,7 +363,7 @@ export async function sendEmailInvite(
     return res;
   } catch (err: unknown) {
     const msg =
-      err instanceof Error ? err.message : "Failed to send email invite.";
+      err instanceof Error ? err.message : 'Failed to send email invite.';
     return { success: false, error: msg };
   }
 }

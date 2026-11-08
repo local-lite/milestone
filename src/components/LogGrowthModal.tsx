@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -8,14 +8,14 @@ import {
   StyleSheet,
   Platform,
   Pressable,
-} from "react-native";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
-import { DatePickerField } from "./DatePickerField";
-import { CollapsibleSection } from "./CollapsibleSection";
+} from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { DatePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface LogGrowthModalProps {
   visible: boolean;
@@ -30,10 +30,10 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({
   const { addGrowthRecord, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [date, setDate] = useState(new Date().toISOString());
-  const [weightKg, setWeightKg] = useState("");
-  const [heightCm, setHeightCm] = useState("");
-  const [headCircumferenceCm, setHeadCircumferenceCm] = useState("");
-  const [notes, setNotes] = useState("");
+  const [weightKg, setWeightKg] = useState('');
+  const [heightCm, setHeightCm] = useState('');
+  const [headCircumferenceCm, setHeadCircumferenceCm] = useState('');
+  const [notes, setNotes] = useState('');
 
   const handleSave = () => {
     const w = parseFloat(weightKg);
@@ -52,10 +52,10 @@ export const LogGrowthModal: React.FC<LogGrowthModalProps> = ({
       notes: notes.trim() || undefined,
     });
 
-    setWeightKg("");
-    setHeightCm("");
-    setHeadCircumferenceCm("");
-    setNotes("");
+    setWeightKg('');
+    setHeightCm('');
+    setHeadCircumferenceCm('');
+    setNotes('');
     onClose();
   };
 
@@ -192,27 +192,27 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end',
     },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
-      maxHeight: "85%",
-      paddingBottom: Platform.OS === "ios" ? 28 : 16,
+      maxHeight: '85%',
+      paddingBottom: Platform.OS === 'ios' ? 28 : 16,
     },
     header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       padding: 20,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
     },
     title: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     subtitle: {
@@ -235,15 +235,15 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 16,
     },
     vitalsRow: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 12,
     },
     label: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
       marginBottom: 6,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
       letterSpacing: 0.3,
     },
     input: {
@@ -258,10 +258,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     textArea: {
       height: 70,
-      textAlignVertical: "top",
+      textAlignVertical: 'top',
     },
     footer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       paddingHorizontal: 20,
       paddingTop: 14,
       borderTopWidth: 1,
@@ -271,19 +271,19 @@ const createStyles = (colors: AppThemeColors) =>
     cancelBtn: {
       flex: 1,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
     },
     cancelBtnText: {
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     saveBtn: {
       flex: 2,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.primary,
     },
@@ -292,7 +292,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     saveBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
   });

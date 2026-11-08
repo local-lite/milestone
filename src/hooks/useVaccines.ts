@@ -1,7 +1,7 @@
-import { useState, useCallback, useMemo } from "react";
-import { ChildVaccineRecord, VaccineStatus } from "../types";
-import { persistVaccineRecord } from "../db/syncHelpers";
-import type { SafePersistFn } from "./useChildren";
+import { useState, useCallback, useMemo } from 'react';
+import { ChildVaccineRecord, VaccineStatus } from '../types';
+import { persistVaccineRecord } from '../db/syncHelpers';
+import type { SafePersistFn } from './useChildren';
 
 export function useVaccines(
   activeChildId: string | null,
@@ -35,8 +35,8 @@ export function useVaccines(
         status,
         administeredDate:
           details?.administeredDate ||
-          (status === "completed"
-            ? new Date().toISOString().split("T")[0]
+          (status === 'completed'
+            ? new Date().toISOString().split('T')[0]
             : undefined),
         clinic: details?.clinic,
         batchLot: details?.batchLot,

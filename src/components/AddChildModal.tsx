@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useState } from "react";
+import { Ionicons } from '@expo/vector-icons';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
   Platform,
@@ -9,42 +9,42 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from "react-native";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
-import { Child, Gender } from "../types";
-import { DatePickerField } from "./DatePickerField";
-import { CollapsibleSection } from "./CollapsibleSection";
+} from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { Child, Gender } from '../types';
+import { DatePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface AddChildModalProps {
   visible: boolean;
   onClose: () => void;
-  onSubmit: (childData: Omit<Child, "id">) => void;
+  onSubmit: (childData: Omit<Child, 'id'>) => void;
   initialData?: Child | null;
 }
 
 const AVATAR_COLORS = [
-  "#0284C7", // Sky
-  "#0D9488", // Teal
-  "#7C3AED", // Violet
-  "#E11D48", // Rose
-  "#D97706", // Amber
-  "#16A34A", // Emerald
+  '#0284C7', // Sky
+  '#0D9488', // Teal
+  '#7C3AED', // Violet
+  '#E11D48', // Rose
+  '#D97706', // Amber
+  '#16A34A', // Emerald
 ];
 
 function parseAllergies(allergies?: string[] | string): string {
-  if (Array.isArray(allergies)) return allergies.join(", ");
-  if (typeof allergies === "string") {
+  if (Array.isArray(allergies)) return allergies.join(', ');
+  if (typeof allergies === 'string') {
     try {
       const parsed = JSON.parse(allergies);
-      return Array.isArray(parsed) ? parsed.join(", ") : allergies;
+      return Array.isArray(parsed) ? parsed.join(', ') : allergies;
     } catch {
       return allergies;
     }
   }
-  return "";
+  return '';
 }
 
 const ChildFormContent: React.FC<AddChildModalProps> = ({
@@ -55,12 +55,12 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
   const { colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
-  const [name, setName] = useState(initialData?.name || "");
+  const [name, setName] = useState(initialData?.name || '');
   const [birthDate, setBirthDate] = useState(
-    initialData?.birthDate || new Date().toISOString().split("T")[0],
+    initialData?.birthDate || new Date().toISOString().split('T')[0],
   );
-  const [gender, setGender] = useState<Gender>(initialData?.gender || "boy");
-  const [bloodType, setBloodType] = useState(initialData?.bloodType || "");
+  const [gender, setGender] = useState<Gender>(initialData?.gender || 'boy');
+  const [bloodType, setBloodType] = useState(initialData?.bloodType || '');
   const [allergiesText, setAllergiesText] = useState(
     parseAllergies(initialData?.allergies),
   );
@@ -72,7 +72,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
     if (!name.trim()) return;
 
     const allergies = allergiesText
-      .split(",")
+      .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
 
@@ -106,7 +106,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
         <View style={styles.header}>
           <View>
             <Text style={styles.title}>
-              {initialData ? "Edit Child Profile" : "Add Child Profile"}
+              {initialData ? 'Edit Child Profile' : 'Add Child Profile'}
             </Text>
             <Text style={styles.subtitle}>
               Enter birth and pediatric health details
@@ -147,7 +147,7 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Gender</Text>
             <View style={styles.segmentContainer}>
-              {(["boy", "girl", "other"] as Gender[]).map((g) => {
+              {(['boy', 'girl', 'other'] as Gender[]).map((g) => {
                 const isSelected = gender === g;
                 return (
                   <TouchableOpacity
@@ -164,11 +164,11 @@ const ChildFormContent: React.FC<AddChildModalProps> = ({
                         isSelected && styles.segmentTextActive,
                       ]}
                     >
-                      {g === "boy"
-                        ? "👦 Boy"
-                        : g === "girl"
-                          ? "👧 Girl"
-                          : "✨ Other"}
+                      {g === 'boy'
+                        ? '👦 Boy'
+                        : g === 'girl'
+                          ? '👧 Girl'
+                          : '✨ Other'}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -270,7 +270,7 @@ export const AddChildModal: React.FC<AddChildModalProps> = (props) => {
     >
       {props.visible && (
         <ChildFormContent
-          key={props.initialData?.id || "new_child"}
+          key={props.initialData?.id || 'new_child'}
           {...props}
         />
       )}
@@ -282,27 +282,27 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end',
     },
     sheetContainer: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
-      maxHeight: "90%",
-      paddingBottom: Platform.OS === "ios" ? 28 : 16,
+      maxHeight: '90%',
+      paddingBottom: Platform.OS === 'ios' ? 28 : 16,
     },
     header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       padding: 20,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
     },
     title: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     subtitle: {
@@ -326,10 +326,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     label: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
       marginBottom: 6,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
       letterSpacing: 0.3,
     },
     input: {
@@ -343,7 +343,7 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurface,
     },
     segmentContainer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       backgroundColor: colors.surfaceVariant,
       borderRadius: 12,
       padding: 3,
@@ -351,12 +351,12 @@ const createStyles = (colors: AppThemeColors) =>
     segmentBtn: {
       flex: 1,
       paddingVertical: 8,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 8,
     },
     segmentBtnActive: {
       backgroundColor: colors.surface,
-      shadowColor: "#000",
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.04,
       shadowRadius: 3,
@@ -364,31 +364,31 @@ const createStyles = (colors: AppThemeColors) =>
     },
     segmentText: {
       fontSize: 12,
-      fontWeight: "500",
+      fontWeight: '500',
       color: colors.onSurfaceVariant,
     },
     segmentTextActive: {
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.primary,
     },
     colorRow: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 12,
-      alignItems: "center",
+      alignItems: 'center',
     },
     colorDot: {
       width: 36,
       height: 36,
       borderRadius: 18,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     colorDotSelected: {
       borderWidth: 3,
       borderColor: colors.onSurface,
     },
     footer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       paddingHorizontal: 20,
       paddingTop: 14,
       borderTopWidth: 1,
@@ -398,19 +398,19 @@ const createStyles = (colors: AppThemeColors) =>
     cancelBtn: {
       flex: 1,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
     },
     cancelBtnText: {
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     saveBtn: {
       flex: 2,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.primary,
     },
@@ -419,7 +419,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     saveBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
   });

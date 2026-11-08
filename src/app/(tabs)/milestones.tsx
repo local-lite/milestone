@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -8,20 +8,20 @@ import {
   TextInput,
   Modal,
   Alert,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import type { AppThemeColors } from "../../constants/theme";
-import { useApp } from "../../context/AppContext";
-import { HeaderBar } from "../../components/HeaderBar";
-import { EmptyState } from "../../components/EmptyState";
-import { Badge } from "../../components/Badge";
-import { AGE_TIERS, MILESTONES_CATALOG } from "../../constants/milestonesData";
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import type { AppThemeColors } from '../../constants/theme';
+import { useApp } from '../../context/AppContext';
+import { HeaderBar } from '../../components/HeaderBar';
+import { EmptyState } from '../../components/EmptyState';
+import { Badge } from '../../components/Badge';
+import { AGE_TIERS, MILESTONES_CATALOG } from '../../constants/milestonesData';
 import {
   MilestoneCategory,
   MilestoneDefinition,
   MilestoneStatus,
-} from "../../types";
-import { formatDateTime } from "../../utils/transform";
+} from '../../types';
+import { formatDateTime } from '../../utils/transform';
 
 export default function MilestonesScreen() {
   const {
@@ -44,20 +44,20 @@ export default function MilestonesScreen() {
   const [selectedAgeMonths, setSelectedAgeMonths] =
     useState<number>(initialTier);
   const [selectedCategory, setSelectedCategory] = useState<
-    MilestoneCategory | "all"
-  >("all");
+    MilestoneCategory | 'all'
+  >('all');
 
   // Notes Modal state
   const [editingMilestone, setEditingMilestone] =
     useState<MilestoneDefinition | null>(null);
-  const [noteInput, setNoteInput] = useState("");
+  const [noteInput, setNoteInput] = useState('');
 
   // Filter milestones by age tier and category
   const filteredMilestones = useMemo(() => {
     return MILESTONES_CATALOG.filter((m) => {
       const matchAge = m.ageMonthTier === selectedAgeMonths;
       const matchCat =
-        selectedCategory === "all" || m.category === selectedCategory;
+        selectedCategory === 'all' || m.category === selectedCategory;
       return matchAge && matchCat;
     });
   }, [selectedAgeMonths, selectedCategory]);
@@ -74,8 +74,8 @@ export default function MilestonesScreen() {
     let inProgress = 0;
     tierMilestones.forEach((m) => {
       const rec = milestoneRecords.find((r) => r.milestoneId === m.id);
-      if (rec?.status === "achieved") achieved++;
-      else if (rec?.status === "in_progress") inProgress++;
+      if (rec?.status === 'achieved') achieved++;
+      else if (rec?.status === 'in_progress') inProgress++;
     });
     const percent =
       tierMilestones.length > 0
@@ -89,18 +89,18 @@ export default function MilestonesScreen() {
   };
 
   const handleToggleStatus = (milestoneId: string) => {
-    if (cannot("update", "milestones")) {
+    if (cannot('update', 'milestones')) {
       Alert.alert(
-        "Read-Only Access",
-        "You are viewing in read-only mode (Pediatrician / Viewer).",
+        'Read-Only Access',
+        'You are viewing in read-only mode (Pediatrician / Viewer).',
       );
       return;
     }
-    const current = getRecordForMilestone(milestoneId)?.status || "not_yet";
-    let next: MilestoneStatus = "achieved";
-    if (current === "achieved") next = "not_yet";
-    else if (current === "not_yet") next = "in_progress";
-    else if (current === "in_progress") next = "achieved";
+    const current = getRecordForMilestone(milestoneId)?.status || 'not_yet';
+    let next: MilestoneStatus = 'achieved';
+    if (current === 'achieved') next = 'not_yet';
+    else if (current === 'not_yet') next = 'in_progress';
+    else if (current === 'in_progress') next = 'achieved';
 
     setMilestoneStatus(milestoneId, next);
   };
@@ -108,22 +108,22 @@ export default function MilestonesScreen() {
   const handleOpenNotes = (milestone: MilestoneDefinition) => {
     const existing = getRecordForMilestone(milestone.id);
     setEditingMilestone(milestone);
-    setNoteInput(existing?.notes || "");
+    setNoteInput(existing?.notes || '');
   };
 
   const handleSaveNotes = () => {
     if (!editingMilestone) return;
-    if (cannot("update", "milestones")) {
+    if (cannot('update', 'milestones')) {
       Alert.alert(
-        "Read-Only Access",
-        "You are viewing in read-only mode (Pediatrician / Viewer).",
+        'Read-Only Access',
+        'You are viewing in read-only mode (Pediatrician / Viewer).',
       );
       return;
     }
     const existing = getRecordForMilestone(editingMilestone.id);
     setMilestoneStatus(
       editingMilestone.id,
-      existing?.status || "in_progress",
+      existing?.status || 'in_progress',
       noteInput.trim(),
     );
     setEditingMilestone(null);
@@ -131,13 +131,13 @@ export default function MilestonesScreen() {
 
   const getCategoryBadge = (category: MilestoneCategory) => {
     switch (category) {
-      case "motor":
+      case 'motor':
         return <Badge label="🏃 Motor" variant="teal" size="sm" />;
-      case "cognitive":
+      case 'cognitive':
         return <Badge label="🧠 Cognitive" variant="purple" size="sm" />;
-      case "language":
+      case 'language':
         return <Badge label="🗣️ Language" variant="primary" size="sm" />;
-      case "social":
+      case 'social':
         return <Badge label="💖 Social" variant="warning" size="sm" />;
     }
   };
@@ -212,7 +212,7 @@ export default function MilestonesScreen() {
                     {
                       AGE_TIERS.find((t) => t.months === selectedAgeMonths)
                         ?.label
-                    }{" "}
+                    }{' '}
                     Developmental Stage
                   </Text>
                   <Text
@@ -256,11 +256,11 @@ export default function MilestonesScreen() {
             >
               {(
                 [
-                  { id: "all", label: "All Categories" },
-                  { id: "motor", label: "🏃 Motor" },
-                  { id: "language", label: "🗣️ Language" },
-                  { id: "cognitive", label: "🧠 Cognitive" },
-                  { id: "social", label: "💖 Social" },
+                  { id: 'all', label: 'All Categories' },
+                  { id: 'motor', label: '🏃 Motor' },
+                  { id: 'language', label: '🗣️ Language' },
+                  { id: 'cognitive', label: '🧠 Cognitive' },
+                  { id: 'social', label: '💖 Social' },
                 ] as const
               ).map((cat) => {
                 const isSelected = selectedCategory === cat.id;
@@ -290,9 +290,9 @@ export default function MilestonesScreen() {
             <View style={styles.milestonesList}>
               {filteredMilestones.map((item) => {
                 const record = getRecordForMilestone(item.id);
-                const status: MilestoneStatus = record?.status || "not_yet";
-                const isAchieved = status === "achieved";
-                const isInProgress = status === "in_progress";
+                const status: MilestoneStatus = record?.status || 'not_yet';
+                const isAchieved = status === 'achieved';
+                const isInProgress = status === 'in_progress';
 
                 return (
                   <View
@@ -342,10 +342,10 @@ export default function MilestonesScreen() {
                         <Ionicons
                           name={
                             isAchieved
-                              ? "checkmark-circle"
+                              ? 'checkmark-circle'
                               : isInProgress
-                                ? "time"
-                                : "ellipse-outline"
+                                ? 'time'
+                                : 'ellipse-outline'
                           }
                           size={18}
                           color={
@@ -369,10 +369,10 @@ export default function MilestonesScreen() {
                           ]}
                         >
                           {isAchieved
-                            ? "Achieved"
+                            ? 'Achieved'
                             : isInProgress
-                              ? "In Progress"
-                              : "Not Yet"}
+                              ? 'In Progress'
+                              : 'Not Yet'}
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -533,12 +533,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     tierPillText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     tierPillTextActive: {
       color: colors.onPrimary,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     body: {
       flex: 1,
@@ -551,7 +551,7 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 16,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -559,19 +559,19 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 14,
     },
     progressTopRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       marginBottom: 12,
     },
     progressTitle: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     progressSubtitle: {
       fontSize: 12,
-      fontWeight: "500",
+      fontWeight: '500',
       color: colors.onSurfaceVariant,
       marginTop: 2,
     },
@@ -583,17 +583,17 @@ const createStyles = (colors: AppThemeColors) =>
     },
     percentText: {
       fontSize: 13,
-      fontWeight: "800",
+      fontWeight: '800',
       color: colors.primary,
     },
     progressTrack: {
       height: 8,
       backgroundColor: colors.surfaceVariant,
       borderRadius: 4,
-      overflow: "hidden",
+      overflow: 'hidden',
     },
     progressBar: {
-      height: "100%",
+      height: '100%',
       backgroundColor: colors.primary,
       borderRadius: 4,
     },
@@ -615,12 +615,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     filterChipText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     filterChipTextActive: {
       color: colors.primary,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     milestonesList: {
       gap: 12,
@@ -631,31 +631,31 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 16,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
       elevation: 2,
     },
     cardTop: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       marginBottom: 10,
     },
     cardHeaderLeft: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 6,
     },
     achievedDateText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontWeight: "500",
+      fontWeight: '500',
     },
     statusToggleBtn: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 5,
       paddingHorizontal: 10,
       paddingVertical: 5,
@@ -674,12 +674,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     statusToggleText: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurfaceVariant,
     },
     milestoneTitle: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
       lineHeight: 20,
       marginBottom: 4,
@@ -694,8 +694,8 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 8,
     },
     redFlagBox: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       backgroundColor: colors.errorContainer,
       padding: 8,
       borderRadius: 10,
@@ -705,12 +705,12 @@ const createStyles = (colors: AppThemeColors) =>
     redFlagText: {
       fontSize: 11,
       color: colors.error,
-      fontWeight: "600",
+      fontWeight: '600',
       flex: 1,
     },
     notesBox: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       backgroundColor: colors.surfaceVariant,
       padding: 8,
       borderRadius: 10,
@@ -719,51 +719,51 @@ const createStyles = (colors: AppThemeColors) =>
     notesSnippetText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontStyle: "italic",
+      fontStyle: 'italic',
       flex: 1,
     },
     addNoteBtn: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       paddingTop: 4,
     },
     addNoteBtnText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontWeight: "600",
+      fontWeight: '600',
     },
     modalOverlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.65)",
-      justifyContent: "center",
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+      justifyContent: 'center',
       padding: 20,
     },
     modalContent: {
       backgroundColor: colors.surface,
       borderRadius: 20,
       padding: 20,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.15,
       shadowRadius: 10,
       elevation: 5,
     },
     modalHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       marginBottom: 8,
     },
     modalTitle: {
       fontSize: 20,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     modalMilestoneTitle: {
       fontSize: 13,
       color: colors.primary,
-      fontWeight: "600",
+      fontWeight: '600',
       marginBottom: 12,
     },
     modalTextInput: {
@@ -775,35 +775,35 @@ const createStyles = (colors: AppThemeColors) =>
       fontSize: 15,
       color: colors.onSurface,
       height: 100,
-      textAlignVertical: "top",
+      textAlignVertical: 'top',
       marginBottom: 16,
     },
     modalFooter: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 12,
     },
     modalCancelBtn: {
       flex: 1,
       paddingVertical: 12,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 10,
       backgroundColor: colors.surfaceVariant,
     },
     modalCancelText: {
       fontSize: 15,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     modalSaveBtn: {
       flex: 2,
       paddingVertical: 12,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 10,
       backgroundColor: colors.primary,
     },
     modalSaveText: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
   });

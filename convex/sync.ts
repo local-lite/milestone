@@ -1,16 +1,16 @@
-import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { v } from 'convex/values';
+import { mutation, query } from './_generated/server';
 
 const SYNC_TABLES = [
-  "children",
-  "milestones",
-  "vaccines",
-  "medications",
-  "growth",
-  "teeth",
-  "visits",
-  "symptoms",
-  "doctors",
+  'children',
+  'milestones',
+  'vaccines',
+  'medications',
+  'growth',
+  'teeth',
+  'visits',
+  'symptoms',
+  'doctors',
 ] as const;
 
 type SyncTable = (typeof SYNC_TABLES)[number];
@@ -23,16 +23,16 @@ async function requireUser(ctx: {
   auth: { getUserIdentity: () => Promise<{ subject: string } | null> };
 }) {
   const identity = await ctx.auth.getUserIdentity();
-  if (!identity) throw new Error("Authentication required.");
+  if (!identity) throw new Error('Authentication required.');
   return identity.subject;
 }
 
 async function getUserFamilyMemberships(ctx: any, userId: string) {
   const memberships = await ctx.db
-    .query("familyMembers")
-    .withIndex("by_user", (q: any) => q.eq("userId", userId))
+    .query('familyMembers')
+    .withIndex('by_user', (q: any) => q.eq('userId', userId))
     .collect();
-  return memberships.filter((m: any) => !m.status || m.status === "active");
+  return memberships.filter((m: any) => !m.status || m.status === 'active');
 }
 
 export const pushBatch = mutation({
@@ -54,16 +54,16 @@ export const pushBatch = mutation({
     const primaryFamilyId = memberships[0]?.familyId as string | undefined;
 
     const metadata = await ctx.db
-      .query("syncMeta")
-      .withIndex("by_owner", (q) => q.eq("ownerId", userId))
+      .query('syncMeta')
+      .withIndex('by_owner', (q) => q.eq('ownerId', userId))
       .unique();
     let lastUpdatedAt = metadata?.lastUpdatedAt ?? 0;
 
     for (const operation of operations) {
       if (!isSyncTable(operation.tableName))
-        throw new Error("Unsupported sync table.");
-      if (!["INSERT", "UPDATE", "DELETE"].includes(operation.operation)) {
-        throw new Error("Unsupported sync operation.");
+        throw new Error('Unsupported sync table.');
+      if (!['INSERT', 'UPDATE', 'DELETE'].includes(operation.operation)) {
+        throw new Error('Unsupported sync operation.');
       }
 
       const table = operation.tableName;
@@ -74,8 +74,8 @@ export const pushBatch = mutation({
       let targetFamilyId: string | undefined = operation.payload?.familyId;
       if (!targetFamilyId && operation.payload?.childId) {
         const childRow = await ctx.db
-          .query("children")
-          .filter((q) => q.eq(q.field("rowId"), operation.payload.childId))
+          .query('children')
+          .filter((q) => q.eq(q.field('rowId'), operation.payload.childId))
           .first();
         if (childRow?.familyId) {
           targetFamilyId = childRow.familyId;
@@ -89,18 +89,18 @@ export const pushBatch = mutation({
       // Search by owner + rowId, or if familyId is known, search within family
       let existing = await ctx.db
         .query(table)
-        .withIndex("by_owner_row", (q) =>
-          q.eq("ownerId", userId).eq("rowId", operation.rowId),
+        .withIndex('by_owner_row', (q) =>
+          q.eq('ownerId', userId).eq('rowId', operation.rowId),
         )
         .unique();
 
       if (!existing && targetFamilyId) {
         const familyRows = await ctx.db
           .query(table)
-          .withIndex("by_family_updated", (q) =>
-            q.eq("familyId", targetFamilyId),
+          .withIndex('by_family_updated', (q) =>
+            q.eq('familyId', targetFamilyId),
           )
-          .filter((q) => q.eq(q.field("rowId"), operation.rowId))
+          .filter((q) => q.eq(q.field('rowId'), operation.rowId))
           .first();
         if (familyRows) {
           existing = familyRows;
@@ -110,7 +110,7 @@ export const pushBatch = mutation({
       // Convex mutations can be retried safely after a lost response.
       if (existing?.lastOperationId === operation.id) continue;
 
-      const deleted = operation.operation === "DELETE";
+      const deleted = operation.operation === 'DELETE';
       const payload = deleted
         ? (existing?.payload ?? null)
         : {
@@ -142,7 +142,7 @@ export const pushBatch = mutation({
 
     if (operations.length > 0) {
       if (metadata) await ctx.db.patch(metadata._id, { lastUpdatedAt });
-      else await ctx.db.insert("syncMeta", { ownerId: userId, lastUpdatedAt });
+      else await ctx.db.insert('syncMeta', { ownerId: userId, lastUpdatedAt });
     }
 
     return { success: true };
@@ -163,7 +163,7 @@ export const pullDeltas = query({
       string,
       {
         tableName: string;
-        operation: "UPDATE" | "DELETE";
+        operation: 'UPDATE' | 'DELETE';
         rowId: string;
         payload: Record<string, unknown> | null;
         timestamp: number;
@@ -171,20 +171,20 @@ export const pullDeltas = query({
     >();
 
     for (const tableName of tables) {
-      if (!isSyncTable(tableName)) throw new Error("Unsupported sync table.");
+      if (!isSyncTable(tableName)) throw new Error('Unsupported sync table.');
 
       // 1. Fetch rows owned directly by user
       const ownerRows = await ctx.db
         .query(tableName)
-        .withIndex("by_owner_updated", (q) =>
-          q.eq("ownerId", userId).gt("updatedAt", sinceTimestamp),
+        .withIndex('by_owner_updated', (q) =>
+          q.eq('ownerId', userId).gt('updatedAt', sinceTimestamp),
         )
         .collect();
 
       for (const row of ownerRows) {
         changesByRowId.set(row.rowId, {
           tableName,
-          operation: row.deleted ? "DELETE" : "UPDATE",
+          operation: row.deleted ? 'DELETE' : 'UPDATE',
           rowId: row.rowId,
           payload: row.deleted ? null : row.payload,
           timestamp: row.updatedAt,
@@ -195,21 +195,23 @@ export const pullDeltas = query({
       for (const familyId of userFamilyIds) {
         const familyRows = await ctx.db
           .query(tableName)
-          .withIndex("by_family_updated", (q) =>
-            q.eq("familyId", familyId).gt("updatedAt", sinceTimestamp),
-          )
+          .withIndex('by_family_updated', (q) => q.eq('familyId', familyId))
           .collect();
 
         for (const row of familyRows) {
-          const current = changesByRowId.get(row.rowId);
-          if (!current || row.updatedAt > current.timestamp) {
-            changesByRowId.set(row.rowId, {
-              tableName,
-              operation: row.deleted ? "DELETE" : "UPDATE",
-              rowId: row.rowId,
-              payload: row.deleted ? null : row.payload,
-              timestamp: row.updatedAt,
-            });
+          // Include row if updated after cursor OR if active (non-deleted) record in family
+          // so newly joined members receive existing family children and health data.
+          if (row.updatedAt > sinceTimestamp || !row.deleted) {
+            const current = changesByRowId.get(row.rowId);
+            if (!current || row.updatedAt > current.timestamp) {
+              changesByRowId.set(row.rowId, {
+                tableName,
+                operation: row.deleted ? 'DELETE' : 'UPDATE',
+                rowId: row.rowId,
+                payload: row.deleted ? null : row.payload,
+                timestamp: row.updatedAt,
+              });
+            }
           }
         }
       }

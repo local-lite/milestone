@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
+import { Ionicons } from '@expo/vector-icons';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -8,8 +8,8 @@ import {
   StyleSheet,
   Text,
   View,
-} from "react-native";
-import type { AppThemeColors } from "../constants/theme";
+} from 'react-native';
+import type { AppThemeColors } from '../constants/theme';
 
 type ProgressIndicatorProps = {
   visible: boolean;
@@ -20,7 +20,7 @@ type ProgressIndicatorProps = {
 
 export function ProgressIndicator({
   visible,
-  message = "Please wait…",
+  message = 'Please wait…',
   progress,
   colors,
 }: ProgressIndicatorProps) {
@@ -141,7 +141,7 @@ export function ProgressIndicator({
 
 const styles = StyleSheet.create({
   backdrop: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
@@ -149,47 +149,47 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    width: "100%",
-    alignItems: "center",
-    justifyContent: "center",
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 32,
     paddingVertical: 36,
     borderRadius: 0,
     elevation: 0,
   },
   contentGroup: {
-    width: "100%",
+    width: '100%',
     maxWidth: 420,
-    alignItems: "center",
+    alignItems: 'center',
     transform: [{ translateY: -36 }],
   },
   iconWrap: {
     width: 88,
     height: 88,
     borderRadius: 44,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   progressValue: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: '800',
     marginTop: 12,
   },
   label: {
     fontSize: 17,
-    fontWeight: "700",
+    fontWeight: '700',
     marginTop: 22,
-    textAlign: "center",
+    textAlign: 'center',
   },
   track: {
-    width: "100%",
+    width: '100%',
     height: 10,
     borderRadius: 5,
-    overflow: "hidden",
+    overflow: 'hidden',
     marginTop: 24,
   },
   fill: {
-    height: "100%",
+    height: '100%',
     borderRadius: 5,
   },
   spinner: {
@@ -199,6 +199,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
     marginTop: 16,
-    textAlign: "center",
+    textAlign: 'center',
   },
 });

@@ -1,8 +1,8 @@
-"use node";
+'use node';
 
-import nodemailer from "nodemailer";
-import { v } from "convex/values";
-import { action, internalAction } from "./_generated/server";
+import nodemailer from 'nodemailer';
+import { v } from 'convex/values';
+import { action, internalAction } from './_generated/server';
 
 function getTransporter() {
   const host = process.env.SMTP_HOST?.trim();
@@ -11,7 +11,7 @@ function getTransporter() {
   const user = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASS;
   const rawSecure = process.env.SMTP_SECURE?.trim().toLowerCase();
-  const secure = rawSecure === "true" || rawSecure === "1" || port === 465;
+  const secure = rawSecure === 'true' || rawSecure === '1' || port === 465;
 
   if (host && user && pass) {
     return nodemailer.createTransport({
@@ -20,7 +20,7 @@ function getTransporter() {
       secure,
       auth: { user, pass },
       tls: {
-        rejectUnauthorized: process.env.NODE_ENV === "production",
+        rejectUnauthorized: process.env.NODE_ENV === 'production',
       },
     });
   }
@@ -53,8 +53,8 @@ export const sendFamilyInviteEmail = action({
     { recipientEmail, inviteCode, familyName, inviterName, customMessage },
   ) => {
     const emailTarget = recipientEmail.trim().toLowerCase();
-    if (!emailTarget || !emailTarget.includes("@")) {
-      throw new Error("Please provide a valid recipient email address.");
+    if (!emailTarget || !emailTarget.includes('@')) {
+      throw new Error('Please provide a valid recipient email address.');
     }
 
     const subject = `💙 ${inviterName} invited you to join "${familyName}" on Milestone`;
@@ -64,7 +64,7 @@ export const sendFamilyInviteEmail = action({
           "${customMessage.trim()}"
         </div>
       `
-      : "";
+      : '';
 
     const html = `
 <!DOCTYPE html>
@@ -173,7 +173,7 @@ export const sendFamilyInviteEmail = action({
       };
     } catch (err: any) {
       console.error(
-        "[Email:Invite] Error delivering email via Nodemailer:",
+        '[Email:Invite] Error delivering email via Nodemailer:',
         err,
       );
       throw new Error(`Failed to send invite email: ${err?.message || err}`);
@@ -205,20 +205,20 @@ export const sendJoinRequestNotificationEmail = internalAction({
     },
   ) => {
     const emailTarget = ownerEmail.trim().toLowerCase();
-    if (!emailTarget || !emailTarget.includes("@")) {
+    if (!emailTarget || !emailTarget.includes('@')) {
       console.warn(
-        "[Email:JoinNotification] Skipped: Owner has no valid email on file:",
+        '[Email:JoinNotification] Skipped: Owner has no valid email on file:',
         ownerEmail,
       );
-      return { success: false, reason: "Invalid owner email." };
+      return { success: false, reason: 'Invalid owner email.' };
     }
 
     const roleEmoji =
-      requesterRole === "parent"
-        ? "🛡️"
-        : requesterRole === "caregiver"
-          ? "🩺"
-          : "👶";
+      requesterRole === 'parent'
+        ? '🛡️'
+        : requesterRole === 'caregiver'
+          ? '🩺'
+          : '👶';
     const roleTitle =
       requesterRole.charAt(0).toUpperCase() + requesterRole.slice(1);
     const subject = `👶 New Family Request: ${requesterName} wants to join ${familyName}`;
@@ -268,7 +268,7 @@ export const sendJoinRequestNotificationEmail = internalAction({
                     <td style="color: #64748B; font-weight: 600;">Email:</td>
                     <td style="color: #0F172A;">${requesterEmail}</td>
                   </tr>`
-                      : ""
+                      : ''
                   }
                   <tr>
                     <td style="color: #64748B; font-weight: 600;">Requested Role:</td>
@@ -323,7 +323,7 @@ export const sendJoinRequestNotificationEmail = internalAction({
         `[Email:JoinNotification] SMTP not configured. Simulated notification to owner ${emailTarget}:`,
       );
       console.log(
-        `  Requester: ${requesterName} (${requesterEmail || "no email"}) | Role: ${requesterRole} | Family: ${familyName}`,
+        `  Requester: ${requesterName} (${requesterEmail || 'no email'}) | Role: ${requesterRole} | Family: ${familyName}`,
       );
       return { success: true, simulated: true };
     }
@@ -334,13 +334,13 @@ export const sendJoinRequestNotificationEmail = internalAction({
         to: emailTarget,
         subject,
         html,
-        text: `Hello ${ownerName}, ${requesterName} (${requesterEmail || "no email"}) has requested to join your family "${familyName}" as a ${roleTitle}. Open Milestone Health (Settings -> Family & Household) to approve or decline.`,
+        text: `Hello ${ownerName}, ${requesterName} (${requesterEmail || 'no email'}) has requested to join your family "${familyName}" as a ${roleTitle}. Open Milestone Health (Settings -> Family & Household) to approve or decline.`,
       });
 
       return { success: true, simulated: false, messageId: info.messageId };
     } catch (err: any) {
       console.error(
-        "[Email:JoinNotification] Error delivering notification email to owner:",
+        '[Email:JoinNotification] Error delivering notification email to owner:',
         err,
       );
       return { success: false, error: err?.message || err };
@@ -360,7 +360,7 @@ export const testSmtpConnection = action({
         connected: false,
         configured: false,
         error:
-          "SMTP secrets are missing or incomplete. Required: SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_PORT.",
+          'SMTP secrets are missing or incomplete. Required: SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_PORT.',
       };
     }
 
@@ -370,7 +370,7 @@ export const testSmtpConnection = action({
         connected: true,
         configured: true,
         host: process.env.SMTP_HOST,
-        port: process.env.SMTP_PORT || "587",
+        port: process.env.SMTP_PORT || '587',
         from: getFromAddress(),
       };
     } catch (err: unknown) {

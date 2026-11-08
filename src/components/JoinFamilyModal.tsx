@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -9,13 +9,13 @@ import {
   Pressable,
   ActivityIndicator,
   Alert,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
-import { previewFamilyInvite } from "../services/familyService";
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { previewFamilyInvite } from '../services/familyService';
 
 interface JoinFamilyModalProps {
   visible: boolean;
@@ -30,9 +30,9 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
   const { colors, joinExistingFamily, currentUser } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const [code, setCode] = useState("");
-  const [displayName, setDisplayName] = useState(currentUser?.name || "");
-  const [role, setRole] = useState<"parent" | "caregiver" | "kid">("parent");
+  const [code, setCode] = useState('');
+  const [displayName, setDisplayName] = useState(currentUser?.name || '');
+  const [role, setRole] = useState<'parent' | 'caregiver' | 'kid'>('parent');
   const [isVerifying, setIsVerifying] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [preview, setPreview] = useState<Awaited<
@@ -51,7 +51,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
       );
       setPreview(res);
     } catch {
-      setPreview({ found: false, error: "Could not connect to verify code." });
+      setPreview({ found: false, error: 'Could not connect to verify code.' });
     } finally {
       setIsVerifying(false);
     }
@@ -65,31 +65,31 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
       if (res.success) {
         if (res.alreadyMember) {
           Alert.alert(
-            "Already a Member",
+            'Already a Member',
             `You are already a member of "${res.name}".`,
-            [{ text: "OK", onPress: onClose }],
+            [{ text: 'OK', onPress: onClose }],
           );
         } else if (res.pendingApproval) {
           Alert.alert(
-            "Approval Required",
+            'Approval Required',
             `Your request to join "${res.name}" has been sent! The family owner must approve your request before shared child records sync to your device.`,
-            [{ text: "OK", onPress: onClose }],
+            [{ text: 'OK', onPress: onClose }],
           );
         } else {
           Alert.alert(
-            "Welcome to the Family!",
+            'Welcome to the Family!',
             `You have joined "${res.name}" as a ${role}. All children and health records will now synchronize with your device.`,
-            [{ text: "OK", onPress: onClose }],
+            [{ text: 'OK', onPress: onClose }],
           );
         }
       } else {
         Alert.alert(
-          "Unable to Join",
-          res.error || "Please check the invite code and try again.",
+          'Unable to Join',
+          res.error || 'Please check the invite code and try again.',
         );
       }
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "Failed to join family.");
+      Alert.alert('Error', err?.message || 'Failed to join family.');
     } finally {
       setIsJoining(false);
     }
@@ -174,12 +174,12 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
                 <View style={{ flex: 1 }}>
                   <Text style={styles.previewTitle}>{preview.name}</Text>
                   <Text style={styles.previewSubtitle}>
-                    Created by {preview.ownerName} • {preview.memberCount}{" "}
-                    active member{preview.memberCount === 1 ? "" : "s"}
+                    Created by {preview.ownerName} • {preview.memberCount}{' '}
+                    active member{preview.memberCount === 1 ? '' : 's'}
                   </Text>
                   {preview.children && preview.children.length > 0 && (
                     <Text style={styles.previewChildrenText}>
-                      Children: {preview.children.map((c) => c.name).join(", ")}
+                      Children: {preview.children.map((c) => c.name).join(', ')}
                     </Text>
                   )}
                 </View>
@@ -190,7 +190,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
               <View style={styles.previewErrorBox}>
                 <Ionicons name="alert-circle" size={20} color={colors.error} />
                 <Text style={styles.previewErrorText}>
-                  {preview.error || "Invalid code."}
+                  {preview.error || 'Invalid code.'}
                 </Text>
               </View>
             )}
@@ -211,7 +211,7 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Your Role</Text>
               <View style={styles.roleSelector}>
-                {(["parent", "caregiver", "kid"] as const).map((r) => {
+                {(['parent', 'caregiver', 'kid'] as const).map((r) => {
                   const isSelected = role === r;
                   return (
                     <TouchableOpacity
@@ -224,11 +224,11 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
                     >
                       <Ionicons
                         name={
-                          r === "parent"
-                            ? "shield-checkmark"
-                            : r === "caregiver"
-                              ? "medkit"
-                              : "person"
+                          r === 'parent'
+                            ? 'shield-checkmark'
+                            : r === 'caregiver'
+                              ? 'medkit'
+                              : 'person'
                         }
                         size={16}
                         color={
@@ -241,11 +241,11 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
                           isSelected && styles.roleSelectTextActive,
                         ]}
                       >
-                        {r === "parent"
-                          ? "Parent"
-                          : r === "caregiver"
-                            ? "Caregiver"
-                            : "Kid"}
+                        {r === 'parent'
+                          ? 'Parent'
+                          : r === 'caregiver'
+                            ? 'Caregiver'
+                            : 'Kid'}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -283,26 +283,26 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end',
     },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
-      maxHeight: "90%",
+      maxHeight: '90%',
     },
     header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       padding: 20,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
     },
     title: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     subtitle: {
@@ -326,10 +326,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     label: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurfaceVariant,
       marginBottom: 6,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
       letterSpacing: 0.5,
     },
     input: {
@@ -344,18 +344,18 @@ const createStyles = (colors: AppThemeColors) =>
     },
     codeInput: {
       flex: 1,
-      fontWeight: "700",
+      fontWeight: '700',
       letterSpacing: 2,
       fontSize: 16,
     },
     inputWithActionRow: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 10,
     },
     verifyBtn: {
       paddingHorizontal: 16,
-      justifyContent: "center",
-      alignItems: "center",
+      justifyContent: 'center',
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
       borderWidth: 1,
@@ -363,15 +363,15 @@ const createStyles = (colors: AppThemeColors) =>
     },
     verifyBtnText: {
       fontSize: 13,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.primary,
     },
     previewSuccessBox: {
-      flexDirection: "row",
-      alignItems: "center",
-      backgroundColor: "rgba(16, 185, 129, 0.1)",
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: 'rgba(16, 185, 129, 0.1)',
       borderWidth: 1,
-      borderColor: "rgba(16, 185, 129, 0.3)",
+      borderColor: 'rgba(16, 185, 129, 0.3)',
       borderRadius: 12,
       padding: 14,
       marginBottom: 18,
@@ -379,7 +379,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     previewTitle: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
       marginBottom: 2,
     },
@@ -390,15 +390,15 @@ const createStyles = (colors: AppThemeColors) =>
     previewChildrenText: {
       fontSize: 11,
       color: colors.primary,
-      fontWeight: "600",
+      fontWeight: '600',
       marginTop: 2,
     },
     previewErrorBox: {
-      flexDirection: "row",
-      alignItems: "center",
-      backgroundColor: "rgba(239, 68, 68, 0.1)",
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: 'rgba(239, 68, 68, 0.1)',
       borderWidth: 1,
-      borderColor: "rgba(239, 68, 68, 0.3)",
+      borderColor: 'rgba(239, 68, 68, 0.3)',
       borderRadius: 12,
       padding: 12,
       marginBottom: 18,
@@ -410,7 +410,7 @@ const createStyles = (colors: AppThemeColors) =>
       flex: 1,
     },
     roleSelector: {
-      flexDirection: "row",
+      flexDirection: 'row',
       backgroundColor: colors.surfaceVariant,
       borderRadius: 12,
       padding: 4,
@@ -418,16 +418,16 @@ const createStyles = (colors: AppThemeColors) =>
     },
     roleSelectBtn: {
       flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       paddingVertical: 10,
       borderRadius: 8,
       gap: 6,
     },
     roleSelectBtnActive: {
       backgroundColor: colors.surface,
-      shadowColor: "#000",
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.05,
       shadowRadius: 2,
@@ -435,18 +435,18 @@ const createStyles = (colors: AppThemeColors) =>
     },
     roleSelectText: {
       fontSize: 12,
-      fontWeight: "500",
+      fontWeight: '500',
       color: colors.onSurfaceVariant,
     },
     roleSelectTextActive: {
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.primary,
     },
     btnDisabled: {
       opacity: 0.5,
     },
     footer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       paddingHorizontal: 20,
       paddingTop: 14,
       borderTopWidth: 1,
@@ -456,25 +456,25 @@ const createStyles = (colors: AppThemeColors) =>
     cancelBtn: {
       flex: 1,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
     },
     cancelBtnText: {
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     joinBtn: {
       flex: 2,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.primary,
     },
     joinBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
   });

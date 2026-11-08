@@ -1,7 +1,7 @@
-import { useState, useCallback, useMemo } from "react";
-import { ChildMilestoneRecord, MilestoneStatus } from "../types";
-import { persistMilestoneRecord } from "../db/syncHelpers";
-import type { SafePersistFn } from "./useChildren";
+import { useState, useCallback, useMemo } from 'react';
+import { ChildMilestoneRecord, MilestoneStatus } from '../types';
+import { persistMilestoneRecord } from '../db/syncHelpers';
+import type { SafePersistFn } from './useChildren';
 
 export function useMilestones(
   activeChildId: string | null,
@@ -26,7 +26,7 @@ export function useMilestones(
       if (!activeChildId) return;
       const childId = activeChildId;
       const effectiveAchievedDate =
-        status === "achieved"
+        status === 'achieved'
           ? achievedDate || new Date().toISOString()
           : undefined;
 

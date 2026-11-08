@@ -1,7 +1,7 @@
-import { useState, useCallback, useMemo } from "react";
-import { ChildToothRecord, ToothPosition } from "../types";
-import { persistToothRecord } from "../db/syncHelpers";
-import type { SafePersistFn } from "./useChildren";
+import { useState, useCallback, useMemo } from 'react';
+import { ChildToothRecord, ToothPosition } from '../types';
+import { persistToothRecord } from '../db/syncHelpers';
+import type { SafePersistFn } from './useChildren';
 
 export function useTeeth(
   activeChildId: string | null,
@@ -29,7 +29,7 @@ export function useTeeth(
           toothId,
           isErupted: willBeErupted,
           eruptedDate: willBeErupted
-            ? eruptedDate || new Date().toISOString().split("T")[0]
+            ? eruptedDate || new Date().toISOString().split('T')[0]
             : undefined,
           notes,
         };

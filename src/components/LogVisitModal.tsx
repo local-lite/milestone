@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useState } from "react";
+import { Ionicons } from '@expo/vector-icons';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
   Platform,
@@ -9,13 +9,13 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from "react-native";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
-import { DatePickerField } from "./DatePickerField";
-import { CollapsibleSection } from "./CollapsibleSection";
+} from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { DatePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface LogVisitModalProps {
   visible: boolean;
@@ -31,18 +31,18 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({
     useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [date, setDate] = useState(new Date().toISOString());
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState('');
   const [pediatricianName, setPediatricianName] = useState(
-    primaryDoctor?.name || activeChild?.pediatricianName || "",
+    primaryDoctor?.name || activeChild?.pediatricianName || '',
   );
   const [clinic, setClinic] = useState(
-    primaryDoctor?.clinic || activeChild?.pediatricianClinic || "",
+    primaryDoctor?.clinic || activeChild?.pediatricianClinic || '',
   );
-  const [weightKg, setWeightKg] = useState("");
-  const [heightCm, setHeightCm] = useState("");
-  const [diagnosis, setDiagnosis] = useState("");
-  const [instructions, setInstructions] = useState("");
-  const [followUpDate, setFollowUpDate] = useState("");
+  const [weightKg, setWeightKg] = useState('');
+  const [heightCm, setHeightCm] = useState('');
+  const [diagnosis, setDiagnosis] = useState('');
+  const [instructions, setInstructions] = useState('');
+  const [followUpDate, setFollowUpDate] = useState('');
 
   const handleSave = () => {
     if (!reason.trim()) return;
@@ -53,8 +53,8 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({
     addDoctorVisit({
       date,
       reason: reason.trim(),
-      pediatricianName: pediatricianName.trim() || "Pediatrician",
-      clinic: clinic.trim() || "Clinic",
+      pediatricianName: pediatricianName.trim() || 'Pediatrician',
+      clinic: clinic.trim() || 'Clinic',
       weightKg: isNaN(w) ? undefined : w,
       heightCm: isNaN(h) ? undefined : h,
       diagnosis: diagnosis.trim() || undefined,
@@ -62,12 +62,12 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({
       followUpDate: followUpDate.trim() || undefined,
     });
 
-    setReason("");
-    setWeightKg("");
-    setHeightCm("");
-    setDiagnosis("");
-    setInstructions("");
-    setFollowUpDate("");
+    setReason('');
+    setWeightKg('');
+    setHeightCm('');
+    setDiagnosis('');
+    setInstructions('');
+    setFollowUpDate('');
     onClose();
   };
 
@@ -121,11 +121,11 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({
               <Text style={styles.label}>Reason for Visit *</Text>
               <View style={styles.reasonChipsRow}>
                 {[
-                  "Well-Child Visit",
-                  "Fever & Cold",
-                  "Vaccine Check",
-                  "Teething",
-                  "Routine Checkup",
+                  'Well-Child Visit',
+                  'Fever & Cold',
+                  'Vaccine Check',
+                  'Teething',
+                  'Routine Checkup',
                 ].map((suggestion) => {
                   const isSelected = reason === suggestion;
                   return (
@@ -184,7 +184,7 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({
                             isSelected && styles.doctorChipTextActive,
                           ]}
                         >
-                          {doc.name} {doc.specialty ? `• ${doc.specialty}` : ""}
+                          {doc.name} {doc.specialty ? `• ${doc.specialty}` : ''}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -313,27 +313,27 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end',
     },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
-      maxHeight: "90%",
-      paddingBottom: Platform.OS === "ios" ? 28 : 16,
+      maxHeight: '90%',
+      paddingBottom: Platform.OS === 'ios' ? 28 : 16,
     },
     header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       padding: 20,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
     },
     title: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     subtitle: {
@@ -356,19 +356,19 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 14,
     },
     row: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 12,
     },
     label: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
       marginBottom: 6,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
     },
     reasonChipsRow: {
-      flexDirection: "row",
-      flexWrap: "wrap",
+      flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: 6,
       marginBottom: 8,
     },
@@ -387,15 +387,15 @@ const createStyles = (colors: AppThemeColors) =>
     reasonChipText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontWeight: "500",
+      fontWeight: '500',
     },
     reasonChipTextActive: {
       color: colors.onPrimary,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     doctorChipsRow: {
-      flexDirection: "row",
-      flexWrap: "wrap",
+      flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: 6,
       marginBottom: 8,
     },
@@ -414,11 +414,11 @@ const createStyles = (colors: AppThemeColors) =>
     doctorChipText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontWeight: "500",
+      fontWeight: '500',
     },
     doctorChipTextActive: {
       color: colors.onPrimary,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     input: {
       backgroundColor: colors.surfaceVariant,
@@ -432,10 +432,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     textArea: {
       height: 60,
-      textAlignVertical: "top",
+      textAlignVertical: 'top',
     },
     footer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       paddingHorizontal: 20,
       paddingTop: 14,
       borderTopWidth: 1,
@@ -445,19 +445,19 @@ const createStyles = (colors: AppThemeColors) =>
     cancelBtn: {
       flex: 1,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
     },
     cancelBtnText: {
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     saveBtn: {
       flex: 2,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.primary,
     },
@@ -466,7 +466,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     saveBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
   });

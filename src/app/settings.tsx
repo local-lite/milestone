@@ -1,6 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -11,15 +11,15 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ChildSwitcherModal } from "../components/ChildSwitcherModal";
-import { InviteFamilyModal } from "../components/InviteFamilyModal";
-import { JoinFamilyModal } from "../components/JoinFamilyModal";
-import { MedicalReportModal } from "../components/MedicalReportModal";
-import { ThemeModal } from "../components/ThemeModal";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
+import { InviteFamilyModal } from '../components/InviteFamilyModal';
+import { JoinFamilyModal } from '../components/JoinFamilyModal';
+import { MedicalReportModal } from '../components/MedicalReportModal';
+import { ThemeModal } from '../components/ThemeModal';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
 
 interface SegmentedUnitRowProps<T extends string> {
   icon: keyof typeof Ionicons.glyphMap;
@@ -146,12 +146,12 @@ function ReminderAlertRow({
             activeOpacity={0.7}
           >
             <Ionicons
-              name={isNudging ? "checkmark-circle" : "notifications"}
+              name={isNudging ? 'checkmark-circle' : 'notifications'}
               size={14}
               color={colors.primary}
             />
             <Text style={[styles.nudgeBtnText, { color: colors.primary }]}>
-              {isNudging ? "Nudge Sent!" : "Send Test Nudge"}
+              {isNudging ? 'Nudge Sent!' : 'Send Test Nudge'}
             </Text>
           </TouchableOpacity>
           <Text style={[styles.nudgeHint, { color: colors.onSurfaceVariant }]}>
@@ -165,22 +165,22 @@ function ReminderAlertRow({
 
 const CLINICAL_STANDARDS = [
   {
-    title: "CDC & AAP Developmental Surveillance",
-    badgeText: "2024 Revised",
-    badgeType: "success" as const,
-    desc: "Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.",
+    title: 'CDC & AAP Developmental Surveillance',
+    badgeText: '2024 Revised',
+    badgeType: 'success' as const,
+    desc: 'Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.',
   },
   {
-    title: "ACIP & WHO Immunization Schedules",
-    badgeText: "WHO Compliant",
-    badgeType: "primary" as const,
-    desc: "Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.",
+    title: 'ACIP & WHO Immunization Schedules',
+    badgeText: 'WHO Compliant',
+    badgeType: 'primary' as const,
+    desc: 'Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.',
   },
   {
-    title: "Primary Dentition Standard",
-    badgeText: "20 Baby Teeth",
-    badgeType: "info" as const,
-    desc: "Interactive eruption tracking based on standard pediatric dentistry chronological eruption windows.",
+    title: 'Primary Dentition Standard',
+    badgeText: '20 Baby Teeth',
+    badgeType: 'info' as const,
+    desc: 'Interactive eruption tracking based on standard pediatric dentistry chronological eruption windows.',
   },
 ];
 
@@ -239,15 +239,15 @@ export default function SettingsScreen() {
       setIsExportingJson(true);
       const res = await exportAllDataAsJson();
       Alert.alert(
-        "Export Complete",
+        'Export Complete',
         `Successfully exported ${res.rowCount} records across ${res.tablesCount} tables to ${res.fileName}.`,
       );
     } catch (err: unknown) {
       const errorMsg =
         err instanceof Error
           ? err.message
-          : "Could not export database records.";
-      Alert.alert("Export Failed", errorMsg);
+          : 'Could not export database records.';
+      Alert.alert('Export Failed', errorMsg);
     } finally {
       setIsExportingJson(false);
     }
@@ -273,13 +273,13 @@ export default function SettingsScreen() {
 
   const handleSignOut = () => {
     Alert.alert(
-      "Sign Out",
-      "Are you sure you want to sign out? Records remain in the local database, and the synced copy remains in your cloud account.",
+      'Sign Out',
+      'Are you sure you want to sign out? Records remain in the local database, and the synced copy remains in your cloud account.',
       [
-        { text: "Cancel", style: "cancel" },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: "Sign Out",
-          style: "destructive",
+          text: 'Sign Out',
+          style: 'destructive',
           onPress: async () => {
             await signOut();
             try {
@@ -287,7 +287,7 @@ export default function SettingsScreen() {
                 router.dismissAll();
               }
             } catch {}
-            router.replace("/login");
+            router.replace('/login');
           },
         },
       ],
@@ -296,18 +296,18 @@ export default function SettingsScreen() {
 
   const handleResetDemoData = () => {
     Alert.alert(
-      "Restore Demo Dataset",
-      "This will reset your data to the sample clinical profile for Kim Alexandra (14 months), including standard vaccines, vitals, and CDC milestones.",
+      'Restore Demo Dataset',
+      'This will reset your data to the sample clinical profile for Kim Alexandra (14 months), including standard vaccines, vitals, and CDC milestones.',
       [
-        { text: "Cancel", style: "cancel" },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: "Restore Demo",
-          style: "destructive",
+          text: 'Restore Demo',
+          style: 'destructive',
           onPress: async () => {
             await resetToSampleData();
             Alert.alert(
-              "Restored",
-              "Sample profile for Kim Alexandra restored successfully.",
+              'Restored',
+              'Sample profile for Kim Alexandra restored successfully.',
             );
           },
         },
@@ -317,22 +317,22 @@ export default function SettingsScreen() {
 
   const handleClearDemoData = () => {
     Alert.alert(
-      "Clear Demo Data",
-      "This permanently deletes all records in the current profile, including any sample data. This cannot be undone.",
+      'Clear Demo Data',
+      'This permanently deletes all records in the current profile, including any sample data. This cannot be undone.',
       [
-        { text: "Cancel", style: "cancel" },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: "Clear Data",
-          style: "destructive",
+          text: 'Clear Data',
+          style: 'destructive',
           onPress: async () => {
             try {
               await clearDemoData();
               Alert.alert(
-                "Data Cleared",
-                "All records were removed from this profile.",
+                'Data Cleared',
+                'All records were removed from this profile.',
               );
             } catch {
-              Alert.alert("Unable to Clear Data", "Please try again.");
+              Alert.alert('Unable to Clear Data', 'Please try again.');
             }
           },
         },
@@ -341,22 +341,22 @@ export default function SettingsScreen() {
   };
 
   const handleToggleCloudSync = (enabled: boolean) => {
-    if (!currentUser || currentUser.provider === "demo") {
+    if (!currentUser || currentUser.provider === 'demo') {
       Alert.alert(
-        "Cloud Sync Unavailable",
-        "Sign in with an account to enable automatic cloud sync and family sharing.",
+        'Cloud Sync Unavailable',
+        'Sign in with an account to enable automatic cloud sync and family sharing.',
       );
       return;
     }
     if (!enabled) {
       Alert.alert(
-        "Disable Cloud Sync?",
-        "All your data will stay on this device. Cloud sync and family sharing will be hidden.",
+        'Disable Cloud Sync?',
+        'All your data will stay on this device. Cloud sync and family sharing will be hidden.',
         [
-          { text: "Cancel", style: "cancel" },
+          { text: 'Cancel', style: 'cancel' },
           {
-            text: "Disable Sync",
-            style: "destructive",
+            text: 'Disable Sync',
+            style: 'destructive',
             onPress: () => {
               void setCloudSyncEnabled(false);
             },
@@ -437,27 +437,27 @@ export default function SettingsScreen() {
                     <Text style={styles.accountName}>{currentUser.name}</Text>
                     <View style={styles.badgeSuccess}>
                       <Text style={styles.badgeSuccessText}>
-                        {currentUser.provider === "local"
-                          ? "Local Account"
-                          : currentUser.provider === "github"
-                            ? "GitHub Connected"
-                            : currentUser.provider === "google"
-                              ? "Google Connected"
-                              : "Demo Account"}
+                        {currentUser.provider === 'local'
+                          ? 'Local Account'
+                          : currentUser.provider === 'github'
+                            ? 'GitHub Connected'
+                            : currentUser.provider === 'google'
+                              ? 'Google Connected'
+                              : 'Demo Account'}
                       </Text>
                     </View>
                   </View>
                   <Text style={styles.accountEmail}>{currentUser.email}</Text>
                   <Text style={styles.accountDetails}>
-                    {currentUser.provider === "local"
+                    {currentUser.provider === 'local'
                       ? isCloudSyncEnabled
-                        ? "Local SQLite Vault • Convex Cloud Sync"
-                        : "Local SQLite Vault"
-                      : currentUser.provider === "github"
-                        ? "GitHub OAuth"
-                        : currentUser.provider === "google"
-                          ? "Google OAuth 2.0"
-                          : "Offline Demonstration Vault"}
+                        ? 'Local SQLite Vault • Convex Cloud Sync'
+                        : 'Local SQLite Vault'
+                      : currentUser.provider === 'github'
+                        ? 'GitHub OAuth'
+                        : currentUser.provider === 'google'
+                          ? 'Google OAuth 2.0'
+                          : 'Offline Demonstration Vault'}
                   </Text>
                 </View>
               </View>
@@ -534,13 +534,13 @@ export default function SettingsScreen() {
                   {family?.name ||
                     (currentUser?.name
                       ? `${currentUser.name}'s Family`
-                      : "My Family")}
+                      : 'My Family')}
                 </Text>
                 {isCloudSyncEnabled ? (
                   <Text style={styles.familyCodeSubtitle}>
-                    Invite Code:{" "}
-                    <Text style={{ fontWeight: "700", color: colors.primary }}>
-                      {family?.inviteCode || "FAM-DEMO"}
+                    Invite Code:{' '}
+                    <Text style={{ fontWeight: '700', color: colors.primary }}>
+                      {family?.inviteCode || 'FAM-DEMO'}
                     </Text>
                   </Text>
                 ) : (
@@ -608,9 +608,9 @@ export default function SettingsScreen() {
                       { color: colors.onSurfaceVariant },
                     ]}
                   >
-                    Waiting for approval from the owner of{" "}
+                    Waiting for approval from the owner of{' '}
                     <Text
-                      style={{ fontWeight: "700", color: colors.onSurface }}
+                      style={{ fontWeight: '700', color: colors.onSurface }}
                     >
                       {pendingFamily.name}
                     </Text>
@@ -667,9 +667,9 @@ export default function SettingsScreen() {
                       >
                         <Text style={styles.memberAvatarText}>
                           {child.name
-                            .split(" ")
+                            .split(' ')
                             .map((p) => p[0])
-                            .join("")
+                            .join('')
                             .slice(0, 2)
                             .toUpperCase() ||
                             child.name.charAt(0).toUpperCase()}
@@ -678,10 +678,10 @@ export default function SettingsScreen() {
                       <View style={{ flex: 1 }}>
                         <View
                           style={{
-                            flexDirection: "row",
-                            alignItems: "center",
+                            flexDirection: 'row',
+                            alignItems: 'center',
                             gap: 6,
-                            flexWrap: "wrap",
+                            flexWrap: 'wrap',
                           }}
                         >
                           <Text
@@ -689,15 +689,15 @@ export default function SettingsScreen() {
                               styles.memberDisplayName,
                               isActive && {
                                 color: colors.primary,
-                                fontWeight: "700",
+                                fontWeight: '700',
                               },
                             ]}
                           >
-                            {child.gender === "boy"
-                              ? "👦"
-                              : child.gender === "girl"
-                                ? "👧"
-                                : "✨"}{" "}
+                            {child.gender === 'boy'
+                              ? '👦'
+                              : child.gender === 'girl'
+                                ? '👧'
+                                : '✨'}{' '}
                             {child.name}
                           </Text>
                           {isActive && (
@@ -760,7 +760,7 @@ export default function SettingsScreen() {
 
             {/* Pending Join Requests (Owner only) */}
             {isCloudSyncEnabled &&
-              familyRole === "owner" &&
+              familyRole === 'owner' &&
               pendingMembers &&
               pendingMembers.length > 0 && (
                 <View
@@ -778,8 +778,8 @@ export default function SettingsScreen() {
                 >
                   <View
                     style={{
-                      flexDirection: "row",
-                      alignItems: "center",
+                      flexDirection: 'row',
+                      alignItems: 'center',
                       gap: 6,
                       marginBottom: 8,
                     }}
@@ -824,9 +824,9 @@ export default function SettingsScreen() {
                           ]}
                         >
                           {member.displayName
-                            .split(" ")
+                            .split(' ')
                             .map((p) => p[0])
-                            .join("")
+                            .join('')
                             .slice(0, 2)
                             .toUpperCase() ||
                             member.displayName.charAt(0).toUpperCase()}
@@ -837,19 +837,19 @@ export default function SettingsScreen() {
                           {member.displayName}
                         </Text>
                         <Text style={styles.memberRoleText}>
-                          Requested role:{" "}
-                          {member.role === "parent"
-                            ? "🛡️ Parent"
-                            : member.role === "caregiver"
-                              ? "🩺 Caregiver"
-                              : "👶 Kid"}
+                          Requested role:{' '}
+                          {member.role === 'parent'
+                            ? '🛡️ Parent'
+                            : member.role === 'caregiver'
+                              ? '🩺 Caregiver'
+                              : '👶 Kid'}
                         </Text>
                       </View>
                       <View
                         style={{
-                          flexDirection: "row",
+                          flexDirection: 'row',
                           gap: 8,
-                          alignItems: "center",
+                          alignItems: 'center',
                         }}
                       >
                         <TouchableOpacity
@@ -857,7 +857,7 @@ export default function SettingsScreen() {
                             const ok = await approveFamilyMember(member.userId);
                             if (ok) {
                               Alert.alert(
-                                "Approved",
+                                'Approved',
                                 `${member.displayName} has joined your family!`,
                               );
                             }
@@ -886,13 +886,13 @@ export default function SettingsScreen() {
                         <TouchableOpacity
                           onPress={() => {
                             Alert.alert(
-                              "Decline Request",
+                              'Decline Request',
                               `Decline the request from ${member.displayName}?`,
                               [
-                                { text: "Cancel", style: "cancel" },
+                                { text: 'Cancel', style: 'cancel' },
                                 {
-                                  text: "Decline",
-                                  style: "destructive",
+                                  text: 'Decline',
+                                  style: 'destructive',
                                   onPress: async () => {
                                     await declineFamilyMember(member.userId);
                                   },
@@ -935,9 +935,9 @@ export default function SettingsScreen() {
                       <View style={styles.memberAvatar}>
                         <Text style={styles.memberAvatarText}>
                           {memberFullName
-                            .split(" ")
+                            .split(' ')
                             .map((p) => p[0])
-                            .join("")
+                            .join('')
                             .slice(0, 2)
                             .toUpperCase() ||
                             memberFullName.charAt(0).toUpperCase()}
@@ -945,37 +945,37 @@ export default function SettingsScreen() {
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.memberDisplayName}>
-                          {memberFullName}{" "}
+                          {memberFullName}{' '}
                           {member.isSelf && (
                             <Text style={{ color: colors.primary }}>
-                              {" "}
+                              {' '}
                               (You)
                             </Text>
                           )}
                         </Text>
                         <Text style={styles.memberRoleText}>
-                          {member.role === "owner"
-                            ? "👑 Family Owner"
-                            : member.role === "parent"
-                              ? "🛡️ Parent"
-                              : member.role === "caregiver"
-                                ? "🩺 Caregiver"
-                                : "👶 Kid"}
+                          {member.role === 'owner'
+                            ? '👑 Family Owner'
+                            : member.role === 'parent'
+                              ? '🛡️ Parent'
+                              : member.role === 'caregiver'
+                                ? '🩺 Caregiver'
+                                : '👶 Kid'}
                         </Text>
                       </View>
                       {isCloudSyncEnabled &&
-                        familyRole === "owner" &&
+                        familyRole === 'owner' &&
                         !member.isSelf && (
                           <TouchableOpacity
                             onPress={() => {
                               Alert.alert(
-                                "Remove Member",
+                                'Remove Member',
                                 `Are you sure you want to remove ${member.displayName} from this family? They will lose access to shared child records.`,
                                 [
-                                  { text: "Cancel", style: "cancel" },
+                                  { text: 'Cancel', style: 'cancel' },
                                   {
-                                    text: "Remove",
-                                    style: "destructive",
+                                    text: 'Remove',
+                                    style: 'destructive',
                                     onPress: () =>
                                       removeFamilyMember(member.userId),
                                   },
@@ -1023,7 +1023,7 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.reportTextCol}>
               <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
               >
                 <Text style={[styles.reportTitle, { color: colors.onSurface }]}>
                   Export Medical Record (PDF)
@@ -1037,7 +1037,7 @@ export default function SettingsScreen() {
               >
                 {activeChild
                   ? `Clinical summary report for ${activeChild.name} with vitals, vaccines, medications & CDC milestones`
-                  : "Generate clinical summary report with vitals, vaccines, medications & CDC milestones"}
+                  : 'Generate clinical summary report with vitals, vaccines, medications & CDC milestones'}
               </Text>
             </View>
             <Ionicons
@@ -1072,11 +1072,11 @@ export default function SettingsScreen() {
               <View style={styles.rowLabelCol}>
                 <Ionicons
                   name={
-                    themeMode === "dark"
-                      ? "moon"
-                      : themeMode === "light"
-                        ? "sunny"
-                        : "phone-portrait-outline"
+                    themeMode === 'dark'
+                      ? 'moon'
+                      : themeMode === 'light'
+                        ? 'sunny'
+                        : 'phone-portrait-outline'
                   }
                   size={20}
                   color={colors.primary}
@@ -1092,11 +1092,11 @@ export default function SettingsScreen() {
                       { color: colors.onSurfaceVariant },
                     ]}
                   >
-                    {themeMode === "device"
-                      ? "System Mode (Match phone)"
-                      : themeMode === "dark"
-                        ? "Dark Mode (Always dark)"
-                        : "Light Mode (Always light)"}
+                    {themeMode === 'device'
+                      ? 'System Mode (Match phone)'
+                      : themeMode === 'dark'
+                        ? 'Dark Mode (Always dark)'
+                        : 'Light Mode (Always light)'}
                   </Text>
                 </View>
               </View>
@@ -1107,11 +1107,11 @@ export default function SettingsScreen() {
                     { color: colors.primary },
                   ]}
                 >
-                  {themeMode === "device"
-                    ? "System"
-                    : themeMode === "dark"
-                      ? "Dark"
-                      : "Light"}
+                  {themeMode === 'device'
+                    ? 'System'
+                    : themeMode === 'dark'
+                      ? 'Dark'
+                      : 'Light'}
                 </Text>
                 <Ionicons
                   name="chevron-forward"
@@ -1133,8 +1133,8 @@ export default function SettingsScreen() {
               subtitle="Growth vitals & prescription calculations"
               value={weightUnit}
               options={[
-                { value: "kg", label: "kg" },
-                { value: "lbs", label: "lbs" },
+                { value: 'kg', label: 'kg' },
+                { value: 'lbs', label: 'lbs' },
               ]}
               onChange={setWeightUnit}
               styles={styles}
@@ -1149,8 +1149,8 @@ export default function SettingsScreen() {
               subtitle="Growth charts & milestones"
               value={heightUnit}
               options={[
-                { value: "cm", label: "cm" },
-                { value: "in", label: "in" },
+                { value: 'cm', label: 'cm' },
+                { value: 'in', label: 'in' },
               ]}
               onChange={setHeightUnit}
               styles={styles}
@@ -1165,8 +1165,8 @@ export default function SettingsScreen() {
               subtitle="Symptom journal & fever tracking"
               value={tempUnit}
               options={[
-                { value: "C", label: "°C" },
-                { value: "F", label: "°F" },
+                { value: 'C', label: '°C' },
+                { value: 'F', label: '°F' },
               ]}
               onChange={setTempUnit}
               styles={styles}
@@ -1196,8 +1196,8 @@ export default function SettingsScreen() {
               title="Medication Reminders"
               subtitle={
                 doseReminders
-                  ? "Active • Daily dose alerts scheduled for 9:00 AM"
-                  : "Daily dose notifications for active prescriptions"
+                  ? 'Active • Daily dose alerts scheduled for 9:00 AM'
+                  : 'Daily dose notifications for active prescriptions'
               }
               enabled={doseReminders}
               onToggle={(val) => {
@@ -1217,8 +1217,8 @@ export default function SettingsScreen() {
               title="Milestone Check-ins"
               subtitle={
                 milestoneReminders
-                  ? `Active • Weekly CDC surveillance alerts for ${activeChild?.name || "child"}`
-                  : "Age-tier developmental milestone checks"
+                  ? `Active • Weekly CDC surveillance alerts for ${activeChild?.name || 'child'}`
+                  : 'Age-tier developmental milestone checks'
               }
               enabled={milestoneReminders}
               onToggle={(val) => {
@@ -1241,7 +1241,7 @@ export default function SettingsScreen() {
               <View style={styles.storageIconWrap}>
                 <Ionicons
                   name={
-                    isCloudSyncEnabled ? "cloud-done-outline" : "server-outline"
+                    isCloudSyncEnabled ? 'cloud-done-outline' : 'server-outline'
                   }
                   size={24}
                   color={colors.primary}
@@ -1249,7 +1249,7 @@ export default function SettingsScreen() {
               </View>
               <View style={styles.storageTextCol}>
                 <View
-                  style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
                 >
                   <Text style={styles.storageName}>Automatic Cloud Sync</Text>
                   <View
@@ -1266,22 +1266,22 @@ export default function SettingsScreen() {
                           : styles.badgeInactiveText
                       }
                     >
-                      {isCloudSyncEnabled ? "Sync on" : "Local only"}
+                      {isCloudSyncEnabled ? 'Sync on' : 'Local only'}
                     </Text>
                   </View>
                 </View>
                 <Text style={styles.storageDetails}>
                   {isCloudSyncEnabled
-                    ? "Syncing automatically to Convex cloud. Family sharing is enabled."
-                    : currentUser?.provider === "demo"
-                      ? "Demo mode. Everything remains strictly on this phone."
-                      : "Off. Everything remains strictly on this phone. Family sharing is hidden."}
+                    ? 'Syncing automatically to Convex cloud. Family sharing is enabled.'
+                    : currentUser?.provider === 'demo'
+                      ? 'Demo mode. Everything remains strictly on this phone.'
+                      : 'Off. Everything remains strictly on this phone. Family sharing is hidden.'}
                 </Text>
               </View>
               <Switch
                 value={isCloudSyncEnabled}
                 onValueChange={handleToggleCloudSync}
-                disabled={currentUser?.provider === "demo"}
+                disabled={currentUser?.provider === 'demo'}
                 trackColor={{
                   false: colors.outlineVariant,
                   true: colors.primary,
@@ -1307,8 +1307,8 @@ export default function SettingsScreen() {
                 <Text style={styles.actionTitle}>Export All Data (JSON)</Text>
                 <Text style={styles.actionSubtitle}>
                   {isExportingJson
-                    ? "Exporting database..."
-                    : "Export complete clinical records, vitals & profiles as JSON"}
+                    ? 'Exporting database...'
+                    : 'Export complete clinical records, vitals & profiles as JSON'}
                 </Text>
               </View>
               {isExportingJson ? (
@@ -1374,15 +1374,15 @@ export default function SettingsScreen() {
           <View style={styles.card}>
             {CLINICAL_STANDARDS.map((standard, index) => {
               const badgeStyle =
-                standard.badgeType === "success"
+                standard.badgeType === 'success'
                   ? styles.badgeSuccess
-                  : standard.badgeType === "primary"
+                  : standard.badgeType === 'primary'
                     ? styles.badgePrimary
                     : styles.badgeInfo;
               const badgeTextStyle =
-                standard.badgeType === "success"
+                standard.badgeType === 'success'
                   ? styles.badgeSuccessText
-                  : standard.badgeType === "primary"
+                  : standard.badgeType === 'primary'
                     ? styles.badgePrimaryText
                     : styles.badgeInfoText;
 
@@ -1420,8 +1420,8 @@ export default function SettingsScreen() {
             </View>
             <Text style={styles.privacyBody}>
               {isCloudSyncEnabled
-                ? "Records are stored in SQLite on this device and synced automatically to your Convex account."
-                : "Records are stored in SQLite on this device. Automatic Convex sync is off for this account."}
+                ? 'Records are stored in SQLite on this device and synced automatically to your Convex account.'
+                : 'Records are stored in SQLite on this device. Automatic Convex sync is off for this account.'}
             </Text>
             <View style={styles.disclaimerDivider} />
             <Text style={styles.disclaimerNotice}>
@@ -1477,8 +1477,8 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.background,
     },
     header: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       paddingHorizontal: 16,
       paddingVertical: 12,
       backgroundColor: colors.surface,
@@ -1495,7 +1495,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     headerTitle: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     headerSubtitle: {
@@ -1513,9 +1513,9 @@ const createStyles = (colors: AppThemeColors) =>
     },
     sectionTitle: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurfaceVariant,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
       letterSpacing: 0.5,
       marginBottom: 8,
       marginLeft: 4,
@@ -1527,33 +1527,33 @@ const createStyles = (colors: AppThemeColors) =>
       borderColor: colors.outlineVariant,
       paddingHorizontal: 16,
       paddingVertical: 4,
-      shadowColor: "#000",
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.04,
       shadowRadius: 3,
       elevation: 1,
     },
     row: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
       paddingVertical: 12,
     },
     rowTop: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
     },
     nudgeActionRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       marginTop: 8,
       paddingLeft: 32,
       gap: 10,
     },
     nudgeBtn: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       paddingHorizontal: 10,
       paddingVertical: 5,
@@ -1561,15 +1561,15 @@ const createStyles = (colors: AppThemeColors) =>
     },
     nudgeBtnText: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     nudgeHint: {
       fontSize: 11,
       flex: 1,
     },
     rowLabelCol: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       flex: 1,
       paddingRight: 12,
     },
@@ -1578,7 +1578,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     rowTitle: {
       fontSize: 12,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurface,
     },
     rowSubtitle: {
@@ -1591,16 +1591,16 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.outlineVariant,
     },
     themeSelectorSummaryRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 6,
     },
     themeSelectorSummaryText: {
       fontSize: 13,
-      fontWeight: "600",
+      fontWeight: '600',
     },
     segmentedCtrl: {
-      flexDirection: "row",
+      flexDirection: 'row',
       backgroundColor: colors.surfaceVariant,
       borderRadius: 12,
       padding: 2,
@@ -1614,7 +1614,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     segmentBtnActive: {
       backgroundColor: colors.surface,
-      shadowColor: "#000",
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.04,
       shadowRadius: 3,
@@ -1622,7 +1622,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     segmentText: {
       fontSize: 12,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     segmentTextActive: {
@@ -1632,14 +1632,14 @@ const createStyles = (colors: AppThemeColors) =>
       paddingVertical: 12,
     },
     standardHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
       marginBottom: 4,
     },
     standardTitle: {
       fontSize: 12,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
       flex: 1,
       paddingRight: 8,
@@ -1657,7 +1657,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     badgeSuccessText: {
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSuccessContainer,
     },
     badgePrimary: {
@@ -1668,7 +1668,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     badgePrimaryText: {
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimaryContainer,
     },
     badgeInfo: {
@@ -1679,12 +1679,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     badgeInfoText: {
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onWarningContainer,
     },
     storageInfoRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       paddingVertical: 12,
     },
     storageIconWrap: {
@@ -1692,8 +1692,8 @@ const createStyles = (colors: AppThemeColors) =>
       height: 42,
       borderRadius: 12,
       backgroundColor: colors.primaryContainer,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       marginRight: 12,
     },
     storageTextCol: {
@@ -1701,7 +1701,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     storageName: {
       fontSize: 12,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     storageDetails: {
@@ -1717,12 +1717,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     badgeActiveText: {
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSuccessContainer,
     },
     actionRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       paddingVertical: 12,
       gap: 10,
     },
@@ -1731,7 +1731,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     actionTitle: {
       fontSize: 12,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurface,
     },
     actionSubtitle: {
@@ -1747,14 +1747,14 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 16,
     },
     privacyRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 6,
       marginBottom: 6,
     },
     privacyTitle: {
       fontSize: 12,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     privacyBody: {
@@ -1771,11 +1771,11 @@ const createStyles = (colors: AppThemeColors) =>
       fontSize: 11,
       color: colors.onSurfaceVariant,
       lineHeight: 16,
-      fontStyle: "italic",
+      fontStyle: 'italic',
     },
     accountRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       paddingVertical: 14,
     },
     accountAvatar: {
@@ -1789,26 +1789,26 @@ const createStyles = (colors: AppThemeColors) =>
       height: 44,
       borderRadius: 22,
       backgroundColor: colors.primary,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       marginRight: 12,
     },
     accountInitialText: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     accountInfoCol: {
       flex: 1,
     },
     accountNameRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 8,
     },
     accountName: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     accountEmail: {
@@ -1822,8 +1822,8 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 2,
     },
     guestBanner: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       paddingVertical: 14,
     },
     googleIconBadge: {
@@ -1831,8 +1831,8 @@ const createStyles = (colors: AppThemeColors) =>
       height: 44,
       borderRadius: 12,
       backgroundColor: colors.primaryContainer,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       marginRight: 12,
     },
     guestTextCol: {
@@ -1840,7 +1840,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     guestTitle: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     guestSubtitle: {
@@ -1857,12 +1857,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     badgeInactiveText: {
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurfaceVariant,
     },
     reportActionCard: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       marginTop: 10,
       padding: 12,
       borderRadius: 14,
@@ -1872,8 +1872,8 @@ const createStyles = (colors: AppThemeColors) =>
       width: 42,
       height: 42,
       borderRadius: 12,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       marginRight: 12,
     },
     reportTextCol: {
@@ -1882,7 +1882,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     reportTitle: {
       fontSize: 13,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     reportSubtitle: {
       fontSize: 11,
@@ -1890,9 +1890,9 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 2,
     },
     familyHeaderRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       marginBottom: 8,
     },
     familyRoleBadge: {
@@ -1903,13 +1903,13 @@ const createStyles = (colors: AppThemeColors) =>
     },
     familyRoleBadgeText: {
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.primary,
       letterSpacing: 0.5,
     },
     familyMainRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 12,
       marginBottom: 16,
     },
@@ -1918,12 +1918,12 @@ const createStyles = (colors: AppThemeColors) =>
       height: 44,
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
-      justifyContent: "center",
-      alignItems: "center",
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     familyNameHeader: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     familyCodeSubtitle: {
@@ -1932,15 +1932,15 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 2,
     },
     familyActionsRow: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 10,
       marginBottom: 16,
     },
     familyInviteBtn: {
       flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       gap: 6,
       backgroundColor: colors.primary,
       paddingVertical: 10,
@@ -1948,14 +1948,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     familyInviteBtnText: {
       fontSize: 13,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     familyJoinBtn: {
       flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       gap: 6,
       backgroundColor: colors.surfaceVariant,
       paddingVertical: 10,
@@ -1965,7 +1965,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     familyJoinBtnText: {
       fontSize: 13,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     familyMembersList: {
@@ -1975,19 +1975,19 @@ const createStyles = (colors: AppThemeColors) =>
     },
     membersListHeader: {
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurfaceVariant,
       letterSpacing: 0.5,
     },
     membersHeaderRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
       marginBottom: 6,
     },
     manageChildrenBtn: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       paddingHorizontal: 8,
       paddingVertical: 3,
@@ -1998,7 +1998,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     manageChildrenBtnText: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.primary,
     },
     childSelectableRow: {
@@ -2017,15 +2017,15 @@ const createStyles = (colors: AppThemeColors) =>
     },
     activeTagText: {
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimaryContainer,
     },
     childSelectionIndicator: {
       paddingLeft: 4,
     },
     noChildrenRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 10,
       paddingVertical: 10,
       paddingHorizontal: 10,
@@ -2033,11 +2033,11 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.surfaceVariant,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      borderStyle: "dashed",
+      borderStyle: 'dashed',
     },
     noChildrenTitle: {
       fontSize: 12,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     noChildrenSubtitle: {
@@ -2046,8 +2046,8 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 1,
     },
     memberRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       paddingVertical: 8,
       gap: 10,
     },
@@ -2056,17 +2056,17 @@ const createStyles = (colors: AppThemeColors) =>
       height: 32,
       borderRadius: 16,
       backgroundColor: colors.primary,
-      justifyContent: "center",
-      alignItems: "center",
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     memberAvatarText: {
       fontSize: 13,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     memberDisplayName: {
       fontSize: 13,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurface,
     },
     memberRoleText: {
@@ -2078,8 +2078,8 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 6,
     },
     pendingBanner: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 12,
       padding: 12,
       borderRadius: 12,
@@ -2088,7 +2088,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     pendingBannerTitle: {
       fontSize: 13,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     pendingBannerText: {
       fontSize: 12,
@@ -2096,16 +2096,16 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 2,
     },
     actionBtnApprove: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       paddingHorizontal: 10,
       paddingVertical: 5,
       borderRadius: 8,
     },
     actionBtnDecline: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       paddingHorizontal: 8,
       paddingVertical: 5,
       borderRadius: 8,
@@ -2113,6 +2113,6 @@ const createStyles = (colors: AppThemeColors) =>
     },
     actionBtnText: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
     },
   });

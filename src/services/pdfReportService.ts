@@ -1,8 +1,8 @@
-import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
-import { MILESTONES_CATALOG } from "../constants/milestonesData";
-import { PRIMARY_TEETH } from "../constants/teethData";
-import { VACCINES_CATALOG } from "../constants/vaccinesData";
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import { MILESTONES_CATALOG } from '../constants/milestonesData';
+import { PRIMARY_TEETH } from '../constants/teethData';
+import { VACCINES_CATALOG } from '../constants/vaccinesData';
 import {
   Child,
   ChildMilestoneRecord,
@@ -13,8 +13,8 @@ import {
   GrowthRecord,
   Medication,
   SymptomLog,
-} from "../types";
-import { AgeBreakdown } from "../utils/age";
+} from '../types';
+import { AgeBreakdown } from '../utils/age';
 
 export interface MedicalReportData {
   child: Child;
@@ -45,12 +45,12 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
 
   const primaryDoc = doctors?.find((d) => d.isPrimary) || doctors?.[0];
 
-  const nowFormatted = new Date().toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
+  const nowFormatted = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 
   const reportId = `KNDR-${child.name.slice(0, 3).toUpperCase()}-${Date.now().toString().slice(-6)}`;
@@ -62,12 +62,12 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
 
   // Vaccine calculations
   const completedVaccinesCount = vaccineRecords.filter(
-    (v) => v.status === "completed",
+    (v) => v.status === 'completed',
   ).length;
 
   // Milestone calculations
   const achievedMilestonesCount = milestoneRecords.filter(
-    (m) => m.status === "achieved",
+    (m) => m.status === 'achieved',
   ).length;
 
   // Active meds
@@ -447,7 +447,7 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
             ${
               child.bloodType
                 ? `<span>•</span> <span class="pill pill-red">Blood: ${escapeHtml(child.bloodType)}</span>`
-                : ""
+                : ''
             }
           </div>
         </div>
@@ -484,19 +484,19 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
       <div class="info-item">
         <span class="info-key">Primary Family Doctor</span>
         <span class="info-value">
-          ${primaryDoc ? escapeHtml(primaryDoc.name) : child.pediatricianName ? `Dr. ${escapeHtml(child.pediatricianName)}` : "Not specified"}
+          ${primaryDoc ? escapeHtml(primaryDoc.name) : child.pediatricianName ? `Dr. ${escapeHtml(child.pediatricianName)}` : 'Not specified'}
         </span>
       </div>
       <div class="info-item">
         <span class="info-key">Clinic / Practice</span>
-        <span class="info-value">${escapeHtml(primaryDoc?.clinic || child.pediatricianClinic || "Not specified")}</span>
+        <span class="info-value">${escapeHtml(primaryDoc?.clinic || child.pediatricianClinic || 'Not specified')}</span>
       </div>
       <div class="info-item">
         <span class="info-key">Known Allergies / Alerts</span>
         <span class="info-value">
           ${
             child.allergies && child.allergies.length > 0
-              ? `<span class="pill pill-red">${escapeHtml(child.allergies.join(", "))}</span>`
+              ? `<span class="pill pill-red">${escapeHtml(child.allergies.join(', '))}</span>`
               : '<span class="pill pill-green">No Known Allergies (NKDA)</span>'
           }
         </span>
@@ -504,7 +504,7 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
       <div class="info-item">
         <span class="info-key">Clinical Contact Phone</span>
         <span class="info-value">
-          ${escapeHtml(primaryDoc?.phone || child.pediatricianPhone || child.emergencyContact || "Not specified")}
+          ${escapeHtml(primaryDoc?.phone || child.pediatricianPhone || child.emergencyContact || 'Not specified')}
         </span>
       </div>
     </div>
@@ -536,14 +536,14 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
               (g) => `
             <tr>
               <td><strong>${escapeHtml(g.date)}</strong></td>
-              <td>${g.weightKg ? `${g.weightKg} kg (${(g.weightKg * 2.20462).toFixed(1)} lbs)` : "—"}</td>
-              <td>${g.heightCm ? `${g.heightCm} cm (${(g.heightCm / 2.54).toFixed(1)} in)` : "—"}</td>
-              <td>${g.headCircumferenceCm ? `${g.headCircumferenceCm} cm` : "—"}</td>
-              <td>${escapeHtml(g.notes || "Routine surveillance")}</td>
+              <td>${g.weightKg ? `${g.weightKg} kg (${(g.weightKg * 2.20462).toFixed(1)} lbs)` : '—'}</td>
+              <td>${g.heightCm ? `${g.heightCm} cm (${(g.heightCm / 2.54).toFixed(1)} in)` : '—'}</td>
+              <td>${g.headCircumferenceCm ? `${g.headCircumferenceCm} cm` : '—'}</td>
+              <td>${escapeHtml(g.notes || 'Routine surveillance')}</td>
             </tr>
           `,
             )
-            .join("")}
+            .join('')}
         </tbody>
       </table>
     `
@@ -575,26 +575,26 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
             .map((rec) => {
               const def = VACCINES_CATALOG.find((v) => v.id === rec.vaccineId);
               const label = def ? def.name : rec.vaccineId;
-              const due = def ? def.dueAgeLabel : "Scheduled";
+              const due = def ? def.dueAgeLabel : 'Scheduled';
               return `
               <tr>
                 <td><strong>${escapeHtml(label)}</strong></td>
                 <td>${escapeHtml(due)}</td>
-                <td>${escapeHtml(rec.administeredDate || "—")}</td>
-                <td>${escapeHtml(rec.clinic || rec.batchLot || "Standard Pediatric Clinic")}</td>
+                <td>${escapeHtml(rec.administeredDate || '—')}</td>
+                <td>${escapeHtml(rec.clinic || rec.batchLot || 'Standard Pediatric Clinic')}</td>
                 <td>
                   <span class="status-badge ${
-                    rec.status === "completed"
-                      ? "status-completed"
-                      : "status-due"
+                    rec.status === 'completed'
+                      ? 'status-completed'
+                      : 'status-due'
                   }">
-                    ${rec.status === "completed" ? "✓ Completed" : escapeHtml(rec.status)}
+                    ${rec.status === 'completed' ? '✓ Completed' : escapeHtml(rec.status)}
                   </span>
                 </td>
               </tr>
             `;
             })
-            .join("")}
+            .join('')}
         </tbody>
       </table>
     `
@@ -631,16 +631,16 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
               <td>${escapeHtml(m.dosage)} • ${escapeHtml(m.route)}</td>
               <td>${escapeHtml(m.frequency)}</td>
               <td>${escapeHtml(m.reason)}</td>
-              <td>${escapeHtml(m.startDate)} ${m.endDate ? `to ${escapeHtml(m.endDate)}` : ""}</td>
+              <td>${escapeHtml(m.startDate)} ${m.endDate ? `to ${escapeHtml(m.endDate)}` : ''}</td>
               <td>
-                <span class="status-badge ${m.isActive ? "status-active" : "status-completed"}">
-                  ${m.isActive ? "Active" : "Completed"}
+                <span class="status-badge ${m.isActive ? 'status-active' : 'status-completed'}">
+                  ${m.isActive ? 'Active' : 'Completed'}
                 </span>
               </td>
             </tr>
           `,
             )
-            .join("")}
+            .join('')}
         </tbody>
       </table>
     `
@@ -675,25 +675,25 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
                 (m) => m.id === rec.milestoneId,
               );
               const title = def ? def.title : rec.milestoneId;
-              const cat = def ? def.category : "General";
-              const tier = def ? def.ageTierLabel : "—";
+              const cat = def ? def.category : 'General';
+              const tier = def ? def.ageTierLabel : '—';
               return `
               <tr>
                 <td><strong>${escapeHtml(title)}</strong></td>
                 <td style="text-transform: capitalize;">${escapeHtml(cat)}</td>
                 <td>${escapeHtml(tier)}</td>
-                <td>${escapeHtml(rec.achievedDate || "—")}</td>
+                <td>${escapeHtml(rec.achievedDate || '—')}</td>
                 <td>
                   <span class="status-badge ${
-                    rec.status === "achieved" ? "status-achieved" : "status-due"
+                    rec.status === 'achieved' ? 'status-achieved' : 'status-due'
                   }">
-                    ${rec.status === "achieved" ? "✓ Achieved" : escapeHtml(rec.status)}
+                    ${rec.status === 'achieved' ? '✓ Achieved' : escapeHtml(rec.status)}
                   </span>
                 </td>
               </tr>
             `;
             })
-            .join("")}
+            .join('')}
         </tbody>
       </table>
     `
@@ -720,18 +720,18 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
             </div>
             <div class="encounter-body">
               <div><strong>Clinician:</strong> Dr. ${escapeHtml(v.pediatricianName)} (${escapeHtml(v.clinic)})</div>
-              ${v.diagnosis ? `<div><strong>Assessment:</strong> ${escapeHtml(v.diagnosis)}</div>` : ""}
-              ${v.instructions ? `<div><strong>Plan:</strong> ${escapeHtml(v.instructions)}</div>` : ""}
-              ${v.followUpDate ? `<div><strong>Follow-up:</strong> ${escapeHtml(v.followUpDate)}</div>` : ""}
+              ${v.diagnosis ? `<div><strong>Assessment:</strong> ${escapeHtml(v.diagnosis)}</div>` : ''}
+              ${v.instructions ? `<div><strong>Plan:</strong> ${escapeHtml(v.instructions)}</div>` : ''}
+              ${v.followUpDate ? `<div><strong>Follow-up:</strong> ${escapeHtml(v.followUpDate)}</div>` : ''}
             </div>
           </div>
         `,
           )
-          .join("")}
+          .join('')}
       </div>
     </div>
   `
-      : ""
+      : ''
   }
 
   <!-- Section 7: Primary Dentition -->
@@ -761,19 +761,19 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
               return `
               <tr>
                 <td><strong>${escapeHtml(def ? def.name : t.toothId)}</strong></td>
-                <td style="text-transform: capitalize;">${escapeHtml(def?.jaw || "Primary")}</td>
-                <td>${def ? `${def.typicalEruptionMonthRange[0]}–${def.typicalEruptionMonthRange[1]} mo` : "—"}</td>
+                <td style="text-transform: capitalize;">${escapeHtml(def?.jaw || 'Primary')}</td>
+                <td>${def ? `${def.typicalEruptionMonthRange[0]}–${def.typicalEruptionMonthRange[1]} mo` : '—'}</td>
                 <td><span class="status-badge status-completed">✓ Erupted</span></td>
-                <td>${escapeHtml(t.eruptedDate || "Observed")}</td>
+                <td>${escapeHtml(t.eruptedDate || 'Observed')}</td>
               </tr>
             `;
             })
-            .join("")}
+            .join('')}
         </tbody>
       </table>
     </div>
   `
-      : ""
+      : ''
   }
 
   <!-- Section 8: Recent Symptoms -->
@@ -805,26 +805,26 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
               <td>${escapeHtml(s.symptomType)}</td>
               <td>
                 <span class="status-badge ${
-                  s.severity === "Severe"
-                    ? "status-due"
-                    : s.severity === "Moderate"
-                      ? "status-active"
-                      : "status-completed"
+                  s.severity === 'Severe'
+                    ? 'status-due'
+                    : s.severity === 'Moderate'
+                      ? 'status-active'
+                      : 'status-completed'
                 }">
                   ${escapeHtml(s.severity)}
                 </span>
               </td>
-              <td>${s.temperatureC ? `${s.temperatureC}°C (${((s.temperatureC * 9) / 5 + 32).toFixed(1)}°F)` : "Normal"}</td>
-              <td>${escapeHtml(s.notes)} ${s.resolved ? "• <em>(Resolved)</em>" : ""}</td>
+              <td>${s.temperatureC ? `${s.temperatureC}°C (${((s.temperatureC * 9) / 5 + 32).toFixed(1)}°F)` : 'Normal'}</td>
+              <td>${escapeHtml(s.notes)} ${s.resolved ? '• <em>(Resolved)</em>' : ''}</td>
             </tr>
           `,
             )
-            .join("")}
+            .join('')}
         </tbody>
       </table>
     </div>
   `
-      : ""
+      : ''
   }
 
   <!-- Legal & Confidentiality Footer -->
@@ -844,13 +844,13 @@ export function generateMedicalReportHtml(data: MedicalReportData): string {
 }
 
 function escapeHtml(str?: string): string {
-  if (!str) return "";
+  if (!str) return '';
   return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 }
 
 /**
@@ -865,8 +865,8 @@ export async function generateAndShareMedicalReportPdf(
   const isAvailable = await Sharing.isAvailableAsync();
   if (isAvailable) {
     await Sharing.shareAsync(uri, {
-      UTI: ".pdf",
-      mimeType: "application/pdf",
+      UTI: '.pdf',
+      mimeType: 'application/pdf',
       dialogTitle: `${data.child.name}'s Medical Health Report`,
     });
   }

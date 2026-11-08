@@ -1,16 +1,16 @@
-import { useState, useCallback, useMemo } from "react";
-import { generateUUID as uuidv4, type LocalFirstClient } from "local-lite";
-import { Child } from "../types";
+import { useState, useCallback, useMemo } from 'react';
+import { generateUUID as uuidv4, type LocalFirstClient } from 'local-lite';
+import { Child } from '../types';
 import {
   persistInsertChild,
   persistUpdateChild,
   persistDeleteChild,
   persistSetActiveChild,
-} from "../db/syncHelpers";
+} from '../db/syncHelpers';
 import {
   getActiveChildIdSync,
   setActiveChildIdSync,
-} from "../services/settingsService";
+} from '../services/settingsService';
 
 export type SafePersistFn = (
   fn: (client: LocalFirstClient) => Promise<unknown>,
@@ -19,7 +19,7 @@ export type SafePersistFn = (
 export function useChildren(safePersist: SafePersistFn) {
   const [childrenList, setChildrenList] = useState<Child[]>([]);
   const [activeChildId, setActiveChildIdState] = useState<string>(
-    () => getActiveChildIdSync() || "",
+    () => getActiveChildIdSync() || '',
   );
 
   const activeChild = useMemo(() => {
@@ -50,7 +50,7 @@ export function useChildren(safePersist: SafePersistFn) {
   );
 
   const addChild = useCallback(
-    (data: Omit<Child, "id">) => {
+    (data: Omit<Child, 'id'>) => {
       const newChild: Child = { ...data, id: uuidv4(), isActive: true };
       setChildrenList((prev) => [
         ...prev.map((c) => ({ ...c, isActive: false })),
@@ -82,7 +82,7 @@ export function useChildren(safePersist: SafePersistFn) {
       setChildrenList((prev) => {
         const filtered = prev.filter((c) => c.id !== id);
         if (id === activeChildId) {
-          const nextActive = filtered.length > 0 ? filtered[0].id : "";
+          const nextActive = filtered.length > 0 ? filtered[0].id : '';
           setActiveChildIdState(nextActive);
           if (nextActive) {
             safePersist((client) => persistSetActiveChild(client, nextActive));
@@ -97,7 +97,7 @@ export function useChildren(safePersist: SafePersistFn) {
 
   const clearChildren = useCallback(() => {
     setChildrenList([]);
-    setActiveChildIdState("");
+    setActiveChildIdState('');
   }, []);
 
   return {

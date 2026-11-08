@@ -1,11 +1,11 @@
-import { useState, useCallback, useMemo } from "react";
-import { generateUUID as uuidv4 } from "local-lite";
-import { DoctorVisit } from "../types";
+import { useState, useCallback, useMemo } from 'react';
+import { generateUUID as uuidv4 } from 'local-lite';
+import { DoctorVisit } from '../types';
 import {
   persistInsertDoctorVisit,
   persistDeleteDoctorVisit,
-} from "../db/syncHelpers";
-import type { SafePersistFn } from "./useChildren";
+} from '../db/syncHelpers';
+import type { SafePersistFn } from './useChildren';
 
 export function useDoctorVisits(
   activeChildId: string | null,
@@ -21,7 +21,7 @@ export function useDoctorVisits(
   }, [activeChildId, visitsList]);
 
   const addDoctorVisit = useCallback(
-    (visit: Omit<DoctorVisit, "id" | "childId">) => {
+    (visit: Omit<DoctorVisit, 'id' | 'childId'>) => {
       if (!activeChildId) return;
       const newVisit: DoctorVisit = {
         ...visit,

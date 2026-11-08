@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -8,15 +8,15 @@ import {
   StyleSheet,
   Platform,
   Pressable,
-} from "react-native";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
-import { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from "../types";
-import { DatePickerField } from "./DatePickerField";
-import { CollapsibleSection } from "./CollapsibleSection";
+} from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
+import { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from '../types';
+import { DatePickerField } from './DatePickerField';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface AdministerVaccineModalProps {
   visible: boolean;
@@ -36,23 +36,23 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [status, setStatus] = useState<VaccineStatus>(
-    existingRecord?.status || "completed",
+    existingRecord?.status || 'completed',
   );
   const [administeredDate, setAdministeredDate] = useState(
     existingRecord?.administeredDate || new Date().toISOString(),
   );
   const [clinic, setClinic] = useState(
-    existingRecord?.clinic || "St. Jude Pediatrics",
+    existingRecord?.clinic || 'St. Jude Pediatrics',
   );
-  const [batchLot, setBatchLot] = useState(existingRecord?.batchLot || "");
-  const [notes, setNotes] = useState(existingRecord?.notes || "");
+  const [batchLot, setBatchLot] = useState(existingRecord?.batchLot || '');
+  const [notes, setNotes] = useState(existingRecord?.notes || '');
 
   if (!vaccine) return null;
 
   const handleSave = () => {
     setVaccineStatus(vaccine.id, status, {
       administeredDate:
-        status === "completed" ? administeredDate.trim() : undefined,
+        status === 'completed' ? administeredDate.trim() : undefined,
       clinic: clinic.trim() || undefined,
       batchLot: batchLot.trim() || undefined,
       notes: notes.trim() || undefined,
@@ -104,7 +104,7 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
               <Text style={styles.label}>Immunization Status</Text>
               <View style={styles.statusRow}>
                 {(
-                  ["completed", "due", "upcoming", "delayed"] as VaccineStatus[]
+                  ['completed', 'due', 'upcoming', 'delayed'] as VaccineStatus[]
                 ).map((st) => {
                   const isSelected = status === st;
                   return (
@@ -122,13 +122,13 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
                           isSelected && styles.statusChipTextActive,
                         ]}
                       >
-                        {st === "completed"
-                          ? "✅ Completed"
-                          : st === "due"
-                            ? "⚠️ Due"
-                            : st === "upcoming"
-                              ? "📅 Upcoming"
-                              : "⏸ Delayed"}
+                        {st === 'completed'
+                          ? '✅ Completed'
+                          : st === 'due'
+                            ? '⚠️ Due'
+                            : st === 'upcoming'
+                              ? '📅 Upcoming'
+                              : '⏸ Delayed'}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -136,7 +136,7 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
               </View>
             </View>
 
-            {status === "completed" && (
+            {status === 'completed' && (
               <DatePickerField
                 label="Date & Time Administered"
                 mode="datetime"
@@ -152,8 +152,8 @@ export const AdministerVaccineModal: React.FC<AdministerVaccineModalProps> = ({
               icon="shield-checkmark-outline"
               initialExpanded={Boolean(
                 batchLot ||
-                notes ||
-                (clinic && clinic !== "St. Jude Pediatrics"),
+                  notes ||
+                  (clinic && clinic !== 'St. Jude Pediatrics'),
               )}
             >
               <View style={styles.fieldGroup}>
@@ -213,33 +213,33 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end',
     },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
-      maxHeight: "85%",
-      paddingBottom: Platform.OS === "ios" ? 28 : 16,
+      maxHeight: '85%',
+      paddingBottom: Platform.OS === 'ios' ? 28 : 16,
     },
     header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       padding: 20,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
     },
     title: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     subtitle: {
       fontSize: 11,
       color: colors.primary,
-      fontWeight: "600",
+      fontWeight: '600',
       marginTop: 2,
     },
     closeBtn: {
@@ -258,14 +258,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     label: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
       marginBottom: 6,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
     },
     statusRow: {
-      flexDirection: "row",
-      flexWrap: "wrap",
+      flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: 8,
     },
     statusChip: {
@@ -282,7 +282,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     statusChipText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     statusChipTextActive: {
@@ -300,10 +300,10 @@ const createStyles = (colors: AppThemeColors) =>
     },
     textArea: {
       height: 60,
-      textAlignVertical: "top",
+      textAlignVertical: 'top',
     },
     footer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       paddingHorizontal: 20,
       paddingTop: 14,
       borderTopWidth: 1,
@@ -313,25 +313,25 @@ const createStyles = (colors: AppThemeColors) =>
     cancelBtn: {
       flex: 1,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
     },
     cancelBtnText: {
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     saveBtn: {
       flex: 2,
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.primary,
     },
     saveBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
   });

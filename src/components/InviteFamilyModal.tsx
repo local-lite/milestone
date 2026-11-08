@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo } from 'react';
 import {
   Modal,
   View,
@@ -10,12 +10,12 @@ import {
   Share,
   ActivityIndicator,
   Alert,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
 
 interface InviteFamilyModalProps {
   visible: boolean;
@@ -30,13 +30,13 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
   const { colors, family, childrenList, sendInviteViaEmail } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [copied, setCopied] = useState(false);
-  const [recipientEmail, setRecipientEmail] = useState("");
-  const [customNote, setCustomNote] = useState("");
+  const [recipientEmail, setRecipientEmail] = useState('');
+  const [customNote, setCustomNote] = useState('');
   const [isSendingEmail, setIsSendingEmail] = useState(false);
   const [emailSentSuccess, setEmailSentSuccess] = useState(false);
 
-  const inviteCode = family?.inviteCode || "FAM-DEMO";
-  const familyName = family?.name || "My Family";
+  const inviteCode = family?.inviteCode || 'FAM-DEMO';
+  const familyName = family?.name || 'My Family';
 
   const handleShare = async () => {
     try {
@@ -47,14 +47,14 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 3000);
     } catch (err) {
-      console.warn("Share error:", err);
+      console.warn('Share error:', err);
     }
   };
 
   const handleSendEmailInvite = async () => {
     const email = recipientEmail.trim();
-    if (!email || !email.includes("@")) {
-      Alert.alert("Invalid Email", "Please enter a valid email address.");
+    if (!email || !email.includes('@')) {
+      Alert.alert('Invalid Email', 'Please enter a valid email address.');
       return;
     }
 
@@ -64,24 +64,24 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
       if (res.success) {
         setEmailSentSuccess(true);
         Alert.alert(
-          "Invitation Sent!",
+          'Invitation Sent!',
           res.simulated
             ? `Demo: Simulated email invite sent to ${email} with code ${inviteCode}.`
             : `An invitation email with invite code ${inviteCode} was sent to ${email}.`,
         );
-        setRecipientEmail("");
-        setCustomNote("");
+        setRecipientEmail('');
+        setCustomNote('');
         setTimeout(() => setEmailSentSuccess(false), 4000);
       } else {
         Alert.alert(
-          "Send Failed",
-          res.error || "Could not deliver email invitation.",
+          'Send Failed',
+          res.error || 'Could not deliver email invitation.',
         );
       }
     } catch (err: unknown) {
       const msg =
-        err instanceof Error ? err.message : "Could not send invitation.";
-      Alert.alert("Send Failed", msg);
+        err instanceof Error ? err.message : 'Could not send invitation.';
+      Alert.alert('Send Failed', msg);
     } finally {
       setIsSendingEmail(false);
     }
@@ -148,11 +148,11 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
                   {childrenList.map((c) => (
                     <View key={c.id} style={styles.childChip}>
                       <Text style={styles.childChipText}>
-                        {c.gender === "boy"
-                          ? "👦"
-                          : c.gender === "girl"
-                            ? "👧"
-                            : "✨"}{" "}
+                        {c.gender === 'boy'
+                          ? '👦'
+                          : c.gender === 'girl'
+                            ? '👧'
+                            : '✨'}{' '}
                         {c.name}
                       </Text>
                     </View>
@@ -171,12 +171,12 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
                 activeOpacity={0.8}
               >
                 <Ionicons
-                  name={copied ? "checkmark-circle" : "share-social-outline"}
+                  name={copied ? 'checkmark-circle' : 'share-social-outline'}
                   size={18}
                   color={colors.onPrimary}
                 />
                 <Text style={styles.shareCodeBtnText}>
-                  {copied ? "Invite Shared!" : "Share Invite Code"}
+                  {copied ? 'Invite Shared!' : 'Share Invite Code'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -226,14 +226,14 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
                 ) : (
                   <>
                     <Ionicons
-                      name={emailSentSuccess ? "checkmark-circle" : "send"}
+                      name={emailSentSuccess ? 'checkmark-circle' : 'send'}
                       size={16}
                       color={colors.onPrimary}
                     />
                     <Text style={styles.sendEmailBtnText}>
                       {emailSentSuccess
-                        ? "Invitation Sent!"
-                        : "Send Email Invite"}
+                        ? 'Invitation Sent!'
+                        : 'Send Email Invite'}
                     </Text>
                   </>
                 )}
@@ -245,7 +245,7 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
 
             <View style={styles.roleCard}>
               <View
-                style={[styles.roleIconBadge, { backgroundColor: "#3B82F6" }]}
+                style={[styles.roleIconBadge, { backgroundColor: '#3B82F6' }]}
               >
                 <Ionicons name="shield-checkmark" size={18} color="#FFFFFF" />
               </View>
@@ -260,7 +260,7 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
 
             <View style={styles.roleCard}>
               <View
-                style={[styles.roleIconBadge, { backgroundColor: "#10B981" }]}
+                style={[styles.roleIconBadge, { backgroundColor: '#10B981' }]}
               >
                 <Ionicons name="medkit" size={18} color="#FFFFFF" />
               </View>
@@ -275,7 +275,7 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
 
             <View style={styles.roleCard}>
               <View
-                style={[styles.roleIconBadge, { backgroundColor: "#8B5CF6" }]}
+                style={[styles.roleIconBadge, { backgroundColor: '#8B5CF6' }]}
               >
                 <Ionicons name="person" size={18} color="#FFFFFF" />
               </View>
@@ -304,26 +304,26 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end',
     },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
-      maxHeight: "90%",
+      maxHeight: '90%',
     },
     header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       padding: 20,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
     },
     title: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     subtitle: {
@@ -343,7 +343,7 @@ const createStyles = (colors: AppThemeColors) =>
       paddingBottom: 24,
     },
     familyBadgeContainer: {
-      alignItems: "center",
+      alignItems: 'center',
       marginBottom: 20,
     },
     avatarIcon: {
@@ -351,20 +351,20 @@ const createStyles = (colors: AppThemeColors) =>
       height: 64,
       borderRadius: 32,
       backgroundColor: colors.surfaceVariant,
-      justifyContent: "center",
-      alignItems: "center",
+      justifyContent: 'center',
+      alignItems: 'center',
       marginBottom: 10,
     },
     familyNameText: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
       marginBottom: 4,
     },
     familyInfoText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      textAlign: "center",
+      textAlign: 'center',
       paddingHorizontal: 16,
       lineHeight: 18,
     },
@@ -378,14 +378,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     sharedChildrenLabel: {
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurfaceVariant,
       letterSpacing: 0.5,
       marginBottom: 8,
     },
     childrenChipsRow: {
-      flexDirection: "row",
-      flexWrap: "wrap",
+      flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: 8,
     },
     childChip: {
@@ -398,35 +398,35 @@ const createStyles = (colors: AppThemeColors) =>
     },
     childChipText: {
       fontSize: 13,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurface,
     },
     codeCard: {
       backgroundColor: colors.surfaceVariant,
       borderRadius: 16,
       padding: 20,
-      alignItems: "center",
+      alignItems: 'center',
       borderWidth: 1,
       borderColor: colors.outlineVariant,
       marginBottom: 24,
     },
     codeCardLabel: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurfaceVariant,
       letterSpacing: 1,
       marginBottom: 8,
     },
     codeText: {
       fontSize: 32,
-      fontWeight: "800",
+      fontWeight: '800',
       color: colors.primary,
       letterSpacing: 4,
       marginBottom: 16,
     },
     shareCodeBtn: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 8,
       backgroundColor: colors.primary,
       paddingVertical: 12,
@@ -435,7 +435,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     shareCodeBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     emailCard: {
@@ -447,14 +447,14 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 24,
     },
     emailCardHeader: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 6,
       marginBottom: 4,
     },
     emailCardTitle: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.primary,
       letterSpacing: 1,
     },
@@ -477,12 +477,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     noteInput: {
       minHeight: 48,
-      textAlignVertical: "top",
+      textAlignVertical: 'top',
     },
     sendEmailBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       gap: 8,
       backgroundColor: colors.primary,
       paddingVertical: 12,
@@ -491,19 +491,19 @@ const createStyles = (colors: AppThemeColors) =>
     },
     sendEmailBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     sectionHeader: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurfaceVariant,
       letterSpacing: 0.5,
       marginBottom: 12,
     },
     roleCard: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       backgroundColor: colors.surfaceVariant,
       padding: 14,
       borderRadius: 12,
@@ -516,15 +516,15 @@ const createStyles = (colors: AppThemeColors) =>
       width: 36,
       height: 36,
       borderRadius: 18,
-      justifyContent: "center",
-      alignItems: "center",
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     roleInfo: {
       flex: 1,
     },
     roleTitle: {
       fontSize: 13,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
       marginBottom: 2,
     },
@@ -541,13 +541,13 @@ const createStyles = (colors: AppThemeColors) =>
     },
     doneBtn: {
       paddingVertical: 14,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 12,
       backgroundColor: colors.surfaceVariant,
     },
     doneBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
   });

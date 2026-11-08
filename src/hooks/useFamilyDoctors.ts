@@ -1,13 +1,13 @@
-import { useState, useCallback, useMemo } from "react";
-import { generateUUID as uuidv4 } from "local-lite";
-import { FamilyDoctor } from "../types";
+import { useState, useCallback, useMemo } from 'react';
+import { generateUUID as uuidv4 } from 'local-lite';
+import { FamilyDoctor } from '../types';
 import {
   persistInsertDoctor,
   persistUpdateDoctor,
   persistDeleteDoctor,
   persistSetPrimaryDoctor,
-} from "../db/syncHelpers";
-import type { SafePersistFn } from "./useChildren";
+} from '../db/syncHelpers';
+import type { SafePersistFn } from './useChildren';
 
 export function useFamilyDoctors(
   familyId: string | null | undefined,
@@ -20,12 +20,12 @@ export function useFamilyDoctors(
   }, [doctorsList]);
 
   const addDoctor = useCallback(
-    (doctor: Omit<FamilyDoctor, "id">) => {
+    (doctor: Omit<FamilyDoctor, 'id'>) => {
       const isFirst = doctorsList.length === 0;
       const newDoctor: FamilyDoctor = {
         ...doctor,
         id: uuidv4(),
-        familyId: doctor.familyId || familyId || "fam_local_default",
+        familyId: doctor.familyId || familyId || 'fam_local_default',
         isPrimary: doctor.isPrimary !== undefined ? doctor.isPrimary : isFirst,
       };
 

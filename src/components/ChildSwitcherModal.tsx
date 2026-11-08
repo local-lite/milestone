@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useState } from "react";
+import { Ionicons } from '@expo/vector-icons';
+import React, { useMemo, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -9,13 +9,13 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { AppThemeColors } from "../constants/theme";
-import { computeAge, useApp } from "../context/AppContext";
-import { useTheme } from "../context/ThemeContext";
-import { Child } from "../types";
-import { AddChildModal } from "./AddChildModal";
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AppThemeColors } from '../constants/theme';
+import { computeAge, useApp } from '../context/AppContext';
+import { useTheme } from '../context/ThemeContext';
+import { Child } from '../types';
+import { AddChildModal } from './AddChildModal';
 
 interface ChildSwitcherModalProps {
   visible: boolean;
@@ -56,13 +56,13 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
 
   const handleDelete = (child: Child) => {
     Alert.alert(
-      "Delete Profile",
+      'Delete Profile',
       `Are you sure you want to delete profile for ${child.name}? This will remove associated logs.`,
       [
-        { text: "Cancel", style: "cancel" },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: "Delete",
-          style: "destructive",
+          text: 'Delete',
+          style: 'destructive',
           onPress: () => {
             deleteChild(child.id);
             setMenuChild(null);
@@ -177,11 +177,11 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                           )}
                         </View>
                         <Text style={styles.childAge}>
-                          {child.gender === "boy"
-                            ? "👦"
-                            : child.gender === "girl"
-                              ? "👧"
-                              : "✨"}{" "}
+                          {child.gender === 'boy'
+                            ? '👦'
+                            : child.gender === 'girl'
+                              ? '👧'
+                              : '✨'}{' '}
                           {age.formatted} • Born {child.birthDate}
                         </Text>
                       </View>
@@ -220,8 +220,8 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                 />
                 <Text style={styles.addChildBtnText}>
                   {childrenList.length === 0
-                    ? "Add First Child"
-                    : "Add Another Child"}
+                    ? 'Add First Child'
+                    : 'Add Another Child'}
                 </Text>
               </TouchableOpacity>
             </ScrollView>
@@ -289,7 +289,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                       {menuChild.name}
                     </Text>
                     <Text style={styles.actionMenuSubtitle}>
-                      {computeAge(menuChild.birthDate).formatted} • Born{" "}
+                      {computeAge(menuChild.birthDate).formatted} • Born{' '}
                       {menuChild.birthDate}
                     </Text>
                   </View>
@@ -306,7 +306,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                 </View>
 
                 <View style={styles.actionMenuList}>
-                  {can("update", "children") && (
+                  {can('update', 'children') && (
                     <TouchableOpacity
                       style={styles.actionMenuItem}
                       onPress={() => {
@@ -344,7 +344,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                     </TouchableOpacity>
                   )}
 
-                  {can("delete", "children") && (
+                  {can('delete', 'children') && (
                     <TouchableOpacity
                       style={[
                         styles.actionMenuItem,
@@ -403,15 +403,15 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.65)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+      justifyContent: 'flex-end',
     },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
-      maxHeight: "85%",
-      shadowColor: "#000000",
+      maxHeight: '85%',
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: -4 },
       shadowOpacity: 0.15,
       shadowRadius: 10,
@@ -422,14 +422,14 @@ const createStyles = (colors: AppThemeColors) =>
       height: 4,
       borderRadius: 2,
       backgroundColor: colors.outlineVariant,
-      alignSelf: "center",
+      alignSelf: 'center',
       marginTop: 10,
       marginBottom: 4,
     },
     header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       paddingHorizontal: 20,
       paddingTop: 12,
       paddingBottom: 16,
@@ -442,7 +442,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     title: {
       fontSize: 20,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     subtitle: {
@@ -462,8 +462,8 @@ const createStyles = (colors: AppThemeColors) =>
       paddingBottom: 24,
     },
     childItem: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       padding: 12,
       borderRadius: 14,
       borderWidth: 1,
@@ -479,26 +479,26 @@ const createStyles = (colors: AppThemeColors) =>
       width: 44,
       height: 44,
       borderRadius: 22,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       marginRight: 12,
     },
     avatarText: {
       fontSize: 18,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     childInfo: {
       flex: 1,
     },
     nameRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 6,
     },
     childName: {
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     activePill: {
@@ -509,7 +509,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     activePillText: {
       fontSize: 10,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     childAge: {
@@ -521,36 +521,36 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 8,
       borderRadius: 9999,
       backgroundColor: colors.surfaceVariant,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       marginLeft: 6,
     },
     addChildBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       paddingVertical: 14,
       borderRadius: 10,
       borderWidth: 1.5,
       borderColor: colors.primary,
-      borderStyle: "dashed",
+      borderStyle: 'dashed',
       marginTop: 6,
       gap: 8,
     },
     addChildBtnText: {
       fontSize: 15,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.primary,
     },
     emptyListWrap: {
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
       paddingVertical: 32,
       paddingHorizontal: 20,
     },
     emptyListTitle: {
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
       marginTop: 10,
       marginBottom: 4,
@@ -558,14 +558,14 @@ const createStyles = (colors: AppThemeColors) =>
     emptyListDesc: {
       fontSize: 13,
       color: colors.onSurfaceVariant,
-      textAlign: "center",
+      textAlign: 'center',
       lineHeight: 18,
       maxWidth: 260,
     },
     actionMenuOverlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.65)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+      justifyContent: 'flex-end',
     },
     actionMenuSheet: {
       backgroundColor: colors.surface,
@@ -575,8 +575,8 @@ const createStyles = (colors: AppThemeColors) =>
       paddingHorizontal: 20,
     },
     actionMenuHeader: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 12,
       paddingBottom: 14,
       borderBottomWidth: 1,
@@ -586,17 +586,17 @@ const createStyles = (colors: AppThemeColors) =>
       width: 40,
       height: 40,
       borderRadius: 20,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     actionMenuAvatarText: {
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     actionMenuTitle: {
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     actionMenuSubtitle: {
@@ -609,8 +609,8 @@ const createStyles = (colors: AppThemeColors) =>
       paddingBottom: 8,
     },
     actionMenuItem: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 12,
       paddingVertical: 12,
       borderBottomWidth: 1,
@@ -623,15 +623,15 @@ const createStyles = (colors: AppThemeColors) =>
       width: 36,
       height: 36,
       borderRadius: 18,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     actionMenuTextCol: {
       flex: 1,
     },
     actionMenuItemTitle: {
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurface,
     },
     actionMenuItemDesc: {

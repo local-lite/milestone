@@ -1,35 +1,35 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import type { AppThemeColors } from "../../constants/theme";
-import { useApp } from "../../context/AppContext";
-import { HeaderBar } from "../../components/HeaderBar";
-import { EmptyState } from "../../components/EmptyState";
-import { Badge } from "../../components/Badge";
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import type { AppThemeColors } from '../../constants/theme';
+import { useApp } from '../../context/AppContext';
+import { HeaderBar } from '../../components/HeaderBar';
+import { EmptyState } from '../../components/EmptyState';
+import { Badge } from '../../components/Badge';
 import {
   getVaccineStatus,
   VACCINES_CATALOG,
-} from "../../constants/vaccinesData";
-import { AdministerVaccineModal } from "../../components/AdministerVaccineModal";
+} from '../../constants/vaccinesData';
+import { AdministerVaccineModal } from '../../components/AdministerVaccineModal';
 import {
   VaccineDefinition,
   VaccineStatus,
   ChildVaccineRecord,
-} from "../../types";
+} from '../../types';
 
 export default function VaccinesScreen() {
   const { activeChild, activeAge, vaccineRecords, colors } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [activeTab, setActiveTab] = useState<
-    "all" | "due" | "completed" | "upcoming"
-  >("all");
+    'all' | 'due' | 'completed' | 'upcoming'
+  >('all');
   const [selectedVaccine, setSelectedVaccine] =
     useState<VaccineDefinition | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -45,7 +45,7 @@ export default function VaccinesScreen() {
       );
 
       // Estimate due date from child birthDate
-      let estimatedDueDate = "";
+      let estimatedDueDate = '';
       if (activeChild?.birthDate) {
         const b = new Date(activeChild.birthDate);
         const due = new Date(
@@ -53,7 +53,7 @@ export default function VaccinesScreen() {
           b.getMonth() + v.dueAgeMonths,
           b.getDate(),
         );
-        estimatedDueDate = due.toISOString().split("T")[0];
+        estimatedDueDate = due.toISOString().split('T')[0];
       }
 
       return {
@@ -68,27 +68,27 @@ export default function VaccinesScreen() {
   // Statistics
   const totalCount = vaccinesWithStatus.length;
   const completedCount = vaccinesWithStatus.filter(
-    (v) => v.status === "completed",
+    (v) => v.status === 'completed',
   ).length;
   const dueCount = vaccinesWithStatus.filter(
-    (v) => v.status === "due" || v.status === "delayed",
+    (v) => v.status === 'due' || v.status === 'delayed',
   ).length;
   const upcomingCount = vaccinesWithStatus.filter(
-    (v) => v.status === "upcoming",
+    (v) => v.status === 'upcoming',
   ).length;
   const percentCompleted = Math.round((completedCount / totalCount) * 100);
 
   // Filter by active tab
   const filteredList = useMemo(() => {
-    if (activeTab === "all") return vaccinesWithStatus;
-    if (activeTab === "due")
+    if (activeTab === 'all') return vaccinesWithStatus;
+    if (activeTab === 'due')
       return vaccinesWithStatus.filter(
-        (v) => v.status === "due" || v.status === "delayed",
+        (v) => v.status === 'due' || v.status === 'delayed',
       );
-    if (activeTab === "completed")
-      return vaccinesWithStatus.filter((v) => v.status === "completed");
-    if (activeTab === "upcoming")
-      return vaccinesWithStatus.filter((v) => v.status === "upcoming");
+    if (activeTab === 'completed')
+      return vaccinesWithStatus.filter((v) => v.status === 'completed');
+    if (activeTab === 'upcoming')
+      return vaccinesWithStatus.filter((v) => v.status === 'upcoming');
     return vaccinesWithStatus;
   }, [vaccinesWithStatus, activeTab]);
 
@@ -99,13 +99,13 @@ export default function VaccinesScreen() {
 
   const getStatusBadge = (status: VaccineStatus) => {
     switch (status) {
-      case "completed":
+      case 'completed':
         return <Badge label="✅ Completed" variant="success" size="sm" />;
-      case "due":
+      case 'due':
         return <Badge label="⚠️ Due Now" variant="warning" size="sm" />;
-      case "delayed":
+      case 'delayed':
         return <Badge label="⏸ Delayed" variant="danger" size="sm" />;
-      case "upcoming":
+      case 'upcoming':
       default:
         return <Badge label="📅 Upcoming" variant="neutral" size="sm" />;
     }
@@ -204,10 +204,10 @@ export default function VaccinesScreen() {
             {/* Tab Filters */}
             <View style={styles.tabsContainer}>
               {[
-                { id: "all", label: `All (${totalCount})` },
-                { id: "due", label: `Due Now (${dueCount})` },
-                { id: "completed", label: `Completed (${completedCount})` },
-                { id: "upcoming", label: `Upcoming (${upcomingCount})` },
+                { id: 'all', label: `All (${totalCount})` },
+                { id: 'due', label: `Due Now (${dueCount})` },
+                { id: 'completed', label: `Completed (${completedCount})` },
+                { id: 'upcoming', label: `Upcoming (${upcomingCount})` },
               ].map((tab) => {
                 const isSelected = activeTab === tab.id;
                 return (
@@ -233,8 +233,8 @@ export default function VaccinesScreen() {
             <View style={styles.vaccinesList}>
               {filteredList.map((item) => {
                 const v = item.definition;
-                const isCompleted = item.status === "completed";
-                const isDue = item.status === "due";
+                const isCompleted = item.status === 'completed';
+                const isDue = item.status === 'due';
 
                 return (
                   <View
@@ -273,7 +273,7 @@ export default function VaccinesScreen() {
                             Given on {item.record.administeredDate}
                             {item.record.clinic
                               ? ` at ${item.record.clinic}`
-                              : ""}
+                              : ''}
                           </Text>
                           {item.record.batchLot ? (
                             <Text style={styles.adminLotText}>
@@ -304,16 +304,16 @@ export default function VaccinesScreen() {
                       <Ionicons
                         name={
                           isCompleted
-                            ? "create-outline"
-                            : "shield-checkmark-outline"
+                            ? 'create-outline'
+                            : 'shield-checkmark-outline'
                         }
                         size={16}
                         color={colors.primary}
                       />
                       <Text style={styles.updateRecordBtnText}>
                         {isCompleted
-                          ? "Edit Administration Details"
-                          : "Record Vaccination Dose"}
+                          ? 'Edit Administration Details'
+                          : 'Record Vaccination Dose'}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -363,7 +363,7 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 18,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -371,14 +371,14 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 16,
     },
     summaryTopRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       marginBottom: 12,
     },
     summaryTitle: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     summarySubtitle: {
@@ -394,28 +394,28 @@ const createStyles = (colors: AppThemeColors) =>
     },
     percentText: {
       fontSize: 13,
-      fontWeight: "800",
+      fontWeight: '800',
       color: colors.secondary,
     },
     progressTrack: {
       height: 8,
       backgroundColor: colors.surfaceVariant,
       borderRadius: 4,
-      overflow: "hidden",
+      overflow: 'hidden',
       marginBottom: 12,
     },
     progressBar: {
-      height: "100%",
+      height: '100%',
       backgroundColor: colors.secondary,
       borderRadius: 4,
     },
     statusChipsRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
     },
     statusChipItem: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 6,
     },
     dot: {
@@ -426,10 +426,10 @@ const createStyles = (colors: AppThemeColors) =>
     chipLabel: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
-      fontWeight: "500",
+      fontWeight: '500',
     },
     tabsContainer: {
-      flexDirection: "row",
+      flexDirection: 'row',
       backgroundColor: colors.surfaceVariant,
       borderRadius: 10,
       padding: 3,
@@ -438,12 +438,12 @@ const createStyles = (colors: AppThemeColors) =>
     tabBtn: {
       flex: 1,
       paddingVertical: 8,
-      alignItems: "center",
+      alignItems: 'center',
       borderRadius: 6,
     },
     tabBtnActive: {
       backgroundColor: colors.surface,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 4,
@@ -451,12 +451,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     tabBtnText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     tabBtnTextActive: {
       color: colors.primary,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     vaccinesList: {
       gap: 12,
@@ -467,7 +467,7 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 16,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -478,14 +478,14 @@ const createStyles = (colors: AppThemeColors) =>
       backgroundColor: colors.warningContainer,
     },
     vaccineTop: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "flex-start",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
       marginBottom: 8,
     },
     vaccineHeaderLeft: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 10,
       flex: 1,
     },
@@ -497,7 +497,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     codeBadgeText: {
       fontSize: 12,
-      fontWeight: "800",
+      fontWeight: '800',
       color: colors.primary,
     },
     nameBlock: {
@@ -505,12 +505,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     vaccineName: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     doseMeta: {
       fontSize: 12,
-      fontWeight: "500",
+      fontWeight: '500',
       color: colors.onSurfaceVariant,
       marginTop: 2,
     },
@@ -521,8 +521,8 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 10,
     },
     adminDetailsBox: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       backgroundColor: colors.successContainer,
       borderRadius: 10,
       padding: 10,
@@ -531,7 +531,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     adminDateText: {
       fontSize: 12,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.success,
     },
     adminLotText: {
@@ -540,8 +540,8 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 1,
     },
     dueAlertBox: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       backgroundColor: colors.warningContainer,
       borderRadius: 10,
       padding: 10,
@@ -550,14 +550,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     dueAlertText: {
       fontSize: 12,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.warning,
       flex: 1,
     },
     updateRecordBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       gap: 6,
       paddingVertical: 10,
       borderRadius: 10,
@@ -567,7 +567,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     updateRecordBtnText: {
       fontSize: 12,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.primary,
     },
   });

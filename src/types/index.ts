@@ -1,8 +1,8 @@
-export type Gender = "boy" | "girl" | "other";
+export type Gender = 'boy' | 'girl' | 'other';
 
-export type ChildRole = "owner" | "editor" | "viewer";
+export type ChildRole = 'owner' | 'editor' | 'viewer';
 
-export type FamilyRole = "owner" | "parent" | "caregiver" | "kid";
+export type FamilyRole = 'owner' | 'parent' | 'caregiver' | 'kid';
 
 export interface PendingFamily {
   id: string;
@@ -26,7 +26,7 @@ export interface FamilyMember {
   email?: string;
   role: FamilyRole;
   joinedAt: number;
-  status?: "active" | "pending" | "declined";
+  status?: 'active' | 'pending' | 'declined';
   isSelf?: boolean;
 }
 
@@ -60,9 +60,9 @@ export interface Child {
   familyId?: string;
 }
 
-export type MilestoneCategory = "motor" | "cognitive" | "language" | "social";
+export type MilestoneCategory = 'motor' | 'cognitive' | 'language' | 'social';
 
-export type MilestoneStatus = "achieved" | "in_progress" | "not_yet";
+export type MilestoneStatus = 'achieved' | 'in_progress' | 'not_yet';
 
 export interface MilestoneDefinition {
   id: string;
@@ -81,7 +81,7 @@ export interface ChildMilestoneRecord {
   notes?: string;
 }
 
-export type VaccineStatus = "completed" | "due" | "upcoming" | "delayed";
+export type VaccineStatus = 'completed' | 'due' | 'upcoming' | 'delayed';
 
 export interface VaccineDefinition {
   id: string;
@@ -119,7 +119,7 @@ export interface Medication {
   name: string;
   dosage: string; // e.g. "5 ml", "250 mg"
   frequency: string; // e.g. "Twice a day", "Every 6 hours as needed"
-  route: "Oral" | "Drops" | "Topical" | "Inhaler" | "Other";
+  route: 'Oral' | 'Drops' | 'Topical' | 'Inhaler' | 'Other';
   reason: string; // e.g. "Ear infection", "Vitamin D Supplement"
   startDate: string;
   endDate?: string;
@@ -140,32 +140,32 @@ export interface GrowthRecord {
 }
 
 export type ToothPosition =
-  | "upper_central_left"
-  | "upper_central_right"
-  | "upper_lateral_left"
-  | "upper_lateral_right"
-  | "upper_canine_left"
-  | "upper_canine_right"
-  | "upper_first_molar_left"
-  | "upper_first_molar_right"
-  | "upper_second_molar_left"
-  | "upper_second_molar_right"
-  | "lower_central_left"
-  | "lower_central_right"
-  | "lower_lateral_left"
-  | "lower_lateral_right"
-  | "lower_canine_left"
-  | "lower_canine_right"
-  | "lower_first_molar_left"
-  | "lower_first_molar_right"
-  | "lower_second_molar_left"
-  | "lower_second_molar_right";
+  | 'upper_central_left'
+  | 'upper_central_right'
+  | 'upper_lateral_left'
+  | 'upper_lateral_right'
+  | 'upper_canine_left'
+  | 'upper_canine_right'
+  | 'upper_first_molar_left'
+  | 'upper_first_molar_right'
+  | 'upper_second_molar_left'
+  | 'upper_second_molar_right'
+  | 'lower_central_left'
+  | 'lower_central_right'
+  | 'lower_lateral_left'
+  | 'lower_lateral_right'
+  | 'lower_canine_left'
+  | 'lower_canine_right'
+  | 'lower_first_molar_left'
+  | 'lower_first_molar_right'
+  | 'lower_second_molar_left'
+  | 'lower_second_molar_right';
 
 export interface ToothDefinition {
   id: ToothPosition;
   name: string;
-  jaw: "upper" | "lower";
-  side: "left" | "right";
+  jaw: 'upper' | 'lower';
+  side: 'left' | 'right';
   typicalEruptionMonthRange: [number, number]; // e.g. [6, 10]
 }
 
@@ -195,14 +195,14 @@ export interface SymptomLog {
   childId: string;
   timestamp: string;
   symptomType:
-    | "Fever"
-    | "Cough"
-    | "Rash"
-    | "Vomiting"
-    | "Diarrhea"
-    | "Pain/Fussiness"
-    | "Other";
-  severity: "Mild" | "Moderate" | "Severe";
+    | 'Fever'
+    | 'Cough'
+    | 'Rash'
+    | 'Vomiting'
+    | 'Diarrhea'
+    | 'Pain/Fussiness'
+    | 'Other';
+  severity: 'Mild' | 'Moderate' | 'Severe';
   temperatureC?: number; // For fever tracking
   notes: string;
   resolved: boolean;

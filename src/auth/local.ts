@@ -19,7 +19,10 @@ export function getLocalAuthEngine(): LocalAuthEngine {
         const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
         const convexAuthUrl =
           process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
-          convexUrl?.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/exchange');
+          convexUrl?.replace(
+            /\.convex\.cloud\/?$/,
+            '.convex.site/auth/exchange',
+          );
         if (!convexAuthUrl) return null;
 
         try {
@@ -67,7 +70,7 @@ export async function initLocalAuthEngine(): Promise<LocalAuthEngine> {
 }
 
 export async function signUpLocal(
-  options: SignUpOptions
+  options: SignUpOptions,
 ): Promise<SignInResult> {
   const engine = await initLocalAuthEngine();
   return engine.signUp(options);
@@ -75,7 +78,7 @@ export async function signUpLocal(
 
 export async function signInLocal(
   identifier: string,
-  password: string
+  password: string,
 ): Promise<SignInResult> {
   const engine = await initLocalAuthEngine();
   return engine.signIn({ identifier, password });

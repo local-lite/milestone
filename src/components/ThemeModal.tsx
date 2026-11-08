@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo } from "react";
+import { Ionicons } from '@expo/vector-icons';
+import React, { useMemo } from 'react';
 import {
   Modal,
   Pressable,
@@ -7,10 +7,10 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { AppThemeColors, ThemeMode } from "../constants/theme";
-import { useApp } from "../context/AppContext";
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AppThemeColors, ThemeMode } from '../constants/theme';
+import { useApp } from '../context/AppContext';
 
 interface ThemeModalProps {
   visible: boolean;
@@ -25,19 +25,19 @@ interface ThemeOptionItem {
 
 const THEME_OPTIONS: ThemeOptionItem[] = [
   {
-    id: "device",
-    title: "System Mode",
+    id: 'device',
+    title: 'System Mode',
     subtitle: "Match your phone's theme",
   },
   {
-    id: "light",
-    title: "Light Mode",
-    subtitle: "Always use light theme",
+    id: 'light',
+    title: 'Light Mode',
+    subtitle: 'Always use light theme',
   },
   {
-    id: "dark",
-    title: "Dark Mode",
-    subtitle: "Always use dark theme",
+    id: 'dark',
+    title: 'Dark Mode',
+    subtitle: 'Always use dark theme',
   },
 ];
 
@@ -150,8 +150,8 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end',
     },
     sheet: {
       backgroundColor: colors.surface,
@@ -161,9 +161,9 @@ const createStyles = (colors: AppThemeColors) =>
       paddingTop: 20,
     },
     header: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
       paddingBottom: 8,
     },
     headerTextCol: {
@@ -172,7 +172,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     title: {
       fontSize: 20,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
       letterSpacing: -0.2,
     },
@@ -184,16 +184,16 @@ const createStyles = (colors: AppThemeColors) =>
     closeBtn: {
       padding: 6,
       borderRadius: 9999,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     optionsList: {
       marginTop: 12,
       gap: 6,
     },
     optionRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       paddingVertical: 14,
       paddingHorizontal: 16,
       borderRadius: 14,
@@ -205,8 +205,8 @@ const createStyles = (colors: AppThemeColors) =>
       height: 22,
       borderRadius: 11,
       borderWidth: 2,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     radioInner: {
       width: 10,
@@ -218,7 +218,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     optionTitle: {
       fontSize: 16,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurface,
     },
     optionSubtitle: {

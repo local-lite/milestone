@@ -1,13 +1,13 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   LayoutAnimation,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { useApp } from "../context/AppContext";
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useApp } from '../context/AppContext';
 
 interface CollapsibleSectionProps {
   title: string;
@@ -19,7 +19,7 @@ interface CollapsibleSectionProps {
 
 export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   title,
-  icon = "chevron-down-outline",
+  icon = 'chevron-down-outline',
   initialExpanded = false,
   children,
   badge,
@@ -55,7 +55,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
           <Text style={[styles.title, { color: colors.onSurface }]}>
             {title}
           </Text>
-          {badge !== undefined && badge !== "" ? (
+          {badge !== undefined && badge !== '' ? (
             <View style={[styles.badge, { backgroundColor: colors.primary }]}>
               <Text style={[styles.badgeText, { color: colors.onPrimary }]}>
                 {badge}
@@ -65,7 +65,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         </View>
 
         <Ionicons
-          name={isExpanded ? "chevron-up" : "chevron-down"}
+          name={isExpanded ? 'chevron-up' : 'chevron-down'}
           size={18}
           color={colors.onSurfaceVariant}
         />
@@ -80,25 +80,25 @@ const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
     borderRadius: 14,
-    overflow: "hidden",
+    overflow: 'hidden',
     marginTop: 8,
     marginBottom: 14,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   titleWrap: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   title: {
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: '600',
   },
   badge: {
     paddingHorizontal: 6,
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: '700',
   },
   content: {
     padding: 14,

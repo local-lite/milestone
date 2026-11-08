@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   Modal,
   StyleSheet,
@@ -7,13 +7,13 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from "react-native";
-import { KeyboardScrollView } from "react-native-keyboard-scroll";
-import { Ionicons } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useApp } from "../context/AppContext";
-import { FamilyDoctor } from "../types";
-import { CollapsibleSection } from "./CollapsibleSection";
+} from 'react-native';
+import { KeyboardScrollView } from 'react-native-keyboard-scroll';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useApp } from '../context/AppContext';
+import { FamilyDoctor } from '../types';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface AddDoctorModalProps {
   visible: boolean;
@@ -22,12 +22,12 @@ interface AddDoctorModalProps {
 }
 
 const COMMON_SPECIALTIES = [
-  "Pediatrician",
-  "Family Physician",
-  "Pediatric Dentist",
-  "ENT Specialist",
-  "Allergist",
-  "General Practitioner",
+  'Pediatrician',
+  'Family Physician',
+  'Pediatric Dentist',
+  'ENT Specialist',
+  'Allergist',
+  'General Practitioner',
 ];
 
 const DoctorModalContent: React.FC<{
@@ -37,15 +37,15 @@ const DoctorModalContent: React.FC<{
   const insets = useSafeAreaInsets();
   const { addDoctor, updateDoctor, colors } = useApp();
 
-  const [name, setName] = useState(doctorToEdit?.name || "");
+  const [name, setName] = useState(doctorToEdit?.name || '');
   const [specialty, setSpecialty] = useState(
-    doctorToEdit?.specialty || "Pediatrician",
+    doctorToEdit?.specialty || 'Pediatrician',
   );
-  const [clinic, setClinic] = useState(doctorToEdit?.clinic || "");
-  const [phone, setPhone] = useState(doctorToEdit?.phone || "");
-  const [email, setEmail] = useState(doctorToEdit?.email || "");
-  const [address, setAddress] = useState(doctorToEdit?.address || "");
-  const [notes, setNotes] = useState(doctorToEdit?.notes || "");
+  const [clinic, setClinic] = useState(doctorToEdit?.clinic || '');
+  const [phone, setPhone] = useState(doctorToEdit?.phone || '');
+  const [email, setEmail] = useState(doctorToEdit?.email || '');
+  const [address, setAddress] = useState(doctorToEdit?.address || '');
+  const [notes, setNotes] = useState(doctorToEdit?.notes || '');
   const [isPrimary, setIsPrimary] = useState(Boolean(doctorToEdit?.isPrimary));
 
   const handleSave = () => {
@@ -96,7 +96,7 @@ const DoctorModalContent: React.FC<{
           <View style={styles.headerTitleWrap}>
             <Ionicons name="medkit" size={20} color={colors.primary} />
             <Text style={[styles.headerTitle, { color: colors.onSurface }]}>
-              {doctorToEdit ? "Edit Family Doctor" : "Add Family Doctor"}
+              {doctorToEdit ? 'Edit Family Doctor' : 'Add Family Doctor'}
             </Text>
           </View>
           <TouchableOpacity
@@ -117,7 +117,7 @@ const DoctorModalContent: React.FC<{
           {/* Doctor Name */}
           <View style={styles.fieldGroup}>
             <Text style={[styles.label, { color: colors.onSurface }]}>
-              Doctor / Provider Name{" "}
+              Doctor / Provider Name{' '}
               <Text style={{ color: colors.error }}>*</Text>
             </Text>
             <TextInput
@@ -169,7 +169,7 @@ const DoctorModalContent: React.FC<{
                           color: isSelected
                             ? colors.onPrimary
                             : colors.onSurfaceVariant,
-                          fontWeight: isSelected ? "700" : "500",
+                          fontWeight: isSelected ? '700' : '500',
                         },
                       ]}
                     >
@@ -380,7 +380,7 @@ const DoctorModalContent: React.FC<{
                 },
               ]}
             >
-              {doctorToEdit ? "Save Changes" : "Add Doctor"}
+              {doctorToEdit ? 'Save Changes' : 'Add Doctor'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -404,7 +404,7 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
       onRequestClose={onClose}
     >
       <DoctorModalContent
-        key={doctorToEdit?.id ?? "new"}
+        key={doctorToEdit?.id ?? 'new'}
         onClose={onClose}
         doctorToEdit={doctorToEdit}
       />
@@ -415,32 +415,32 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.55)",
-    justifyContent: "flex-end",
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    justifyContent: 'flex-end',
   },
   modalSheet: {
-    width: "100%",
+    width: '100%',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    overflow: "hidden",
-    maxHeight: "92%",
+    overflow: 'hidden',
+    maxHeight: '92%',
   },
   headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerTitleWrap: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: '700',
   },
   closeBtn: {
     padding: 4,
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: '600',
     marginBottom: 6,
   },
   input: {
@@ -473,11 +473,11 @@ const styles = StyleSheet.create({
   },
   textArea: {
     minHeight: 70,
-    textAlignVertical: "top",
+    textAlignVertical: 'top',
   },
   chipsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 6,
   },
   chip: {
@@ -490,9 +490,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   toggleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     borderWidth: 1,
     borderRadius: 14,
     padding: 14,
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
   },
   toggleTitle: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: '700',
     marginBottom: 2,
   },
   toggleSubtitle: {
@@ -508,9 +508,9 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   footerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
     gap: 12,
     paddingHorizontal: 20,
     paddingTop: 14,
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
   },
   cancelBtnText: {
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: '600',
   },
   saveBtn: {
     borderRadius: 12,
@@ -533,6 +533,6 @@ const styles = StyleSheet.create({
   },
   saveBtnText: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: '700',
   },
 });

@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useState } from "react";
+import { Ionicons } from '@expo/vector-icons';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -10,14 +10,14 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { AppThemeColors } from "../constants/theme";
-import { useApp } from "../context/AppContext";
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
 import {
   generateAndShareMedicalReportPdf,
   printMedicalReport,
-} from "../services/pdfReportService";
+} from '../services/pdfReportService';
 
 interface MedicalReportModalProps {
   visible: boolean;
@@ -73,10 +73,10 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
     try {
       await generateAndShareMedicalReportPdf(reportData);
     } catch (err: any) {
-      console.warn("PDF Generation error:", err);
+      console.warn('PDF Generation error:', err);
       Alert.alert(
-        "PDF Generation Failed",
-        err?.message || "Could not compile child medical report.",
+        'PDF Generation Failed',
+        err?.message || 'Could not compile child medical report.',
       );
     } finally {
       setIsGenerating(false);
@@ -88,10 +88,10 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
     try {
       await printMedicalReport(reportData);
     } catch (err: any) {
-      console.warn("Print error:", err);
+      console.warn('Print error:', err);
       Alert.alert(
-        "Printing Failed",
-        err?.message || "Could not send document to printer.",
+        'Printing Failed',
+        err?.message || 'Could not send document to printer.',
       );
     } finally {
       setIsPrinting(false);
@@ -99,10 +99,10 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
   };
 
   const completedVaccines = vaccineRecords.filter(
-    (v) => v.status === "completed",
+    (v) => v.status === 'completed',
   ).length;
   const achievedMilestones = milestoneRecords.filter(
-    (m) => m.status === "achieved",
+    (m) => m.status === 'achieved',
   ).length;
 
   return (
@@ -174,16 +174,16 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
               <View style={styles.heroMeta}>
                 <Text style={styles.heroName}>{activeChild.name}</Text>
                 <Text style={styles.heroSubtitle}>
-                  {activeChild.gender === "boy"
-                    ? "👦"
-                    : activeChild.gender === "girl"
-                      ? "👧"
-                      : "✨"}{" "}
+                  {activeChild.gender === 'boy'
+                    ? '👦'
+                    : activeChild.gender === 'girl'
+                      ? '👧'
+                      : '✨'}{' '}
                   {activeAge.formatted} • Born {activeChild.birthDate}
                 </Text>
                 {primaryDoctor?.name || activeChild.pediatricianName ? (
                   <Text style={styles.heroPediatrician}>
-                    Family Doctor:{" "}
+                    Family Doctor:{' '}
                     {primaryDoctor?.name || activeChild.pediatricianName}
                   </Text>
                 ) : null}
@@ -371,21 +371,21 @@ const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(15, 23, 42, 0.6)",
-      justifyContent: "flex-end",
+      backgroundColor: 'rgba(15, 23, 42, 0.6)',
+      justifyContent: 'flex-end',
     },
     sheet: {
       backgroundColor: colors.surface,
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
-      maxHeight: "85%",
+      maxHeight: '85%',
       paddingHorizontal: 20,
       paddingTop: 20,
     },
     header: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
       paddingBottom: 14,
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
@@ -396,7 +396,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     title: {
       fontSize: 20,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
       letterSpacing: -0.2,
     },
@@ -408,8 +408,8 @@ const createStyles = (colors: AppThemeColors) =>
     closeBtn: {
       padding: 6,
       borderRadius: 9999,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     scrollList: {
       marginTop: 12,
@@ -420,8 +420,8 @@ const createStyles = (colors: AppThemeColors) =>
       gap: 12,
     },
     heroCard: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       backgroundColor: colors.surfaceVariant,
       borderRadius: 16,
       padding: 14,
@@ -433,12 +433,12 @@ const createStyles = (colors: AppThemeColors) =>
       width: 50,
       height: 50,
       borderRadius: 25,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     avatarText: {
       fontSize: 22,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     heroMeta: {
@@ -446,7 +446,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     heroName: {
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     heroSubtitle: {
@@ -458,10 +458,10 @@ const createStyles = (colors: AppThemeColors) =>
       fontSize: 11,
       color: colors.primary,
       marginTop: 2,
-      fontWeight: "600",
+      fontWeight: '600',
     },
     metricsGrid: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 8,
     },
     metricBox: {
@@ -470,20 +470,20 @@ const createStyles = (colors: AppThemeColors) =>
       borderRadius: 12,
       paddingVertical: 10,
       paddingHorizontal: 6,
-      alignItems: "center",
+      alignItems: 'center',
       borderWidth: 1,
       borderColor: colors.outlineVariant,
     },
     metricVal: {
       fontSize: 16,
-      fontWeight: "800",
+      fontWeight: '800',
       color: colors.onSurface,
     },
     metricLabel: {
       fontSize: 9,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
       marginTop: 2,
     },
     sectionsCard: {
@@ -496,15 +496,15 @@ const createStyles = (colors: AppThemeColors) =>
     },
     sectionsCardTitle: {
       fontSize: 12,
-      fontWeight: "700",
-      textTransform: "uppercase",
+      fontWeight: '700',
+      textTransform: 'uppercase',
       color: colors.onSurfaceVariant,
       letterSpacing: 0.5,
       marginBottom: 2,
     },
     includedRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 8,
     },
     includedText: {
@@ -513,14 +513,14 @@ const createStyles = (colors: AppThemeColors) =>
       flex: 1,
     },
     badgeFormatRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 8,
       paddingVertical: 4,
     },
     formatPill: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       backgroundColor: colors.primaryContainer,
       paddingHorizontal: 8,
@@ -529,7 +529,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     formatPillText: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.primary,
     },
     formatSubText: {
@@ -538,8 +538,8 @@ const createStyles = (colors: AppThemeColors) =>
       flex: 1,
     },
     actionsBar: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 10,
       paddingTop: 14,
       borderTopWidth: 1,
@@ -547,21 +547,21 @@ const createStyles = (colors: AppThemeColors) =>
     },
     primaryShareBtn: {
       flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       gap: 8,
       paddingVertical: 14,
       borderRadius: 14,
     },
     primaryShareBtnText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     printBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       gap: 6,
       paddingVertical: 14,
       paddingHorizontal: 18,
@@ -571,6 +571,6 @@ const createStyles = (colors: AppThemeColors) =>
     },
     printBtnText: {
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: '600',
     },
   });

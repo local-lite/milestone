@@ -1,9 +1,9 @@
-import * as SecureStore from "expo-secure-store";
-import type { ThemeMode } from "../constants/theme";
+import * as SecureStore from 'expo-secure-store';
+import type { ThemeMode } from '../constants/theme';
 
-export type WeightUnit = "kg" | "lbs";
-export type HeightUnit = "cm" | "in";
-export type TemperatureUnit = "C" | "F";
+export type WeightUnit = 'kg' | 'lbs';
+export type HeightUnit = 'cm' | 'in';
+export type TemperatureUnit = 'C' | 'F';
 
 export interface AppSettings {
   themeMode: ThemeMode;
@@ -17,21 +17,21 @@ export interface AppSettings {
 }
 
 export const SETTINGS_KEYS = {
-  THEME_MODE: "kinder_theme_mode",
-  WEIGHT_UNIT: "kinder_setting_weight_unit",
-  HEIGHT_UNIT: "kinder_setting_height_unit",
-  TEMP_UNIT: "kinder_setting_temp_unit",
-  DOSE_REMINDERS: "kinder_setting_dose_reminders",
-  MILESTONE_REMINDERS: "kinder_setting_milestone_reminders",
-  CLOUD_SYNC_ENABLED: "kinder_setting_cloud_sync_enabled",
-  ACTIVE_CHILD_ID: "kinder_active_child_id",
+  THEME_MODE: 'kinder_theme_mode',
+  WEIGHT_UNIT: 'kinder_setting_weight_unit',
+  HEIGHT_UNIT: 'kinder_setting_height_unit',
+  TEMP_UNIT: 'kinder_setting_temp_unit',
+  DOSE_REMINDERS: 'kinder_setting_dose_reminders',
+  MILESTONE_REMINDERS: 'kinder_setting_milestone_reminders',
+  CLOUD_SYNC_ENABLED: 'kinder_setting_cloud_sync_enabled',
+  ACTIVE_CHILD_ID: 'kinder_active_child_id',
 } as const;
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  themeMode: "device",
-  weightUnit: "kg",
-  heightUnit: "cm",
-  tempUnit: "C",
+  themeMode: 'device',
+  weightUnit: 'kg',
+  heightUnit: 'cm',
+  tempUnit: 'C',
   doseReminders: true,
   milestoneReminders: true,
   cloudSyncEnabled: false,
@@ -63,8 +63,8 @@ function getSetting<T>(
 ): T {
   const val = readSecureSetting(key);
   if (val === null) return defaultValue;
-  if (typeof defaultValue === "boolean")
-    return (val === "true") as unknown as T;
+  if (typeof defaultValue === 'boolean')
+    return (val === 'true') as unknown as T;
   if (isValid && !isValid(val)) return defaultValue;
   return val as unknown as T;
 }
@@ -72,7 +72,7 @@ function getSetting<T>(
 function setSetting(key: string, value: string | boolean): void {
   writeSecureSetting(
     key,
-    typeof value === "boolean" ? (value ? "true" : "false") : value,
+    typeof value === 'boolean' ? (value ? 'true' : 'false') : value,
   );
 }
 
@@ -80,7 +80,7 @@ export const getThemeModeSync = (): ThemeMode =>
   getSetting(
     SETTINGS_KEYS.THEME_MODE,
     DEFAULT_SETTINGS.themeMode,
-    (v) => v === "light" || v === "dark" || v === "device",
+    (v) => v === 'light' || v === 'dark' || v === 'device',
   );
 
 export const setThemeModeSync = (mode: ThemeMode) =>
@@ -90,7 +90,7 @@ export const getWeightUnitSync = (): WeightUnit =>
   getSetting(
     SETTINGS_KEYS.WEIGHT_UNIT,
     DEFAULT_SETTINGS.weightUnit,
-    (v) => v === "kg" || v === "lbs",
+    (v) => v === 'kg' || v === 'lbs',
   );
 
 export const setWeightUnitSync = (unit: WeightUnit) =>
@@ -100,7 +100,7 @@ export const getHeightUnitSync = (): HeightUnit =>
   getSetting(
     SETTINGS_KEYS.HEIGHT_UNIT,
     DEFAULT_SETTINGS.heightUnit,
-    (v) => v === "cm" || v === "in",
+    (v) => v === 'cm' || v === 'in',
   );
 
 export const setHeightUnitSync = (unit: HeightUnit) =>
@@ -110,7 +110,7 @@ export const getTempUnitSync = (): TemperatureUnit =>
   getSetting(
     SETTINGS_KEYS.TEMP_UNIT,
     DEFAULT_SETTINGS.tempUnit,
-    (v) => v === "C" || v === "F",
+    (v) => v === 'C' || v === 'F',
   );
 
 export const setTempUnitSync = (unit: TemperatureUnit) =>

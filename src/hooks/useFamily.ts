@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
-import { isCloudSyncConfigured } from "../db";
-import type { OAuthProvider } from "../auth";
-import type { Family, FamilyMember, FamilyRole, PendingFamily } from "../types";
+import { useState, useEffect, useCallback } from 'react';
+import { isCloudSyncConfigured } from '../db';
+import type { OAuthProvider } from '../auth';
+import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
 import {
   fetchCurrentFamily,
   initDefaultFamily,
@@ -12,18 +12,18 @@ import {
   approveMember,
   declineMember,
   sendEmailInvite,
-} from "../services/familyService";
+} from '../services/familyService';
 
 export function useFamily(
   currentUser: {
     id: string;
-    provider?: OAuthProvider | "local" | "demo";
+    provider?: OAuthProvider | 'local' | 'demo';
     name?: string;
   } | null,
   isAuthLoading: boolean = false,
 ) {
   const [family, setFamily] = useState<Family | null>(null);
-  const [familyRole, setFamilyRole] = useState<FamilyRole>("owner");
+  const [familyRole, setFamilyRole] = useState<FamilyRole>('owner');
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [pendingMembers, setPendingMembers] = useState<FamilyMember[]>([]);
   const [pendingFamily, setPendingFamily] = useState<PendingFamily | null>(
@@ -35,20 +35,20 @@ export function useFamily(
     if (isAuthLoading) return;
     if (!currentUser) {
       setFamily({
-        id: "fam_local_default",
-        name: "My Family",
-        ownerId: "local_user",
-        inviteCode: "FAM-DEMO",
+        id: 'fam_local_default',
+        name: 'My Family',
+        ownerId: 'local_user',
+        inviteCode: 'FAM-DEMO',
         createdAt: Date.now(),
       });
-      setFamilyRole("owner");
+      setFamilyRole('owner');
       setMembers([
         {
-          userId: "local_user",
-          displayName: "You",
-          role: "owner",
+          userId: 'local_user',
+          displayName: 'You',
+          role: 'owner',
           joinedAt: Date.now(),
-          status: "active",
+          status: 'active',
           isSelf: true,
         },
       ]);
@@ -62,22 +62,22 @@ export function useFamily(
     if (!isCloudSyncConfigured(currentUser.provider)) {
       const defaultName = currentUser.name
         ? `${currentUser.name}'s Family`
-        : "My Family";
+        : 'My Family';
       setFamily({
         id: `fam_local_${currentUser.id}`,
         name: defaultName,
         ownerId: currentUser.id,
-        inviteCode: "FAM-LOCAL",
+        inviteCode: 'FAM-LOCAL',
         createdAt: Date.now(),
       });
-      setFamilyRole("owner");
+      setFamilyRole('owner');
       setMembers([
         {
           userId: currentUser.id,
-          displayName: currentUser.name || "You",
-          role: "owner",
+          displayName: currentUser.name || 'You',
+          role: 'owner',
           joinedAt: Date.now(),
-          status: "active",
+          status: 'active',
           isSelf: true,
         },
       ]);
@@ -94,7 +94,7 @@ export function useFamily(
       );
 
       // If user is authenticated and has no family in Convex, auto-initialize default family
-      if (!famData && currentUser.provider !== "demo") {
+      if (!famData && currentUser.provider !== 'demo') {
         const defaultName = currentUser.name
           ? `${currentUser.name}'s Family`
           : undefined;
@@ -130,53 +130,53 @@ export function useFamily(
           currentUser.name,
         );
         setMembers(
-          memberList.filter((m) => !m.status || m.status === "active"),
+          memberList.filter((m) => !m.status || m.status === 'active'),
         );
-        setPendingMembers(memberList.filter((m) => m.status === "pending"));
+        setPendingMembers(memberList.filter((m) => m.status === 'pending'));
       } else {
         const defaultName = currentUser.name
           ? `${currentUser.name}'s Family`
-          : "My Family";
+          : 'My Family';
         setFamily({
           id: `fam_local_${currentUser.id}`,
           name: defaultName,
           ownerId: currentUser.id,
-          inviteCode: "FAM-LOCAL",
+          inviteCode: 'FAM-LOCAL',
           createdAt: Date.now(),
         });
-        setFamilyRole("owner");
+        setFamilyRole('owner');
         setMembers([
           {
             userId: currentUser.id,
-            displayName: currentUser.name || "You",
-            role: "owner",
+            displayName: currentUser.name || 'You',
+            role: 'owner',
             joinedAt: Date.now(),
-            status: "active",
+            status: 'active',
             isSelf: true,
           },
         ]);
         setPendingMembers([]);
       }
     } catch (err) {
-      console.warn("Could not load family:", err);
+      console.warn('Could not load family:', err);
       const defaultName = currentUser.name
         ? `${currentUser.name}'s Family`
-        : "My Family";
+        : 'My Family';
       setFamily({
         id: `fam_local_${currentUser.id}`,
         name: defaultName,
         ownerId: currentUser.id,
-        inviteCode: "FAM-LOCAL",
+        inviteCode: 'FAM-LOCAL',
         createdAt: Date.now(),
       });
-      setFamilyRole("owner");
+      setFamilyRole('owner');
       setMembers([
         {
           userId: currentUser.id,
-          displayName: currentUser.name || "You",
-          role: "owner",
+          displayName: currentUser.name || 'You',
+          role: 'owner',
           joinedAt: Date.now(),
-          status: "active",
+          status: 'active',
           isSelf: true,
         },
       ]);
@@ -202,14 +202,14 @@ export function useFamily(
     async (
       code: string,
       displayName?: string,
-      role?: "parent" | "caregiver" | "kid",
+      role?: 'parent' | 'caregiver' | 'kid',
     ) => {
       if (!currentUser)
-        return { success: false, error: "Sign in to join a family." };
+        return { success: false, error: 'Sign in to join a family.' };
       if (!isCloudSyncConfigured(currentUser.provider)) {
         return {
           success: false,
-          error: "Enable Cloud Sync in settings to join a shared cloud family.",
+          error: 'Enable Cloud Sync in settings to join a shared cloud family.',
         };
       }
       const res = await joinFamily(
@@ -302,14 +302,14 @@ export function useFamily(
 
   const sendInviteViaEmail = useCallback(
     async (recipientEmail: string, customMessage?: string) => {
-      if (!family) return { success: false, error: "No active family found." };
+      if (!family) return { success: false, error: 'No active family found.' };
       if (!currentUser || !isCloudSyncConfigured(currentUser.provider)) {
         return {
           success: false,
-          error: "Enable Cloud Sync in settings to invite family members.",
+          error: 'Enable Cloud Sync in settings to invite family members.',
         };
       }
-      const inviterName = currentUser?.name || "A family member";
+      const inviterName = currentUser?.name || 'A family member';
       return sendEmailInvite(
         recipientEmail,
         family.inviteCode,

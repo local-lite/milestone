@@ -5,9 +5,9 @@ import React, {
   useEffect,
   useMemo,
   useState,
-} from "react";
-import { Alert } from "react-native";
-import { AccessProvider, MilestoneAccessEvaluator } from "../access";
+} from 'react';
+import { Alert } from 'react-native';
+import { AccessProvider, MilestoneAccessEvaluator } from '../access';
 import {
   AUTH_PROVIDERS,
   gitHubAuthClient,
@@ -21,21 +21,22 @@ import {
   signUpLocal,
   type GitHubUser,
   type GoogleUser,
-} from "../auth";
-import { ProgressIndicator } from "../components/ProgressIndicator";
+} from '../auth';
+import { ProgressIndicator } from '../components/ProgressIndicator';
 import {
   type AppTheme,
   type AppThemeColors,
   type ThemeMode,
-} from "../constants/theme";
+} from '../constants/theme';
 import {
+  getSyncClient,
   isCloudSyncConfigured,
   resetSyncClientCache,
   setActiveDatabaseUser,
   stopSyncClient,
-} from "../db";
-import { useUserData } from "../hooks";
-import { useFamily } from "../hooks/useFamily";
+} from '../db';
+import { useUserData } from '../hooks';
+import { useFamily } from '../hooks/useFamily';
 import {
   cancelMedicationReminders,
   cancelMilestoneCheckins,
@@ -44,11 +45,11 @@ import {
   scheduleMilestoneCheckins,
   sendMedicationActivationNudge,
   sendMilestoneActivationNudge,
-} from "../services/notificationService";
+} from '../services/notificationService';
 import {
   exportDatabaseToJson,
   type ExportResult,
-} from "../services/exportService";
+} from '../services/exportService';
 import {
   getDoseRemindersSync,
   getHeightUnitSync,
@@ -65,7 +66,7 @@ import {
   type HeightUnit,
   type TemperatureUnit,
   type WeightUnit,
-} from "../services/settingsService";
+} from '../services/settingsService';
 import {
   Child,
   ChildMilestoneRecord,
@@ -84,13 +85,13 @@ import {
   SymptomLog,
   ToothPosition,
   VaccineStatus,
-} from "../types";
-import { AgeBreakdown, computeAge } from "../utils/age";
-import { useTheme } from "./ThemeContext";
+} from '../types';
+import { AgeBreakdown, computeAge } from '../utils/age';
+import { useTheme } from './ThemeContext';
 
 export type { HeightUnit, TemperatureUnit, WeightUnit };
 
-export type AuthProviderType = "google" | "github" | "local" | "demo";
+export type AuthProviderType = 'google' | 'github' | 'local' | 'demo';
 
 export interface AppUser {
   id: string;
@@ -111,7 +112,7 @@ interface AppContextValue {
   activeChildId: string;
   activeAge: AgeBreakdown;
   setActiveChildId: (id: string) => void;
-  addChild: (childData: Omit<Child, "id">) => Child;
+  addChild: (childData: Omit<Child, 'id'>) => Child;
   updateChild: (id: string, updates: Partial<Child>) => void;
   deleteChild: (id: string) => void;
 
@@ -147,7 +148,7 @@ interface AppContextValue {
   // Medications
   medications: Medication[];
   addMedication: (
-    med: Omit<Medication, "id" | "childId" | "doseHistory">,
+    med: Omit<Medication, 'id' | 'childId' | 'doseHistory'>,
   ) => void;
   toggleMedicationActive: (id: string) => void;
   logMedicationDose: (
@@ -160,7 +161,7 @@ interface AppContextValue {
 
   // Growth
   growthRecords: GrowthRecord[];
-  addGrowthRecord: (record: Omit<GrowthRecord, "id" | "childId">) => void;
+  addGrowthRecord: (record: Omit<GrowthRecord, 'id' | 'childId'>) => void;
   deleteGrowthRecord: (id: string) => void;
 
   // Teeth
@@ -173,18 +174,18 @@ interface AppContextValue {
 
   // Doctor Visits
   doctorVisits: DoctorVisit[];
-  addDoctorVisit: (visit: Omit<DoctorVisit, "id" | "childId">) => void;
+  addDoctorVisit: (visit: Omit<DoctorVisit, 'id' | 'childId'>) => void;
   deleteDoctorVisit: (id: string) => void;
 
   // Symptoms
   symptomLogs: SymptomLog[];
-  addSymptomLog: (log: Omit<SymptomLog, "id" | "childId">) => void;
+  addSymptomLog: (log: Omit<SymptomLog, 'id' | 'childId'>) => void;
   toggleSymptomResolved: (id: string) => void;
 
   // Family Doctors
   doctors: FamilyDoctor[];
   primaryDoctor: FamilyDoctor | undefined;
-  addDoctor: (doctor: Omit<FamilyDoctor, "id">) => void;
+  addDoctor: (doctor: Omit<FamilyDoctor, 'id'>) => void;
   updateDoctor: (id: string, updates: Partial<FamilyDoctor>) => void;
   deleteDoctor: (id: string) => void;
   setPrimaryDoctor: (id: string) => void;
@@ -207,7 +208,7 @@ interface AppContextValue {
   joinExistingFamily: (
     code: string,
     displayName?: string,
-    role?: "parent" | "caregiver" | "kid",
+    role?: 'parent' | 'caregiver' | 'kid',
   ) => Promise<{
     success: boolean;
     familyId?: string;
@@ -397,9 +398,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const isCloudSyncEnabled = Boolean(
     currentUser &&
-    currentUser.provider !== "demo" &&
-    cloudSyncSettingEnabled &&
-    isCloudSyncConfigured(currentUser.provider, cloudSyncSettingEnabled),
+      currentUser.provider !== 'demo' &&
+      cloudSyncSettingEnabled &&
+      isCloudSyncConfigured(currentUser.provider, cloudSyncSettingEnabled),
   );
 
   const setCloudSyncEnabled = useCallback(
@@ -417,7 +418,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const resetToSampleData = useCallback(async () => {
-    setDemoDataOperation({ message: "Preparing demo data", progress: 0 });
+    setDemoDataOperation({ message: 'Preparing demo data', progress: 0 });
     try {
       await resetSampleData((message, progress) => {
         setDemoDataOperation({ message, progress });
@@ -429,7 +430,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const clearDemoData = useCallback(async () => {
     setDemoDataOperation({
-      message: "Preparing to clear records",
+      message: 'Preparing to clear records',
       progress: 0,
     });
     try {
@@ -484,14 +485,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
                 name:
                   lUser.displayName ||
                   lUser.username ||
-                  lUser.email.split("@")[0],
+                  lUser.email.split('@')[0],
                 email: lUser.email,
-                provider: "local",
+                provider: 'local',
               });
               return;
             }
           } catch (e) {
-            console.warn("Error checking local auth session:", e);
+            console.warn('Error checking local auth session:', e);
           }
         }
 
@@ -499,27 +500,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         if (AUTH_PROVIDERS.google.active || AUTH_PROVIDERS.demo.active) {
           const gUser = await googleAuthClient.getUser();
           if (gUser && isMounted) {
-            if (gUser.id === "demo-parent-001" && AUTH_PROVIDERS.demo.active) {
+            if (gUser.id === 'demo-parent-001' && AUTH_PROVIDERS.demo.active) {
               setGoogleUser(gUser);
               setCurrentUser({
                 id: gUser.id,
                 name: gUser.name,
                 email: gUser.email,
                 picture: gUser.picture,
-                provider: "demo",
+                provider: 'demo',
               });
               return;
             }
             if (AUTH_PROVIDERS.google.active) {
               const user = await checkAuthSession(
                 googleAuthClient,
-                "google",
+                'google',
                 (u) => ({
                   id: u.id,
                   name: u.name,
                   email: u.email,
                   picture: u.picture,
-                  provider: "google",
+                  provider: 'google',
                 }),
               );
               if (user && isMounted) {
@@ -540,7 +541,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
               name: ghUser.name,
               email: ghUser.email,
               picture: ghUser.avatarUrl,
-              provider: "github",
+              provider: 'github',
             });
             return;
           }
@@ -570,11 +571,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           name: u.name,
           email: u.email,
           picture: u.picture,
-          provider: u.id === "demo-parent-001" ? "demo" : "google",
+          provider: u.id === 'demo-parent-001' ? 'demo' : 'google',
         });
       } else {
         setCurrentUser((prev) =>
-          prev?.provider === "google" || prev?.provider === "demo"
+          prev?.provider === 'google' || prev?.provider === 'demo'
             ? null
             : prev,
         );
@@ -590,11 +591,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
               name: u.name,
               email: u.email,
               picture: u.avatarUrl,
-              provider: "github",
+              provider: 'github',
             });
           } else {
             setCurrentUser((prev) =>
-              prev?.provider === "github" ? null : prev,
+              prev?.provider === 'github' ? null : prev,
             );
           }
         })
@@ -606,19 +607,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       if (u) {
         setCurrentUser({
           id: u.id,
-          name: u.displayName || u.username || u.email.split("@")[0],
+          name: u.displayName || u.username || u.email.split('@')[0],
           email: u.email,
-          provider: "local",
+          provider: 'local',
         });
       } else {
-        setCurrentUser((prev) => (prev?.provider === "local" ? null : prev));
+        setCurrentUser((prev) => (prev?.provider === 'local' ? null : prev));
       }
     });
 
     // Handle session expired events from background sync or Convex
     const unsubExpired = onSessionExpired(async (reason) => {
       if (!isMounted) return;
-      console.warn("Session expired, redirecting to login:", reason);
+      console.warn('Session expired, redirecting to login:', reason);
       try {
         resetSyncClientCache();
         setActiveDatabaseUser(null);
@@ -628,7 +629,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           signOutLocal(),
         ]);
       } catch (err) {
-        console.warn("Error during session expired cleanup:", err);
+        console.warn('Error during session expired cleanup:', err);
       }
       if (isMounted) {
         setGoogleUser(null);
@@ -636,7 +637,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         setIsLoadingAuth(false);
         setAuthError(
           new Error(
-            reason || "Your sign-in session expired. Please sign in again.",
+            reason || 'Your sign-in session expired. Please sign in again.',
           ),
         );
       }
@@ -684,7 +685,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
             name: u.name,
             email: u.email,
             picture: u.picture,
-            provider: "google",
+            provider: 'google',
           });
         },
       ),
@@ -701,7 +702,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
             name: u.name,
             email: u.email,
             picture: u.avatarUrl,
-            provider: "github",
+            provider: 'github',
           }),
       ),
     [executeSignIn],
@@ -719,9 +720,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           name:
             res.user.displayName ||
             res.user.username ||
-            res.user.email.split("@")[0],
+            res.user.email.split('@')[0],
           email: res.user.email,
-          provider: "local",
+          provider: 'local',
         };
         setCurrentUser(user);
         return user;
@@ -755,9 +756,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           name:
             res.user.displayName ||
             res.user.username ||
-            res.user.email.split("@")[0],
+            res.user.email.split('@')[0],
           email: res.user.email,
-          provider: "local",
+          provider: 'local',
         };
         setCurrentUser(user);
         return user;
@@ -777,12 +778,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       resetSyncClientCache();
       const demoUser: AppUser = {
-        id: "demo-parent-001",
-        email: "sarah.miller@example.com",
-        name: "Sarah Miller",
+        id: 'demo-parent-001',
+        email: 'sarah.miller@example.com',
+        name: 'Sarah Miller',
         picture:
-          "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150",
-        provider: "demo",
+          'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
+        provider: 'demo',
       };
       const gDemo: GoogleUser = {
         id: demoUser.id,
@@ -791,11 +792,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         emailVerified: true,
         name: demoUser.name,
         displayName: demoUser.name,
-        givenName: "Sarah",
-        familyName: "Miller",
+        givenName: 'Sarah',
+        familyName: 'Miller',
         picture: demoUser.picture,
-        provider: "google",
-        providerAccountId: "demo-parent-001",
+        provider: 'google',
+        providerAccountId: 'demo-parent-001',
       };
       setGoogleUser(gDemo);
       setCurrentUser(demoUser);
@@ -805,7 +806,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       if (tokenStore?.setUser) {
         await tokenStore.setUser(gDemo);
         await tokenStore.setTokens?.({
-          accessToken: "demo-local-access-token",
+          accessToken: 'demo-local-access-token',
           expiresAt: Date.now() + 86400000 * 30,
         });
       }
@@ -844,7 +845,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setCurrentUser(null);
       clearUserData();
     } catch (err: any) {
-      console.warn("Error during sign out:", err);
+      console.warn('Error during sign out:', err);
       setAuthError(err);
     } finally {
       setIsLoadingAuth(false);
@@ -859,7 +860,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         days: 0,
         totalMonths: 0,
         totalDays: 0,
-        formatted: "0 days",
+        formatted: '0 days',
       };
     return computeAge(activeChild.birthDate);
   }, [activeChild]);
@@ -871,8 +872,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         const granted = await requestNotificationPermissions();
         if (!granted) {
           Alert.alert(
-            "Notifications Required",
-            "Please enable notifications in your device settings to receive daily medication dose alerts.",
+            'Notifications Required',
+            'Please enable notifications in your device settings to receive daily medication dose alerts.',
           );
           return false;
         }
@@ -898,8 +899,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         const granted = await requestNotificationPermissions();
         if (!granted) {
           Alert.alert(
-            "Notifications Required",
-            "Please enable notifications in your device settings to receive developmental milestone alerts.",
+            'Notifications Required',
+            'Please enable notifications in your device settings to receive developmental milestone alerts.',
           );
           return false;
         }
@@ -944,6 +945,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [milestoneReminders, activeChild?.name, activeAge.formatted]);
 
+  // Trigger remote pull and reload user vault when family changes (e.g. joined or approved)
+  useEffect(() => {
+    if (family?.id && currentUser?.id) {
+      getSyncClient(currentUser.id, currentUser.provider)
+        .then(async (client) => {
+          await client.syncWorker?.pullRemoteChanges().catch(() => {});
+          await reloadUserData();
+        })
+        .catch(() => {});
+    }
+  }, [family?.id, currentUser?.id, currentUser?.provider, reloadUserData]);
+
   // Associate any child without familyId to the active family
   useEffect(() => {
     if (family?.id && childrenList.length > 0) {
@@ -961,19 +974,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       for (const child of childrenList) {
         const trimmed = child.name.trim().toLowerCase();
         if (
-          trimmed === "liam" ||
-          trimmed === "liam alexander" ||
-          trimmed === "liam alexandra" ||
-          trimmed === "kim"
+          trimmed === 'liam' ||
+          trimmed === 'liam alexander' ||
+          trimmed === 'liam alexandra' ||
+          trimmed === 'kim'
         ) {
-          updateChild(child.id, { name: "Kim Alexandra" });
+          updateChild(child.id, { name: 'Kim Alexandra' });
         }
       }
     }
   }, [childrenList, updateChild]);
 
   const handleAddChild = useCallback(
-    (childData: Omit<Child, "id">) => {
+    (childData: Omit<Child, 'id'>) => {
       return addChild({
         ...childData,
         familyId: childData.familyId || family?.id,
@@ -1081,7 +1094,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
       // Backward-compat aliases
       googleUser,
-      isGoogleSignedIn: !!currentUser && currentUser.provider === "google",
+      isGoogleSignedIn: !!currentUser && currentUser.provider === 'google',
       isGoogleLoading: isLoadingAuth,
       googleError: authError,
       signOutGoogle: signOut,
@@ -1177,7 +1190,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   return (
     <AppContext.Provider value={value}>
-      <AccessProvider roles={[activeRole]} isSuperUser={activeRole === "owner"}>
+      <AccessProvider roles={[activeRole]} isSuperUser={activeRole === 'owner'}>
         {children}
       </AccessProvider>
       <ProgressIndicator
@@ -1193,7 +1206,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 export const useApp = () => {
   const context = useContext(AppContext);
   if (!context) {
-    throw new Error("useApp must be used within an AppProvider");
+    throw new Error('useApp must be used within an AppProvider');
   }
   return context;
 };

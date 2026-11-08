@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -7,18 +7,18 @@ import {
   TouchableOpacity,
   Alert,
   Linking,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import type { AppThemeColors } from "../../constants/theme";
-import { useApp } from "../../context/AppContext";
-import { HeaderBar } from "../../components/HeaderBar";
-import { EmptyState } from "../../components/EmptyState";
-import { Badge } from "../../components/Badge";
-import { LogVisitModal } from "../../components/LogVisitModal";
-import { LogSymptomModal } from "../../components/LogSymptomModal";
-import { AddDoctorModal } from "../../components/AddDoctorModal";
-import { FamilyDoctor } from "../../types";
-import { formatDateTime } from "../../utils/transform";
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import type { AppThemeColors } from '../../constants/theme';
+import { useApp } from '../../context/AppContext';
+import { HeaderBar } from '../../components/HeaderBar';
+import { EmptyState } from '../../components/EmptyState';
+import { Badge } from '../../components/Badge';
+import { LogVisitModal } from '../../components/LogVisitModal';
+import { LogSymptomModal } from '../../components/LogSymptomModal';
+import { AddDoctorModal } from '../../components/AddDoctorModal';
+import { FamilyDoctor } from '../../types';
+import { formatDateTime } from '../../utils/transform';
 
 export default function CareScreen() {
   const {
@@ -39,19 +39,19 @@ export default function CareScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [activeSection, setActiveSection] = useState<
-    "visits" | "symptoms" | "doctors"
-  >("visits");
+    'visits' | 'symptoms' | 'doctors'
+  >('visits');
   const [visitModalOpen, setVisitModalOpen] = useState(false);
   const [symptomModalOpen, setSymptomModalOpen] = useState(false);
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
   const [doctorToEdit, setDoctorToEdit] = useState<FamilyDoctor | null>(null);
 
   const handleDeleteVisit = (id: string, reason: string) => {
-    Alert.alert("Delete Record", `Delete visit record for "${reason}"?`, [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert('Delete Record', `Delete visit record for "${reason}"?`, [
+      { text: 'Cancel', style: 'cancel' },
       {
-        text: "Delete",
-        style: "destructive",
+        text: 'Delete',
+        style: 'destructive',
         onPress: () => deleteDoctorVisit(id),
       },
     ]);
@@ -59,13 +59,13 @@ export default function CareScreen() {
 
   const handleDeleteDoctor = (id: string, name: string) => {
     Alert.alert(
-      "Remove Family Doctor",
+      'Remove Family Doctor',
       `Remove "${name}" from your family doctors?`,
       [
-        { text: "Cancel", style: "cancel" },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: "Remove",
-          style: "destructive",
+          text: 'Remove',
+          style: 'destructive',
           onPress: () => deleteDoctor(id),
         },
       ],
@@ -77,8 +77,8 @@ export default function CareScreen() {
       phone || primaryDoctor?.phone || activeChild?.pediatricianPhone;
     if (!targetPhone) {
       Alert.alert(
-        "No Contact",
-        "Please add a phone number for the family doctor.",
+        'No Contact',
+        'Please add a phone number for the family doctor.',
       );
       return;
     }
@@ -92,15 +92,15 @@ export default function CareScreen() {
 
   const handleCallEmergency = () => {
     if (!activeChild?.emergencyContact) {
-      Alert.alert("Emergency", "Calling standard emergency services (911).");
-      Linking.openURL("tel:911");
+      Alert.alert('Emergency', 'Calling standard emergency services (911).');
+      Linking.openURL('tel:911');
       return;
     }
     const match = activeChild.emergencyContact.match(/[\d\+\(\)\-\s]{7,}/);
     if (match) {
       Linking.openURL(`tel:${match[0].trim()}`);
     } else {
-      Linking.openURL("tel:911");
+      Linking.openURL('tel:911');
     }
   };
 
@@ -128,18 +128,18 @@ export default function CareScreen() {
               <TouchableOpacity
                 style={[
                   styles.tabBtn,
-                  activeSection === "doctors" && [
+                  activeSection === 'doctors' && [
                     styles.tabBtnActive,
                     { backgroundColor: colors.surface },
                   ],
                 ]}
-                onPress={() => setActiveSection("doctors")}
+                onPress={() => setActiveSection('doctors')}
               >
                 <Ionicons
                   name="medkit-outline"
                   size={15}
                   color={
-                    activeSection === "doctors"
+                    activeSection === 'doctors'
                       ? colors.primary
                       : colors.onSurfaceVariant
                   }
@@ -148,7 +148,7 @@ export default function CareScreen() {
                   style={[
                     styles.tabBtnText,
                     { color: colors.onSurfaceVariant },
-                    activeSection === "doctors" && [
+                    activeSection === 'doctors' && [
                       styles.tabBtnTextActive,
                       { color: colors.primary },
                     ],
@@ -161,18 +161,18 @@ export default function CareScreen() {
               <TouchableOpacity
                 style={[
                   styles.tabBtn,
-                  activeSection === "visits" && [
+                  activeSection === 'visits' && [
                     styles.tabBtnActive,
                     { backgroundColor: colors.surface },
                   ],
                 ]}
-                onPress={() => setActiveSection("visits")}
+                onPress={() => setActiveSection('visits')}
               >
                 <Ionicons
                   name="calendar-outline"
                   size={15}
                   color={
-                    activeSection === "visits"
+                    activeSection === 'visits'
                       ? colors.primary
                       : colors.onSurfaceVariant
                   }
@@ -181,7 +181,7 @@ export default function CareScreen() {
                   style={[
                     styles.tabBtnText,
                     { color: colors.onSurfaceVariant },
-                    activeSection === "visits" && [
+                    activeSection === 'visits' && [
                       styles.tabBtnTextActive,
                       { color: colors.primary },
                     ],
@@ -194,18 +194,18 @@ export default function CareScreen() {
               <TouchableOpacity
                 style={[
                   styles.tabBtn,
-                  activeSection === "symptoms" && [
+                  activeSection === 'symptoms' && [
                     styles.tabBtnActive,
                     { backgroundColor: colors.surface },
                   ],
                 ]}
-                onPress={() => setActiveSection("symptoms")}
+                onPress={() => setActiveSection('symptoms')}
               >
                 <Ionicons
                   name="pulse-outline"
                   size={15}
                   color={
-                    activeSection === "symptoms"
+                    activeSection === 'symptoms'
                       ? colors.primary
                       : colors.onSurfaceVariant
                   }
@@ -214,7 +214,7 @@ export default function CareScreen() {
                   style={[
                     styles.tabBtnText,
                     { color: colors.onSurfaceVariant },
-                    activeSection === "symptoms" && [
+                    activeSection === 'symptoms' && [
                       styles.tabBtnTextActive,
                       { color: colors.primary },
                     ],
@@ -239,11 +239,11 @@ export default function CareScreen() {
                   </Text>
                   <Text style={styles.emergencySubtitle}>
                     {primaryDoctor
-                      ? `${primaryDoctor.name} • ${primaryDoctor.specialty || "Family Doctor"}`
-                      : `Blood Type: ${activeChild?.bloodType || "Unknown"}`}
+                      ? `${primaryDoctor.name} • ${primaryDoctor.specialty || 'Family Doctor'}`
+                      : `Blood Type: ${activeChild?.bloodType || 'Unknown'}`}
                     {activeChild?.allergies && activeChild.allergies.length > 0
                       ? ` • ${activeChild.allergies.length} Allergies`
-                      : " • No known allergies"}
+                      : ' • No known allergies'}
                   </Text>
                 </View>
               </View>
@@ -261,7 +261,7 @@ export default function CareScreen() {
                   >
                     <Ionicons name="call" size={15} color={colors.onPrimary} />
                     <Text style={styles.callDocBtnText}>
-                      Call {primaryDoctor?.specialty || "Doctor"}
+                      Call {primaryDoctor?.specialty || 'Doctor'}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -281,7 +281,7 @@ export default function CareScreen() {
             </View>
 
             {/* ================= FAMILY DOCTORS SECTION ================= */}
-            {activeSection === "doctors" && (
+            {activeSection === 'doctors' && (
               <View>
                 <View style={styles.sectionHeaderRow}>
                   <View>
@@ -292,7 +292,7 @@ export default function CareScreen() {
                       Household healthcare providers
                     </Text>
                   </View>
-                  {can("create", "doctors") ? (
+                  {can('create', 'doctors') ? (
                     <TouchableOpacity
                       style={styles.addBtn}
                       onPress={() => {
@@ -324,7 +324,7 @@ export default function CareScreen() {
                       Add pediatricians, dentists, and family specialists for
                       quick access during visits and emergencies.
                     </Text>
-                    {can("create", "doctors") && (
+                    {can('create', 'doctors') && (
                       <TouchableOpacity
                         style={[styles.addBtn, { marginTop: 14 }]}
                         onPress={() => {
@@ -350,10 +350,10 @@ export default function CareScreen() {
                           <View style={{ flex: 1 }}>
                             <View
                               style={{
-                                flexDirection: "row",
-                                alignItems: "center",
+                                flexDirection: 'row',
+                                alignItems: 'center',
                                 gap: 8,
-                                flexWrap: "wrap",
+                                flexWrap: 'wrap',
                               }}
                             >
                               <Text style={styles.visitReason}>{doc.name}</Text>
@@ -366,8 +366,8 @@ export default function CareScreen() {
                               )}
                             </View>
                             <Text style={styles.visitDoctor}>
-                              {doc.specialty || "General Practice"}
-                              {doc.clinic ? ` • ${doc.clinic}` : ""}
+                              {doc.specialty || 'General Practice'}
+                              {doc.clinic ? ` • ${doc.clinic}` : ''}
                             </Text>
                           </View>
                         </View>
@@ -388,7 +388,7 @@ export default function CareScreen() {
                               <Text
                                 style={[
                                   styles.doctorDetailText,
-                                  { color: colors.primary, fontWeight: "600" },
+                                  { color: colors.primary, fontWeight: '600' },
                                 ]}
                               >
                                 {doc.phone}
@@ -442,15 +442,15 @@ export default function CareScreen() {
                               borderTopColor: colors.outlineVariant,
                               paddingTop: 10,
                               marginTop: 8,
-                              justifyContent: "space-between",
+                              justifyContent: 'space-between',
                             },
                           ]}
                         >
                           <View
                             style={{
-                              flexDirection: "row",
+                              flexDirection: 'row',
                               gap: 8,
-                              alignItems: "center",
+                              alignItems: 'center',
                             }}
                           >
                             {doc.phone && (
@@ -469,7 +469,7 @@ export default function CareScreen() {
                                 </Text>
                               </TouchableOpacity>
                             )}
-                            {!doc.isPrimary && can("update", "doctors") && (
+                            {!doc.isPrimary && can('update', 'doctors') && (
                               <TouchableOpacity
                                 onPress={() => setPrimaryDoctor(doc.id)}
                                 style={styles.smallSecondaryBtn}
@@ -489,12 +489,12 @@ export default function CareScreen() {
 
                           <View
                             style={{
-                              flexDirection: "row",
+                              flexDirection: 'row',
                               gap: 12,
-                              alignItems: "center",
+                              alignItems: 'center',
                             }}
                           >
-                            {can("update", "doctors") && (
+                            {can('update', 'doctors') && (
                               <TouchableOpacity
                                 onPress={() => {
                                   setDoctorToEdit(doc);
@@ -513,7 +513,7 @@ export default function CareScreen() {
                                 </Text>
                               </TouchableOpacity>
                             )}
-                            {can("delete", "doctors") && (
+                            {can('delete', 'doctors') && (
                               <TouchableOpacity
                                 onPress={() =>
                                   handleDeleteDoctor(doc.id, doc.name)
@@ -539,7 +539,7 @@ export default function CareScreen() {
             )}
 
             {/* ================= DOCTOR VISITS SECTION ================= */}
-            {activeSection === "visits" && (
+            {activeSection === 'visits' && (
               <View>
                 <View style={styles.sectionHeaderRow}>
                   <View>
@@ -550,7 +550,7 @@ export default function CareScreen() {
                       Doctor instructions & follow-ups
                     </Text>
                   </View>
-                  {can("create", "visits") ? (
+                  {can('create', 'visits') ? (
                     <TouchableOpacity
                       style={styles.addBtn}
                       onPress={() => setVisitModalOpen(true)}
@@ -653,7 +653,7 @@ export default function CareScreen() {
                           </View>
                         )}
 
-                        {can("delete", "visits") && (
+                        {can('delete', 'visits') && (
                           <View style={styles.visitFooter}>
                             <TouchableOpacity
                               onPress={() =>
@@ -678,7 +678,7 @@ export default function CareScreen() {
             )}
 
             {/* ================= SYMPTOMS LOG SECTION ================= */}
-            {activeSection === "symptoms" && (
+            {activeSection === 'symptoms' && (
               <View>
                 <View style={styles.sectionHeaderRow}>
                   <View>
@@ -689,7 +689,7 @@ export default function CareScreen() {
                       Track timeline for pediatrician visits
                     </Text>
                   </View>
-                  {can("create", "symptoms") ? (
+                  {can('create', 'symptoms') ? (
                     <TouchableOpacity
                       style={[styles.addBtn, { backgroundColor: colors.error }]}
                       onPress={() => setSymptomModalOpen(true)}
@@ -722,10 +722,10 @@ export default function CareScreen() {
                   <View style={styles.cardsList}>
                     {symptomLogs.map((log) => {
                       const timeFormatted = formatDateTime(log.timestamp, {
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
                       });
 
                       return (
@@ -738,11 +738,11 @@ export default function CareScreen() {
                               <Badge
                                 label={log.severity}
                                 variant={
-                                  log.severity === "Severe"
-                                    ? "danger"
-                                    : log.severity === "Moderate"
-                                      ? "warning"
-                                      : "neutral"
+                                  log.severity === 'Severe'
+                                    ? 'danger'
+                                    : log.severity === 'Moderate'
+                                      ? 'warning'
+                                      : 'neutral'
                                 }
                                 size="sm"
                               />
@@ -753,10 +753,10 @@ export default function CareScreen() {
                                 log.resolved && styles.resolveToggleDone,
                               ]}
                               onPress={() => {
-                                if (cannot("update", "symptoms")) {
+                                if (cannot('update', 'symptoms')) {
                                   Alert.alert(
-                                    "Read-Only Access",
-                                    "You are viewing in read-only mode.",
+                                    'Read-Only Access',
+                                    'You are viewing in read-only mode.',
                                   );
                                   return;
                                 }
@@ -766,8 +766,8 @@ export default function CareScreen() {
                               <Ionicons
                                 name={
                                   log.resolved
-                                    ? "checkmark-circle"
-                                    : "ellipse-outline"
+                                    ? 'checkmark-circle'
+                                    : 'ellipse-outline'
                                 }
                                 size={16}
                                 color={
@@ -781,11 +781,11 @@ export default function CareScreen() {
                                   styles.resolveToggleText,
                                   log.resolved && {
                                     color: colors.success,
-                                    fontWeight: "700",
+                                    fontWeight: '700',
                                   },
                                 ]}
                               >
-                                {log.resolved ? "Resolved" : "Active"}
+                                {log.resolved ? 'Resolved' : 'Active'}
                               </Text>
                             </TouchableOpacity>
                           </View>
@@ -867,23 +867,23 @@ const createStyles = (colors: AppThemeColors) =>
       paddingHorizontal: 16,
     },
     sectionTabs: {
-      flexDirection: "row",
+      flexDirection: 'row',
       backgroundColor: colors.surfaceVariant,
       borderRadius: 10,
       padding: 3,
     },
     tabBtn: {
       flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       gap: 6,
       paddingVertical: 8,
       borderRadius: 6,
     },
     tabBtnActive: {
       backgroundColor: colors.surface,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 4,
@@ -891,12 +891,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     tabBtnText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
     tabBtnTextActive: {
       color: colors.primary,
-      fontWeight: "700",
+      fontWeight: '700',
     },
     body: {
       flex: 1,
@@ -909,7 +909,7 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 16,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -917,8 +917,8 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 16,
     },
     emergencyTop: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 12,
       marginBottom: 12,
     },
@@ -927,12 +927,12 @@ const createStyles = (colors: AppThemeColors) =>
       height: 38,
       borderRadius: 19,
       backgroundColor: colors.errorContainer,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     emergencyTitle: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     emergencySubtitle: {
@@ -941,14 +941,14 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 2,
     },
     callBtnsRow: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 10,
     },
     callDocBtn: {
       flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       gap: 6,
       backgroundColor: colors.primary,
       paddingVertical: 10,
@@ -956,14 +956,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     callDocBtnText: {
       fontSize: 12,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     callEmgBtn: {
       flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
       gap: 6,
       backgroundColor: colors.surfaceVariant,
       paddingVertical: 10,
@@ -971,28 +971,28 @@ const createStyles = (colors: AppThemeColors) =>
     },
     callEmgBtnText: {
       fontSize: 12,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     sectionHeaderRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       marginBottom: 14,
     },
     sectionTitle: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     sectionSubtitle: {
       fontSize: 12,
-      fontWeight: "500",
+      fontWeight: '500',
       color: colors.onSurfaceVariant,
     },
     addBtn: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       backgroundColor: colors.primary,
       paddingHorizontal: 12,
@@ -1001,17 +1001,17 @@ const createStyles = (colors: AppThemeColors) =>
     },
     addBtnText: {
       fontSize: 12,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     emptyCard: {
       backgroundColor: colors.surface,
       borderRadius: 14,
       padding: 30,
-      alignItems: "center",
+      alignItems: 'center',
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
@@ -1019,14 +1019,14 @@ const createStyles = (colors: AppThemeColors) =>
     },
     emptyTitle: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
       marginTop: 10,
     },
     emptySubtitle: {
       fontSize: 11,
       color: colors.onSurfaceVariant,
-      textAlign: "center",
+      textAlign: 'center',
       marginTop: 4,
       maxWidth: 260,
     },
@@ -1039,21 +1039,21 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 16,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
       elevation: 2,
     },
     visitTop: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "flex-start",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
       marginBottom: 8,
     },
     visitReason: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     visitDoctor: {
@@ -1062,7 +1062,7 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 2,
     },
     visitVitalsRow: {
-      flexDirection: "row",
+      flexDirection: 'row',
       gap: 8,
       marginBottom: 10,
     },
@@ -1079,9 +1079,9 @@ const createStyles = (colors: AppThemeColors) =>
     },
     detailLabel: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurfaceVariant,
-      textTransform: "uppercase",
+      textTransform: 'uppercase',
       letterSpacing: 0.3,
     },
     detailText: {
@@ -1091,8 +1091,8 @@ const createStyles = (colors: AppThemeColors) =>
       marginTop: 2,
     },
     followUpBox: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 6,
       backgroundColor: colors.primaryContainer,
       padding: 10,
@@ -1101,27 +1101,27 @@ const createStyles = (colors: AppThemeColors) =>
     },
     followUpText: {
       fontSize: 12,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.primary,
     },
     visitFooter: {
-      flexDirection: "row",
-      justifyContent: "flex-end",
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
       marginTop: 12,
       paddingTop: 8,
       borderTopWidth: 1,
       borderTopColor: colors.outlineVariant,
     },
     deleteBtn: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       padding: 4,
     },
     deleteBtnText: {
       fontSize: 11,
       color: colors.error,
-      fontWeight: "500",
+      fontWeight: '500',
     },
     symptomCard: {
       backgroundColor: colors.surface,
@@ -1129,31 +1129,31 @@ const createStyles = (colors: AppThemeColors) =>
       padding: 16,
       borderWidth: 1,
       borderColor: colors.outlineVariant,
-      shadowColor: "#000000",
+      shadowColor: '#000000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.08,
       shadowRadius: 6,
       elevation: 2,
     },
     symptomTop: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
       marginBottom: 8,
     },
     symptomHeaderLeft: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 8,
     },
     symptomType: {
       fontSize: 15,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurface,
     },
     resolveToggle: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       paddingHorizontal: 8,
       paddingVertical: 3,
@@ -1166,14 +1166,14 @@ const createStyles = (colors: AppThemeColors) =>
     resolveToggleText: {
       fontSize: 12,
       color: colors.onSurfaceVariant,
-      fontWeight: "600",
+      fontWeight: '600',
     },
     tempBadge: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 6,
       backgroundColor: colors.errorContainer,
-      alignSelf: "flex-start",
+      alignSelf: 'flex-start',
       paddingHorizontal: 8,
       paddingVertical: 4,
       borderRadius: 10,
@@ -1181,24 +1181,24 @@ const createStyles = (colors: AppThemeColors) =>
     },
     tempText: {
       fontSize: 12,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.error,
     },
     symptomNotes: {
       fontSize: 13,
       color: colors.onSurfaceVariant,
       lineHeight: 19,
-      fontStyle: "italic",
+      fontStyle: 'italic',
       marginBottom: 6,
     },
     symptomTime: {
       fontSize: 12,
-      fontWeight: "500",
+      fontWeight: '500',
       color: colors.onSurfaceVariant,
     },
     readOnlyTag: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       backgroundColor: colors.surfaceVariant,
       paddingHorizontal: 10,
@@ -1209,7 +1209,7 @@ const createStyles = (colors: AppThemeColors) =>
     },
     readOnlyTagText: {
       fontSize: 11,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onSurfaceVariant,
     },
     doctorDetailsList: {
@@ -1217,8 +1217,8 @@ const createStyles = (colors: AppThemeColors) =>
       gap: 6,
     },
     doctorDetailRow: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 8,
     },
     doctorDetailText: {
@@ -1226,8 +1226,8 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurfaceVariant,
     },
     smallCallBtn: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       backgroundColor: colors.primary,
       paddingHorizontal: 10,
@@ -1236,12 +1236,12 @@ const createStyles = (colors: AppThemeColors) =>
     },
     smallCallBtnText: {
       fontSize: 12,
-      fontWeight: "700",
+      fontWeight: '700',
       color: colors.onPrimary,
     },
     smallSecondaryBtn: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       backgroundColor: colors.surfaceVariant,
       paddingHorizontal: 8,
@@ -1250,18 +1250,18 @@ const createStyles = (colors: AppThemeColors) =>
     },
     smallSecondaryBtnText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurface,
     },
     editActionBtn: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 4,
       padding: 4,
     },
     editActionBtnText: {
       fontSize: 11,
-      fontWeight: "600",
+      fontWeight: '600',
       color: colors.onSurfaceVariant,
     },
   });

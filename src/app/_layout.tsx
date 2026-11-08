@@ -1,15 +1,15 @@
-import "react-native-get-random-values";
-import { useEffect } from "react";
-import { View, ActivityIndicator, StyleSheet, Text } from "react-native";
-import { Stack, useRouter, useSegments } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import * as SplashScreen from "expo-splash-screen";
-import * as Notifications from "expo-notifications";
-import { AppProvider, useApp } from "../context/AppContext";
-import { ThemeProvider, useTheme } from "../context/ThemeContext";
-import { setupNotificationChannels } from "../services/notificationService";
+import 'react-native-get-random-values';
+import { useEffect } from 'react';
+import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { Stack, useRouter, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import * as SplashScreen from 'expo-splash-screen';
+import * as Notifications from 'expo-notifications';
+import { AppProvider, useApp } from '../context/AppContext';
+import { ThemeProvider, useTheme } from '../context/ThemeContext';
+import { setupNotificationChannels } from '../services/notificationService';
 
 // Prevent native splash screen from hiding before assets/initial state are ready
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -44,7 +44,7 @@ function NavigationGate() {
   useEffect(() => {
     const handleResponse = (response: Notifications.NotificationResponse) => {
       const url = response.notification.request.content.data?.url;
-      if (typeof url === "string") {
+      if (typeof url === 'string') {
         router.push(url as any);
         Notifications.clearLastNotificationResponse();
       }
@@ -66,7 +66,7 @@ function NavigationGate() {
   useEffect(() => {
     if (isLoadingAuth) return;
 
-    const inLogin = segments[0] === "login";
+    const inLogin = segments[0] === 'login';
 
     const timer = setTimeout(() => {
       if (!isSignedIn && !inLogin) {
@@ -75,9 +75,9 @@ function NavigationGate() {
             router.dismissAll();
           }
         } catch {}
-        router.replace("/login");
+        router.replace('/login');
       } else if (isSignedIn && inLogin) {
-        router.replace("/(tabs)");
+        router.replace('/(tabs)');
       }
     }, 50);
 
@@ -96,13 +96,13 @@ function NavigationGate() {
       >
         <Stack.Screen
           name="login"
-          options={{ headerShown: false, animation: "fade" }}
+          options={{ headerShown: false, animation: 'fade' }}
         />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="settings"
           options={{
-            presentation: "modal",
+            presentation: 'modal',
             headerShown: false,
           }}
         />
@@ -143,7 +143,7 @@ function RootApp() {
     <View
       style={[styles.rootContainer, { backgroundColor: colors.background }]}
     >
-      <StatusBar style={isDark ? "light" : "dark"} />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <NavigationGate />
     </View>
   );
@@ -166,13 +166,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   splashOverlay: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 24,
     zIndex: 9999,
   },
@@ -180,10 +180,10 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 22,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 16,
-    shadowColor: "#000000",
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 10,
@@ -191,12 +191,12 @@ const styles = StyleSheet.create({
   },
   splashTitle: {
     fontSize: 24,
-    fontWeight: "800",
+    fontWeight: '800',
   },
   splashSubtitle: {
     fontSize: 12,
     marginTop: 4,
-    textAlign: "center",
+    textAlign: 'center',
   },
   spinner: {
     marginTop: 24,

@@ -1,8 +1,8 @@
-import { useState, useCallback, useMemo } from "react";
-import { generateUUID as uuidv4 } from "local-lite";
-import { SymptomLog } from "../types";
-import { persistInsertSymptom, persistUpdateSymptom } from "../db/syncHelpers";
-import type { SafePersistFn } from "./useChildren";
+import { useState, useCallback, useMemo } from 'react';
+import { generateUUID as uuidv4 } from 'local-lite';
+import { SymptomLog } from '../types';
+import { persistInsertSymptom, persistUpdateSymptom } from '../db/syncHelpers';
+import type { SafePersistFn } from './useChildren';
 
 export function useSymptoms(
   activeChildId: string | null,
@@ -21,7 +21,7 @@ export function useSymptoms(
   }, [activeChildId, symptomsList]);
 
   const addSymptomLog = useCallback(
-    (log: Omit<SymptomLog, "id" | "childId">) => {
+    (log: Omit<SymptomLog, 'id' | 'childId'>) => {
       if (!activeChildId) return;
       const newLog: SymptomLog = {
         ...log,
