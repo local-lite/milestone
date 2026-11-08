@@ -12,7 +12,7 @@ import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
 import { EmptyState } from '../../components/EmptyState';
 import { Badge } from '../../components/Badge';
-import { VACCINES_CATALOG } from '../../constants/vaccinesData';
+import { getVaccineStatus, VACCINES_CATALOG } from '../../constants/vaccinesData';
 import { AdministerVaccineModal } from '../../components/AdministerVaccineModal';
 import { VaccineDefinition, VaccineStatus, ChildVaccineRecord } from '../../types';
 
@@ -28,19 +28,7 @@ export default function VaccinesScreen() {
   const vaccinesWithStatus = useMemo(() => {
     return VACCINES_CATALOG.map((v) => {
       const rec = vaccineRecords.find((r) => r.vaccineId === v.id);
-      let status: VaccineStatus = rec?.status || 'upcoming';
-
-      // If not yet completed, compute due / delayed / upcoming dynamically from child's age
-      if (status !== 'completed') {
-        const childAgeMonths = activeAge.totalMonths;
-        if (childAgeMonths >= v.dueAgeMonths + 2) {
-          status = 'delayed';
-        } else if (childAgeMonths >= v.dueAgeMonths) {
-          status = 'due';
-        } else {
-          status = 'upcoming';
-        }
-      }
+      const status = getVaccineStatus(v.dueAgeMonths, activeAge.totalMonths, rec);
 
       // Estimate due date from child birthDate
       let estimatedDueDate = '';

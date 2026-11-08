@@ -76,7 +76,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
   const handleReset = () => {
     Alert.alert(
       'Restore Demo Dataset',
-      'This will populate your profile with clinically realistic pediatric records (Leo & Maya).',
+      'This will reset your data to the sample clinical profile for Liam Alexander (14 months), including standard vaccines, vitals, and CDC milestones.',
       [
         { text: 'Cancel', style: 'cancel' },
         {

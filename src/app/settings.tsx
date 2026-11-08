@@ -23,6 +23,145 @@ import { useApp } from '../context/AppContext';
 import { isCloudSyncConfigured } from '../db';
 import { formatDateTime } from '../utils/transform';
 
+interface SegmentedUnitRowProps<T extends string> {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  subtitle: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (val: T) => void;
+  styles: ReturnType<typeof createStyles>;
+  colors: AppThemeColors;
+}
+
+function SegmentedUnitRow<T extends string>({
+  icon,
+  title,
+  subtitle,
+  value,
+  options,
+  onChange,
+  styles,
+  colors,
+}: SegmentedUnitRowProps<T>) {
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowLabelCol}>
+        <Ionicons name={icon} size={20} color={colors.onSurface} style={styles.rowIcon} />
+        <View>
+          <Text style={styles.rowTitle}>{title}</Text>
+          <Text style={styles.rowSubtitle}>{subtitle}</Text>
+        </View>
+      </View>
+      <View style={styles.segmentedCtrl}>
+        {options.map((opt) => {
+          const isActive = value === opt.value;
+          return (
+            <TouchableOpacity
+              key={opt.value}
+              style={[styles.segmentBtn, isActive && styles.segmentBtnActive]}
+              onPress={() => onChange(opt.value)}
+            >
+              <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>
+                {opt.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+interface ReminderAlertRowProps {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  subtitle: string;
+  enabled: boolean;
+  onToggle: (val: boolean) => void;
+  isNudging: boolean;
+  onNudge: () => void;
+  nudgeHint: string;
+  styles: ReturnType<typeof createStyles>;
+  colors: AppThemeColors;
+}
+
+function ReminderAlertRow({
+  icon,
+  title,
+  subtitle,
+  enabled,
+  onToggle,
+  isNudging,
+  onNudge,
+  nudgeHint,
+  styles,
+  colors,
+}: ReminderAlertRowProps) {
+  return (
+    <View style={{ paddingVertical: 10 }}>
+      <View style={styles.rowTop}>
+        <View style={styles.rowLabelCol}>
+          <Ionicons name={icon} size={20} color={colors.primary} style={styles.rowIcon} />
+          <View style={{ flex: 1, paddingRight: 8 }}>
+            <Text style={[styles.rowTitle, { color: colors.onSurface }]}>{title}</Text>
+            <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]}>{subtitle}</Text>
+          </View>
+        </View>
+        <Switch
+          value={enabled}
+          onValueChange={onToggle}
+          trackColor={{ false: colors.outlineVariant, true: colors.primary }}
+        />
+      </View>
+
+      {enabled && (
+        <View style={styles.nudgeActionRow}>
+          <TouchableOpacity
+            style={[styles.nudgeBtn, { backgroundColor: colors.primaryContainer }]}
+            onPress={onNudge}
+            disabled={isNudging}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name={isNudging ? 'checkmark-circle' : 'notifications'}
+              size={14}
+              color={colors.primary}
+            />
+            <Text style={[styles.nudgeBtnText, { color: colors.primary }]}>
+              {isNudging ? 'Nudge Sent!' : 'Send Test Nudge'}
+            </Text>
+          </TouchableOpacity>
+          <Text style={[styles.nudgeHint, { color: colors.onSurfaceVariant }]}>
+            {nudgeHint}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const CLINICAL_STANDARDS = [
+  {
+    title: 'CDC & AAP Developmental Surveillance',
+    badgeText: '2024 Revised',
+    badgeType: 'success' as const,
+    desc: 'Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.',
+  },
+  {
+    title: 'ACIP & WHO Immunization Schedules',
+    badgeText: 'WHO Compliant',
+    badgeType: 'primary' as const,
+    desc: 'Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.',
+  },
+  {
+    title: 'Primary Dentition Standard',
+    badgeText: '20 Baby Teeth',
+    badgeType: 'info' as const,
+    desc: 'Interactive eruption tracking based on standard pediatric dentistry chronological eruption windows.',
+  },
+];
+
 export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -107,7 +246,7 @@ export default function SettingsScreen() {
               if (router.canDismiss()) {
                 router.dismissAll();
               }
-            } catch {}
+            } catch { }
             router.replace('/login');
           },
         },
@@ -631,84 +770,51 @@ export default function SettingsScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Units & Clinical Measurements</Text>
           <View style={styles.card}>
-            {/* Weight Unit */}
-            <View style={styles.row}>
-              <View style={styles.rowLabelCol}>
-                <Ionicons name="scale-outline" size={20} color={colors.onSurface} style={styles.rowIcon} />
-                <View>
-                  <Text style={styles.rowTitle}>Weight Unit</Text>
-                  <Text style={styles.rowSubtitle}>Growth vitals & prescription calculations</Text>
-                </View>
-              </View>
-              <View style={styles.segmentedCtrl}>
-                <TouchableOpacity
-                  style={[styles.segmentBtn, weightUnit === 'kg' && styles.segmentBtnActive]}
-                  onPress={() => setWeightUnit('kg')}
-                >
-                  <Text style={[styles.segmentText, weightUnit === 'kg' && styles.segmentTextActive]}>kg</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.segmentBtn, weightUnit === 'lbs' && styles.segmentBtnActive]}
-                  onPress={() => setWeightUnit('lbs')}
-                >
-                  <Text style={[styles.segmentText, weightUnit === 'lbs' && styles.segmentTextActive]}>lbs</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+            <SegmentedUnitRow
+              icon="scale-outline"
+              title="Weight Unit"
+              subtitle="Growth vitals & prescription calculations"
+              value={weightUnit}
+              options={[
+                { value: 'kg', label: 'kg' },
+                { value: 'lbs', label: 'lbs' },
+              ]}
+              onChange={setWeightUnit}
+              styles={styles}
+              colors={colors}
+            />
 
             <View style={styles.divider} />
 
-            {/* Height Unit */}
-            <View style={styles.row}>
-              <View style={styles.rowLabelCol}>
-                <Ionicons name="resize-outline" size={20} color={colors.onSurface} style={styles.rowIcon} />
-                <View>
-                  <Text style={styles.rowTitle}>Height / Length Unit</Text>
-                  <Text style={styles.rowSubtitle}>Growth charts & milestones</Text>
-                </View>
-              </View>
-              <View style={styles.segmentedCtrl}>
-                <TouchableOpacity
-                  style={[styles.segmentBtn, heightUnit === 'cm' && styles.segmentBtnActive]}
-                  onPress={() => setHeightUnit('cm')}
-                >
-                  <Text style={[styles.segmentText, heightUnit === 'cm' && styles.segmentTextActive]}>cm</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.segmentBtn, heightUnit === 'in' && styles.segmentBtnActive]}
-                  onPress={() => setHeightUnit('in')}
-                >
-                  <Text style={[styles.segmentText, heightUnit === 'in' && styles.segmentTextActive]}>in</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+            <SegmentedUnitRow
+              icon="resize-outline"
+              title="Height / Length Unit"
+              subtitle="Growth charts & milestones"
+              value={heightUnit}
+              options={[
+                { value: 'cm', label: 'cm' },
+                { value: 'in', label: 'in' },
+              ]}
+              onChange={setHeightUnit}
+              styles={styles}
+              colors={colors}
+            />
 
             <View style={styles.divider} />
 
-            {/* Temperature Unit */}
-            <View style={styles.row}>
-              <View style={styles.rowLabelCol}>
-                <Ionicons name="thermometer-outline" size={20} color={colors.onSurface} style={styles.rowIcon} />
-                <View>
-                  <Text style={styles.rowTitle}>Temperature Unit</Text>
-                  <Text style={styles.rowSubtitle}>Symptom journal & fever tracking</Text>
-                </View>
-              </View>
-              <View style={styles.segmentedCtrl}>
-                <TouchableOpacity
-                  style={[styles.segmentBtn, tempUnit === 'C' && styles.segmentBtnActive]}
-                  onPress={() => setTempUnit('C')}
-                >
-                  <Text style={[styles.segmentText, tempUnit === 'C' && styles.segmentTextActive]}>°C</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.segmentBtn, tempUnit === 'F' && styles.segmentBtnActive]}
-                  onPress={() => setTempUnit('F')}
-                >
-                  <Text style={[styles.segmentText, tempUnit === 'F' && styles.segmentTextActive]}>°F</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+            <SegmentedUnitRow
+              icon="thermometer-outline"
+              title="Temperature Unit"
+              subtitle="Symptom journal & fever tracking"
+              value={tempUnit}
+              options={[
+                { value: 'C', label: '°C' },
+                { value: 'F', label: '°F' },
+              ]}
+              onChange={setTempUnit}
+              styles={styles}
+              colors={colors}
+            />
           </View>
         </View>
 
@@ -718,101 +824,45 @@ export default function SettingsScreen() {
             Reminders & Alerts (Local Notifications)
           </Text>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
-            {/* Medication Reminders Row */}
-            <View style={{ paddingVertical: 10 }}>
-              <View style={styles.rowTop}>
-                <View style={styles.rowLabelCol}>
-                  <Ionicons name="time-outline" size={20} color={colors.primary} style={styles.rowIcon} />
-                  <View style={{ flex: 1, paddingRight: 8 }}>
-                    <Text style={[styles.rowTitle, { color: colors.onSurface }]}>Medication Reminders</Text>
-                    <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]}>
-                      {doseReminders
-                        ? 'Active • Daily dose alerts scheduled for 9:00 AM'
-                        : 'Daily dose notifications for active prescriptions'}
-                    </Text>
-                  </View>
-                </View>
-                <Switch
-                  value={doseReminders}
-                  onValueChange={(val) => {
-                    void setDoseReminders(val);
-                  }}
-                  trackColor={{ false: colors.outlineVariant, true: colors.primary }}
-                />
-              </View>
-
-              {doseReminders && (
-                <View style={styles.nudgeActionRow}>
-                  <TouchableOpacity
-                    style={[styles.nudgeBtn, { backgroundColor: colors.primaryContainer }]}
-                    onPress={handleTestMedicationNudge}
-                    disabled={isNudgingMed}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons
-                      name={isNudgingMed ? 'checkmark-circle' : 'notifications'}
-                      size={14}
-                      color={colors.primary}
-                    />
-                    <Text style={[styles.nudgeBtnText, { color: colors.primary }]}>
-                      {isNudgingMed ? 'Nudge Sent!' : 'Send Test Nudge'}
-                    </Text>
-                  </TouchableOpacity>
-                  <Text style={[styles.nudgeHint, { color: colors.onSurfaceVariant }]}>
-                    Nudges you to verify active doses in Health tab
-                  </Text>
-                </View>
-              )}
-            </View>
+            <ReminderAlertRow
+              icon="time-outline"
+              title="Medication Reminders"
+              subtitle={
+                doseReminders
+                  ? 'Active • Daily dose alerts scheduled for 9:00 AM'
+                  : 'Daily dose notifications for active prescriptions'
+              }
+              enabled={doseReminders}
+              onToggle={(val) => {
+                void setDoseReminders(val);
+              }}
+              isNudging={isNudgingMed}
+              onNudge={handleTestMedicationNudge}
+              nudgeHint="Nudges you to verify active doses in Health tab"
+              styles={styles}
+              colors={colors}
+            />
 
             <View style={styles.divider} />
 
-            {/* Milestone Check-ins Row */}
-            <View style={{ paddingVertical: 10 }}>
-              <View style={styles.rowTop}>
-                <View style={styles.rowLabelCol}>
-                  <Ionicons name="ribbon-outline" size={20} color={colors.primary} style={styles.rowIcon} />
-                  <View style={{ flex: 1, paddingRight: 8 }}>
-                    <Text style={[styles.rowTitle, { color: colors.onSurface }]}>Milestone Check-ins</Text>
-                    <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]}>
-                      {milestoneReminders
-                        ? `Active • Weekly CDC surveillance alerts for ${activeChild?.name || 'child'}`
-                        : 'Age-tier developmental milestone checks'}
-                    </Text>
-                  </View>
-                </View>
-                <Switch
-                  value={milestoneReminders}
-                  onValueChange={(val) => {
-                    void setMilestoneReminders(val);
-                  }}
-                  trackColor={{ false: colors.outlineVariant, true: colors.primary }}
-                />
-              </View>
-
-              {milestoneReminders && (
-                <View style={styles.nudgeActionRow}>
-                  <TouchableOpacity
-                    style={[styles.nudgeBtn, { backgroundColor: colors.primaryContainer }]}
-                    onPress={handleTestMilestoneNudge}
-                    disabled={isNudgingMilestone}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons
-                      name={isNudgingMilestone ? 'checkmark-circle' : 'notifications'}
-                      size={14}
-                      color={colors.primary}
-                    />
-                    <Text style={[styles.nudgeBtnText, { color: colors.primary }]}>
-                      {isNudgingMilestone ? 'Nudge Sent!' : 'Send Test Nudge'}
-                    </Text>
-                  </TouchableOpacity>
-                  <Text style={[styles.nudgeHint, { color: colors.onSurfaceVariant }]}>
-                    Nudges you to review age-tier milestone progress
-                  </Text>
-                </View>
-              )}
-            </View>
+            <ReminderAlertRow
+              icon="ribbon-outline"
+              title="Milestone Check-ins"
+              subtitle={
+                milestoneReminders
+                  ? `Active • Weekly CDC surveillance alerts for ${activeChild?.name || 'child'}`
+                  : 'Age-tier developmental milestone checks'
+              }
+              enabled={milestoneReminders}
+              onToggle={(val) => {
+                void setMilestoneReminders(val);
+              }}
+              isNudging={isNudgingMilestone}
+              onNudge={handleTestMilestoneNudge}
+              nudgeHint="Nudges you to review age-tier milestone progress"
+              styles={styles}
+              colors={colors}
+            />
           </View>
         </View>
 
@@ -820,45 +870,35 @@ export default function SettingsScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Clinical Catalogs & Standards</Text>
           <View style={styles.card}>
-            <View style={styles.standardItem}>
-              <View style={styles.standardHeader}>
-                <Text style={styles.standardTitle}>CDC & AAP Developmental Surveillance</Text>
-                <View style={styles.badgeSuccess}>
-                  <Text style={styles.badgeSuccessText}>2024 Revised</Text>
+            {CLINICAL_STANDARDS.map((standard, index) => {
+              const badgeStyle =
+                standard.badgeType === 'success'
+                  ? styles.badgeSuccess
+                  : standard.badgeType === 'primary'
+                    ? styles.badgePrimary
+                    : styles.badgeInfo;
+              const badgeTextStyle =
+                standard.badgeType === 'success'
+                  ? styles.badgeSuccessText
+                  : standard.badgeType === 'primary'
+                    ? styles.badgePrimaryText
+                    : styles.badgeInfoText;
+
+              return (
+                <View key={standard.title}>
+                  {index > 0 && <View style={styles.divider} />}
+                  <View style={styles.standardItem}>
+                    <View style={styles.standardHeader}>
+                      <Text style={styles.standardTitle}>{standard.title}</Text>
+                      <View style={badgeStyle}>
+                        <Text style={badgeTextStyle}>{standard.badgeText}</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.standardDesc}>{standard.desc}</Text>
+                  </View>
                 </View>
-              </View>
-              <Text style={styles.standardDesc}>
-                Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.
-              </Text>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.standardItem}>
-              <View style={styles.standardHeader}>
-                <Text style={styles.standardTitle}>ACIP & WHO Immunization Schedules</Text>
-                <View style={styles.badgePrimary}>
-                  <Text style={styles.badgePrimaryText}>WHO Compliant</Text>
-                </View>
-              </View>
-              <Text style={styles.standardDesc}>
-                Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.
-              </Text>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.standardItem}>
-              <View style={styles.standardHeader}>
-                <Text style={styles.standardTitle}>Primary Dentition Standard</Text>
-                <View style={styles.badgeInfo}>
-                  <Text style={styles.badgeInfoText}>20 Baby Teeth</Text>
-                </View>
-              </View>
-              <Text style={styles.standardDesc}>
-                Interactive eruption tracking based on standard pediatric dentistry chronological eruption windows.
-              </Text>
-            </View>
+              );
+            })}
           </View>
         </View>
 
@@ -935,9 +975,6 @@ export default function SettingsScreen() {
               Milestone Health Tracker is intended for personal health record tracking and developmental surveillance. It does not provide medical diagnoses and is not a substitute for clinical advice from a board-certified pediatrician.
             </Text>
           </View>
-          <Text style={styles.versionText}>
-            Milestone Health Tracker v1.0.0
-          </Text>
         </View>
       </ScrollView>
 

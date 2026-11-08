@@ -20,7 +20,7 @@ import { MedicalReportModal } from '../../components/MedicalReportModal';
 import { StatCard } from '../../components/StatCard';
 import { MILESTONES_CATALOG } from '../../constants/milestonesData';
 import type { AppThemeColors } from '../../constants/theme';
-import { VACCINES_CATALOG } from '../../constants/vaccinesData';
+import { getVaccineStatus, VACCINES_CATALOG } from '../../constants/vaccinesData';
 import { useApp } from '../../context/AppContext';
 
 export default function DashboardScreen() {
@@ -54,17 +54,15 @@ export default function DashboardScreen() {
   const vaccineStatusList = useMemo(() => {
     return VACCINES_CATALOG.map((v) => {
       const rec = vaccineRecords.find((r) => r.vaccineId === v.id);
-      const isCompleted = rec?.status === 'completed';
-      const isDelayed = !isCompleted && currentMonths >= v.dueAgeMonths + 2;
-      const isDue = !isCompleted && currentMonths >= v.dueAgeMonths && currentMonths < v.dueAgeMonths + 2;
-      const isUpcoming = !isCompleted && currentMonths < v.dueAgeMonths;
+      const status = getVaccineStatus(v.dueAgeMonths, currentMonths, rec);
       return {
         ...v,
         record: rec,
-        isCompleted,
-        isDelayed,
-        isDue,
-        isUpcoming,
+        status,
+        isCompleted: status === 'completed',
+        isDelayed: status === 'delayed',
+        isDue: status === 'due',
+        isUpcoming: status === 'upcoming',
       };
     });
   }, [vaccineRecords, currentMonths]);

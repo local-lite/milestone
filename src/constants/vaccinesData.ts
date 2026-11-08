@@ -1,4 +1,4 @@
-import { VaccineDefinition } from '../types';
+import { VaccineDefinition, VaccineStatus } from '../types';
 
 export const VACCINES_CATALOG: VaccineDefinition[] = [
   // =========================================================================
@@ -465,3 +465,18 @@ export const VACCINES_CATALOG: VaccineDefinition[] = [
     isMandatory: true,
   },
 ];
+
+/**
+ * Calculates current clinical status for a vaccine based on the child's age in months and records.
+ */
+export function getVaccineStatus(
+  dueAgeMonths: number,
+  childAgeMonths: number,
+  record?: { status?: VaccineStatus }
+): VaccineStatus {
+  if (record?.status === 'completed') return 'completed';
+  if (childAgeMonths >= dueAgeMonths + 2) return 'delayed';
+  if (childAgeMonths >= dueAgeMonths) return 'due';
+  return 'upcoming';
+}
+
