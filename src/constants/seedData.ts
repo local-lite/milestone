@@ -1,4 +1,4 @@
-import { Child, ChildMilestoneRecord, ChildVaccineRecord, Medication, GrowthRecord, ChildToothRecord, DoctorVisit, SymptomLog } from '../types';
+import { Child, ChildMilestoneRecord, ChildToothRecord, ChildVaccineRecord, DoctorVisit, GrowthRecord, Medication, SymptomLog } from '../types';
 
 // Let's create an anchor date for a realistic 13-14 month toddler
 // Assuming 2026 current date, birthDate ~ 14 months ago

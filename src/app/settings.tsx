@@ -29,6 +29,7 @@ export default function SettingsScreen() {
   const {
     activeChild,
     activeAge,
+    setActiveChildId,
     resetToSampleData,
     clearDemoData,
     childrenList,
@@ -107,7 +108,7 @@ export default function SettingsScreen() {
   const handleResetDemoData = () => {
     Alert.alert(
       'Restore Demo Dataset',
-      'This will reset your data to the sample clinical profile for Liam (14 months), including standard vaccines, vitals, and CDC milestones.',
+      'This will reset your data to the sample clinical profile for Liam Alexander (14 months), including standard vaccines, vitals, and CDC milestones.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -115,7 +116,7 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: async () => {
             await resetToSampleData();
-            Alert.alert('Restored', 'Sample profile for Liam restored successfully.');
+            Alert.alert('Restored', 'Sample profile for Liam Alexander restored successfully.');
           },
         },
       ]
@@ -229,38 +230,38 @@ export default function SettingsScreen() {
                 <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
               </TouchableOpacity>
 
-                <View style={styles.divider} />
+              <View style={styles.divider} />
 
-            <TouchableOpacity
-              style={styles.row}
-              onPress={() => setIsVaultModalOpen(true)}
-              activeOpacity={0.7}
-            >
-              <View style={styles.rowLabelCol}>
-                <Ionicons
-                  name={isBackupEnabled ? 'cloud-done' : 'cloud-outline'}
-                  size={20}
-                  color={isBackupEnabled ? colors.primary : colors.onSurfaceVariant}
-                  style={styles.rowIcon}
-                />
-                <View style={{ flex: 1, paddingRight: 8 }}>
-                  <Text style={[styles.rowTitle, { color: colors.onSurface }]}>Cloud Backup & Vault</Text>
-                  <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
-                    {isBackupEnabled
-                      ? `Active • ${driveProvider === 'onedrive' ? 'OneDrive' : 'Google Drive'} • ${formattedLastBackup}`
-                      : 'Disabled • Tap to configure and archive'}
-                  </Text>
+              <TouchableOpacity
+                style={styles.row}
+                onPress={() => setIsVaultModalOpen(true)}
+                activeOpacity={0.7}
+              >
+                <View style={styles.rowLabelCol}>
+                  <Ionicons
+                    name={isBackupEnabled ? 'cloud-done' : 'cloud-outline'}
+                    size={20}
+                    color={isBackupEnabled ? colors.primary : colors.onSurfaceVariant}
+                    style={styles.rowIcon}
+                  />
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={[styles.rowTitle, { color: colors.onSurface }]}>Cloud Backup & Vault</Text>
+                    <Text style={[styles.rowSubtitle, { color: colors.onSurfaceVariant }]} numberOfLines={1}>
+                      {isBackupEnabled
+                        ? `Active • ${driveProvider === 'onedrive' ? 'OneDrive' : 'Google Drive'} • ${formattedLastBackup}`
+                        : 'Disabled • Tap to configure and archive'}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <View style={styles.themeSelectorSummaryRow}>
-                <View style={isBackupEnabled ? styles.badgeActive : styles.badgeInactive}>
-                  <Text style={isBackupEnabled ? styles.badgeActiveText : styles.badgeInactiveText}>
-                    {isBackupEnabled ? 'Active' : 'Off'}
-                  </Text>
+                <View style={styles.themeSelectorSummaryRow}>
+                  <View style={isBackupEnabled ? styles.badgeActive : styles.badgeInactive}>
+                    <Text style={isBackupEnabled ? styles.badgeActiveText : styles.badgeInactiveText}>
+                      {isBackupEnabled ? 'Active' : 'Off'}
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} style={{ marginLeft: 6 }} />
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} style={{ marginLeft: 6 }} />
-              </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
             </View>
           ) : (
             <View style={styles.card}>
@@ -327,172 +328,176 @@ export default function SettingsScreen() {
               </TouchableOpacity>
             </View>
 
-            {/* Children in Family */}
-            {childrenList.length > 0 && (
-              <View style={styles.familyMembersList}>
+            {/* Children in Family (Selectable to switch active child) */}
+            <View style={styles.familyMembersList}>
+              <View style={styles.membersHeaderRow}>
                 <Text style={styles.membersListHeader}>
                   CHILDREN ({childrenList.length})
                 </Text>
-                {childrenList.map((child) => (
-                  <View key={child.id} style={styles.memberRow}>
-                    <View
-                      style={[
-                        styles.memberAvatar,
-                        { backgroundColor: child.avatarColor || colors.primary },
-                      ]}
-                    >
-                      <Text style={styles.memberAvatarText}>
-                        {child.name.charAt(0).toUpperCase()}
-                      </Text>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.memberDisplayName}>
-                        {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {child.name}
-                      </Text>
-                      <Text style={styles.memberRoleText}>
-                        Born {child.birthDate} • Child
-                      </Text>
-                    </View>
-                    <View style={styles.childBadge}>
-                      <Text style={styles.childBadgeText}>Child</Text>
-                    </View>
-                  </View>
-                ))}
+                <TouchableOpacity
+                  style={styles.manageChildrenBtn}
+                  onPress={() => setIsSwitcherOpen(true)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="swap-horizontal" size={13} color={colors.primary} />
+                  <Text style={styles.manageChildrenBtnText}>Switch / Manage</Text>
+                </TouchableOpacity>
               </View>
-            )}
+
+              {childrenList.length > 0 ? (
+                childrenList.map((child) => {
+                  const isActive = child.id === activeChild?.id;
+                  return (
+                    <TouchableOpacity
+                      key={child.id}
+                      style={[
+                        styles.memberRow,
+                        styles.childSelectableRow,
+                        isActive && styles.childActiveRow,
+                      ]}
+                      onPress={() => setActiveChildId(child.id)}
+                      activeOpacity={0.7}
+                    >
+                      <View
+                        style={[
+                          styles.memberAvatar,
+                          { backgroundColor: child.avatarColor || colors.primary },
+                        ]}
+                      >
+                        <Text style={styles.memberAvatarText}>
+                          {child.name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase() || child.name.charAt(0).toUpperCase()}
+                        </Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <Text
+                            style={[
+                              styles.memberDisplayName,
+                              isActive && { color: colors.primary, fontWeight: '700' },
+                            ]}
+                          >
+                            {child.gender === 'boy' ? '👦' : child.gender === 'girl' ? '👧' : '✨'} {child.name}
+                          </Text>
+                          {isActive && (
+                            <View style={styles.activeTagBadge}>
+                              <Text style={styles.activeTagText}>Active</Text>
+                            </View>
+                          )}
+                        </View>
+                        <Text style={styles.memberRoleText}>
+                          {isActive ? `${activeAge.formatted} • Born ${child.birthDate}` : `Born ${child.birthDate} • Tap to switch`}
+                        </Text>
+                      </View>
+                      <View style={styles.childSelectionIndicator}>
+                        {isActive ? (
+                          <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
+                        ) : (
+                          <Ionicons name="ellipse-outline" size={20} color={colors.outlineVariant} />
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })
+              ) : (
+                <TouchableOpacity
+                  style={styles.noChildrenRow}
+                  onPress={() => setIsSwitcherOpen(true)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.noChildrenTitle}>No child profiles yet</Text>
+                    <Text style={styles.noChildrenSubtitle}>Tap to add your child to this family</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color={colors.onSurfaceVariant} />
+                </TouchableOpacity>
+              )}
+            </View>
 
             {/* Parents & Guardians / Adult Members */}
             {familyMembers.length > 0 && (
-              <View style={[styles.familyMembersList, { marginTop: childrenList.length > 0 ? 12 : 0 }]}>
+              <View style={[styles.familyMembersList, { marginTop: 12 }]}>
                 <Text style={styles.membersListHeader}>
                   PARENTS &amp; CAREGIVERS ({familyMembers.length})
                 </Text>
-                {familyMembers.map((member) => (
-                  <View key={member.userId} style={styles.memberRow}>
-                    <View style={styles.memberAvatar}>
-                      <Text style={styles.memberAvatarText}>
-                        {member.displayName.charAt(0).toUpperCase()}
-                      </Text>
+                {familyMembers.map((member) => {
+                  const memberFullName = member.isSelf && currentUser?.name ? currentUser.name : member.displayName;
+                  return (
+                    <View key={member.userId} style={styles.memberRow}>
+                      <View style={styles.memberAvatar}>
+                        <Text style={styles.memberAvatarText}>
+                          {memberFullName.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase() || memberFullName.charAt(0).toUpperCase()}
+                        </Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.memberDisplayName}>
+                          {memberFullName} {member.isSelf && <Text style={{ color: colors.primary }}> (You)</Text>}
+                        </Text>
+                        <Text style={styles.memberRoleText}>
+                          {member.role === 'owner' ? '👑 Family Owner' : member.role === 'parent' ? '🛡️ Parent' : member.role === 'caregiver' ? '🩺 Caregiver' : '👶 Kid'}
+                        </Text>
+                      </View>
+                      {familyRole === 'owner' && !member.isSelf && (
+                        <TouchableOpacity
+                          onPress={() => {
+                            Alert.alert(
+                              'Remove Member',
+                              `Are you sure you want to remove ${member.displayName} from this family? They will lose access to shared child records.`,
+                              [
+                                { text: 'Cancel', style: 'cancel' },
+                                {
+                                  text: 'Remove',
+                                  style: 'destructive',
+                                  onPress: () => removeFamilyMember(member.userId),
+                                },
+                              ]
+                            );
+                          }}
+                          style={styles.removeMemberBtn}
+                        >
+                          <Ionicons name="trash-outline" size={16} color={colors.error} />
+                        </TouchableOpacity>
+                      )}
                     </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.memberDisplayName}>
-                        {member.displayName} {member.isSelf && <Text style={{ color: colors.primary }}> (You)</Text>}
-                      </Text>
-                      <Text style={styles.memberRoleText}>
-                        {member.role === 'owner' ? '👑 Family Owner' : member.role === 'parent' ? '🛡️ Parent' : member.role === 'caregiver' ? '🩺 Caregiver' : '👶 Kid'}
-                      </Text>
-                    </View>
-                    {familyRole === 'owner' && !member.isSelf && (
-                      <TouchableOpacity
-                        onPress={() => {
-                          Alert.alert(
-                            'Remove Member',
-                            `Are you sure you want to remove ${member.displayName} from this family? They will lose access to shared child records.`,
-                            [
-                              { text: 'Cancel', style: 'cancel' },
-                              {
-                                text: 'Remove',
-                                style: 'destructive',
-                                onPress: () => removeFamilyMember(member.userId),
-                              },
-                            ]
-                          );
-                        }}
-                        style={styles.removeMemberBtn}
-                      >
-                        <Ionicons name="trash-outline" size={16} color={colors.error} />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                ))}
+                  );
+                })}
               </View>
             )}
           </View>
         </View>
 
-        {/* Child Profile Quick Card */}
-        {activeChild ? (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Active Profile</Text>
-            <View style={styles.childCard}>
-              <View style={[styles.avatar, { backgroundColor: activeChild.avatarColor || colors.primary }]}>
-                <Text style={styles.avatarText}>{activeChild.name.charAt(0)}</Text>
-              </View>
-              <View style={styles.childMeta}>
-                <Text style={styles.childName}>{activeChild.name}</Text>
-                <Text style={styles.childAgeText}>
-                  {activeChild.gender === 'boy' ? '👦' : activeChild.gender === 'girl' ? '👧' : '✨'} {activeAge.formatted} • Born {activeChild.birthDate}
-                </Text>
-                {activeChild.pediatricianName && (
-                  <Text style={styles.pediatricianText}>
-                    Pediatrician: Dr. {activeChild.pediatricianName}
-                  </Text>
-                )}
-              </View>
-              <TouchableOpacity
-                style={styles.manageBtn}
-                onPress={() => setIsSwitcherOpen(true)}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.manageBtnText}>Switch</Text>
-              </TouchableOpacity>
+        {/* Generate Full Medical Report PDF */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Medical Reports & Records</Text>
+          <TouchableOpacity
+            style={[
+              styles.reportActionCard,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
+            onPress={() => setIsReportModalOpen(true)}
+            activeOpacity={0.75}
+          >
+            <View style={[styles.reportIconBox, { backgroundColor: colors.primaryContainer }]}>
+              <Ionicons name="document-text" size={22} color={colors.primary} />
             </View>
-
-            {/* Generate Full Medical Report PDF */}
-            <TouchableOpacity
-              style={[
-                styles.reportActionCard,
-                {
-                  backgroundColor: colors.surface,
-                  borderColor: colors.outlineVariant,
-                },
-              ]}
-              onPress={() => setIsReportModalOpen(true)}
-              activeOpacity={0.75}
-            >
-              <View style={[styles.reportIconBox, { backgroundColor: colors.primaryContainer }]}>
-                <Ionicons name="document-text" size={22} color={colors.primary} />
-              </View>
-              <View style={styles.reportTextCol}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Text style={[styles.reportTitle, { color: colors.onSurface }]}>
-                    Export Medical Record (PDF)
-                  </Text>
-                </View>
-                <Text style={[styles.reportSubtitle, { color: colors.onSurfaceVariant }]}>
-                  Generate clinical summary report with vitals, vaccines, medications &amp; CDC milestones
+            <View style={styles.reportTextCol}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={[styles.reportTitle, { color: colors.onSurface }]}>
+                  Export Medical Record (PDF)
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
-            </TouchableOpacity>
-
-            <Text style={styles.sectionHint}>
-              Managing {childrenList.length} {childrenList.length === 1 ? 'child profile' : 'children profiles'} in family account.
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Child Profiles</Text>
-            <View style={styles.card}>
-              <View style={styles.row}>
-                <View style={styles.rowLabelCol}>
-                  <Ionicons name="people-outline" size={20} color={colors.onSurfaceVariant} style={styles.rowIcon} />
-                  <View>
-                    <Text style={styles.rowTitle}>No Child Profiles</Text>
-                    <Text style={styles.rowSubtitle}>Add your child profile to start tracking records</Text>
-                  </View>
-                </View>
-                <TouchableOpacity
-                  style={styles.manageBtn}
-                  onPress={() => setIsSwitcherOpen(true)}
-                  activeOpacity={0.7}
-                >
-                  <Text style={styles.manageBtnText}>+ Add</Text>
-                </TouchableOpacity>
-              </View>
+              <Text style={[styles.reportSubtitle, { color: colors.onSurfaceVariant }]}>
+                {activeChild
+                  ? `Clinical summary report for ${activeChild.name} with vitals, vaccines, medications & CDC milestones`
+                  : 'Generate clinical summary report with vitals, vaccines, medications & CDC milestones'}
+              </Text>
             </View>
-          </View>
-        )}
+            <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+          </TouchableOpacity>
+        </View>
 
         {/* Appearance & Theme Mode (Opens Modal) */}
         <View style={styles.section}>
@@ -799,7 +804,7 @@ export default function SettingsScreen() {
               <Ionicons name="refresh-circle-outline" size={22} color={colors.warning} />
               <View style={styles.actionTextCol}>
                 <Text style={styles.actionTitle}>Seed Demo Data</Text>
-                <Text style={styles.actionSubtitle}>Reset SQLite database to Liam (14 mo) sample data</Text>
+                <Text style={styles.actionSubtitle}>Reset SQLite database to Liam Alexander (14 mo) sample data</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
@@ -831,8 +836,8 @@ export default function SettingsScreen() {
               {`${isCloudSyncEnabled
                 ? 'Records are stored in SQLite on this device and synced automatically to your Convex account.'
                 : 'Records are stored in SQLite on this device. Automatic Convex sync is off for this account.'} ${isBackupEnabled
-                ? `A separate database snapshot is uploaded to ${driveProvider === 'onedrive' ? 'Microsoft OneDrive' : 'Google Drive'} only when you tap Back Up Now.`
-                : 'Optional Google Drive or OneDrive snapshot backups are off.'}`}
+                  ? `A separate database snapshot is uploaded to ${driveProvider === 'onedrive' ? 'Microsoft OneDrive' : 'Google Drive'} only when you tap Back Up Now.`
+                  : 'Optional Google Drive or OneDrive snapshot backups are off.'}`}
             </Text>
             <View style={styles.disclaimerDivider} />
             <Text style={styles.disclaimerNotice}>
@@ -945,12 +950,6 @@ const createStyles = (colors: AppThemeColors) =>
       marginBottom: 8,
       marginLeft: 4,
     },
-    sectionHint: {
-      fontSize: 11,
-      color: colors.onSurfaceVariant,
-      marginTop: 6,
-      marginLeft: 4,
-    },
     card: {
       backgroundColor: colors.surface,
       borderRadius: 16,
@@ -959,58 +958,6 @@ const createStyles = (colors: AppThemeColors) =>
       paddingHorizontal: 16,
       paddingVertical: 4,
       shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
-    },
-    childCard: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: colors.surface,
-      borderRadius: 16,
-      borderWidth: 1,
-      borderColor: colors.primary,
-      padding: 14,
-      shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
-    },
-    avatar: {
-      width: 46,
-      height: 46,
-      borderRadius: 23,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginRight: 12,
-    },
-    avatarText: {
-      fontSize: 20,
-      fontWeight: '700',
-      color: colors.onPrimary,
-    },
-    childMeta: {
-      flex: 1,
-    },
-    childName: {
-      fontSize: 14,
-      fontWeight: '700',
-      color: colors.onSurface,
-    },
-    childAgeText: {
-      fontSize: 11,
-      color: colors.onSurfaceVariant,
-      marginTop: 2,
-    },
-    pediatricianText: {
-      fontSize: 11,
-      color: colors.onSurfaceVariant,
-      marginTop: 2,
-    },
-    manageBtn: {
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 9999,
-      backgroundColor: colors.primaryContainer,
-    },
-    manageBtnText: {
-      fontSize: 11,
-      fontWeight: '700',
-      color: colors.primary,
     },
     row: {
       flexDirection: 'row',
@@ -1460,7 +1407,72 @@ const createStyles = (colors: AppThemeColors) =>
       fontWeight: '700',
       color: colors.onSurfaceVariant,
       letterSpacing: 0.5,
-      marginBottom: 10,
+    },
+    membersHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 6,
+    },
+    manageChildrenBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 8,
+      backgroundColor: colors.surfaceVariant,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+    },
+    manageChildrenBtnText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.primary,
+    },
+    childSelectableRow: {
+      borderRadius: 12,
+      paddingHorizontal: 8,
+      marginHorizontal: -8,
+    },
+    childActiveRow: {
+      backgroundColor: colors.surfaceVariant,
+    },
+    activeTagBadge: {
+      backgroundColor: colors.primaryContainer,
+      paddingHorizontal: 6,
+      paddingVertical: 1,
+      borderRadius: 4,
+    },
+    activeTagText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.onPrimaryContainer,
+    },
+    childSelectionIndicator: {
+      paddingLeft: 4,
+    },
+    noChildrenRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingVertical: 10,
+      paddingHorizontal: 10,
+      borderRadius: 10,
+      backgroundColor: colors.surfaceVariant,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      borderStyle: 'dashed',
+    },
+    noChildrenTitle: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    noChildrenSubtitle: {
+      fontSize: 11,
+      color: colors.onSurfaceVariant,
+      marginTop: 1,
     },
     memberRow: {
       flexDirection: 'row',

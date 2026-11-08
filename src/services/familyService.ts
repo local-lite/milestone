@@ -1,7 +1,7 @@
-import { getSharedConvexClient } from '../db';
-import type { OAuthProvider } from '../auth';
-import type { Family, FamilyMember, FamilyRole } from '../types';
 import { api } from '../../convex/_generated/api';
+import type { OAuthProvider } from '../auth';
+import { getSharedConvexClient } from '../db';
+import type { Family, FamilyMember, FamilyRole } from '../types';
 
 export interface FamilyState {
   family: Family | null;
@@ -152,14 +152,15 @@ export async function joinFamily(
 export async function fetchFamilyMembers(
   familyId: string,
   userId?: string | null,
-  authProvider?: OAuthProvider | 'demo'
+  authProvider?: OAuthProvider | 'demo',
+  userName?: string
 ): Promise<FamilyMember[]> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client || familyId === 'fam_local_default') {
     return [
       {
-        userId: 'local_user',
-        displayName: 'You (Owner)',
+        userId: userId || 'local_user',
+        displayName: userName || 'You',
         role: 'owner',
         joinedAt: Date.now(),
         isSelf: true,

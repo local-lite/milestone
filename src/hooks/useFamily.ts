@@ -53,7 +53,7 @@ export function useFamily(
       if (famData?.family) {
         setFamily(famData.family);
         setFamilyRole(famData.role);
-        const memberList = await fetchFamilyMembers(famData.family.id, currentUser.id, currentUser.provider);
+        const memberList = await fetchFamilyMembers(famData.family.id, currentUser.id, currentUser.provider, currentUser.name);
         setMembers(memberList);
       } else {
         setFamily(null);
@@ -104,7 +104,7 @@ export function useFamily(
         if (famData?.family) {
           setFamily(famData.family);
           setFamilyRole(famData.role);
-          const memberList = await fetchFamilyMembers(famData.family.id, currentUser.id, currentUser.provider);
+          const memberList = await fetchFamilyMembers(famData.family.id, currentUser.id, currentUser.provider, currentUser.name);
           if (!isCancelled) setMembers(memberList);
         } else {
           setFamily(null);

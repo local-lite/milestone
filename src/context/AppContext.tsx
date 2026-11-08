@@ -1,21 +1,57 @@
-import { AccessProvider, MilestoneAccessEvaluator } from '../access';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
-import { useTheme } from './ThemeContext';
-import { type AppTheme, type AppThemeColors, type ThemeMode } from '../constants/theme';
+import { AccessProvider, MilestoneAccessEvaluator } from '../access';
 import {
+  AUTH_PROVIDERS,
   gitHubAuthClient,
   googleAuthClient,
+  isSessionExpiredError,
   microsoftAuthClient,
   onSessionExpired,
-  isSessionExpiredError,
-  AUTH_PROVIDERS,
   type GitHubUser,
   type GoogleUser,
   type MicrosoftUser,
 } from '../auth';
-import { useUserData } from '../hooks';
 import { ProgressIndicator } from '../components/ProgressIndicator';
+import { type AppTheme, type AppThemeColors, type ThemeMode } from '../constants/theme';
+import { resetSyncClientCache, setActiveDatabaseUser, stopSyncClient } from '../db';
+import { useUserData } from '../hooks';
+import { useFamily } from '../hooks/useFamily';
+import {
+  createCloudBackup,
+  deleteCloudBackup,
+  getBackupPreferences,
+  listCloudBackups,
+  restoreCloudBackup,
+  setBackupEnabled,
+  setDriveProvider,
+  type CloudBackupFile,
+  type DriveProvider,
+} from '../services/backupService';
+import {
+  cancelMedicationReminders,
+  cancelMilestoneCheckins,
+  requestNotificationPermissions,
+  scheduleMedicationReminders,
+  scheduleMilestoneCheckins,
+  sendMedicationActivationNudge,
+  sendMilestoneActivationNudge,
+} from '../services/notificationService';
+import {
+  getDoseRemindersSync,
+  getHeightUnitSync,
+  getMilestoneRemindersSync,
+  getTempUnitSync,
+  getWeightUnitSync,
+  setDoseRemindersSync,
+  setHeightUnitSync,
+  setMilestoneRemindersSync,
+  setTempUnitSync,
+  setWeightUnitSync,
+  type HeightUnit,
+  type TemperatureUnit,
+  type WeightUnit,
+} from '../services/settingsService';
 import {
   Child,
   ChildMilestoneRecord,
@@ -33,46 +69,10 @@ import {
   ToothPosition,
   VaccineStatus,
 } from '../types';
-import { useFamily } from '../hooks/useFamily';
-import { resetSyncClientCache, stopSyncClient, setActiveDatabaseUser } from '../db';
-import {
-  createCloudBackup,
-  deleteCloudBackup,
-  getBackupPreferences,
-  listCloudBackups,
-  restoreCloudBackup,
-  setBackupEnabled,
-  setDriveProvider,
-  type CloudBackupFile,
-  type DriveProvider,
-} from '../services/backupService';
-import {
-  getWeightUnitSync,
-  setWeightUnitSync,
-  getHeightUnitSync,
-  setHeightUnitSync,
-  getTempUnitSync,
-  setTempUnitSync,
-  getDoseRemindersSync,
-  setDoseRemindersSync,
-  getMilestoneRemindersSync,
-  setMilestoneRemindersSync,
-  type WeightUnit,
-  type HeightUnit,
-  type TemperatureUnit,
-} from '../services/settingsService';
-import {
-  cancelMedicationReminders,
-  cancelMilestoneCheckins,
-  requestNotificationPermissions,
-  scheduleMedicationReminders,
-  scheduleMilestoneCheckins,
-  sendMedicationActivationNudge,
-  sendMilestoneActivationNudge,
-} from '../services/notificationService';
 import { AgeBreakdown, computeAge } from '../utils/age';
+import { useTheme } from './ThemeContext';
 
-export type { WeightUnit, HeightUnit, TemperatureUnit };
+export type { HeightUnit, TemperatureUnit, WeightUnit };
 
 export type AuthProviderType = 'google' | 'microsoft' | 'github' | 'demo';
 
@@ -436,7 +436,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               } catch (tokenErr) {
                 if (isSessionExpiredError(tokenErr)) {
                   console.warn('Google session expired on startup:', tokenErr);
-                  await googleAuthClient.signOut().catch(() => {});
+                  await googleAuthClient.signOut().catch(() => { });
                   setGoogleUser(null);
                   setCurrentUser(null);
                   setAuthError(tokenErr as Error);
@@ -477,7 +477,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             } catch (tokenErr) {
               if (isSessionExpiredError(tokenErr)) {
                 console.warn('Microsoft session expired on startup:', tokenErr);
-                await microsoftAuthClient.signOut().catch(() => {});
+                await microsoftAuthClient.signOut().catch(() => { });
                 setCurrentUser(null);
                 setAuthError(tokenErr as Error);
                 setIsLoadingAuth(false);
@@ -545,37 +545,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const unsubMs = AUTH_PROVIDERS.microsoft.active
       ? microsoftAuthClient.onAuthStateChange((u) => {
-          if (!isMounted) return;
-          if (u) {
-            setCurrentUser({
-              id: u.id,
-              name: u.name,
-              email: u.email,
-              picture: u.picture,
-              provider: 'microsoft',
-            });
-          } else {
-            setCurrentUser((prev) => (prev?.provider === 'microsoft' ? null : prev));
-          }
-        })
-      : () => {};
+        if (!isMounted) return;
+        if (u) {
+          setCurrentUser({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            picture: u.picture,
+            provider: 'microsoft',
+          });
+        } else {
+          setCurrentUser((prev) => (prev?.provider === 'microsoft' ? null : prev));
+        }
+      })
+      : () => { };
 
     const unsubGh = AUTH_PROVIDERS.github.active
       ? gitHubAuthClient.onAuthStateChange((u) => {
-          if (!isMounted) return;
-          if (u) {
-            setCurrentUser({
-              id: u.id,
-              name: u.name,
-              email: u.email,
-              picture: u.avatarUrl,
-              provider: 'github',
-            });
-          } else {
-            setCurrentUser((prev) => (prev?.provider === 'github' ? null : prev));
-          }
-        })
-      : () => {};
+        if (!isMounted) return;
+        if (u) {
+          setCurrentUser({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            picture: u.avatarUrl,
+            provider: 'github',
+          });
+        } else {
+          setCurrentUser((prev) => (prev?.provider === 'github' ? null : prev));
+        }
+      })
+      : () => { };
 
     // Handle session expired events from background sync or Convex
     const unsubExpired = onSessionExpired(async (reason) => {
@@ -730,7 +730,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const prevUserId = currentUser?.id;
       if (prevUserId) {
-        await stopSyncClient(prevUserId).catch(() => {});
+        await stopSyncClient(prevUserId).catch(() => { });
       }
       resetSyncClientCache();
       setActiveDatabaseUser(null);
@@ -842,6 +842,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
   }, [family?.id, childrenList, updateChild]);
+
+  // Ensure initial/seeded child profile displays full name "Liam Alexander"
+  useEffect(() => {
+    if (childrenList.length > 0) {
+      for (const child of childrenList) {
+        const trimmed = child.name.trim().toLowerCase();
+        if (trimmed === 'liam' || trimmed === 'liam alexander') {
+          updateChild(child.id, { name: 'Liam Alexander' });
+        }
+      }
+    }
+  }, [childrenList, updateChild]);
 
   const handleAddChild = useCallback(
     (childData: Omit<Child, 'id'>) => {
