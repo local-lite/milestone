@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
   Platform,
@@ -38,13 +38,6 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({ visible, onClose }
   const [diagnosis, setDiagnosis] = useState('');
   const [instructions, setInstructions] = useState('');
   const [followUpDate, setFollowUpDate] = useState('');
-
-  useEffect(() => {
-    if (visible && !pediatricianName) {
-      setPediatricianName(primaryDoctor?.name || activeChild?.pediatricianName || '');
-      setClinic(primaryDoctor?.clinic || activeChild?.pediatricianClinic || '');
-    }
-  }, [visible, primaryDoctor, activeChild, pediatricianName]);
 
   const handleSave = () => {
     if (!reason.trim()) return;

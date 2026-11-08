@@ -10,6 +10,7 @@ const SYNC_TABLES = [
   'teeth',
   'visits',
   'symptoms',
+  'doctors',
 ] as const;
 
 type SyncTable = (typeof SYNC_TABLES)[number];

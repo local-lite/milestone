@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -31,44 +31,21 @@ const COMMON_SPECIALTIES = [
   'General Practitioner',
 ];
 
-export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
-  visible,
-  onClose,
-  doctorToEdit,
-}) => {
+const DoctorModalContent: React.FC<{
+  onClose: () => void;
+  doctorToEdit?: FamilyDoctor | null;
+}> = ({ onClose, doctorToEdit }) => {
   const insets = useSafeAreaInsets();
   const { addDoctor, updateDoctor, colors } = useApp();
 
-  const [name, setName] = useState('');
-  const [specialty, setSpecialty] = useState('Pediatrician');
-  const [clinic, setClinic] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [address, setAddress] = useState('');
-  const [notes, setNotes] = useState('');
-  const [isPrimary, setIsPrimary] = useState(false);
-
-  useEffect(() => {
-    if (doctorToEdit) {
-      setName(doctorToEdit.name || '');
-      setSpecialty(doctorToEdit.specialty || 'Pediatrician');
-      setClinic(doctorToEdit.clinic || '');
-      setPhone(doctorToEdit.phone || '');
-      setEmail(doctorToEdit.email || '');
-      setAddress(doctorToEdit.address || '');
-      setNotes(doctorToEdit.notes || '');
-      setIsPrimary(Boolean(doctorToEdit.isPrimary));
-    } else {
-      setName('');
-      setSpecialty('Pediatrician');
-      setClinic('');
-      setPhone('');
-      setEmail('');
-      setAddress('');
-      setNotes('');
-      setIsPrimary(false);
-    }
-  }, [doctorToEdit, visible]);
+  const [name, setName] = useState(doctorToEdit?.name || '');
+  const [specialty, setSpecialty] = useState(doctorToEdit?.specialty || 'Pediatrician');
+  const [clinic, setClinic] = useState(doctorToEdit?.clinic || '');
+  const [phone, setPhone] = useState(doctorToEdit?.phone || '');
+  const [email, setEmail] = useState(doctorToEdit?.email || '');
+  const [address, setAddress] = useState(doctorToEdit?.address || '');
+  const [notes, setNotes] = useState(doctorToEdit?.notes || '');
+  const [isPrimary, setIsPrimary] = useState(Boolean(doctorToEdit?.isPrimary));
 
   const handleSave = () => {
     if (!name.trim()) return;
@@ -103,13 +80,7 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
   const isSaveEnabled = name.trim().length > 0;
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
-    >
-      <View style={styles.overlay}>
+    <View style={styles.overlay}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.keyboardAvoid}
@@ -378,6 +349,28 @@ export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
           </View>
         </KeyboardAvoidingView>
       </View>
+  );
+};
+
+export const AddDoctorModal: React.FC<AddDoctorModalProps> = ({
+  visible,
+  onClose,
+  doctorToEdit,
+}) => {
+  if (!visible) return null;
+
+  return (
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onClose}
+    >
+      <DoctorModalContent
+        key={doctorToEdit?.id ?? 'new'}
+        onClose={onClose}
+        doctorToEdit={doctorToEdit}
+      />
     </Modal>
   );
 };
