@@ -3,7 +3,6 @@ import { httpAction } from './_generated/server';
 
 const JWT_ISSUER = 'https://milestone.local-lite';
 const JWT_AUDIENCE = 'milestone-mobile';
-const PRIVATE_KEY_ENV = 'CONVEX_AUTH_PRIVATE_KEY';
 
 type OAuthProvider = 'google' | 'github';
 
@@ -129,7 +128,7 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
       );
     }
 
-    const privateKeyPem = process.env[PRIVATE_KEY_ENV];
+    const privateKeyPem = process.env.CONVEX_AUTH_PRIVATE_KEY;
     if (!privateKeyPem)
       throw new Error('Convex auth signing key is not configured.');
     const privateKey = await importPKCS8(privateKeyPem, 'RS256');

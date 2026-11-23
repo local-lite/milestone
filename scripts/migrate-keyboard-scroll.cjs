@@ -1,3 +1,4 @@
+/* global __dirname */
 /**
  * Migration Script: migrate-keyboard-scroll.cjs
  *
