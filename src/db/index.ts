@@ -1,5 +1,6 @@
 import { ConvexClient } from 'convex/browser';
 import * as SQLite from 'expo-sqlite';
+import NetInfo from '@react-native-community/netinfo';
 import { type LocalFirstClient, type RelationshipDefinition } from 'local-lite';
 import { createSyncClient, defineSyncConfig } from 'local-lite/config';
 import {
@@ -185,6 +186,24 @@ export function getSharedConvexClient(
   return client;
 }
 
+const mobileNetworkProvider = {
+  isOnline: async (): Promise<boolean> => {
+    try {
+      const state = await NetInfo.fetch();
+      return Boolean(state.isConnected && state.isInternetReachable !== false);
+    } catch {
+      return true;
+    }
+  },
+  subscribe: (callback: (isOnline: boolean) => void): (() => void) => {
+    return NetInfo.addEventListener((state) => {
+      callback(
+        Boolean(state.isConnected && state.isInternetReachable !== false),
+      );
+    });
+  },
+};
+
 export function getSyncClient(
   userId?: string | null,
   authProvider?: OAuthProvider | 'local' | 'demo',
@@ -216,6 +235,18 @@ export function getSyncClient(
       // Avoid local-lite's dynamic `require('react-native')` AppState probe,
       // which Metro cannot resolve from this bundled client.
       autoPauseOnBackground: false,
+      network: mobileNetworkProvider,
+      requestTimeoutMs: 15000,
+      logger: {
+        error: (message: string, ...args: unknown[]) => {
+          // On mobile, background sync timeouts or offline disconnects are expected
+          // during intermittent connectivity. Log via warn to avoid popping the React Native RedBox.
+          console.warn('[local-lite]', message, ...args);
+        },
+        warn: (message: string, ...args: unknown[]) => {
+          console.warn('[local-lite]', message, ...args);
+        },
+      },
       convex: convexClient
         ? {
             client: convexClient,
