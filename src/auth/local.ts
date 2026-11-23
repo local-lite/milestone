@@ -1,11 +1,12 @@
 import * as SQLite from 'expo-sqlite';
 import {
-  ExpoSQLiteAdapter,
   LocalAuthEngine,
   type LocalUser,
+  type RemoteAuthExchangeContext,
   type SignInResult,
   type SignUpOptions,
-} from 'local-lite';
+} from 'local-lite/auth';
+import { ExpoSQLiteAdapter } from 'local-lite/expo-sqlite';
 
 let localAuthInstance: LocalAuthEngine | null = null;
 let initPromise: Promise<LocalAuthEngine> | null = null;
@@ -15,7 +16,10 @@ export function getLocalAuthEngine(): LocalAuthEngine {
     const db = SQLite.openDatabaseSync('milestone_auth.db');
     const adapter = new ExpoSQLiteAdapter(db);
     localAuthInstance = new LocalAuthEngine(adapter, {
-      remoteAuthHandler: async ({ user, session }) => {
+      remoteAuthHandler: async ({
+        user,
+        session,
+      }: RemoteAuthExchangeContext) => {
         const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
         const convexAuthUrl =
           process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
@@ -61,7 +65,7 @@ export async function initLocalAuthEngine(): Promise<LocalAuthEngine> {
     initPromise = engine
       .initialize()
       .then(() => engine)
-      .catch((err) => {
+      .catch((err: unknown) => {
         initPromise = null;
         throw err;
       });

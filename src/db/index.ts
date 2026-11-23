@@ -1,11 +1,7 @@
 import { ConvexClient } from 'convex/browser';
 import * as SQLite from 'expo-sqlite';
-import {
-  createSyncClient,
-  defineSyncConfig,
-  type LocalFirstClient,
-  type RelationshipDefinition,
-} from 'local-lite';
+import { type LocalFirstClient, type RelationshipDefinition } from 'local-lite';
+import { createSyncClient, defineSyncConfig } from 'local-lite/config';
 import {
   getOAuthAccessToken,
   isSessionExpiredError,
@@ -235,12 +231,13 @@ export function getSyncClient(
       },
     });
 
-    promise = createSyncClient(config).catch((err) => {
+    const createdPromise = createSyncClient(config).catch((err: unknown) => {
       clientPromises.delete(dbName);
       throw err;
     });
 
-    clientPromises.set(dbName, promise);
+    clientPromises.set(dbName, createdPromise);
+    return createdPromise;
   }
 
   return promise;

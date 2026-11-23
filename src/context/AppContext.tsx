@@ -503,7 +503,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
                 id: gUser.id,
                 name: gUser.name,
                 email: gUser.email,
-                picture: gUser.picture,
+                picture: gUser.avatarUrl,
                 provider: 'demo',
               });
               return;
@@ -516,7 +516,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
                   id: u.id,
                   name: u.name,
                   email: u.email,
-                  picture: u.picture,
+                  picture: u.avatarUrl,
                   provider: 'google',
                 }),
               );
@@ -567,7 +567,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           id: u.id,
           name: u.name,
           email: u.email,
-          picture: u.picture,
+          picture: u.avatarUrl,
           provider: u.id === 'demo-parent-001' ? 'demo' : 'google',
         });
       } else {
@@ -599,7 +599,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       : () => {};
 
     const localEngine = getLocalAuthEngine();
-    const unsubLocal = localEngine.onAuthStateChange((u) => {
+    const unsubLocal = localEngine.onAuthStateChange((u: any) => {
       if (!isMounted) return;
       if (u) {
         setCurrentUser({
@@ -681,7 +681,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
             id: u.id,
             name: u.name,
             email: u.email,
-            picture: u.picture,
+            picture: u.avatarUrl,
             provider: 'google',
           });
         },
@@ -784,14 +784,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       };
       const gDemo: GoogleUser = {
         id: demoUser.id,
-        userId: demoUser.id,
         email: demoUser.email,
         emailVerified: true,
         name: demoUser.name,
-        displayName: demoUser.name,
         givenName: 'Sarah',
         familyName: 'Miller',
-        picture: demoUser.picture,
+        avatarUrl: demoUser.picture,
         provider: 'google',
         providerAccountId: 'demo-parent-001',
       };
