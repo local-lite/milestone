@@ -42,45 +42,26 @@ async function verifyProviderToken(
   }
 
   let email =
-    typeof profile.email === 'string' && profile.email.trim().length > 0
+    typeof profile.email === 'string' && profile.email.trim()
       ? profile.email.trim().toLowerCase()
       : undefined;
 
   if (provider === 'github' && !email) {
-    try {
-      const emailResp = await fetch('https://api.github.com/user/emails', {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          ...endpoints.github.headers,
-        },
-      });
-      if (emailResp.ok) {
-        const emails = (await emailResp.json()) as {
-          email?: string;
-          primary?: boolean;
-          verified?: boolean;
-        }[];
-        const primary =
-          emails.find((e) => e.primary && e.verified) ||
-          emails.find((e) => e.verified) ||
-          emails[0];
-        if (primary?.email) {
-          email = primary.email.trim().toLowerCase();
-        }
-      }
-    } catch {
-      // Fall back to provider-scoped ID if GitHub email lookup fails.
+    const res = await fetch('https://api.github.com/user/emails', {
+      headers: { Authorization: `Bearer ${accessToken}`, ...endpoints.github.headers },
+    }).catch(() => null);
+    if (res?.ok) {
+      const list = (await res.json()) as { email?: string; primary?: boolean; verified?: boolean }[];
+      email = (list.find((e) => e.primary && e.verified) || list.find((e) => e.verified) || list[0])?.email?.trim().toLowerCase();
     }
   }
 
-  const subject = resolveUnifiedUserId(
-    { id: String(id), email, emailVerified: Boolean(email) },
-    provider,
-    { requireVerifiedEmail: false },
-  );
-
   return {
-    subject,
+    subject: resolveUnifiedUserId(
+      { id: String(id), email, emailVerified: Boolean(email) },
+      provider,
+      { requireVerifiedEmail: false },
+    ),
     name:
       typeof profile.name === 'string'
         ? profile.name

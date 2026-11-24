@@ -1,7 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import {
   LocalAuthEngine,
-  resolveUnifiedUserId,
   type LocalUser,
   type RemoteAuthExchangeContext,
   type SignInResult,
@@ -35,17 +34,12 @@ export function getLocalAuthEngine(): LocalAuthEngine {
         if (!convexAuthUrl) return null;
 
         try {
-          const canonicalUserId = resolveUnifiedUserId(
-            { id: user.id, email: user.email },
-            'local',
-            { requireVerifiedEmail: false },
-          );
           const resp = await fetch(convexAuthUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               provider: 'local',
-              userId: canonicalUserId,
+              userId: user.id,
               email: user.email,
               displayName: user.displayName,
               sessionToken: session.token || session.id,

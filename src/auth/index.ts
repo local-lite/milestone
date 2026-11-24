@@ -4,11 +4,9 @@ import * as WebBrowser from 'expo-web-browser';
 import {
   GitHubAuthClient,
   GoogleAuthClient,
-  UnifiedAuthManager,
   createGitHubAuthTokenStore,
   createGoogleAuthTokenStore,
   createUnifiedAuthUser,
-  resolveUnifiedUserId,
   type AuthUser,
   type GitHubUser,
   type GoogleUser,
@@ -216,11 +214,6 @@ export async function getOAuthAccessToken(
   }
 }
 
-/**
- * Resolves any provider profile (Google, GitHub, Local) into a single
- * email-unified identity so the same email shares one local vault & cloud user
- * regardless of sign-in method.
- */
 export function resolveCanonicalAuthUser(
   rawUser: Record<string, any>,
   provider: SupportedAuthProvider,
@@ -230,15 +223,7 @@ export function resolveCanonicalAuthUser(
   });
 }
 
-export {
-  UnifiedAuthManager,
-  createUnifiedAuthUser,
-  resolveUnifiedUserId,
-  type AuthUser,
-  type GitHubUser,
-  type GoogleUser,
-  type SupportedAuthProvider,
-};
+export type { GitHubUser, GoogleUser };
 
 export * from './local';
 
