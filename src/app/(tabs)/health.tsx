@@ -85,9 +85,6 @@ export default function HealthScreen() {
   const [activeJawTab, setActiveJawTab] = useState<'both' | 'upper' | 'lower'>(
     'both',
   );
-  const [selectedToothId, setSelectedToothId] = useState<ToothPosition | null>(
-    null,
-  );
   const [recordSearch, setRecordSearch] = useState('');
   const normalizedRecordSearch = recordSearch.trim().toLowerCase();
   const filteredMedications = medications.filter((med) =>
@@ -148,18 +145,14 @@ export default function HealthScreen() {
   );
 
   const handleToothSelect = (toothId: ToothPosition, name: string) => {
-    if (selectedToothId === toothId) {
-      handleToothPress(toothId, name);
-    } else {
-      setSelectedToothId(toothId);
-    }
+    handleToothPress(toothId, name);
   };
 
   const handleToothPress = (toothId: ToothPosition, name: string) => {
     if (cannot('update', 'teeth')) {
       Alert.alert(
         'Read-Only Access',
-        'You are viewing in read-only mode (Pediatrician / Viewer).',
+        'You are viewing in read-only mode (Viewer).',
       );
       return;
     }
@@ -169,12 +162,12 @@ export default function HealthScreen() {
     Alert.alert(
       name,
       willBeErupted
-        ? 'Mark this tooth as erupted today?'
-        : 'Mark this tooth as not yet erupted?',
+        ? 'Has this tooth come in today?'
+        : 'Mark this tooth as not in yet?',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: willBeErupted ? 'Mark Erupted' : 'Remove Eruption',
+          text: willBeErupted ? 'Yes, Came In' : 'Mark Not In Yet',
           onPress: () => toggleToothErupted(toothId),
         },
       ],
@@ -840,118 +833,16 @@ export default function HealthScreen() {
                     })}
                   </View>
 
-                  {/* Interactive Selected Tooth Card */}
-                  {(() => {
-                    const selectedTooth = selectedToothId
-                      ? PRIMARY_TEETH.find((t) => t.id === selectedToothId)
-                      : null;
-
-                    if (selectedTooth) {
-                      const record = teethRecords.find(
-                        (r) => r.toothId === selectedTooth.id,
-                      );
-                      const isErupted = !!record?.isErupted;
-                      const toothType = getToothType(selectedTooth.id);
-
-                      return (
-                        <View style={styles.selectedToothCard}>
-                          <View style={styles.selectedToothLeft}>
-                            <View
-                              style={[
-                                styles.selectedToothIconWrap,
-                                isErupted && styles.toothIconWrapErupted,
-                              ]}
-                            >
-                              <Ionicons
-                                name="happy"
-                                size={20}
-                                color={
-                                  isErupted
-                                    ? colors.onPrimary
-                                    : colors.onSurfaceVariant
-                                }
-                              />
-                            </View>
-                            <View style={{ flex: 1 }}>
-                              <View
-                                style={{
-                                  flexDirection: 'row',
-                                  alignItems: 'center',
-                                  gap: 6,
-                                }}
-                              >
-                                <Text style={styles.selectedToothTitle}>
-                                  {selectedTooth.name}
-                                </Text>
-                                <View style={styles.toothTypeBadge}>
-                                  <Text style={styles.toothTypeBadgeText}>
-                                    {toothType.toUpperCase()}
-                                  </Text>
-                                </View>
-                              </View>
-                              <Text style={styles.selectedToothSub}>
-                                Typical window:{' '}
-                                {selectedTooth.typicalEruptionMonthRange[0]}–
-                                {selectedTooth.typicalEruptionMonthRange[1]} mo
-                                {isErupted && record?.eruptedDate
-                                  ? ` • Erupted: ${record.eruptedDate}`
-                                  : ''}
-                              </Text>
-                            </View>
-                          </View>
-                          <TouchableOpacity
-                            style={[
-                              styles.toggleEruptBtn,
-                              isErupted
-                                ? styles.toggleEruptBtnRemove
-                                : styles.toggleEruptBtnAdd,
-                            ]}
-                            onPress={() =>
-                              handleToothPress(
-                                selectedTooth.id,
-                                selectedTooth.name,
-                              )
-                            }
-                            activeOpacity={0.8}
-                          >
-                            <Ionicons
-                              name={
-                                isErupted
-                                  ? 'close-circle-outline'
-                                  : 'checkmark-circle-outline'
-                              }
-                              size={16}
-                              color={
-                                isErupted ? colors.error : colors.onPrimary
-                              }
-                            />
-                            <Text
-                              style={[
-                                styles.toggleEruptBtnText,
-                                isErupted && styles.toggleEruptBtnTextRemove,
-                              ]}
-                            >
-                              {isErupted ? 'Remove' : 'Tooth Came In'}
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-                      );
-                    }
-
-                    return (
-                      <View style={styles.toothTapPromptCard}>
-                        <Ionicons
-                          name="finger-print-outline"
-                          size={16}
-                          color={colors.primary}
-                        />
-                        <Text style={styles.toothTapPromptText}>
-                          Tap any tooth along the jaw arch to view details or
-                          toggle eruption.
-                        </Text>
-                      </View>
-                    );
-                  })()}
+                  <View style={styles.toothTapPromptCard}>
+                    <Ionicons
+                      name="finger-print-outline"
+                      size={16}
+                      color={colors.primary}
+                    />
+                    <Text style={styles.toothTapPromptText}>
+                      Tap any tooth to mark whether it has come in.
+                    </Text>
+                  </View>
 
                   {/* Upper Arch (Maxilla) */}
                   {(activeJawTab === 'both' || activeJawTab === 'upper') && (
@@ -1019,7 +910,7 @@ export default function HealthScreen() {
                               (r) => r.toothId === tooth.id,
                             );
                             const isErupted = !!record?.isErupted;
-                            const isSelected = selectedToothId === tooth.id;
+                            const isSelected = false;
                             const toothType = getToothType(tooth.id);
 
                             return (
@@ -1137,7 +1028,7 @@ export default function HealthScreen() {
                               (r) => r.toothId === tooth.id,
                             );
                             const isErupted = !!record?.isErupted;
-                            const isSelected = selectedToothId === tooth.id;
+                            const isSelected = false;
                             const toothType = getToothType(tooth.id);
 
                             return (
