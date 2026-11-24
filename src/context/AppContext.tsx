@@ -11,9 +11,9 @@ import { Alert } from 'react-native';
 import { AccessProvider, type MilestoneAccessEvaluator } from '../access';
 import {
   AUTH_PROVIDERS,
+  getLocalAuthEngine,
   gitHubAuthClient,
   googleAuthClient,
-  getLocalAuthEngine,
   initLocalAuthEngine,
   isSessionExpiredError,
   onSessionExpired,
@@ -35,6 +35,10 @@ import {
 import { useUserData } from '../hooks';
 import { useFamily } from '../hooks/useFamily';
 import {
+  exportDatabaseToJson,
+  type ExportResult,
+} from '../services/exportService';
+import {
   cancelMedicationReminders,
   cancelMilestoneCheckins,
   requestNotificationPermissions,
@@ -43,18 +47,14 @@ import {
   sendMedicationActivationNudge,
   sendMilestoneActivationNudge,
 } from '../services/notificationService';
-import {
-  exportDatabaseToJson,
-  type ExportResult,
-} from '../services/exportService';
 import { syncReminderJobs } from '../services/reminderScheduler';
 import {
+  getCloudSyncEnabledSync,
   getDoseRemindersSync,
   getHeightUnitSync,
   getMilestoneRemindersSync,
   getTempUnitSync,
   getWeightUnitSync,
-  getCloudSyncEnabledSync,
   setCloudSyncEnabledSync,
   setDoseRemindersSync,
   setHeightUnitSync,
@@ -84,7 +84,7 @@ import type {
   ToothPosition,
   VaccineStatus,
 } from '../types';
-import { type AgeBreakdown, computeAge } from '../utils/age';
+import { computeAge, type AgeBreakdown } from '../utils/age';
 import { useTheme } from './ThemeContext';
 
 export type { HeightUnit, TemperatureUnit, WeightUnit };
@@ -356,7 +356,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       if (currentUser?.id) {
         // Detach live queries from the old client before closing its SQLite handle.
         clearUserData();
-        await stopSyncClient(currentUser.id).catch(() => {});
+        await stopSyncClient(currentUser.id).catch(() => { });
         resetSyncClientCache(currentUser.id);
         await reloadUserData();
       }
@@ -412,7 +412,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       } catch (err) {
         if (isSessionExpiredError(err)) {
           console.warn(`${provider} session expired on startup:`, err);
-          await client.signOut().catch(() => {});
+          await client.signOut().catch(() => { });
           throw err;
         }
         // Allow offline usage with cached profile if unrevoked
@@ -449,7 +449,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           const gUser = await googleAuthClient.getUser();
           if (gUser && isMounted) {
             if (gUser.id === 'demo-parent-001' && AUTH_PROVIDERS.demo.active) {
-                  setCurrentUser({
+              setCurrentUser({
                 id: gUser.id,
                 name: gUser.name,
                 email: gUser.email,
@@ -471,7 +471,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
                 }),
               );
               if (user && isMounted) {
-                      setCurrentUser(user);
+                setCurrentUser(user);
                 return;
               }
             }
@@ -510,7 +510,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     // Listen to changes across all providers
     const unsubGoogle = googleAuthClient.onAuthStateChange((u) => {
       if (!isMounted) return;
-            if (u) {
+      if (u) {
         setCurrentUser({
           id: u.id,
           name: u.name,
@@ -529,22 +529,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const unsubGh = AUTH_PROVIDERS.github.active
       ? gitHubAuthClient.onAuthStateChange((u) => {
-          if (!isMounted) return;
-          if (u) {
-            setCurrentUser({
-              id: u.id,
-              name: u.name,
-              email: u.email,
-              picture: u.avatarUrl,
-              provider: 'github',
-            });
-          } else {
-            setCurrentUser((prev) =>
-              prev?.provider === 'github' ? null : prev,
-            );
-          }
-        })
-      : () => {};
+        if (!isMounted) return;
+        if (u) {
+          setCurrentUser({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            picture: u.avatarUrl,
+            provider: 'github',
+          });
+        } else {
+          setCurrentUser((prev) =>
+            prev?.provider === 'github' ? null : prev,
+          );
+        }
+      })
+      : () => { };
 
     const localEngine = getLocalAuthEngine();
     const unsubLocal = localEngine.onAuthStateChange((u: any) => {
@@ -577,7 +577,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         console.warn('Error during session expired cleanup:', err);
       }
       if (isMounted) {
-          setCurrentUser(null);
+        setCurrentUser(null);
         setIsLoadingAuth(false);
         setAuthError(
           new Error(
@@ -623,7 +623,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       executeSignIn(
         () => googleAuthClient.signIn(),
         (u) => {
-            setCurrentUser({
+          setCurrentUser({
             id: u.id,
             name: u.name,
             email: u.email,
@@ -770,7 +770,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       // 2. Safely stop the sync client
       const prevUserId = currentUser?.id;
       if (prevUserId) {
-        await stopSyncClient(prevUserId).catch(() => {});
+        await stopSyncClient(prevUserId).catch(() => { });
       }
 
       // 3. Sign out of providers
@@ -896,7 +896,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           childAgeLabel: activeAge.formatted,
         }),
       )
-      .catch(() => {});
+      .catch(() => { });
   }, [
     currentUser?.id,
     currentUser?.provider,
@@ -911,10 +911,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     if (family?.id && currentUser?.id) {
       getSyncClient(currentUser.id, currentUser.provider)
         .then(async (client) => {
-          await client.syncWorker?.pullRemoteChanges().catch(() => {});
+          await client.syncWorker?.pullRemoteChanges().catch(() => { });
           await reloadUserData();
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [family?.id, currentUser?.id, currentUser?.provider, reloadUserData]);
 
@@ -928,23 +928,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     }
   }, [family?.id, childrenList, updateChild]);
-
-  // Ensure initial/seeded child profile displays full name "Kim Alexandra"
-  useEffect(() => {
-    if (childrenList.length > 0) {
-      for (const child of childrenList) {
-        const trimmed = child.name.trim().toLowerCase();
-        if (
-          trimmed === 'liam' ||
-          trimmed === 'liam alexander' ||
-          trimmed === 'liam alexandra' ||
-          trimmed === 'kim'
-        ) {
-          updateChild(child.id, { name: 'Kim Alexandra' });
-        }
-      }
-    }
-  }, [childrenList, updateChild]);
 
   const handleAddChild = useCallback(
     (childData: Omit<Child, 'id'>) => {

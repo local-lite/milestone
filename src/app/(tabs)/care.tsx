@@ -1,23 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
   Alert,
   Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { AddDoctorModal } from '../../components/AddDoctorModal';
+import { Badge } from '../../components/Badge';
+import { EmptyState } from '../../components/EmptyState';
+import { HeaderBar } from '../../components/HeaderBar';
+import { LogSymptomModal } from '../../components/LogSymptomModal';
+import { LogVisitModal } from '../../components/LogVisitModal';
 import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
-import { HeaderBar } from '../../components/HeaderBar';
-import { EmptyState } from '../../components/EmptyState';
-import { Badge } from '../../components/Badge';
-import { LogVisitModal } from '../../components/LogVisitModal';
-import { LogSymptomModal } from '../../components/LogSymptomModal';
-import { AddDoctorModal } from '../../components/AddDoctorModal';
 import type { FamilyDoctor } from '../../types';
 import { formatDateTime } from '../../utils/transform';
 
@@ -81,8 +81,7 @@ export default function CareScreen() {
   };
 
   const handleCallDoctor = (phone?: string) => {
-    const targetPhone =
-      phone || primaryDoctor?.phone || activeChild?.pediatricianPhone;
+    const targetPhone = phone || primaryDoctor?.phone;
     if (!targetPhone) {
       Alert.alert(
         'No Contact',
@@ -257,14 +256,10 @@ export default function CareScreen() {
               </View>
 
               <View style={styles.callBtnsRow}>
-                {(primaryDoctor?.phone || activeChild?.pediatricianPhone) && (
+                {primaryDoctor?.phone && (
                   <TouchableOpacity
                     style={styles.callDocBtn}
-                    onPress={() =>
-                      handleCallDoctor(
-                        primaryDoctor?.phone || activeChild?.pediatricianPhone,
-                      )
-                    }
+                    onPress={() => handleCallDoctor(primaryDoctor.phone)}
                     activeOpacity={0.8}
                   >
                     <Ionicons name="call" size={15} color={colors.onPrimary} />

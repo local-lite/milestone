@@ -50,9 +50,6 @@ export interface Child {
   gender: Gender;
   bloodType?: string;
   allergies?: string[];
-  pediatricianName?: string; // Legacy/fallback field
-  pediatricianPhone?: string; // Legacy/fallback field
-  pediatricianClinic?: string; // Legacy/fallback field
   emergencyContact?: string;
   avatarColor: string;
   photoUri?: string;

@@ -15,17 +15,14 @@ export const LogVisitModal: React.FC<LogVisitModalProps> = ({
   visible,
   onClose,
 }) => {
-  const { addDoctorVisit, activeChild, doctors, primaryDoctor, colors } =
-    useApp();
+  const { addDoctorVisit, doctors, primaryDoctor, colors } = useApp();
   const s = useMemo(() => createFormStyles(colors), [colors]);
   const [date, setDate] = useState(new Date().toISOString());
   const [reason, setReason] = useState('');
   const [pediatricianName, setPediatricianName] = useState(
-    primaryDoctor?.name || activeChild?.pediatricianName || '',
+    primaryDoctor?.name || '',
   );
-  const [clinic, setClinic] = useState(
-    primaryDoctor?.clinic || activeChild?.pediatricianClinic || '',
-  );
+  const [clinic, setClinic] = useState(primaryDoctor?.clinic || '');
   const [weightKg, setWeightKg] = useState('');
   const [heightCm, setHeightCm] = useState('');
   const [diagnosis, setDiagnosis] = useState('');

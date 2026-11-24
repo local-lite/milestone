@@ -99,39 +99,20 @@ function writeSecureSetting(key: string, value: string): void {
   }
 }
 
-/**
- * Loads preferences from the local-lite KV store into memory. Values that were
- * previously stored in SecureStore are migrated once, then removed from it.
- */
+/** Loads saved preferences from the local-lite KV store into memory at startup. */
 export function hydrateSettings(): Promise<void> {
   if (!hydratePromise) {
     hydratePromise = (async () => {
       const kv = await getKvStore();
       for (const key of KV_SETTINGS_KEYS) {
-        let value = await kv.get<string>(key);
-        if (value === undefined || value === null) {
-          const legacy = readSecureSetting(key);
-          if (legacy !== null) {
-            await kv.set(key, legacy);
-            value = legacy;
-          }
-        }
+        const value = await kv.get<string>(key);
         if (value !== undefined && value !== null) {
           settingsCache.set(key, String(value));
-        }
-        // Idempotent: drop any legacy copy once it is safely in the KV store.
-        if (value !== undefined && readSecureSetting(key) !== null) {
-          SecureStore.deleteItemAsync(key).catch(() => {});
         }
       }
     })().catch((err: unknown) => {
       hydratePromise = null;
       console.warn('Could not load settings from local-lite KV store:', err);
-      // Fall back to legacy SecureStore values so preferences are not lost.
-      for (const key of KV_SETTINGS_KEYS) {
-        const legacy = readSecureSetting(key);
-        if (legacy !== null) settingsCache.set(key, legacy);
-      }
     });
   }
   return hydratePromise;

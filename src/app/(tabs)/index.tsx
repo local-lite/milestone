@@ -105,7 +105,7 @@ export default function DashboardScreen() {
   const currentDoctor = primaryDoctor || doctors[0];
 
   const handleCallDoctor = () => {
-    const phone = currentDoctor?.phone || activeChild?.pediatricianPhone;
+    const phone = currentDoctor?.phone;
     if (!phone) {
       Alert.alert(
         'No Phone Number',
@@ -537,22 +537,16 @@ export default function DashboardScreen() {
           <View style={styles.doctorCard}>
             <View style={styles.doctorInfo}>
               <Text style={styles.doctorName}>
-                {currentDoctor?.name ||
-                  activeChild?.pediatricianName ||
-                  'No Family Doctor Added'}
+                {currentDoctor?.name || 'No Family Doctor Added'}
               </Text>
               <Text style={styles.doctorClinic}>
-                {currentDoctor?.clinic ||
-                  activeChild?.pediatricianClinic ||
-                  'Add doctors in Care section'}
+                {currentDoctor?.clinic || 'Add doctors in Care section'}
               </Text>
-              {currentDoctor?.phone || activeChild?.pediatricianPhone ? (
-                <Text style={styles.doctorPhone}>
-                  {currentDoctor?.phone || activeChild?.pediatricianPhone}
-                </Text>
+              {currentDoctor?.phone ? (
+                <Text style={styles.doctorPhone}>{currentDoctor.phone}</Text>
               ) : null}
             </View>
-            {currentDoctor?.phone || activeChild?.pediatricianPhone ? (
+            {currentDoctor?.phone ? (
               <TouchableOpacity
                 style={styles.callDoctorBtn}
                 onPress={handleCallDoctor}
