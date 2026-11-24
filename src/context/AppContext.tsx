@@ -17,6 +17,7 @@ import {
   initLocalAuthEngine,
   isSessionExpiredError,
   onSessionExpired,
+  resolveCanonicalAuthUser,
   signInLocal,
   signOutLocal,
   signUpLocal,
@@ -97,6 +98,20 @@ export interface AppUser {
   email: string;
   picture?: string | null;
   provider: AuthProviderType;
+}
+
+function toUnifiedAppUser(
+  rawUser: Record<string, any>,
+  provider: Exclude<AuthProviderType, 'demo'>,
+): AppUser {
+  const unified = resolveCanonicalAuthUser(rawUser, provider);
+  return {
+    id: unified.id,
+    name: unified.name,
+    email: unified.email,
+    picture: unified.avatarUrl,
+    provider,
+  };
 }
 
 // Re-export utility functions, types, and hooks for component consumers
@@ -428,15 +443,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
             const localEngine = await initLocalAuthEngine();
             const lUser = await localEngine.getCurrentUser();
             if (lUser && isMounted) {
-              setCurrentUser({
-                id: lUser.id,
-                name:
-                  lUser.displayName ||
-                  lUser.username ||
-                  lUser.email.split('@')[0],
-                email: lUser.email,
-                provider: 'local',
-              });
+              setCurrentUser(toUnifiedAppUser(lUser, 'local'));
               return;
             }
           } catch (e) {
@@ -462,13 +469,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
               const user = await checkAuthSession(
                 googleAuthClient,
                 'google',
-                (u) => ({
-                  id: u.id,
-                  name: u.name,
-                  email: u.email,
-                  picture: u.avatarUrl,
-                  provider: 'google',
-                }),
+                (u) => toUnifiedAppUser(u, 'google'),
               );
               if (user && isMounted) {
                 setCurrentUser(user);
@@ -478,17 +479,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           }
         }
 
-        // 2. Check GitHub
+        // 3. Check GitHub
         if (AUTH_PROVIDERS.github.active) {
           const ghUser = await gitHubAuthClient.getUser();
           if (ghUser && isMounted) {
-            setCurrentUser({
-              id: ghUser.id,
-              name: ghUser.name,
-              email: ghUser.email,
-              picture: ghUser.avatarUrl,
-              provider: 'github',
-            });
+            setCurrentUser(toUnifiedAppUser(ghUser, 'github'));
             return;
           }
         }
@@ -511,13 +506,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     const unsubGoogle = googleAuthClient.onAuthStateChange((u) => {
       if (!isMounted) return;
       if (u) {
-        setCurrentUser({
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          picture: u.avatarUrl,
-          provider: u.id === 'demo-parent-001' ? 'demo' : 'google',
-        });
+        if (u.id === 'demo-parent-001') {
+          setCurrentUser({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            picture: u.avatarUrl,
+            provider: 'demo',
+          });
+        } else {
+          setCurrentUser(toUnifiedAppUser(u, 'google'));
+        }
       } else {
         setCurrentUser((prev) =>
           prev?.provider === 'google' || prev?.provider === 'demo'
@@ -531,13 +530,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       ? gitHubAuthClient.onAuthStateChange((u) => {
         if (!isMounted) return;
         if (u) {
-          setCurrentUser({
-            id: u.id,
-            name: u.name,
-            email: u.email,
-            picture: u.avatarUrl,
-            provider: 'github',
-          });
+          setCurrentUser(toUnifiedAppUser(u, 'github'));
         } else {
           setCurrentUser((prev) =>
             prev?.provider === 'github' ? null : prev,
@@ -550,12 +543,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     const unsubLocal = localEngine.onAuthStateChange((u: any) => {
       if (!isMounted) return;
       if (u) {
-        setCurrentUser({
-          id: u.id,
-          name: u.displayName || u.username || u.email.split('@')[0],
-          email: u.email,
-          provider: 'local',
-        });
+        setCurrentUser(toUnifiedAppUser(u, 'local'));
       } else {
         setCurrentUser((prev) => (prev?.provider === 'local' ? null : prev));
       }
@@ -623,13 +611,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       executeSignIn(
         () => googleAuthClient.signIn(),
         (u) => {
-          setCurrentUser({
-            id: u.id,
-            name: u.name,
-            email: u.email,
-            picture: u.avatarUrl,
-            provider: 'google',
-          });
+          setCurrentUser(toUnifiedAppUser(u, 'google'));
         },
       ),
     [executeSignIn],
@@ -639,14 +621,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     () =>
       executeSignIn(
         () => gitHubAuthClient.signIn(),
-        (u) =>
-          setCurrentUser({
-            id: u.id,
-            name: u.name,
-            email: u.email,
-            picture: u.avatarUrl,
-            provider: 'github',
-          }),
+        (u) => setCurrentUser(toUnifiedAppUser(u, 'github')),
       ),
     [executeSignIn],
   );
@@ -658,15 +633,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         resetSyncClientCache();
         const res = await signInLocal(identifier, password);
-        const user: AppUser = {
-          id: res.user.id,
-          name:
-            res.user.displayName ||
-            res.user.username ||
-            res.user.email.split('@')[0],
-          email: res.user.email,
-          provider: 'local',
-        };
+        const user = toUnifiedAppUser(res.user, 'local');
         setCurrentUser(user);
         return user;
       } catch (err: any) {
@@ -694,15 +661,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           password,
           displayName: displayName || undefined,
         });
-        const user: AppUser = {
-          id: res.user.id,
-          name:
-            res.user.displayName ||
-            res.user.username ||
-            res.user.email.split('@')[0],
-          email: res.user.email,
-          provider: 'local',
-        };
+        const user = toUnifiedAppUser(res.user, 'local');
         setCurrentUser(user);
         return user;
       } catch (err: any) {

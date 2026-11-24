@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { generateUUID } from 'local-lite';
+import { createUnifiedAuthUser, resolveUnifiedUserId } from 'local-lite/auth';
 import { MemoryFileDriver } from 'local-lite/storage';
 import { createTestClient } from 'local-lite/testing';
 
@@ -200,5 +201,38 @@ describe('Milestone local-lite integration', () => {
     } finally {
       await handle.dispose();
     }
+  });
+
+  it('unifies Google, GitHub, and Local auth users into one canonical UUID by email', () => {
+    const opts = { requireVerifiedEmail: false };
+    const googleUser = createUnifiedAuthUser(
+      { sub: 'goog-101', email: 'Parent@Example.com', email_verified: true, name: 'Alex' },
+      'google',
+      opts,
+    );
+    const githubUser = createUnifiedAuthUser(
+      { id: 998877, email: ' parent@example.com ', login: 'alexdev' },
+      'github',
+      opts,
+    );
+    const localUser = createUnifiedAuthUser(
+      { id: generateUUID(), email: 'PARENT@example.com', displayName: 'Alex Local' },
+      'local',
+      opts,
+    );
+
+    assert.equal(googleUser.id, githubUser.id);
+    assert.equal(googleUser.id, localUser.id);
+    assert.equal(
+      googleUser.id,
+      resolveUnifiedUserId({ id: 'any', email: 'parent@example.com' }, 'local', opts),
+    );
+
+    const otherUser = createUnifiedAuthUser(
+      { id: generateUUID(), email: 'other@example.com' },
+      'local',
+      opts,
+    );
+    assert.notEqual(otherUser.id, googleUser.id);
   });
 });

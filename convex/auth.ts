@@ -1,4 +1,5 @@
 import { SignJWT, importPKCS8 } from 'jose';
+import { resolveUnifiedUserId } from 'local-lite/auth';
 import { httpAction } from './_generated/server';
 
 const JWT_ISSUER = 'https://milestone.local-lite';
@@ -40,8 +41,46 @@ async function verifyProviderToken(
     );
   }
 
+  let email =
+    typeof profile.email === 'string' && profile.email.trim().length > 0
+      ? profile.email.trim().toLowerCase()
+      : undefined;
+
+  if (provider === 'github' && !email) {
+    try {
+      const emailResp = await fetch('https://api.github.com/user/emails', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          ...endpoints.github.headers,
+        },
+      });
+      if (emailResp.ok) {
+        const emails = (await emailResp.json()) as {
+          email?: string;
+          primary?: boolean;
+          verified?: boolean;
+        }[];
+        const primary =
+          emails.find((e) => e.primary && e.verified) ||
+          emails.find((e) => e.verified) ||
+          emails[0];
+        if (primary?.email) {
+          email = primary.email.trim().toLowerCase();
+        }
+      }
+    } catch {
+      // Fall back to provider-scoped ID if GitHub email lookup fails.
+    }
+  }
+
+  const subject = resolveUnifiedUserId(
+    { id: String(id), email, emailVerified: Boolean(email) },
+    provider,
+    { requireVerifiedEmail: false },
+  );
+
   return {
-    subject: `${provider}:${String(id)}`,
+    subject,
     name:
       typeof profile.name === 'string'
         ? profile.name
@@ -50,7 +89,7 @@ async function verifyProviderToken(
           : typeof profile.login === 'string'
             ? profile.login
             : undefined,
-    email: typeof profile.email === 'string' ? profile.email : undefined,
+    email,
   };
 }
 
@@ -93,18 +132,24 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
         );
       }
 
+      const normalizedEmail =
+        typeof body.email === 'string' && body.email.includes('@')
+          ? body.email.trim().toLowerCase()
+          : undefined;
+
       account = {
-        subject: `local:${userId}`,
+        subject: resolveUnifiedUserId(
+          { id: userId, email: normalizedEmail },
+          'local',
+          { requireVerifiedEmail: false },
+        ),
         name:
           typeof body.displayName === 'string' && body.displayName.trim()
             ? body.displayName.trim()
-            : typeof body.email === 'string' && body.email.includes('@')
-              ? body.email.split('@')[0]
+            : normalizedEmail
+              ? normalizedEmail.split('@')[0]
               : 'Local User',
-        email:
-          typeof body.email === 'string' && body.email.includes('@')
-            ? body.email.trim().toLowerCase()
-            : undefined,
+        email: normalizedEmail,
       };
     } else if (['google', 'github'].includes(provider ?? '')) {
       if (
