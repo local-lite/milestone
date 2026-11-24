@@ -2,22 +2,19 @@ import { Ionicons } from '@expo/vector-icons';
 import type { LocalFirstClient } from 'local-lite';
 import { useSearch } from 'local-lite/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Modal,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppThemeColors } from '../constants/theme';
 import { getSyncClient } from '../db';
 import { ensureSearchIndices } from '../services/searchService';
 import type { DoctorVisit, Medication, SymptomLog } from '../types';
+import { ModalSheet } from './ModalSheet';
 
 interface HealthSearchModalProps {
   visible: boolean;
@@ -27,10 +24,6 @@ interface HealthSearchModalProps {
   onClose: () => void;
 }
 
-/**
- * Full-text search modal across visits, symptoms, and medications powered by
- * local-lite SQLite FTS5 (`useSearch`).
- */
 export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
   visible,
   colors,
@@ -38,8 +31,6 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
   provider,
   onClose,
 }) => {
-  const insets = useSafeAreaInsets();
-  const styles = useMemo(() => createStyles(colors), [colors]);
   const [client, setClient] = useState<LocalFirstClient | null>(null);
   const [query, setQuery] = useState('');
 
@@ -58,203 +49,106 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
   }, [visible, userId, provider]);
 
   const trimmed = query.trim();
-  const visitsSearch = useSearch<DoctorVisit>(client, 'visits', trimmed, {
-    limit: 15,
-    highlight: false,
-  });
-  const symptomsSearch = useSearch<SymptomLog>(client, 'symptoms', trimmed, {
-    limit: 15,
-    highlight: false,
-  });
-  const medsSearch = useSearch<Medication>(client, 'medications', trimmed, {
-    limit: 15,
-    highlight: false,
-  });
+  const visits = useSearch<DoctorVisit>(client, 'visits', trimmed, { limit: 15, highlight: false });
+  const symptoms = useSearch<SymptomLog>(client, 'symptoms', trimmed, { limit: 15, highlight: false });
+  const meds = useSearch<Medication>(client, 'medications', trimmed, { limit: 15, highlight: false });
 
-  const loading =
-    visitsSearch.loading || symptomsSearch.loading || medsSearch.loading;
-  const totalCount =
-    visitsSearch.results.length +
-    symptomsSearch.results.length +
-    medsSearch.results.length;
+  const loading = visits.loading || symptoms.loading || meds.loading;
+  const total = visits.results.length + symptoms.results.length + meds.results.length;
 
   return (
-    <Modal
+    <ModalSheet
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}
+      title="Search Health Records"
+      subtitle="Find visits, symptoms & medicines instantly"
+      onClose={onClose}
+      footer={null}
     >
       <View
         style={[
-          styles.container,
-          { paddingTop: Math.max(insets.top, 16), paddingBottom: insets.bottom },
+          styles.searchBar,
+          { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant },
         ]}
       >
-        <View style={styles.header}>
-          <Text style={styles.title}>Search Health Records</Text>
-          <TouchableOpacity onPress={onClose} hitSlop={10}>
-            <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={colors.onSurfaceVariant} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search visits, symptoms, medications, notes..."
-            placeholderTextColor={colors.onSurfaceVariant}
-            value={query}
-            onChangeText={setQuery}
-            autoFocus
-            clearButtonMode="while-editing"
-          />
-          {loading && <ActivityIndicator size="small" color={colors.primary} />}
-        </View>
-
-        <ScrollView
-          style={styles.results}
-          contentContainerStyle={{ paddingBottom: 32, gap: 16 }}
-          keyboardShouldPersistTaps="handled"
-        >
-          {!trimmed ? (
-            <Text style={styles.emptyText}>
-              Type a keyword (e.g. fever, ear, ibuprofen, checkup) to search
-              your saved notes, visits, symptoms, and medicines.
-            </Text>
-          ) : !loading && totalCount === 0 ? (
-            <Text style={styles.emptyText}>
-              No matching records found for &quot;{trimmed}&quot;.
-            </Text>
-          ) : null}
-
-          {visitsSearch.results.length > 0 && (
-            <View style={styles.group}>
-              <Text style={styles.groupTitle}>
-                Doctor Visits ({visitsSearch.results.length})
-              </Text>
-              {visitsSearch.results.map((r) => (
-                <View key={r.rowId} style={styles.resultCard}>
-                  <Text style={styles.resultTitle}>
-                    {r.data?.reason || 'Doctor Visit'}
-                  </Text>
-                  <Text style={styles.resultSub}>
-                    {[r.data?.date, r.data?.pediatricianName, r.data?.clinic]
-                      .filter(Boolean)
-                      .join(' • ')}
-                  </Text>
-                  {r.data?.diagnosis ? (
-                    <Text style={styles.resultBody}>{r.data.diagnosis}</Text>
-                  ) : null}
-                </View>
-              ))}
-            </View>
-          )}
-
-          {symptomsSearch.results.length > 0 && (
-            <View style={styles.group}>
-              <Text style={styles.groupTitle}>
-                Symptoms ({symptomsSearch.results.length})
-              </Text>
-              {symptomsSearch.results.map((r) => (
-                <View key={r.rowId} style={styles.resultCard}>
-                  <Text style={styles.resultTitle}>
-                    {r.data?.symptomType || 'Symptom'} ({r.data?.severity || ''})
-                  </Text>
-                  <Text style={styles.resultSub}>
-                    {r.data?.timestamp
-                      ? new Date(r.data.timestamp).toLocaleDateString()
-                      : ''}
-                  </Text>
-                  {r.data?.notes ? (
-                    <Text style={styles.resultBody}>{r.data.notes}</Text>
-                  ) : null}
-                </View>
-              ))}
-            </View>
-          )}
-
-          {medsSearch.results.length > 0 && (
-            <View style={styles.group}>
-              <Text style={styles.groupTitle}>
-                Medications ({medsSearch.results.length})
-              </Text>
-              {medsSearch.results.map((r) => (
-                <View key={r.rowId} style={styles.resultCard}>
-                  <Text style={styles.resultTitle}>
-                    {r.data?.name || 'Medication'}
-                  </Text>
-                  <Text style={styles.resultSub}>
-                    {[r.data?.dosage, r.data?.frequency, r.data?.reason]
-                      .filter(Boolean)
-                      .join(' • ')}
-                  </Text>
-                  {r.data?.notes ? (
-                    <Text style={styles.resultBody}>{r.data.notes}</Text>
-                  ) : null}
-                </View>
-              ))}
-            </View>
-          )}
-        </ScrollView>
+        <Ionicons name="search" size={18} color={colors.onSurfaceVariant} />
+        <TextInput
+          style={{ flex: 1, fontSize: 15, color: colors.onSurface }}
+          placeholder="Search fever, checkup, vitamin..."
+          placeholderTextColor={colors.onSurfaceVariant}
+          value={query}
+          onChangeText={setQuery}
+          autoFocus
+        />
+        {loading && <ActivityIndicator size="small" color={colors.primary} />}
       </View>
-    </Modal>
+
+      {!trimmed ? (
+        <Text style={[styles.empty, { color: colors.onSurfaceVariant }]}>
+          Type a keyword to search your saved notes, visits, symptoms, and medicines.
+        </Text>
+      ) : !loading && total === 0 ? (
+        <Text style={[styles.empty, { color: colors.onSurfaceVariant }]}>
+          No matching records found for &quot;{trimmed}&quot;.
+        </Text>
+      ) : null}
+
+      <View style={{ gap: 10 }}>
+        {visits.results.map((r) => (
+          <View
+            key={`v-${r.rowId}`}
+            style={[styles.card, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}
+          >
+            <Text style={[styles.title, { color: colors.onSurface }]}>
+              Visit: {r.data?.reason || 'Doctor Visit'}
+            </Text>
+            <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
+              {[r.data?.date, r.data?.pediatricianName, r.data?.clinic].filter(Boolean).join(' • ')}
+            </Text>
+          </View>
+        ))}
+        {symptoms.results.map((r) => (
+          <View
+            key={`s-${r.rowId}`}
+            style={[styles.card, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}
+          >
+            <Text style={[styles.title, { color: colors.onSurface }]}>
+              Symptom: {r.data?.symptomType} ({r.data?.severity})
+            </Text>
+            <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
+              {r.data?.notes}
+            </Text>
+          </View>
+        ))}
+        {meds.results.map((r) => (
+          <View
+            key={`m-${r.rowId}`}
+            style={[styles.card, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}
+          >
+            <Text style={[styles.title, { color: colors.onSurface }]}>
+              Medicine: {r.data?.name}
+            </Text>
+            <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
+              {[r.data?.dosage, r.data?.frequency].filter(Boolean).join(' • ')}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </ModalSheet>
   );
 };
 
-const createStyles = (colors: AppThemeColors) =>
-  StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-      paddingHorizontal: 16,
-    },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      marginBottom: 14,
-    },
-    title: { fontSize: 19, fontWeight: '700', color: colors.onSurface },
-    searchBar: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.outlineVariant,
-      borderRadius: 12,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      marginBottom: 16,
-    },
-    searchInput: { flex: 1, fontSize: 15, color: colors.onSurface },
-    results: { flex: 1 },
-    emptyText: {
-      textAlign: 'center',
-      color: colors.onSurfaceVariant,
-      fontSize: 14,
-      marginTop: 28,
-      paddingHorizontal: 16,
-    },
-    group: { gap: 8 },
-    groupTitle: {
-      fontSize: 11,
-      fontWeight: '700',
-      textTransform: 'uppercase',
-      letterSpacing: 0.5,
-      color: colors.onSurfaceVariant,
-      marginLeft: 4,
-    },
-    resultCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.outlineVariant,
-      padding: 12,
-      gap: 4,
-    },
-    resultTitle: { fontSize: 15, fontWeight: '700', color: colors.onSurface },
-    resultSub: { fontSize: 12, color: colors.onSurfaceVariant },
-    resultBody: { fontSize: 13, color: colors.onSurface, marginTop: 2 },
-  });
+const styles = StyleSheet.create({
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 14,
+  },
+  empty: { textAlign: 'center', fontSize: 14, paddingVertical: 20 },
+  card: { borderRadius: 12, borderWidth: 1, padding: 12, gap: 4 },
+  title: { fontSize: 14, fontWeight: '700' },
+});
