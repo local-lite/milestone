@@ -1,68 +1,51 @@
-# Welcome to your Expo app 👋
+# Milestone
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Offline-first child health, growth, vaccine, medication, and milestone tracker built with **Expo**, **React Native**, **local-lite**, and **Convex**.
 
-## Get started
+## Highlights
 
-1. Install dependencies
+- **Offline-first local SQLite** via `local-lite` — children, milestones, vaccines, medications, growth records, teeth, visits, symptoms, doctors, and family state all work without an internet connection.
+- **Email-unified auth** — sign in with Local, Google, or GitHub using the same email and keep the same local vault and cloud sync identity.
+- **Optional Convex Cloud Sync** — opt-in delta sync, offline action outbox, and photo uploads via Convex File Storage.
+- **Fast on-device search & reminders** — SQLite FTS5 health record search, local medication/milestone reminders, and exportable PDF health summaries.
+
+## Getting Started
+
+1. **Install dependencies**
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. **Configure environment variables (optional for offline/demo use)**
+
+   Copy `.env.example` to `.env.local` and fill in any OAuth or Convex URLs you want to enable.
+
+3. **Start the app**
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Convex sync
-
-The app writes clinical data to local SQLite through `local-lite`. `local-lite` owns the outbox and sends batches to Convex when available; app screens do not call Convex mutations or queries directly. Demo accounts and builds without Convex URLs remain local-only.
-
-1. Add the Convex deployment URLs to `.env` using the keys in `.env.example`.
-2. Run `npm run convex:dev` and select/link the Convex deployment.
-3. Run `npm run convex:auth-key` once if a key has not been generated. Keep `convex/.auth-private-key.pem` private, then set it on the linked dev deployment with `Get-Content -Raw convex/.auth-private-key.pem | npx convex env set CONVEX_AUTH_PRIVATE_KEY --deployment dev`. The matching public JWKS is stored in `convex/auth_jwks.json`.
-4. Run `npm run convex:dev` again. This deploys the scoped sync functions and OAuth token exchange endpoint.
-5. Restart Expo after changing `.env` so the public deployment URLs are bundled.
-
-The token exchange endpoint validates Google or GitHub access tokens with that provider, then issues a short-lived JWT. Convex derives the data owner from this verified identity. The mobile app never receives the JWT signing key. Do not commit the generated private key.
-
-## Get a fresh project
-
-When you're ready, run:
+## Scripts
 
 ```bash
-npm run reset-project
+npm run dev         # Start Expo dev server (clear cache)
+npm run typecheck   # TypeScript typecheck (tsc --noEmit)
+npm run lint        # ESLint via Expo
+npm test            # local-lite integration & stress tests
+npm run convex:dev  # Deploy/watch Convex backend functions
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Convex Cloud Sync Setup
 
-### Other setup steps
+The app writes all health data to local SQLite through `local-lite`. When Cloud Sync is enabled, `local-lite` syncs batches and file uploads to Convex automatically. Demo accounts and builds without Convex URLs stay local-only.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+1. Add `EXPO_PUBLIC_CONVEX_URL` and `EXPO_PUBLIC_CONVEX_AUTH_URL` to `.env.local`.
+2. Run `npm run convex:dev` to link your Convex deployment.
+3. Generate an auth signing key once with `npm run convex:auth-key` (keep `convex/.auth-private-key.pem` private) and set it in Convex:
+   ```powershell
+   Get-Content -Raw convex/.auth-private-key.pem | npx convex env set CONVEX_AUTH_PRIVATE_KEY --deployment dev
+   ```
+4. Run `npm run convex:dev` (or `npm run convex:deploy`) to push `convex/auth.ts`, `convex/sync.ts`, `convex/families.ts`, `convex/files.ts`, and `convex/emails.ts`.
+5. Restart Expo after changing `.env.local`.
