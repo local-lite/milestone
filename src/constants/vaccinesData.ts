@@ -1,497 +1,85 @@
 import type { VaccineDefinition, VaccineStatus } from '../types';
 
-export const VACCINES_CATALOG: VaccineDefinition[] = [
-  // =========================================================================
-  // AT BIRTH (ACIP & WHO Universal Childhood Schedule)
-  // =========================================================================
-  {
-    id: 'v-hepb-1',
-    code: 'HepB',
-    name: 'Hepatitis B (Dose 1)',
-    doseNumber: 1,
-    totalDoses: 3,
-    dueAgeMonths: 0,
-    dueAgeLabel: 'At Birth',
-    description:
-      'First dose given within 24 hours of birth to prevent vertical transmission of Hepatitis B virus and chronic liver damage.',
-    targetDisease: 'Hepatitis B Liver Disease',
-    isMandatory: true,
-  },
-  {
-    id: 'v-bcg',
-    code: 'BCG',
-    name: 'BCG (Bacille Calmette-Guérin)',
-    doseNumber: 1,
-    totalDoses: 1,
-    dueAgeMonths: 0,
-    dueAgeLabel: 'At Birth',
-    description:
-      'WHO recommended vaccine at birth protecting against severe childhood tuberculosis meningitis and disseminated TB.',
-    targetDisease: 'Tuberculosis (TB)',
-    isMandatory: true,
-  },
-
-  // =========================================================================
-  // 2 MONTHS (ACIP & WHO Primary Series)
-  // =========================================================================
-  {
-    id: 'v-hepb-2',
-    code: 'HepB',
-    name: 'Hepatitis B (Dose 2)',
-    doseNumber: 2,
-    totalDoses: 3,
-    dueAgeMonths: 2,
-    dueAgeLabel: '1–2 Months',
-    description:
-      'Second dose of Hepatitis B series to build active immune antibodies.',
-    targetDisease: 'Hepatitis B',
-    isMandatory: true,
-  },
-  {
-    id: 'v-dtap-1',
-    code: 'DTaP',
-    name: 'Diphtheria, Tetanus, Pertussis (Dose 1)',
-    doseNumber: 1,
-    totalDoses: 5,
-    dueAgeMonths: 2,
-    dueAgeLabel: '2 Months',
-    description:
-      'First dose protecting against Diphtheria pseudomembrane, Tetanus lockjaw, and Pertussis whooping cough.',
-    targetDisease: 'Diphtheria, Tetanus, Pertussis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-rv-1',
-    code: 'RV',
-    name: 'Rotavirus (Oral Dose 1)',
-    doseNumber: 1,
-    totalDoses: 3,
-    dueAgeMonths: 2,
-    dueAgeLabel: '2 Months',
-    description:
-      'Oral drops protecting against severe rotavirus gastroenteritis and infant dehydration.',
-    targetDisease: 'Rotavirus Diarrhea',
-    isMandatory: true,
-  },
-  {
-    id: 'v-hib-1',
-    code: 'Hib',
-    name: 'Haemophilus influenzae type b (Dose 1)',
-    doseNumber: 1,
-    totalDoses: 4,
-    dueAgeMonths: 2,
-    dueAgeLabel: '2 Months',
-    description:
-      'Protects against Hib invasive bacterial meningitis, severe pneumonia, and epiglottitis.',
-    targetDisease: 'Hib Bacterial Meningitis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-pcv-1',
-    code: 'PCV',
-    name: 'Pneumococcal Conjugate (PCV15/20 Dose 1)',
-    doseNumber: 1,
-    totalDoses: 4,
-    dueAgeMonths: 2,
-    dueAgeLabel: '2 Months',
-    description:
-      'Protects against Streptococcus pneumoniae causing bacteremia, pneumonia, and acute otitis media.',
-    targetDisease: 'Pneumococcal Disease & Sepsis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-ipv-1',
-    code: 'IPV',
-    name: 'Inactivated Poliovirus (Dose 1)',
-    doseNumber: 1,
-    totalDoses: 4,
-    dueAgeMonths: 2,
-    dueAgeLabel: '2 Months',
-    description:
-      'Protects against poliovirus spinal paralysis and poliomyelitis disability.',
-    targetDisease: 'Polio',
-    isMandatory: true,
-  },
-
-  // =========================================================================
-  // 4 MONTHS (ACIP & WHO Primary Series)
-  // =========================================================================
-  {
-    id: 'v-dtap-2',
-    code: 'DTaP',
-    name: 'Diphtheria, Tetanus, Pertussis (Dose 2)',
-    doseNumber: 2,
-    totalDoses: 5,
-    dueAgeMonths: 4,
-    dueAgeLabel: '4 Months',
-    description: 'Second dose of DTaP combination vaccine.',
-    targetDisease: 'Diphtheria, Tetanus, Pertussis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-rv-2',
-    code: 'RV',
-    name: 'Rotavirus (Oral Dose 2)',
-    doseNumber: 2,
-    totalDoses: 3,
-    dueAgeMonths: 4,
-    dueAgeLabel: '4 Months',
-    description: 'Second dose of oral rotavirus immunization drops.',
-    targetDisease: 'Rotavirus Diarrhea',
-    isMandatory: true,
-  },
-  {
-    id: 'v-hib-2',
-    code: 'Hib',
-    name: 'Haemophilus influenzae type b (Dose 2)',
-    doseNumber: 2,
-    totalDoses: 4,
-    dueAgeMonths: 4,
-    dueAgeLabel: '4 Months',
-    description: 'Second dose of Hib conjugate vaccine.',
-    targetDisease: 'Hib Bacterial Meningitis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-pcv-2',
-    code: 'PCV',
-    name: 'Pneumococcal Conjugate (PCV15/20 Dose 2)',
-    doseNumber: 2,
-    totalDoses: 4,
-    dueAgeMonths: 4,
-    dueAgeLabel: '4 Months',
-    description: 'Second dose of PCV conjugate vaccine.',
-    targetDisease: 'Pneumococcal Disease & Sepsis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-ipv-2',
-    code: 'IPV',
-    name: 'Inactivated Poliovirus (Dose 2)',
-    doseNumber: 2,
-    totalDoses: 4,
-    dueAgeMonths: 4,
-    dueAgeLabel: '4 Months',
-    description: 'Second dose of Inactivated Polio Vaccine.',
-    targetDisease: 'Polio',
-    isMandatory: true,
-  },
-
-  // =========================================================================
-  // 6 MONTHS (ACIP & WHO Primary Series & Seasonal)
-  // =========================================================================
-  {
-    id: 'v-hepb-3',
-    code: 'HepB',
-    name: 'Hepatitis B (Dose 3)',
-    doseNumber: 3,
-    totalDoses: 3,
-    dueAgeMonths: 6,
-    dueAgeLabel: '6–18 Months',
-    description: 'Final dose of Hepatitis B primary immunization series.',
-    targetDisease: 'Hepatitis B',
-    isMandatory: true,
-  },
-  {
-    id: 'v-dtap-3',
-    code: 'DTaP',
-    name: 'Diphtheria, Tetanus, Pertussis (Dose 3)',
-    doseNumber: 3,
-    totalDoses: 5,
-    dueAgeMonths: 6,
-    dueAgeLabel: '6 Months',
-    description: 'Third dose of DTaP combination vaccine.',
-    targetDisease: 'Diphtheria, Tetanus, Pertussis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-rv-3',
-    code: 'RV',
-    name: 'Rotavirus (Oral Dose 3)',
-    doseNumber: 3,
-    totalDoses: 3,
-    dueAgeMonths: 6,
-    dueAgeLabel: '6 Months',
-    description:
-      'Third dose of oral rotavirus drops (if 3-dose pentavalent formula).',
-    targetDisease: 'Rotavirus Diarrhea',
-    isMandatory: true,
-  },
-  {
-    id: 'v-hib-3',
-    code: 'Hib',
-    name: 'Haemophilus influenzae type b (Dose 3)',
-    doseNumber: 3,
-    totalDoses: 4,
-    dueAgeMonths: 6,
-    dueAgeLabel: '6 Months',
-    description: 'Third dose of Hib conjugate vaccine.',
-    targetDisease: 'Hib Bacterial Meningitis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-pcv-3',
-    code: 'PCV',
-    name: 'Pneumococcal Conjugate (PCV15/20 Dose 3)',
-    doseNumber: 3,
-    totalDoses: 4,
-    dueAgeMonths: 6,
-    dueAgeLabel: '6 Months',
-    description: 'Third dose of PCV conjugate vaccine.',
-    targetDisease: 'Pneumococcal Disease & Sepsis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-ipv-3',
-    code: 'IPV',
-    name: 'Inactivated Poliovirus (Dose 3)',
-    doseNumber: 3,
-    totalDoses: 4,
-    dueAgeMonths: 6,
-    dueAgeLabel: '6–18 Months',
-    description: 'Third dose of Polio vaccine.',
-    targetDisease: 'Polio',
-    isMandatory: true,
-  },
-  {
-    id: 'v-flu-annual',
-    code: 'Flu',
-    name: 'Influenza (Seasonal Annual)',
-    doseNumber: 1,
-    totalDoses: 1,
-    dueAgeMonths: 6,
-    dueAgeLabel: '6 Months & Annual',
-    description:
-      'Annual seasonal flu vaccine recommended by CDC and AAP for all children 6 months and older.',
-    targetDisease: 'Influenza A & B',
-    isMandatory: false,
-  },
-  {
-    id: 'v-covid-1',
-    code: 'COVID-19',
-    name: 'COVID-19 Updated Formula',
-    doseNumber: 1,
-    totalDoses: 1,
-    dueAgeMonths: 6,
-    dueAgeLabel: '6 Months & Up',
-    description:
-      'ACIP recommended updated formula protecting against severe pediatric hospitalization.',
-    targetDisease: 'COVID-19 / SARS-CoV-2',
-    isMandatory: false,
-  },
-
-  // =========================================================================
-  // 12–15 MONTHS (ACIP & WHO Toddler Boosters)
-  // =========================================================================
-  {
-    id: 'v-mmr-1',
-    code: 'MMR',
-    name: 'Measles, Mumps, Rubella (Dose 1)',
-    doseNumber: 1,
-    totalDoses: 2,
-    dueAgeMonths: 12,
-    dueAgeLabel: '12–15 Months',
-    description:
-      'First dose protecting against Measles high fever & pneumonia, Mumps parotitis, and Rubella congenital defects.',
-    targetDisease: 'Measles, Mumps, Rubella',
-    isMandatory: true,
-  },
-  {
-    id: 'v-var-1',
-    code: 'VAR',
-    name: 'Varicella (Chickenpox Dose 1)',
-    doseNumber: 1,
-    totalDoses: 2,
-    dueAgeMonths: 12,
-    dueAgeLabel: '12–15 Months',
-    description:
-      'First dose protecting against Varicella-Zoster blisters, skin infections, and encephalitis.',
-    targetDisease: 'Chickenpox',
-    isMandatory: true,
-  },
-  {
-    id: 'v-hepa-1',
-    code: 'HepA',
-    name: 'Hepatitis A (Dose 1)',
-    doseNumber: 1,
-    totalDoses: 2,
-    dueAgeMonths: 12,
-    dueAgeLabel: '12–23 Months',
-    description:
-      'First dose protecting against foodborne and contact-borne Hepatitis A acute liver inflammation.',
-    targetDisease: 'Hepatitis A',
-    isMandatory: true,
-  },
-  {
-    id: 'v-pcv-4',
-    code: 'PCV',
-    name: 'Pneumococcal Conjugate (PCV15/20 Booster 4)',
-    doseNumber: 4,
-    totalDoses: 4,
-    dueAgeMonths: 12,
-    dueAgeLabel: '12–15 Months',
-    description:
-      'Fourth and final booster dose of Pneumococcal Conjugate vaccine.',
-    targetDisease: 'Pneumococcal Disease & Sepsis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-hib-4',
-    code: 'Hib',
-    name: 'Haemophilus influenzae type b (Booster 4)',
-    doseNumber: 4,
-    totalDoses: 4,
-    dueAgeMonths: 12,
-    dueAgeLabel: '12–15 Months',
-    description: 'Fourth and final booster dose of Hib vaccine.',
-    targetDisease: 'Hib Bacterial Meningitis',
-    isMandatory: true,
-  },
-
-  // =========================================================================
-  // 15–18 MONTHS (Toddler Boosters)
-  // =========================================================================
-  {
-    id: 'v-dtap-4',
-    code: 'DTaP',
-    name: 'Diphtheria, Tetanus, Pertussis (Booster 4)',
-    doseNumber: 4,
-    totalDoses: 5,
-    dueAgeMonths: 15,
-    dueAgeLabel: '15–18 Months',
-    description: 'Fourth dose of DTaP ensuring long-lasting toddler immunity.',
-    targetDisease: 'Diphtheria, Tetanus, Pertussis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-hepa-2',
-    code: 'HepA',
-    name: 'Hepatitis A (Dose 2)',
-    doseNumber: 2,
-    totalDoses: 2,
-    dueAgeMonths: 18,
-    dueAgeLabel: '18–24 Months',
-    description:
-      'Second and final dose given at least 6 months after dose 1 for lifelong Hepatitis A protection.',
-    targetDisease: 'Hepatitis A',
-    isMandatory: true,
-  },
-
-  // =========================================================================
-  // 4–6 YEARS (Preschool & Kindergarten Entry)
-  // =========================================================================
-  {
-    id: 'v-dtap-5',
-    code: 'DTaP',
-    name: 'Diphtheria, Tetanus, Pertussis (Dose 5)',
-    doseNumber: 5,
-    totalDoses: 5,
-    dueAgeMonths: 48,
-    dueAgeLabel: '4–6 Years',
-    description:
-      'Fifth and final childhood DTaP booster required prior to kindergarten and elementary school entry.',
-    targetDisease: 'Diphtheria, Tetanus, Pertussis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-ipv-4',
-    code: 'IPV',
-    name: 'Inactivated Poliovirus (Dose 4)',
-    doseNumber: 4,
-    totalDoses: 4,
-    dueAgeMonths: 48,
-    dueAgeLabel: '4–6 Years',
-    description:
-      'Fourth and final childhood Polio booster for long-term immunity.',
-    targetDisease: 'Polio',
-    isMandatory: true,
-  },
-  {
-    id: 'v-mmr-2',
-    code: 'MMR',
-    name: 'Measles, Mumps, Rubella (Dose 2)',
-    doseNumber: 2,
-    totalDoses: 2,
-    dueAgeMonths: 48,
-    dueAgeLabel: '4–6 Years',
-    description: 'Second dose of MMR ensuring 97%+ lifetime measles immunity.',
-    targetDisease: 'Measles, Mumps, Rubella',
-    isMandatory: true,
-  },
-  {
-    id: 'v-var-2',
-    code: 'VAR',
-    name: 'Varicella (Chickenpox Dose 2)',
-    doseNumber: 2,
-    totalDoses: 2,
-    dueAgeMonths: 48,
-    dueAgeLabel: '4–6 Years',
-    description:
-      'Second dose of Chickenpox vaccine for complete childhood protection.',
-    targetDisease: 'Chickenpox',
-    isMandatory: true,
-  },
-
-  // =========================================================================
-  // 9–12 YEARS (Adolescent ACIP & WHO Pre-Teen Vaccines)
-  // =========================================================================
-  {
-    id: 'v-hpv-1',
-    code: 'HPV',
-    name: 'Human Papillomavirus (Dose 1)',
-    doseNumber: 1,
-    totalDoses: 2,
-    dueAgeMonths: 108,
-    dueAgeLabel: '9–12 Years',
-    description:
-      'First dose protecting against HPV-associated cervical, oropharyngeal, and genital cancers.',
-    targetDisease: 'HPV Cancer Prevention',
-    isMandatory: false,
-  },
-  {
-    id: 'v-hpv-2',
-    code: 'HPV',
-    name: 'Human Papillomavirus (Dose 2)',
-    doseNumber: 2,
-    totalDoses: 2,
-    dueAgeMonths: 114,
-    dueAgeLabel: '6–12 Mos After Dose 1',
-    description:
-      'Second and final dose in the 2-dose series for adolescents initiating before age 15.',
-    targetDisease: 'HPV Cancer Prevention',
-    isMandatory: false,
-  },
-  {
-    id: 'v-menacwy-1',
-    code: 'MenACWY',
-    name: 'Meningococcal Conjugate (Dose 1)',
-    doseNumber: 1,
-    totalDoses: 2,
-    dueAgeMonths: 132,
-    dueAgeLabel: '11–12 Years',
-    description:
-      'Protects against Neisseria meningitidis serogroups A, C, W, and Y causing deadly bloodstream infections.',
-    targetDisease: 'Meningococcal Meningitis',
-    isMandatory: true,
-  },
-  {
-    id: 'v-tdap-booster',
-    code: 'Tdap',
-    name: 'Tetanus, Diphtheria, Pertussis Adolescent Booster',
-    doseNumber: 1,
-    totalDoses: 1,
-    dueAgeMonths: 132,
-    dueAgeLabel: '11–12 Years',
-    description:
-      'Adolescent booster given at age 11–12 to refresh waning pertussis and tetanus antibodies.',
-    targetDisease: 'Tetanus, Diphtheria, Whooping Cough',
-    isMandatory: true,
-  },
+type VaccineRow = [
+  id: string,
+  code: string,
+  name: string,
+  doseNumber: number,
+  totalDoses: number,
+  dueAgeMonths: number,
+  dueAgeLabel: string,
+  targetDisease: string,
+  description: string,
+  isMandatory?: boolean,
 ];
 
-/**
- * Calculates current clinical status for a vaccine based on the child's age in months and records.
- */
+// Official WHO & CDC recommended childhood vaccine schedule (plain parent language)
+const RAW_VACCINES: VaccineRow[] = [
+  ['v-hepb-1', 'HepB', 'Hepatitis B (Dose 1)', 1, 3, 0, 'At Birth', 'Hepatitis B', 'First dose given shortly after birth to protect the liver from Hepatitis B.'],
+  ['v-bcg', 'BCG', 'BCG (Tuberculosis)', 1, 1, 0, 'At Birth', 'Tuberculosis (TB)', 'WHO recommended birth vaccine protecting babies from severe TB.'],
+  ['v-hepb-2', 'HepB', 'Hepatitis B (Dose 2)', 2, 3, 2, '1–2 Months', 'Hepatitis B', 'Second dose building long-term Hepatitis B protection.'],
+  ['v-dtap-1', 'DTaP', 'DTaP (Dose 1)', 1, 5, 2, '2 Months', 'Diphtheria, Tetanus & Whooping Cough', 'First dose protecting against diphtheria, tetanus, and whooping cough.'],
+  ['v-rv-1', 'RV', 'Rotavirus (Dose 1)', 1, 3, 2, '2 Months', 'Rotavirus Stomach Flu', 'Oral drops protecting against severe baby diarrhea and dehydration.'],
+  ['v-hib-1', 'Hib', 'Hib (Dose 1)', 1, 4, 2, '2 Months', 'Hib Meningitis', 'Protects against serious bacterial infections like meningitis and pneumonia.'],
+  ['v-pcv-1', 'PCV', 'Pneumococcal (Dose 1)', 1, 4, 2, '2 Months', 'Pneumococcal Infections', 'Protects against lung, ear, and blood infections.'],
+  ['v-ipv-1', 'IPV', 'Polio (Dose 1)', 1, 4, 2, '2 Months', 'Polio', 'First dose protecting against polio.'],
+
+  ['v-dtap-2', 'DTaP', 'DTaP (Dose 2)', 2, 5, 4, '4 Months', 'Diphtheria, Tetanus & Whooping Cough', 'Second dose of the primary DTaP series.'],
+  ['v-rv-2', 'RV', 'Rotavirus (Dose 2)', 2, 3, 4, '4 Months', 'Rotavirus Stomach Flu', 'Second oral rotavirus dose.'],
+  ['v-hib-2', 'Hib', 'Hib (Dose 2)', 2, 4, 4, '4 Months', 'Hib Meningitis', 'Second Hib protection dose.'],
+  ['v-pcv-2', 'PCV', 'Pneumococcal (Dose 2)', 2, 4, 4, '4 Months', 'Pneumococcal Infections', 'Second pneumococcal dose.'],
+  ['v-ipv-2', 'IPV', 'Polio (Dose 2)', 2, 4, 4, '4 Months', 'Polio', 'Second polio dose.'],
+
+  ['v-hepb-3', 'HepB', 'Hepatitis B (Dose 3)', 3, 3, 6, '6–18 Months', 'Hepatitis B', 'Final dose completing Hepatitis B protection.'],
+  ['v-dtap-3', 'DTaP', 'DTaP (Dose 3)', 3, 5, 6, '6 Months', 'Diphtheria, Tetanus & Whooping Cough', 'Third dose completing the baby DTaP series.'],
+  ['v-rv-3', 'RV', 'Rotavirus (Dose 3)', 3, 3, 6, '6 Months', 'Rotavirus Stomach Flu', 'Final oral dose (for 3-dose rotavirus brands).'],
+  ['v-hib-3', 'Hib', 'Hib (Dose 3)', 3, 4, 6, '6 Months', 'Hib Meningitis', 'Third Hib dose (for 4-dose brands).'],
+  ['v-pcv-3', 'PCV', 'Pneumococcal (Dose 3)', 3, 4, 6, '6 Months', 'Pneumococcal Infections', 'Third pneumococcal dose.'],
+  ['v-ipv-3', 'IPV', 'Polio (Dose 3)', 3, 4, 6, '6–18 Months', 'Polio', 'Third polio dose.'],
+  ['v-flu-annual', 'Flu', 'Annual Flu Shot', 1, 1, 6, '6 Months+ (Yearly)', 'Seasonal Flu', 'Recommended every year starting at 6 months.', false],
+
+  ['v-mmr-1', 'MMR', 'MMR (Dose 1)', 1, 2, 12, '12–15 Months', 'Measles, Mumps & Rubella', 'First dose protecting against measles, mumps, and rubella.'],
+  ['v-var-1', 'Varicella', 'Chickenpox (Dose 1)', 1, 2, 12, '12–15 Months', 'Chickenpox', 'First dose protecting against chickenpox.'],
+  ['v-hepa-1', 'HepA', 'Hepatitis A (Dose 1)', 1, 2, 12, '12–23 Months', 'Hepatitis A', 'First of two doses protecting against Hepatitis A.'],
+  ['v-hib-4', 'Hib', 'Hib Booster (Dose 4)', 4, 4, 12, '12–15 Months', 'Hib Meningitis', 'Toddler booster keeping Hib protection strong.'],
+  ['v-pcv-4', 'PCV', 'Pneumococcal Booster (Dose 4)', 4, 4, 12, '12–15 Months', 'Pneumococcal Infections', 'Toddler booster dose.'],
+
+  ['v-dtap-4', 'DTaP', 'DTaP Booster (Dose 4)', 4, 5, 15, '15–18 Months', 'Diphtheria, Tetanus & Whooping Cough', 'First toddler DTaP booster.'],
+  ['v-hepa-2', 'HepA', 'Hepatitis A (Dose 2)', 2, 2, 18, '18–23 Months', 'Hepatitis A', 'Second dose given at least 6 months after Dose 1.'],
+
+  ['v-dtap-5', 'DTaP', 'DTaP School Booster (Dose 5)', 5, 5, 48, '4–6 Years', 'Diphtheria, Tetanus & Whooping Cough', 'Pre-school DTaP booster.'],
+  ['v-ipv-4', 'IPV', 'Polio School Booster (Dose 4)', 4, 4, 48, '4–6 Years', 'Polio', 'Final childhood polio booster before school.'],
+  ['v-mmr-2', 'MMR', 'MMR School Booster (Dose 2)', 2, 2, 48, '4–6 Years', 'Measles, Mumps & Rubella', 'Second MMR dose for lifelong protection.'],
+  ['v-var-2', 'Varicella', 'Chickenpox Booster (Dose 2)', 2, 2, 48, '4–6 Years', 'Chickenpox', 'Second chickenpox dose before school.'],
+  ['v-tdap', 'Tdap', 'Tdap Pre-Teen Booster', 1, 1, 132, '11–12 Years', 'Tetanus, Diphtheria & Whooping Cough', 'Pre-teen booster refreshing protection.', true],
+];
+
+export const VACCINES_CATALOG: VaccineDefinition[] = RAW_VACCINES.map(
+  ([
+    id,
+    code,
+    name,
+    doseNumber,
+    totalDoses,
+    dueAgeMonths,
+    dueAgeLabel,
+    targetDisease,
+    description,
+    isMandatory = true,
+  ]) => ({
+    id,
+    code,
+    name,
+    doseNumber,
+    totalDoses,
+    dueAgeMonths,
+    dueAgeLabel,
+    targetDisease,
+    description,
+    isMandatory,
+  }),
+);
+
 export function getVaccineStatus(
   dueAgeMonths: number,
   childAgeMonths: number,

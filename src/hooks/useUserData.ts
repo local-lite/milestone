@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { LocalFirstClient } from 'local-lite';
+import { generateUUID as uuidv4, type LocalFirstClient } from 'local-lite';
 import { useLiveQueries } from 'local-lite/react';
-import type { OAuthProvider } from '../auth';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { accessEngine, type MilestoneAccessEvaluator } from '../access';
+import type { OAuthProvider } from '../auth';
+import { INITIAL_DOCTORS } from '../constants/seedData';
 import {
   APP_RELATIONSHIPS,
   getActiveDatabaseUser,
@@ -10,28 +11,27 @@ import {
   setActiveDatabaseUser,
   stopSyncClient,
 } from '../db';
+import { clearAndReseedDb, seedInitialDb } from '../db/syncHelpers';
 import {
-  clearAndReseedDb,
-  loadAppDataFromDb,
-  normalizeAppData,
-  persistInsertDoctor,
-  seedInitialDb,
-} from '../db/syncHelpers';
-import { INITIAL_DOCTORS } from '../constants/seedData';
-import type { ChildRole } from '../types';
+  getActiveChildIdSync,
+  setActiveChildIdSync,
+} from '../services/settingsService';
+import type {
+  Child,
+  ChildMilestoneRecord,
+  ChildRole,
+  ChildToothRecord,
+  ChildVaccineRecord,
+  DoctorVisit,
+  FamilyDoctor,
+  GrowthRecord,
+  Medication,
+  MilestoneStatus,
+  SymptomLog,
+  ToothPosition,
+  VaccineStatus,
+} from '../types';
 
-import { getActiveChildIdSync } from '../services/settingsService';
-import { useChildren } from './useChildren';
-import { useDoctorVisits } from './useDoctorVisits';
-import { useFamilyDoctors } from './useFamilyDoctors';
-import { useGrowth } from './useGrowth';
-import { useMedications } from './useMedications';
-import { useMilestones } from './useMilestones';
-import { useSymptoms } from './useSymptoms';
-import { useTeeth } from './useTeeth';
-import { useVaccines } from './useVaccines';
-
-/** Tables observed reactively; keys match `RawAppRows` in `normalizeAppData`. */
 const LIVE_APP_QUERIES = {
   children: 'children',
   milestones: 'milestones',
@@ -44,6 +44,17 @@ const LIVE_APP_QUERIES = {
   doctors: 'doctors',
 };
 
+const parseJsonArray = (v: unknown): any[] => {
+  if (Array.isArray(v)) return v;
+  if (typeof v === 'string' && v.length > 0) {
+    try {
+      const parsed = JSON.parse(v);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {}
+  }
+  return [];
+};
+
 export interface UserIdentifiable {
   id: string;
   provider?: OAuthProvider | 'local' | 'demo';
@@ -52,97 +63,38 @@ export interface UserIdentifiable {
 }
 
 /**
- * Modular custom hook coordinating the user's isolated clinical SQLite database
- * and domain sub-hooks (children, milestones, vaccines, meds, growth, teeth, visits, symptoms).
+ * Single reactive local-lite data hook replacing 9 separate domain hooks.
+ * All reads flow directly from `useLiveQueries`; all writes go straight to SQLite.
  */
 export function useUserData(
   currentUser: UserIdentifiable | null,
   isLoadingAuth: boolean = false,
 ) {
+  const [client, setClient] = useState<LocalFirstClient | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(true);
-  const [liveClient, setLiveClient] = useState<LocalFirstClient | null>(null);
+  const [activeChildIdState, setActiveChildIdState] = useState<string>(
+    () => getActiveChildIdSync() || '',
+  );
 
-  // Persistence callback scoped strictly to the current authenticated user's database
   const safePersist = useCallback(
-    (fn: (client: LocalFirstClient) => Promise<unknown>) => {
+    (fn: (c: LocalFirstClient) => Promise<unknown>) => {
       getSyncClient(currentUser?.id, currentUser?.provider)
         .then(fn)
-        .catch((err) => {
-          console.warn(
-            'Database persistence skipped (running in-memory):',
-            err?.message || err,
-          );
-        });
+        .catch((err) =>
+          console.warn('Database persistence skipped:', err?.message || err),
+        );
     },
     [currentUser?.id, currentUser?.provider],
   );
 
-  // Domain sub-hooks
-  const childrenHook = useChildren(safePersist);
-  const activeChildId = childrenHook.activeChild?.id ?? null;
-  const activeRole: ChildRole = childrenHook.activeChild?.role || 'owner';
-
-  // Access Control Evaluator from native-access-control
-  const accessGuard: MilestoneAccessEvaluator = useMemo(() => {
-    return accessEngine.buildEvaluator([activeRole], activeRole === 'owner');
-  }, [activeRole]);
-
-  const milestonesHook = useMilestones(activeChildId, safePersist);
-  const vaccinesHook = useVaccines(activeChildId, safePersist);
-  const medicationsHook = useMedications(activeChildId, safePersist);
-  const growthHook = useGrowth(activeChildId, safePersist);
-  const teethHook = useTeeth(activeChildId, safePersist);
-  const visitsHook = useDoctorVisits(activeChildId, safePersist);
-  const symptomsHook = useSymptoms(activeChildId, safePersist);
-  const doctorsHook = useFamilyDoctors(
-    childrenHook.activeChild?.familyId,
-    safePersist,
-  );
-
-  // Stable setters and clearers from sub-hooks to avoid invalidating parent callbacks
-  const { clearChildren, setChildrenList, setActiveChildIdState } =
-    childrenHook;
-  const { clearMilestones, setMilestonesByChild } = milestonesHook;
-  const { clearVaccines, setVaccinesByChild } = vaccinesHook;
-  const { clearMedications, setMedicationsList } = medicationsHook;
-  const { clearGrowth, setGrowthList } = growthHook;
-  const { clearTeeth, setTeethByChild } = teethHook;
-  const { clearDoctorVisits, setVisitsList } = visitsHook;
-  const { clearSymptoms, setSymptomsList } = symptomsHook;
-  const { clearDoctors, setDoctorsList } = doctorsHook;
-
-  const resetAllDomainState = useCallback(() => {
-    clearChildren();
-    clearMilestones();
-    clearVaccines();
-    clearMedications();
-    clearGrowth();
-    clearTeeth();
-    clearDoctorVisits();
-    clearSymptoms();
-    clearDoctors();
-  }, [
-    clearChildren,
-    clearMilestones,
-    clearVaccines,
-    clearMedications,
-    clearGrowth,
-    clearTeeth,
-    clearDoctorVisits,
-    clearSymptoms,
-    clearDoctors,
-  ]);
-
   const clearUserData = useCallback(() => {
-    if (currentUser?.id)
-      void stopSyncClient(currentUser.id).catch((err) => {
-        console.warn('Could not stop account sync:', err);
-      });
+    if (currentUser?.id) {
+      void stopSyncClient(currentUser.id).catch(() => {});
+    }
     setActiveDatabaseUser(null);
-    setLiveClient(null);
-    resetAllDomainState();
+    setClient(null);
     setIsLoadingData(false);
-  }, [currentUser, resetAllDomainState]);
+  }, [currentUser]);
 
   const loadVaultForUser = useCallback(
     async (user: UserIdentifiable | null) => {
@@ -150,273 +102,494 @@ export function useUserData(
         clearUserData();
         return;
       }
-
       setIsLoadingData(true);
-      const previousUserId = getActiveDatabaseUser();
-      if (previousUserId && previousUserId !== user.id) {
-        await stopSyncClient(previousUserId);
-      }
+      const prev = getActiveDatabaseUser();
+      if (prev && prev !== user.id) await stopSyncClient(prev);
       setActiveDatabaseUser(user.id);
 
       try {
-        const client = await getSyncClient(user.id, user.provider);
-        setLiveClient(client);
-
-        // If Demo account, initialize with sample dataset on first launch
+        const c = await getSyncClient(user.id, user.provider);
         if (user.provider === 'demo') {
-          const existing = await loadAppDataFromDb(client);
-          if (!existing || existing.childrenList.length === 0) {
-            await seedInitialDb(client);
-          }
-        }
-
-        const loaded = await loadAppDataFromDb(client);
-
-        if (loaded && loaded.childrenList.length > 0) {
-          setChildrenList(loaded.childrenList);
-          setMilestonesByChild(loaded.milestonesByChild);
-          setVaccinesByChild(loaded.vaccinesByChild);
-          setMedicationsList(loaded.medicationsList);
-          setGrowthList(loaded.growthList);
-          setTeethByChild(loaded.teethByChild);
-          setVisitsList(loaded.visitsList);
-          setSymptomsList(loaded.symptomsList);
-
-          if (loaded.doctorsList && loaded.doctorsList.length > 0) {
-            setDoctorsList(loaded.doctorsList);
-          } else if (user.provider === 'demo') {
-            setDoctorsList(INITIAL_DOCTORS);
+          const existing = await c.findMany('children');
+          if (existing.length === 0) await seedInitialDb(c);
+          const docs = await c.findMany('doctors');
+          if (docs.length === 0) {
             for (const doc of INITIAL_DOCTORS) {
-              await persistInsertDoctor(client, doc).catch(() => {});
+              await c.insert('doctors', { ...doc, isPrimary: Boolean(doc.isPrimary) }).catch(() => {});
             }
-          } else {
-            setDoctorsList([]);
           }
-
-          const persistedChildId = getActiveChildIdSync();
-          const activeChild =
-            (persistedChildId &&
-              loaded.childrenList.find((c) => c.id === persistedChildId)) ||
-            loaded.childrenList.find((c) => c.isActive) ||
-            loaded.childrenList[0];
-          setActiveChildIdState(activeChild.id);
-        } else {
-          // Fresh user account with no child profiles yet
-          resetAllDomainState();
         }
+        setClient(c);
       } catch (err) {
-        console.warn(
-          'User vault database unavailable (continuing in-memory):',
-          err,
-        );
+        console.warn('Local database unavailable:', err);
       } finally {
         setIsLoadingData(false);
       }
     },
-    [
-      clearUserData,
-      resetAllDomainState,
-      setChildrenList,
-      setActiveChildIdState,
-      setMilestonesByChild,
-      setVaccinesByChild,
-      setMedicationsList,
-      setGrowthList,
-      setTeethByChild,
-      setVisitsList,
-      setSymptomsList,
-      setDoctorsList,
-    ],
+    [clearUserData],
   );
 
-  // Synchronize when the authenticated user or auth loading state resolves
   useEffect(() => {
-    let isMounted = true;
-
+    let mounted = true;
     if (!isLoadingAuth) {
       Promise.resolve().then(() => {
-        if (!isMounted) return;
-        return loadVaultForUser(currentUser);
+        if (mounted) void loadVaultForUser(currentUser);
       });
     }
-
     return () => {
-      isMounted = false;
+      mounted = false;
     };
   }, [currentUser, isLoadingAuth, loadVaultForUser]);
 
-  const reloadUserData = useCallback(async () => {
-    await loadVaultForUser(currentUser);
-  }, [currentUser, loadVaultForUser]);
+  const live = useLiveQueries(client, LIVE_APP_QUERIES);
 
-  // Reactive layer: local-lite live queries re-run whenever a table changes
-  // (local writes, remote pulls, other tabs), replacing manual reloads.
-  const live = useLiveQueries(liveClient, LIVE_APP_QUERIES);
-  const liveSignature = useMemo(
-    () => (liveClient && !live.loading ? JSON.stringify(live.data) : null),
-    [liveClient, live.loading, live.data],
+  // --- Reactive Domain Collections ---
+  const childrenList = useMemo<Child[]>(
+    () =>
+      (live.data.children || []).map((c: any) => ({
+        ...c,
+        isActive: Boolean(c.isActive),
+        role: c.role || 'owner',
+        allergies: parseJsonArray(c.allergies),
+      })),
+    [live.data.children],
   );
 
-  useEffect(() => {
-    if (!liveSignature) return;
-    const loaded = normalizeAppData(JSON.parse(liveSignature));
-    if (!loaded) {
-      resetAllDomainState();
-      return;
-    }
-    setChildrenList(loaded.childrenList);
-    setMilestonesByChild(loaded.milestonesByChild);
-    setVaccinesByChild(loaded.vaccinesByChild);
-    setMedicationsList(loaded.medicationsList);
-    setGrowthList(loaded.growthList);
-    setTeethByChild(loaded.teethByChild);
-    setVisitsList(loaded.visitsList);
-    setSymptomsList(loaded.symptomsList);
-    if (loaded.doctorsList.length > 0) setDoctorsList(loaded.doctorsList);
-  }, [
-    liveSignature,
-    resetAllDomainState,
-    setChildrenList,
-    setMilestonesByChild,
-    setVaccinesByChild,
-    setMedicationsList,
-    setGrowthList,
-    setTeethByChild,
-    setVisitsList,
-    setSymptomsList,
-    setDoctorsList,
-  ]);
+  const activeChild = useMemo<Child | null>(() => {
+    if (!childrenList.length) return null;
+    return (
+      childrenList.find((c) => c.id === activeChildIdState) ||
+      childrenList.find((c) => c.isActive) ||
+      childrenList[0]
+    );
+  }, [childrenList, activeChildIdState]);
 
-  // Reset to sample clinical records
-  const resetToSampleData = useCallback(
-    async (
-      onProgress?: (message: string, progress: number) => void,
-      familyId?: string,
+  const activeChildId = activeChild?.id ?? null;
+  const activeRole: ChildRole = activeChild?.role || 'owner';
+  const accessGuard: MilestoneAccessEvaluator = useMemo(
+    () => accessEngine.buildEvaluator([activeRole], activeRole === 'owner'),
+    [activeRole],
+  );
+
+  const milestoneRecords = useMemo<ChildMilestoneRecord[]>(
+    () =>
+      (live.data.milestones || [])
+        .filter((m: any) => m.childId === activeChildId)
+        .map((m: any) => ({
+          milestoneId: m.milestoneId,
+          status: m.status,
+          achievedDate: m.achievedDate,
+          notes: m.notes,
+        })),
+    [live.data.milestones, activeChildId],
+  );
+
+  const vaccineRecords = useMemo<ChildVaccineRecord[]>(
+    () =>
+      (live.data.vaccines || [])
+        .filter((v: any) => v.childId === activeChildId)
+        .map((v: any) => ({
+          vaccineId: v.vaccineId,
+          status: v.status,
+          administeredDate: v.administeredDate,
+          administeredBy: v.administeredBy,
+          clinic: v.clinic,
+          batchLot: v.batchLot,
+          notes: v.notes,
+        })),
+    [live.data.vaccines, activeChildId],
+  );
+
+  const medications = useMemo<Medication[]>(
+    () =>
+      (live.data.medications || [])
+        .filter((m: any) => m.childId === activeChildId)
+        .map((m: any) => ({
+          ...m,
+          isActive: Boolean(m.isActive),
+          doseHistory: parseJsonArray(m.doseHistory),
+        })),
+    [live.data.medications, activeChildId],
+  );
+
+  const growthRecords = useMemo<GrowthRecord[]>(
+    () =>
+      (live.data.growth || [])
+        .filter((g: any) => g.childId === activeChildId)
+        .sort((a: GrowthRecord, b: GrowthRecord) => new Date(a.date).getTime() - new Date(b.date).getTime()),
+    [live.data.growth, activeChildId],
+  );
+
+  const teethRecords = useMemo<ChildToothRecord[]>(
+    () =>
+      (live.data.teeth || [])
+        .filter((t: any) => t.childId === activeChildId)
+        .map((t: any) => ({
+          toothId: t.toothId,
+          isErupted: Boolean(t.isErupted),
+          eruptedDate: t.eruptedDate,
+          notes: t.notes,
+        })),
+    [live.data.teeth, activeChildId],
+  );
+
+  const doctorVisits = useMemo<DoctorVisit[]>(
+    () =>
+      (live.data.visits || [])
+        .filter((v: any) => v.childId === activeChildId)
+        .sort((a: DoctorVisit, b: DoctorVisit) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    [live.data.visits, activeChildId],
+  );
+
+  const symptomLogs = useMemo<SymptomLog[]>(
+    () =>
+      (live.data.symptoms || [])
+        .filter((s: any) => s.childId === activeChildId)
+        .map((s: any) => ({ ...s, resolved: Boolean(s.resolved) }))
+        .sort((a: SymptomLog, b: SymptomLog) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()),
+    [live.data.symptoms, activeChildId],
+  );
+
+  const doctors = useMemo<FamilyDoctor[]>(
+    () =>
+      (live.data.doctors || []).map((d: any) => ({
+        ...d,
+        isPrimary: Boolean(d.isPrimary),
+      })),
+    [live.data.doctors],
+  );
+  const primaryDoctor = useMemo(
+    () => doctors.find((d) => d.isPrimary) || doctors[0],
+    [doctors],
+  );
+
+  // --- Mutations ---
+  const setActiveChildId = useCallback(
+    (id: string) => {
+      setActiveChildIdState(id);
+      setActiveChildIdSync(id);
+      if (id) {
+        safePersist(async (c) => {
+          const all = await c.findMany<Child>('children');
+          await c.updateMany(
+            'children',
+            all
+              .filter((ch) => Boolean(ch.isActive) !== (ch.id === id))
+              .map((ch) => ({ id: ch.id, payload: { isActive: ch.id === id } })),
+          );
+        });
+      }
+    },
+    [safePersist],
+  );
+
+  const addChild = useCallback(
+    (data: Omit<Child, 'id'>) => {
+      const newChild: Child = {
+        ...data,
+        id: uuidv4(),
+        isActive: true,
+        allergies: data.allergies || [],
+      };
+      setActiveChildIdState(newChild.id);
+      setActiveChildIdSync(newChild.id);
+      safePersist(async (c) => {
+        const all = await c.findMany<Child>('children');
+        await c.updateMany(
+          'children',
+          all.filter((ch) => Boolean(ch.isActive)).map((ch) => ({ id: ch.id, payload: { isActive: false } })),
+        );
+        await c.insert('children', newChild);
+      });
+      return newChild;
+    },
+    [safePersist],
+  );
+
+  const updateChild = useCallback(
+    (id: string, updates: Partial<Child>) =>
+      safePersist((c) => c.update('children', id, updates)),
+    [safePersist],
+  );
+
+  const deleteChild = useCallback(
+    (id: string) => {
+      if (activeChildIdState === id) setActiveChildIdSync(null);
+      safePersist((c) => c.delete('children', id));
+    },
+    [activeChildIdState, safePersist],
+  );
+
+  const setMilestoneStatus = useCallback(
+    (milestoneId: string, status: MilestoneStatus, notes?: string, achievedDate?: string) => {
+      if (!activeChildId) return;
+      const id = `${activeChildId}_${milestoneId}`;
+      safePersist((c) =>
+        c.insert('milestones', id, {
+          id,
+          childId: activeChildId,
+          milestoneId,
+          status,
+          notes,
+          achievedDate: status === 'achieved' ? achievedDate || new Date().toISOString() : undefined,
+        }),
+      );
+    },
+    [activeChildId, safePersist],
+  );
+
+  const setVaccineStatus = useCallback(
+    (
+      vaccineId: string,
+      status: VaccineStatus,
+      details?: { administeredDate?: string; clinic?: string; batchLot?: string; notes?: string },
     ) => {
+      if (!activeChildId) return;
+      const id = `${activeChildId}_${vaccineId}`;
+      safePersist((c) =>
+        c.insert('vaccines', id, {
+          id,
+          childId: activeChildId,
+          vaccineId,
+          status,
+          administeredDate:
+            details?.administeredDate ||
+            (status === 'completed' ? new Date().toISOString().split('T')[0] : undefined),
+          clinic: details?.clinic,
+          batchLot: details?.batchLot,
+          notes: details?.notes,
+        }),
+      );
+    },
+    [activeChildId, safePersist],
+  );
+
+  const addMedication = useCallback(
+    (med: Omit<Medication, 'id' | 'childId' | 'doseHistory'>) => {
+      if (!activeChildId) return;
+      safePersist((c) =>
+        c.insert('medications', { ...med, id: uuidv4(), childId: activeChildId, doseHistory: [] }),
+      );
+    },
+    [activeChildId, safePersist],
+  );
+
+  const toggleMedicationActive = useCallback(
+    (id: string) => {
+      const target = medications.find((m) => m.id === id);
+      if (target) safePersist((c) => c.update('medications', id, { isActive: !target.isActive }));
+    },
+    [medications, safePersist],
+  );
+
+  const logMedicationDose = useCallback(
+    (medId: string, notes?: string, givenBy?: string, timestamp?: string) => {
+      const target = medications.find((m) => m.id === medId);
+      if (!target) return;
+      const now = timestamp || new Date().toISOString();
+      const doseHistory = [{ id: uuidv4(), timestamp: now, notes, givenBy }, ...target.doseHistory];
+      safePersist((c) => c.update('medications', medId, { lastDoseTime: now, doseHistory }));
+    },
+    [medications, safePersist],
+  );
+
+  const deleteMedication = useCallback(
+    (id: string) => safePersist((c) => c.delete('medications', id)),
+    [safePersist],
+  );
+
+  const addGrowthRecord = useCallback(
+    (rec: Omit<GrowthRecord, 'id' | 'childId'>) => {
+      if (!activeChildId) return;
+      safePersist((c) => c.insert('growth', { ...rec, id: uuidv4(), childId: activeChildId }));
+    },
+    [activeChildId, safePersist],
+  );
+
+  const deleteGrowthRecord = useCallback(
+    (id: string) => safePersist((c) => c.delete('growth', id)),
+    [safePersist],
+  );
+
+  const toggleToothErupted = useCallback(
+    (toothId: ToothPosition, eruptedDate?: string, notes?: string) => {
+      if (!activeChildId) return;
+      const existing = teethRecords.find((t) => t.toothId === toothId);
+      const isErupted = !existing?.isErupted;
+      const id = `${activeChildId}_${toothId}`;
+      safePersist((c) =>
+        c.insert('teeth', id, {
+          id,
+          childId: activeChildId,
+          toothId,
+          isErupted,
+          eruptedDate: isErupted ? eruptedDate || new Date().toISOString().split('T')[0] : undefined,
+          notes,
+        }),
+      );
+    },
+    [activeChildId, teethRecords, safePersist],
+  );
+
+  const addDoctorVisit = useCallback(
+    (visit: Omit<DoctorVisit, 'id' | 'childId'>) => {
+      if (!activeChildId) return;
+      safePersist((c) => c.insert('visits', { ...visit, id: uuidv4(), childId: activeChildId }));
+    },
+    [activeChildId, safePersist],
+  );
+
+  const deleteDoctorVisit = useCallback(
+    (id: string) => safePersist((c) => c.delete('visits', id)),
+    [safePersist],
+  );
+
+  const addSymptomLog = useCallback(
+    (log: Omit<SymptomLog, 'id' | 'childId'>) => {
+      if (!activeChildId) return;
+      safePersist((c) =>
+        c.insert('symptoms', { ...log, id: uuidv4(), childId: activeChildId, resolved: Boolean(log.resolved) }),
+      );
+    },
+    [activeChildId, safePersist],
+  );
+
+  const toggleSymptomResolved = useCallback(
+    (id: string) => {
+      const target = symptomLogs.find((s) => s.id === id);
+      if (target) safePersist((c) => c.update('symptoms', id, { resolved: !target.resolved }));
+    },
+    [symptomLogs, safePersist],
+  );
+
+  const setPrimaryDoctor = useCallback(
+    (id: string) =>
+      safePersist(async (c) => {
+        const all = await c.findMany<FamilyDoctor>('doctors');
+        await c.updateMany('doctors', all.map((d) => ({ id: d.id, payload: { isPrimary: d.id === id } })));
+      }),
+    [safePersist],
+  );
+
+  const addDoctor = useCallback(
+    (doc: Omit<FamilyDoctor, 'id'>) => {
+      const newDoc: FamilyDoctor = {
+        ...doc,
+        id: uuidv4(),
+        familyId: doc.familyId || activeChild?.familyId || 'fam_local_default',
+        isPrimary: doc.isPrimary ?? doctors.length === 0,
+      };
+      safePersist(async (c) => {
+        if (newDoc.isPrimary) {
+          const all = await c.findMany<FamilyDoctor>('doctors');
+          await c.updateMany('doctors', all.map((d) => ({ id: d.id, payload: { isPrimary: false } })));
+        }
+        await c.insert('doctors', newDoc);
+      });
+      return newDoc;
+    },
+    [activeChild?.familyId, doctors.length, safePersist],
+  );
+
+  const updateDoctor = useCallback(
+    (id: string, updates: Partial<FamilyDoctor>) => {
+      if (updates.isPrimary) setPrimaryDoctor(id);
+      safePersist((c) => c.update('doctors', id, updates));
+    },
+    [setPrimaryDoctor, safePersist],
+  );
+
+  const deleteDoctor = useCallback(
+    (id: string) => safePersist((c) => c.delete('doctors', id)),
+    [safePersist],
+  );
+
+  const reloadUserData = useCallback(async () => {
+    await live.refetch();
+  }, [live]);
+
+  const resetToSampleData = useCallback(
+    async (onProgress?: (message: string, progress: number) => void, familyId?: string) => {
       setIsLoadingData(true);
       try {
-        onProgress?.('Connecting to the local database', 10);
-        const client = await getSyncClient(
-          currentUser?.id,
-          currentUser?.provider,
-        );
-        onProgress?.('Replacing existing records with the demo dataset', 35);
-        await clearAndReseedDb(client, familyId);
-
-        onProgress?.('Refreshing the child profile and health records', 85);
-        await loadVaultForUser(currentUser);
+        onProgress?.('Connecting to local storage', 15);
+        const c = await getSyncClient(currentUser?.id, currentUser?.provider);
+        onProgress?.('Loading sample demo records', 50);
+        await clearAndReseedDb(c, familyId);
+        await live.refetch();
         onProgress?.('Demo data is ready', 100);
-      } catch (err) {
-        console.error('Failed to reset to sample data:', err);
       } finally {
         setIsLoadingData(false);
       }
     },
-    [currentUser, loadVaultForUser],
+    [currentUser, live],
   );
 
-  // Remove every child profile; configured child relationships cascade its records.
   const clearDemoData = useCallback(
     async (onProgress?: (message: string, progress: number) => void) => {
       setIsLoadingData(true);
       try {
-        onProgress?.('Connecting to the local database', 10);
-        const client = await getSyncClient(
-          currentUser?.id,
-          currentUser?.provider,
-        );
-        onProgress?.('Finding child profiles and linked health records', 25);
-        await client.transaction(async (tx) => {
-          const children = await tx.findMany<{ id: string }>('children');
-          const childIds = new Set(children.map((child) => child.id));
-
-          // Explicitly remove related rows in this clear operation as well as
-          // relying on configured cascades, so legacy/orphaned rows are cleared.
-          for (const [index, relationship] of APP_RELATIONSHIPS.entries()) {
-            const progress =
-              30 + Math.round((index / APP_RELATIONSHIPS.length) * 50);
-            onProgress?.(`Removing ${relationship.table} records`, progress);
-            const relatedRows = await tx.findMany<
-              Record<string, unknown> & { id: string }
-            >(relationship.table, { includeDeleted: true });
-            for (const row of relatedRows) {
-              if (childIds.has(String(row[relationship.foreignKey]))) {
-                await tx.delete(relationship.table, row.id);
-              }
-            }
+        onProgress?.('Connecting to local storage', 15);
+        const c = await getSyncClient(currentUser?.id, currentUser?.provider);
+        await c.transaction(async (tx) => {
+          const kids = await tx.findMany<{ id: string }>('children');
+          for (const [idx, rel] of APP_RELATIONSHIPS.entries()) {
+            onProgress?.(`Clearing ${rel.table}`, 25 + Math.round((idx / APP_RELATIONSHIPS.length) * 50));
+            const rows = await tx.findMany<{ id: string }>(rel.table, { includeDeleted: true });
+            for (const r of rows) await tx.delete(rel.table, r.id);
           }
-
-          onProgress?.('Removing child profiles', 85);
-          for (const child of children) await tx.delete('children', child.id);
-
-          const doctors = await tx.findMany<{ id: string }>('doctors');
-          for (const doc of doctors) await tx.delete('doctors', doc.id);
+          for (const k of kids) await tx.delete('children', k.id);
+          for (const d of await tx.findMany<{ id: string }>('doctors')) await tx.delete('doctors', d.id);
         });
-
-        onProgress?.('Refreshing the app with the cleared data', 95);
-        resetAllDomainState();
-        onProgress?.('Demo data is cleared', 100);
-      } catch (err) {
-        console.error('Failed to clear demo data:', err);
-        throw err;
+        await live.refetch();
+        onProgress?.('Data cleared', 100);
       } finally {
         setIsLoadingData(false);
       }
     },
-    [currentUser, resetAllDomainState],
+    [currentUser, live],
   );
 
   return {
-    isLoadingData,
-    // Children
-    childrenList: childrenHook.childrenList,
-    activeChild: childrenHook.activeChild,
-    activeChildId: childrenHook.activeChildId,
-    setActiveChildId: childrenHook.setActiveChildId,
-    addChild: childrenHook.addChild,
-    updateChild: childrenHook.updateChild,
-    deleteChild: childrenHook.deleteChild,
-    // Access Control (native-access-control)
+    isLoadingData: isLoadingData || live.loading,
+    childrenList,
+    activeChild,
+    activeChildId: activeChildId || '',
+    setActiveChildId,
+    addChild,
+    updateChild,
+    deleteChild,
     accessGuard,
     activeRole,
     can: accessGuard.can,
     cannot: accessGuard.cannot,
     hasRole: accessGuard.hasRole,
-    // Milestones
-    milestoneRecords: milestonesHook.milestoneRecords,
-    setMilestoneStatus: milestonesHook.setMilestoneStatus,
-    // Vaccines
-    vaccineRecords: vaccinesHook.vaccineRecords,
-    setVaccineStatus: vaccinesHook.setVaccineStatus,
-    // Medications
-    medications: medicationsHook.medications,
-    addMedication: medicationsHook.addMedication,
-    toggleMedicationActive: medicationsHook.toggleMedicationActive,
-    logMedicationDose: medicationsHook.logMedicationDose,
-    deleteMedication: medicationsHook.deleteMedication,
-    // Growth
-    growthRecords: growthHook.growthRecords,
-    addGrowthRecord: growthHook.addGrowthRecord,
-    deleteGrowthRecord: growthHook.deleteGrowthRecord,
-    // Teeth
-    teethRecords: teethHook.teethRecords,
-    toggleToothErupted: teethHook.toggleToothErupted,
-    // Doctor Visits
-    doctorVisits: visitsHook.doctorVisits,
-    addDoctorVisit: visitsHook.addDoctorVisit,
-    deleteDoctorVisit: visitsHook.deleteDoctorVisit,
-    // Symptoms
-    symptomLogs: symptomsHook.symptomLogs,
-    addSymptomLog: symptomsHook.addSymptomLog,
-    toggleSymptomResolved: symptomsHook.toggleSymptomResolved,
-    // Family Doctors
-    doctors: doctorsHook.doctorsList,
-    primaryDoctor: doctorsHook.primaryDoctor,
-    addDoctor: doctorsHook.addDoctor,
-    updateDoctor: doctorsHook.updateDoctor,
-    deleteDoctor: doctorsHook.deleteDoctor,
-    setPrimaryDoctor: doctorsHook.setPrimaryDoctor,
-    // Actions
+    milestoneRecords,
+    setMilestoneStatus,
+    vaccineRecords,
+    setVaccineStatus,
+    medications,
+    addMedication,
+    toggleMedicationActive,
+    logMedicationDose,
+    deleteMedication,
+    growthRecords,
+    addGrowthRecord,
+    deleteGrowthRecord,
+    teethRecords,
+    toggleToothErupted,
+    doctorVisits,
+    addDoctorVisit,
+    deleteDoctorVisit,
+    symptomLogs,
+    addSymptomLog,
+    toggleSymptomResolved,
+    doctors,
+    primaryDoctor,
+    addDoctor,
+    updateDoctor,
+    deleteDoctor,
+    setPrimaryDoctor,
     resetToSampleData,
     clearDemoData,
     clearUserData,

@@ -44,10 +44,7 @@ export function CloudBackupCard({
   const [passphrase, setPassphrase] = useState('');
 
   useEffect(() => {
-    if (!userId) {
-      setClient(null);
-      return;
-    }
+    if (!userId) return;
     let active = true;
     getSyncClient(userId, provider)
       .then((c) => {
@@ -60,6 +57,8 @@ export function CloudBackupCard({
       active = false;
     };
   }, [userId, provider]);
+
+  const activeClient = userId ? client : null;
 
   const {
     isConnected,
@@ -75,7 +74,7 @@ export function CloudBackupCard({
     backup,
     restore,
     deleteBackup,
-  } = useGoogleDriveBackup(googleDriveBackupClient, client ?? undefined, {
+  } = useGoogleDriveBackup(googleDriveBackupClient, activeClient ?? undefined, {
     passphrase: passphrase.trim() || undefined,
   });
 

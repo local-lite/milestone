@@ -124,7 +124,7 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
             </Text>
           ) : !loading && totalCount === 0 ? (
             <Text style={styles.emptyText}>
-              No matching records found for "{trimmed}".
+              No matching records found for &quot;{trimmed}&quot;.
             </Text>
           ) : null}
 

@@ -1,23 +1,11 @@
 import type React from 'react';
-import { useState, useMemo } from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Platform,
-  Pressable,
-} from 'react-native';
-import { KeyboardScrollView } from 'react-native-keyboard-scroll';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import type { AppThemeColors } from '../constants/theme';
+import { useMemo, useState } from 'react';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useApp } from '../context/AppContext';
 import type { Medication } from '../types';
-import { DatePickerField } from './DatePickerField';
 import { CollapsibleSection } from './CollapsibleSection';
+import { DatePickerField } from './DatePickerField';
+import { ModalSheet, createFormStyles } from './ModalSheet';
 
 interface LogMedicationModalProps {
   visible: boolean;
@@ -36,9 +24,8 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
   visible,
   onClose,
 }) => {
-  const insets = useSafeAreaInsets();
   const { addMedication, colors } = useApp();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const s = useMemo(() => createFormStyles(colors), [colors]);
   const [name, setName] = useState('');
   const [dosage, setDosage] = useState('');
   const [frequency, setFrequency] = useState('');
@@ -49,7 +36,6 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
 
   const handleSave = () => {
     if (!name.trim() || !dosage.trim()) return;
-
     addMedication({
       name: name.trim(),
       dosage: dosage.trim(),
@@ -60,7 +46,6 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
       isActive: true,
       notes: notes.trim() || undefined,
     });
-
     setName('');
     setDosage('');
     setFrequency('');
@@ -71,321 +56,99 @@ export const LogMedicationModal: React.FC<LogMedicationModalProps> = ({
   };
 
   return (
-    <Modal
+    <ModalSheet
       visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
+      title="Add Medicine / Vitamin"
+      subtitle="Track dosage schedule & daily reminders"
+      onClose={onClose}
+      onSave={handleSave}
+      saveLabel="Save Medicine"
+      saveDisabled={!name.trim() || !dosage.trim()}
     >
-      <View style={styles.overlay}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel="Close medication modal backdrop"
+      <View style={s.fieldGroup}>
+        <Text style={s.label}>Medicine Name *</Text>
+        <TextInput
+          style={s.input}
+          placeholder="e.g. Vitamin D3, Children's Tylenol"
+          placeholderTextColor={colors.onSurfaceVariant}
+          value={name}
+          onChangeText={setName}
         />
-        <View
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
-        >
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.title}>Add Medication / Supplement</Text>
-              <Text style={styles.subtitle}>
-                Track dosage schedule & ongoing prescriptions
-              </Text>
-            </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons
-                name="close"
-                size={24}
-                color={colors.onSurfaceVariant}
-              />
-            </TouchableOpacity>
-          </View>
+      </View>
 
-          <KeyboardScrollView
-            style={styles.body}
-            contentContainerStyle={styles.bodyContent}
-            showsVerticalScrollIndicator={false}
-            extraHeight={0}
-          >
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Medication or Supplement Name *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. Amoxicillin, Vitamin D3, Tylenol"
-                placeholderTextColor={colors.onSurfaceVariant}
-                value={name}
-                onChangeText={setName}
-              />
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Dosage Amount *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. 5 ml, 250 mg, 1 drop"
-                placeholderTextColor={colors.onSurfaceVariant}
-                value={dosage}
-                onChangeText={setDosage}
-              />
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Frequency & Dose Interval</Text>
-              <View style={[styles.routeRow, { marginBottom: 8 }]}>
-                {['Once daily', 'Twice daily', 'Every 4-6h', 'As needed'].map(
-                  (preset) => {
-                    const isSelected =
-                      frequency.toLowerCase() === preset.toLowerCase();
-                    return (
-                      <TouchableOpacity
-                        key={preset}
-                        style={[
-                          styles.routeChip,
-                          isSelected && styles.routeChipActive,
-                        ]}
-                        onPress={() => setFrequency(preset)}
-                        activeOpacity={0.7}
-                      >
-                        <Text
-                          style={[
-                            styles.routeChipText,
-                            isSelected && styles.routeChipTextActive,
-                          ]}
-                        >
-                          {preset}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  },
-                )}
-              </View>
-              <TextInput
-                style={styles.input}
-                placeholder="Or custom schedule (e.g. Every 8 hours)"
-                placeholderTextColor={colors.onSurfaceVariant}
-                value={frequency}
-                onChangeText={setFrequency}
-              />
-            </View>
-
-            {/* Collapsible Administration Route, Purpose & Instructions */}
-            <CollapsibleSection
-              title="Route, Purpose & Instructions"
-              icon="medkit-outline"
-              initialExpanded={Boolean(reason || notes || route !== 'Oral')}
-            >
-              <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Administration Route</Text>
-                <View style={styles.routeRow}>
-                  {ROUTES.map((r) => {
-                    const isSelected = route === r;
-                    return (
-                      <TouchableOpacity
-                        key={r}
-                        style={[
-                          styles.routeChip,
-                          isSelected && styles.routeChipActive,
-                        ]}
-                        onPress={() => setRoute(r)}
-                      >
-                        <Text
-                          style={[
-                            styles.routeChipText,
-                            isSelected && styles.routeChipTextActive,
-                          ]}
-                        >
-                          {r}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-
-              <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Purpose / Indication</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. Ear infection, Teething pain, Daily vitamin"
-                  placeholderTextColor={colors.onSurfaceVariant}
-                  value={reason}
-                  onChangeText={setReason}
-                />
-              </View>
-
-              <DatePickerField
-                label="Start Date & Time (First Dose)"
-                mode="datetime"
-                value={startDate}
-                onChange={(str) => setStartDate(str)}
-              />
-
-              <View
-                style={[styles.fieldGroup, { marginBottom: 0, marginTop: 10 }]}
-              >
-                <Text style={styles.label}>Instructions or Doctor Advice</Text>
-                <TextInput
-                  style={[styles.input, styles.textArea]}
-                  placeholder="e.g. Shake bottle well. Keep refrigerated. Finish entire 10-day course."
-                  placeholderTextColor={colors.onSurfaceVariant}
-                  multiline
-                  numberOfLines={2}
-                  value={notes}
-                  onChangeText={setNotes}
-                />
-              </View>
-            </CollapsibleSection>
-          </KeyboardScrollView>
-
-          <View style={styles.footer}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.saveBtn,
-                (!name.trim() || !dosage.trim()) && styles.saveBtnDisabled,
-              ]}
-              onPress={handleSave}
-              disabled={!name.trim() || !dosage.trim()}
-            >
-              <Text style={styles.saveBtnText}>Add Medication</Text>
-            </TouchableOpacity>
-          </View>
+      <View style={s.row}>
+        <View style={[s.fieldGroup, { flex: 1 }]}>
+          <Text style={s.label}>Dose Amount *</Text>
+          <TextInput
+            style={s.input}
+            placeholder="e.g. 5 ml"
+            placeholderTextColor={colors.onSurfaceVariant}
+            value={dosage}
+            onChangeText={setDosage}
+          />
+        </View>
+        <View style={[s.fieldGroup, { flex: 1 }]}>
+          <Text style={s.label}>How Often</Text>
+          <TextInput
+            style={s.input}
+            placeholder="e.g. Twice a day"
+            placeholderTextColor={colors.onSurfaceVariant}
+            value={frequency}
+            onChangeText={setFrequency}
+          />
         </View>
       </View>
-    </Modal>
+
+      <View style={s.fieldGroup}>
+        <Text style={s.label}>How It’s Given</Text>
+        <View style={s.chipRow}>
+          {ROUTES.map((r) => (
+            <TouchableOpacity
+              key={r}
+              style={[s.chip, route === r && s.chipActive]}
+              onPress={() => setRoute(r)}
+            >
+              <Text style={[s.chipText, route === r && s.chipTextActive]}>
+                {r}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
+      <CollapsibleSection
+        title="Reason, Start Date & Notes"
+        icon="document-text-outline"
+        initialExpanded={Boolean(reason || notes)}
+      >
+        <View style={s.fieldGroup}>
+          <Text style={s.label}>What It’s For</Text>
+          <TextInput
+            style={s.input}
+            placeholder="e.g. Ear infection, Daily vitamin"
+            placeholderTextColor={colors.onSurfaceVariant}
+            value={reason}
+            onChangeText={setReason}
+          />
+        </View>
+        <DatePickerField
+          label="Start Date"
+          mode="date"
+          value={startDate}
+          onChange={setStartDate}
+        />
+        <View style={[s.fieldGroup, { marginBottom: 0 }]}>
+          <Text style={s.label}>Notes (Optional)</Text>
+          <TextInput
+            style={[s.input, s.textArea]}
+            placeholder="Give with food, shake well, etc."
+            placeholderTextColor={colors.onSurfaceVariant}
+            multiline
+            value={notes}
+            onChangeText={setNotes}
+          />
+        </View>
+      </CollapsibleSection>
+    </ModalSheet>
   );
 };
-
-const createStyles = (colors: AppThemeColors) =>
-  StyleSheet.create({
-    overlay: {
-      flex: 1,
-      backgroundColor: 'rgba(15, 23, 42, 0.6)',
-      justifyContent: 'flex-end',
-    },
-    sheet: {
-      backgroundColor: colors.surface,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
-      maxHeight: '90%',
-      paddingBottom: Platform.OS === 'ios' ? 28 : 16,
-    },
-    header: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      padding: 20,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.outlineVariant,
-    },
-    title: {
-      fontSize: 18,
-      fontWeight: '700',
-      color: colors.onSurface,
-    },
-    subtitle: {
-      fontSize: 11,
-      color: colors.onSurfaceVariant,
-      marginTop: 2,
-    },
-    closeBtn: {
-      padding: 6,
-    },
-    body: {
-      flexShrink: 1,
-    },
-    bodyContent: {
-      paddingHorizontal: 20,
-      paddingTop: 16,
-      paddingBottom: 24,
-    },
-    fieldGroup: {
-      marginBottom: 16,
-    },
-    label: {
-      fontSize: 11,
-      fontWeight: '600',
-      color: colors.onSurfaceVariant,
-      marginBottom: 6,
-      textTransform: 'uppercase',
-      letterSpacing: 0.3,
-    },
-    input: {
-      backgroundColor: colors.surfaceVariant,
-      borderWidth: 1,
-      borderColor: colors.outlineVariant,
-      borderRadius: 12,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      fontSize: 14,
-      color: colors.onSurface,
-    },
-    routeRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
-    },
-    routeChip: {
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 9999,
-      backgroundColor: colors.surfaceVariant,
-      borderWidth: 1,
-      borderColor: colors.outlineVariant,
-    },
-    routeChipActive: {
-      backgroundColor: colors.primaryContainer,
-      borderColor: colors.primary,
-    },
-    routeChipText: {
-      fontSize: 11,
-      fontWeight: '600',
-      color: colors.onSurfaceVariant,
-    },
-    routeChipTextActive: {
-      color: colors.primary,
-    },
-    textArea: {
-      height: 60,
-      textAlignVertical: 'top',
-    },
-    footer: {
-      flexDirection: 'row',
-      paddingHorizontal: 20,
-      paddingTop: 14,
-      borderTopWidth: 1,
-      borderTopColor: colors.outlineVariant,
-      gap: 12,
-    },
-    cancelBtn: {
-      flex: 1,
-      paddingVertical: 14,
-      alignItems: 'center',
-      borderRadius: 12,
-      backgroundColor: colors.surfaceVariant,
-    },
-    cancelBtnText: {
-      fontSize: 14,
-      fontWeight: '600',
-      color: colors.onSurfaceVariant,
-    },
-    saveBtn: {
-      flex: 2,
-      paddingVertical: 14,
-      alignItems: 'center',
-      borderRadius: 12,
-      backgroundColor: colors.primary,
-    },
-    saveBtnDisabled: {
-      opacity: 0.5,
-    },
-    saveBtnText: {
-      fontSize: 14,
-      fontWeight: '700',
-      color: colors.onPrimary,
-    },
-  });

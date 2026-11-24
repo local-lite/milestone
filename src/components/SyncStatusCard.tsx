@@ -31,10 +31,7 @@ export function SyncStatusCard({
   const [client, setClient] = useState<LocalFirstClient | null>(null);
 
   useEffect(() => {
-    if (!userId) {
-      setClient(null);
-      return;
-    }
+    if (!userId) return;
     let active = true;
     getSyncClient(userId, provider)
       .then((c) => {
@@ -48,8 +45,9 @@ export function SyncStatusCard({
     };
   }, [userId, provider]);
 
-  const status = useSyncStatus(client);
-  const { metrics } = useSyncMetrics(client, 5000);
+  const activeClient = userId ? client : null;
+  const status = useSyncStatus(activeClient);
+  const { metrics } = useSyncMetrics(activeClient, 5000);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   let label = 'Saved on this device only';

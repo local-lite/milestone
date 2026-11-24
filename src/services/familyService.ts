@@ -7,6 +7,13 @@ import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
 export type FamilyAuthProvider = OAuthProvider | 'local' | 'demo';
 
 const INVITE_EMAIL_ACTION = 'send_family_invite_email';
+const MEMBER_MUTATION_ACTION = 'family_member_mutation';
+
+interface MemberMutationPayload {
+  op: 'approve' | 'decline' | 'remove';
+  familyId: string;
+  targetUserId: string;
+}
 
 interface InviteEmailPayload {
   recipientEmail: string;
@@ -23,16 +30,17 @@ interface EmailInviteResult {
   error?: string;
 }
 
-const inviteHandlerClients = new WeakSet<LocalFirstClient>();
+const registeredActionClients = new WeakSet<LocalFirstClient>();
 
-/** Registers (once per client) the executor that delivers queued invite emails. */
-function ensureInviteHandler(
+/** Registers (once per client) local-lite action handlers for family emails & member changes. */
+function ensureFamilyActionHandlers(
   syncClient: LocalFirstClient,
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
 ): void {
-  if (inviteHandlerClients.has(syncClient)) return;
-  inviteHandlerClients.add(syncClient);
+  if (registeredActionClients.has(syncClient)) return;
+  registeredActionClients.add(syncClient);
+
   syncClient.actions.registerHandler<InviteEmailPayload, EmailInviteResult>(
     INVITE_EMAIL_ACTION,
     async (action) => {
@@ -42,10 +50,26 @@ function ensureInviteHandler(
         api.emails.sendFamilyInviteEmail,
         action.payload,
       );
-      // Throwing keeps the action in the outbox so it is retried.
       if (!res.success)
         throw new Error(res.message || 'Email delivery failed.');
       return res;
+    },
+  );
+
+  syncClient.actions.registerHandler<MemberMutationPayload, { ok: boolean }>(
+    MEMBER_MUTATION_ACTION,
+    async (action) => {
+      const convex = getSharedConvexClient(userId, authProvider);
+      if (!convex) throw new Error('Cloud service unavailable.');
+      const { op, familyId, targetUserId } = action.payload;
+      const fn =
+        op === 'approve'
+          ? api.families.approveFamilyMember
+          : op === 'decline'
+            ? api.families.declineFamilyMember
+            : api.families.removeFamilyMember;
+      await convex.mutation(fn, { familyId, targetUserId });
+      return { ok: true };
     },
   );
 }
@@ -394,68 +418,64 @@ export async function fetchFamilyMembers(
   }
 }
 
-export async function approveMember(
+async function enqueueMemberMutation(
+  op: 'approve' | 'decline' | 'remove',
   familyId: string,
   targetUserId: string,
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
 ): Promise<boolean> {
-  const client = getSharedConvexClient(userId, authProvider);
-  if (!client) return false;
-
   try {
-    await client.mutation(api.families.approveFamilyMember, {
-      familyId,
-      targetUserId,
+    const syncClient = await getSyncClient(userId, authProvider);
+    ensureFamilyActionHandlers(syncClient, userId, authProvider);
+
+    // Update local SQLite cache immediately (offline-first).
+    const rowId = `${familyId}_${targetUserId}`;
+    try {
+      if (op === 'approve') {
+        await syncClient.update('family_members', rowId, { status: 'active' });
+      } else {
+        await syncClient.delete('family_members', rowId);
+      }
+    } catch {
+      // Ignore if row wasn't cached locally yet.
+    }
+
+    // Queue server-validated Convex mutation in local-lite's durable action outbox.
+    await syncClient.actions.enqueue<MemberMutationPayload>({
+      action: MEMBER_MUTATION_ACTION,
+      payload: { op, familyId, targetUserId },
+      idempotencyKey: `member:${op}:${familyId}:${targetUserId}`,
+      maxRetries: 5,
     });
+    await syncClient.actions.flush().catch(() => {});
     return true;
   } catch (err) {
-    console.error('Failed to approve member:', err);
+    console.error(`Failed to ${op} member:`, err);
     return false;
   }
 }
 
-export async function declineMember(
+export const approveMember = (
   familyId: string,
   targetUserId: string,
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
-): Promise<boolean> {
-  const client = getSharedConvexClient(userId, authProvider);
-  if (!client) return false;
+) => enqueueMemberMutation('approve', familyId, targetUserId, userId, authProvider);
 
-  try {
-    await client.mutation(api.families.declineFamilyMember, {
-      familyId,
-      targetUserId,
-    });
-    return true;
-  } catch (err) {
-    console.error('Failed to decline member:', err);
-    return false;
-  }
-}
-
-export async function removeMember(
+export const declineMember = (
   familyId: string,
   targetUserId: string,
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
-): Promise<boolean> {
-  const client = getSharedConvexClient(userId, authProvider);
-  if (!client) return false;
+) => enqueueMemberMutation('decline', familyId, targetUserId, userId, authProvider);
 
-  try {
-    await client.mutation(api.families.removeFamilyMember, {
-      familyId,
-      targetUserId,
-    });
-    return true;
-  } catch (err) {
-    console.error('Failed to remove member:', err);
-    return false;
-  }
-}
+export const removeMember = (
+  familyId: string,
+  targetUserId: string,
+  userId?: string | null,
+  authProvider?: FamilyAuthProvider,
+) => enqueueMemberMutation('remove', familyId, targetUserId, userId, authProvider);
 
 export async function renameFamily(
   familyId: string,
@@ -463,22 +483,10 @@ export async function renameFamily(
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
 ): Promise<boolean> {
-  // Always update the local synced `families` table immediately (offline-first).
+  // Pure local-lite write: syncs to Convex automatically via sync:pushBatch.
   try {
     const syncClient = await getSyncClient(userId, authProvider);
-    await syncClient.update('families', familyId, { name });
-  } catch {
-    // Continue to remote mutation if local row was not yet cached.
-  }
-
-  const client = getSharedConvexClient(userId, authProvider);
-  if (!client) return true;
-
-  try {
-    await client.mutation(api.families.updateFamilyName, {
-      familyId,
-      name,
-    });
+    await syncClient.update('families', familyId, { name: name.trim() });
     return true;
   } catch (err) {
     console.error('Failed to rename family:', err);
@@ -520,7 +528,7 @@ export async function sendEmailInvite(
     // Queue through the local-lite action outbox so invites survive being
     // offline and are retried automatically; the handler calls the Convex action.
     const syncClient = await getSyncClient(userId, authProvider);
-    ensureInviteHandler(syncClient, userId, authProvider);
+    ensureFamilyActionHandlers(syncClient, userId, authProvider);
     const record = await syncClient.actions.enqueue<InviteEmailPayload, EmailInviteResult>({
       action: INVITE_EMAIL_ACTION,
       payload: {
