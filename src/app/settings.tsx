@@ -1414,64 +1414,10 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* Local Storage & Sync Engine */}
+        {/* Data Export & Reset */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Data Storage & Sync</Text>
+          <Text style={styles.sectionTitle}>Data &amp; Backup</Text>
           <View style={styles.card}>
-            <View style={styles.storageInfoRow}>
-              <View style={styles.storageIconWrap}>
-                <Ionicons
-                  name={
-                    isCloudSyncEnabled ? 'cloud-done-outline' : 'server-outline'
-                  }
-                  size={24}
-                  color={colors.primary}
-                />
-              </View>
-              <View style={styles.storageTextCol}>
-                <View
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
-                >
-                  <Text style={styles.storageName}>Automatic Cloud Sync</Text>
-                  <View
-                    style={
-                      isCloudSyncEnabled
-                        ? styles.badgeActive
-                        : styles.badgeInactive
-                    }
-                  >
-                    <Text
-                      style={
-                        isCloudSyncEnabled
-                          ? styles.badgeActiveText
-                          : styles.badgeInactiveText
-                      }
-                    >
-                      {isCloudSyncEnabled ? 'Sync on' : 'Local only'}
-                    </Text>
-                  </View>
-                </View>
-                <Text style={styles.storageDetails}>
-                  {isCloudSyncEnabled
-                    ? 'Syncing automatically across your family’s devices.'
-                    : currentUser?.provider === 'demo'
-                      ? 'Demo mode. Everything remains strictly on this phone.'
-                      : 'Off. Everything remains strictly on this phone. Family sharing is hidden.'}
-                </Text>
-              </View>
-              <Switch
-                value={isCloudSyncEnabled}
-                onValueChange={handleToggleCloudSync}
-                disabled={currentUser?.provider === 'demo'}
-                trackColor={{
-                  false: colors.outlineVariant,
-                  true: colors.primary,
-                }}
-              />
-            </View>
-
-            <View style={styles.divider} />
-
             {/* Export All Data (JSON) */}
             <TouchableOpacity
               style={styles.actionRow}

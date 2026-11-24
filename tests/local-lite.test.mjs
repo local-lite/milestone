@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { generateUUID } from 'local-lite';
+import { MemoryFileDriver } from 'local-lite/storage';
+import { createTestClient } from 'local-lite/testing';
+
+const APP_TABLES = [
+  'families',
+  'family_members',
+  'children',
+  'milestones',
+  'vaccines',
+  'medications',
+  'growth',
+  'teeth',
+  'visits',
+  'symptoms',
+  'doctors',
+];
+
+const APP_RELATIONSHIPS = [
+  { table: 'family_members', foreignKey: 'familyId', references: 'families', onDelete: 'cascade' },
+  { table: 'milestones', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'vaccines', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'medications', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'growth', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'teeth', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'visits', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+  { table: 'symptoms', foreignKey: 'childId', references: 'children', onDelete: 'cascade' },
+];
+
+describe('Milestone local-lite integration', () => {
+  it('persists records offline, syncs on reconnect, and cascades child deletion', async () => {
+    const handle = await createTestClient({
+      tables: APP_TABLES,
+      relationships: APP_RELATIONSHIPS,
+      autoSchema: true,
+      touchUpdatedAt: 'updatedAt',
+      jsonColumns: {
+        children: ['allergies'],
+        medications: ['doseHistory'],
+      },
+      online: false,
+    });
+
+    try {
+      const { client } = handle;
+      const childId = generateUUID();
+
+      await client.insert('children', childId, {
+        id: childId,
+        name: 'Maya',
+        birthDate: '2025-05-01',
+        gender: 'girl',
+        allergies: ['Peanuts'],
+        avatarColor: '#0284C7',
+        isActive: true,
+      });
+
+      await client.insert('growth', 'g-1', {
+        id: 'g-1',
+        childId,
+        date: '2026-01-01',
+        weightKg: 8.4,
+        heightCm: 70.5,
+      });
+
+      await client.insert('medications', 'm-1', {
+        id: 'm-1',
+        childId,
+        name: 'Vitamin D3',
+        dosage: '400 IU',
+        frequency: 'Once daily',
+        route: 'Drops',
+        reason: 'Daily supplement',
+        startDate: '2025-05-02',
+        isActive: true,
+        doseHistory: [{ id: 'd-1', timestamp: '2026-01-01T09:00:00Z', givenBy: 'Mom' }],
+      });
+
+      const children = await client.findMany('children');
+      assert.equal(children.length, 1);
+      assert.deepEqual(children[0].allergies, ['Peanuts']);
+      assert.ok(children[0].updatedAt > 0, 'touchUpdatedAt should stamp updatedAt');
+
+      const meds = await client.findMany('medications');
+      assert.equal(meds[0].doseHistory.length, 1);
+
+      // Go online and flush outbox
+      handle.simulateOnline();
+      await handle.flushOutbox();
+
+      // Deleting child must cascade-delete growth & medications
+      await client.delete('children', childId);
+      assert.equal((await client.findMany('children')).length, 0);
+      assert.equal((await client.findMany('growth')).length, 0);
+      assert.equal((await client.findMany('medications')).length, 0);
+    } finally {
+      await handle.dispose();
+    }
+  });
+
+  it('queues offline family actions with idempotency and flushes when online', async () => {
+    const handle = await createTestClient({
+      tables: APP_TABLES,
+      autoSchema: true,
+      online: false,
+    });
+
+    try {
+      const { client } = handle;
+      const delivered = [];
+
+      client.actions.registerHandler('send_family_invite_email', async (action) => {
+        delivered.push(action.payload.recipientEmail);
+        return { success: true };
+      });
+
+      const first = await client.actions.enqueue({
+        action: 'send_family_invite_email',
+        payload: { recipientEmail: 'parent@example.com', inviteCode: 'FAM-1234' },
+        idempotencyKey: 'invite:FAM-1234:parent@example.com',
+        maxRetries: 5,
+      });
+
+      // Duplicate enqueue with same idempotencyKey must not create a second email
+      const dup = await client.actions.enqueue({
+        action: 'send_family_invite_email',
+        payload: { recipientEmail: 'parent@example.com', inviteCode: 'FAM-1234' },
+        idempotencyKey: 'invite:FAM-1234:parent@example.com',
+        maxRetries: 5,
+      });
+      assert.equal(dup.id, first.id);
+
+      handle.simulateOnline();
+      await client.actions.flush();
+
+      assert.deepEqual(delivered, ['parent@example.com']);
+      const latest = await client.actions.get(first.id);
+      assert.equal(latest?.status, 'COMPLETED');
+    } finally {
+      await handle.dispose();
+    }
+  });
+
+  it('stores and uploads child photos via local-lite/storage', async () => {
+    const handle = await createTestClient({
+      tables: APP_TABLES,
+      autoSchema: true,
+      online: true,
+    });
+
+    try {
+      const { client } = handle;
+      const uploadedKeys = [];
+
+      client.storage.setDriver(new MemoryFileDriver());
+      client.storage.setUploader({
+        upload: async (blob) => {
+          uploadedKeys.push(blob.key);
+          return { remoteUrl: `https://convex.test/files/${blob.key}`, storageId: 'st_1' };
+        },
+      });
+
+      const bytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+      const saved = await client.storage.save('child-avatar:c-1', bytes, {
+        bucket: 'avatars',
+        name: 'c-1.jpg',
+        mimeType: 'image/jpeg',
+        autoUpload: true,
+      });
+
+      assert.equal(saved.key, 'child-avatar:c-1');
+      assert.equal(saved.status, 'UPLOADED');
+      assert.deepEqual(uploadedKeys, ['child-avatar:c-1']);
+
+      const data = await client.storage.getData('child-avatar:c-1');
+      assert.equal(data?.length, bytes.length);
+
+      await client.storage.delete('child-avatar:c-1');
+      assert.equal(await client.storage.getRecord('child-avatar:c-1'), null);
+    } finally {
+      await handle.dispose();
+    }
+  });
+
+  it('stores and retrieves preferences in KVStoreManager', async () => {
+    const handle = await createTestClient({ tables: ['children'], autoSchema: true });
+    try {
+      const { client } = handle;
+      await client.kvStore.set('kinder_theme_mode', 'dark');
+      assert.equal(await client.kvStore.get('kinder_theme_mode'), 'dark');
+      await client.kvStore.delete('kinder_theme_mode');
+      assert.equal(await client.kvStore.get('kinder_theme_mode'), undefined);
+    } finally {
+      await handle.dispose();
+    }
+  });
+});

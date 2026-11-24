@@ -4,7 +4,10 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as SQLite from 'expo-sqlite';
 import { type LocalFirstClient, type RelationshipDefinition } from 'local-lite';
 import { createSyncClient, defineSyncConfig } from 'local-lite/config';
-import { ExpoFileDriver } from 'local-lite/storage';
+import {
+  ExpoFileDriver,
+  createConvexStorageUploader,
+} from 'local-lite/storage';
 import {
   getOAuthAccessToken,
   isSessionExpiredError,
@@ -273,6 +276,15 @@ export function getSyncClient(
     const createdPromise = createSyncClient(config)
       .then(async (client) => {
         client.storage.setDriver(new ExpoFileDriver({ File, Directory, Paths }));
+        if (convexClient) {
+          client.storage.setUploader(
+            createConvexStorageUploader(convexClient, {
+              uploadMutation: 'files:generateUploadUrl',
+              getUrlQuery: 'files:getUrl',
+              deleteMutation: 'files:deleteFile',
+            }),
+          );
+        }
         void ensureSearchIndices(client);
         return client;
       })

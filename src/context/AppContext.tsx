@@ -269,13 +269,6 @@ interface AppContextValue {
   setMilestoneReminders: (enabled: boolean) => Promise<boolean>;
   triggerMedicationNudge: () => Promise<string | null>;
   triggerMilestoneNudge: () => Promise<string | null>;
-
-  // Backward-compatibility aliases
-  googleUser: GoogleUser | null;
-  isGoogleSignedIn: boolean;
-  isGoogleLoading: boolean;
-  googleError: Error | null;
-  signOutGoogle: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -290,7 +283,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<Error | null>(null);
-  const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
   const [demoDataOperation, setDemoDataOperation] = useState<{
     message: string;
     progress: number;
@@ -457,8 +449,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           const gUser = await googleAuthClient.getUser();
           if (gUser && isMounted) {
             if (gUser.id === 'demo-parent-001' && AUTH_PROVIDERS.demo.active) {
-              setGoogleUser(gUser);
-              setCurrentUser({
+                  setCurrentUser({
                 id: gUser.id,
                 name: gUser.name,
                 email: gUser.email,
@@ -480,8 +471,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
                 }),
               );
               if (user && isMounted) {
-                setGoogleUser(gUser);
-                setCurrentUser(user);
+                      setCurrentUser(user);
                 return;
               }
             }
@@ -520,8 +510,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     // Listen to changes across all providers
     const unsubGoogle = googleAuthClient.onAuthStateChange((u) => {
       if (!isMounted) return;
-      setGoogleUser(u);
-      if (u) {
+            if (u) {
         setCurrentUser({
           id: u.id,
           name: u.name,
@@ -588,8 +577,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         console.warn('Error during session expired cleanup:', err);
       }
       if (isMounted) {
-        setGoogleUser(null);
-        setCurrentUser(null);
+          setCurrentUser(null);
         setIsLoadingAuth(false);
         setAuthError(
           new Error(
@@ -635,8 +623,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       executeSignIn(
         () => googleAuthClient.signIn(),
         (u) => {
-          setGoogleUser(u);
-          setCurrentUser({
+            setCurrentUser({
             id: u.id,
             name: u.name,
             email: u.email,
@@ -752,7 +739,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         provider: 'google',
         providerAccountId: 'demo-parent-001',
       };
-      setGoogleUser(gDemo);
       setCurrentUser(demoUser);
 
       // Persist in tokenStore so it survives app restarts
@@ -795,7 +781,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       ]);
 
       // 4. Clear all user state and data
-      setGoogleUser(null);
       setCurrentUser(null);
       clearUserData();
     } catch (err: any) {
@@ -1009,11 +994,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setMilestoneReminders,
       triggerMedicationNudge,
       triggerMilestoneNudge,
-      googleUser,
-      isGoogleSignedIn: !!currentUser && currentUser.provider === 'google',
-      isGoogleLoading: isLoadingAuth,
-      googleError: authError,
-      signOutGoogle: signOut,
     }),
     [
       userData,
@@ -1048,7 +1028,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setMilestoneReminders,
       triggerMedicationNudge,
       triggerMilestoneNudge,
-      googleUser,
     ],
   );
 
