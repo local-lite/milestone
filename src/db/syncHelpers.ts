@@ -174,21 +174,18 @@ export async function clearAndReseedDb(
 export async function loadAppDataFromDb(
   client: LocalFirstClient,
 ): Promise<LoadedAppData | null> {
-  const existingChildren = await client.findMany<Child>('children');
-  if (!existingChildren || existingChildren.length === 0) {
-    return null;
-  }
-
   const [
-    dbMilestones,
-    dbVaccines,
-    dbMeds,
-    growthList,
-    dbTeeth,
-    visitsList,
-    dbSymptoms,
-    dbDoctors,
+    children,
+    milestones,
+    vaccines,
+    medications,
+    growth,
+    teeth,
+    visits,
+    symptoms,
+    doctors,
   ] = await Promise.all([
+    client.findMany<Child>('children'),
     client.findMany('milestones'),
     client.findMany('vaccines'),
     client.findMany('medications'),
@@ -198,12 +195,68 @@ export async function loadAppDataFromDb(
     client.findMany('symptoms'),
     client.findMany<FamilyDoctor>('doctors'),
   ]);
+  return normalizeAppData({
+    children,
+    milestones,
+    vaccines,
+    medications,
+    growth,
+    teeth,
+    visits,
+    symptoms,
+    doctors,
+  });
+}
+
+/** Raw table rows, as returned by `findMany` or the reactive `useLiveQueries`. */
+export interface RawAppRows {
+  children?: any[];
+  milestones?: any[];
+  vaccines?: any[];
+  medications?: any[];
+  growth?: any[];
+  teeth?: any[];
+  visits?: any[];
+  symptoms?: any[];
+  doctors?: any[];
+}
+
+function parseJsonArray(value: unknown): any[] {
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'string' && value.length > 0) {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+/**
+ * Normalizes raw SQLite rows into the app's domain shapes.
+ * Returns null when there are no child profiles yet.
+ */
+export function normalizeAppData(raw: RawAppRows): LoadedAppData | null {
+  const existingChildren = raw.children ?? [];
+  if (existingChildren.length === 0) {
+    return null;
+  }
+  const dbMilestones = raw.milestones ?? [];
+  const dbVaccines = raw.vaccines ?? [];
+  const dbMeds = raw.medications ?? [];
+  const growthList = (raw.growth ?? []) as GrowthRecord[];
+  const dbTeeth = raw.teeth ?? [];
+  const visitsList = (raw.visits ?? []) as DoctorVisit[];
+  const dbSymptoms = raw.symptoms ?? [];
+  const dbDoctors = raw.doctors ?? [];
 
   const childrenList: Child[] = existingChildren.map((c: any) => ({
     ...c,
     isActive: Boolean(c.isActive),
     role: c.role || 'owner',
-    allergies: c.allergies || [],
+    allergies: parseJsonArray(c.allergies),
   }));
 
   const milestonesByChild: Record<string, ChildMilestoneRecord[]> = {};
@@ -232,7 +285,7 @@ export async function loadAppDataFromDb(
   const medicationsList: Medication[] = dbMeds.map((m: any) => ({
     ...m,
     isActive: Boolean(m.isActive),
-    doseHistory: m.doseHistory || [],
+    doseHistory: parseJsonArray(m.doseHistory),
   }));
 
   const teethByChild: Record<string, ChildToothRecord[]> = {};

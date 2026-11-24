@@ -55,8 +55,8 @@ export default function LoginScreen() {
     }
 
     if (authMode === 'signup') {
-      if (trimmedPassword.length < 6) {
-        setLocalError('Password must be at least 6 characters.');
+      if (trimmedPassword.length < 8) {
+        setLocalError('Password must be at least 8 characters.');
         return;
       }
       try {

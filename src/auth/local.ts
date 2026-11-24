@@ -16,6 +16,10 @@ export function getLocalAuthEngine(): LocalAuthEngine {
     const db = SQLite.openDatabaseSync('milestone_auth.db');
     const adapter = new ExpoSQLiteAdapter(db);
     localAuthInstance = new LocalAuthEngine(adapter, {
+      minPasswordLength: 8,
+      maxFailedAttempts: 5,
+      lockoutDurationMs: 15 * 60 * 1000,
+      resetTokenExpiryMs: 60 * 60 * 1000,
       remoteAuthHandler: async ({
         user,
         session,
@@ -96,6 +100,37 @@ export async function signOutLocal(): Promise<void> {
 export async function getCurrentLocalUser(): Promise<LocalUser | null> {
   const engine = await initLocalAuthEngine();
   return engine.getCurrentUser();
+}
+
+/** Changes the password of a signed-in local account (verifies the old one). */
+export async function changeLocalPassword(
+  userId: string,
+  oldPassword: string,
+  newPassword: string,
+): Promise<void> {
+  const engine = await initLocalAuthEngine();
+  await engine.changePassword({ userId, oldPassword, newPassword });
+}
+
+/** Creates a single-use 6-digit reset code (valid for the configured expiry). */
+export async function createLocalPasswordResetCode(
+  identifier: string,
+): Promise<{ token: string; expiresAt: number }> {
+  const engine = await initLocalAuthEngine();
+  const res = await engine.createPasswordResetToken(identifier, {
+    format: 'otp6',
+  });
+  return { token: res.token, expiresAt: res.expiresAt };
+}
+
+/** Resets a local password with a code from `createLocalPasswordResetCode`. */
+export async function resetLocalPasswordWithCode(
+  identifier: string,
+  code: string,
+  newPassword: string,
+): Promise<void> {
+  const engine = await initLocalAuthEngine();
+  await engine.resetPasswordWithToken(code, newPassword, { identifier });
 }
 
 export async function getRemoteSyncToken(): Promise<string | null> {

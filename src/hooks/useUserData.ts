@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { LocalFirstClient } from 'local-lite';
+import { useLiveQueries } from 'local-lite/react';
 import type { OAuthProvider } from '../auth';
 import { accessEngine, type MilestoneAccessEvaluator } from '../access';
 import {
@@ -12,6 +13,7 @@ import {
 import {
   clearAndReseedDb,
   loadAppDataFromDb,
+  normalizeAppData,
   persistInsertDoctor,
   seedInitialDb,
 } from '../db/syncHelpers';
@@ -29,6 +31,19 @@ import { useSymptoms } from './useSymptoms';
 import { useTeeth } from './useTeeth';
 import { useVaccines } from './useVaccines';
 
+/** Tables observed reactively; keys match `RawAppRows` in `normalizeAppData`. */
+const LIVE_APP_QUERIES = {
+  children: 'children',
+  milestones: 'milestones',
+  vaccines: 'vaccines',
+  medications: 'medications',
+  growth: 'growth',
+  teeth: 'teeth',
+  visits: 'visits',
+  symptoms: 'symptoms',
+  doctors: 'doctors',
+};
+
 export interface UserIdentifiable {
   id: string;
   provider?: OAuthProvider | 'local' | 'demo';
@@ -45,6 +60,7 @@ export function useUserData(
   isLoadingAuth: boolean = false,
 ) {
   const [isLoadingData, setIsLoadingData] = useState(true);
+  const [liveClient, setLiveClient] = useState<LocalFirstClient | null>(null);
 
   // Persistence callback scoped strictly to the current authenticated user's database
   const safePersist = useCallback(
@@ -123,6 +139,7 @@ export function useUserData(
         console.warn('Could not stop account sync:', err);
       });
     setActiveDatabaseUser(null);
+    setLiveClient(null);
     resetAllDomainState();
     setIsLoadingData(false);
   }, [currentUser, resetAllDomainState]);
@@ -143,6 +160,7 @@ export function useUserData(
 
       try {
         const client = await getSyncClient(user.id, user.provider);
+        setLiveClient(client);
 
         // If Demo account, initialize with sample dataset on first launch
         if (user.provider === 'demo') {
@@ -231,42 +249,43 @@ export function useUserData(
     await loadVaultForUser(currentUser);
   }, [currentUser, loadVaultForUser]);
 
-  // Listen for sync pulls and external database changes to keep React state reactive
+  // Reactive layer: local-lite live queries re-run whenever a table changes
+  // (local writes, remote pulls, other tabs), replacing manual reloads.
+  const live = useLiveQueries(liveClient, LIVE_APP_QUERIES);
+  const liveSignature = useMemo(
+    () => (liveClient && !live.loading ? JSON.stringify(live.data) : null),
+    [liveClient, live.loading, live.data],
+  );
+
   useEffect(() => {
-    if (!currentUser?.id) return;
-    let isMounted = true;
-    let unsubscribePull: (() => void) | undefined;
-    let unsubscribeChildren: (() => void) | undefined;
-
-    getSyncClient(currentUser.id, currentUser.provider)
-      .then((client) => {
-        if (!isMounted) return;
-
-        const onSyncPull = (event: any) => {
-          if (!isMounted) return;
-          if (event && event.changesCount > 0) {
-            void loadVaultForUser(currentUser);
-          }
-        };
-
-        const onChildrenChange = (event: any) => {
-          if (!isMounted) return;
-          if (event?.source === 'remote') {
-            void loadVaultForUser(currentUser);
-          }
-        };
-
-        unsubscribePull = client.events.on('sync:pull', onSyncPull);
-        unsubscribeChildren = client.events.on('children', onChildrenChange);
-      })
-      .catch(() => {});
-
-    return () => {
-      isMounted = false;
-      unsubscribePull?.();
-      unsubscribeChildren?.();
-    };
-  }, [currentUser, loadVaultForUser]);
+    if (!liveSignature) return;
+    const loaded = normalizeAppData(JSON.parse(liveSignature));
+    if (!loaded) {
+      resetAllDomainState();
+      return;
+    }
+    setChildrenList(loaded.childrenList);
+    setMilestonesByChild(loaded.milestonesByChild);
+    setVaccinesByChild(loaded.vaccinesByChild);
+    setMedicationsList(loaded.medicationsList);
+    setGrowthList(loaded.growthList);
+    setTeethByChild(loaded.teethByChild);
+    setVisitsList(loaded.visitsList);
+    setSymptomsList(loaded.symptomsList);
+    if (loaded.doctorsList.length > 0) setDoctorsList(loaded.doctorsList);
+  }, [
+    liveSignature,
+    resetAllDomainState,
+    setChildrenList,
+    setMilestonesByChild,
+    setVaccinesByChild,
+    setMedicationsList,
+    setGrowthList,
+    setTeethByChild,
+    setVisitsList,
+    setSymptomsList,
+    setDoctorsList,
+  ]);
 
   // Reset to sample clinical records
   const resetToSampleData = useCallback(

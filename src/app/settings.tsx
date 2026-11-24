@@ -14,9 +14,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
+import { ChangePasswordModal } from '../components/ChangePasswordModal';
+import { CloudBackupCard } from '../components/CloudBackupCard';
+import { HealthSearchModal } from '../components/HealthSearchModal';
 import { InviteFamilyModal } from '../components/InviteFamilyModal';
 import { JoinFamilyModal } from '../components/JoinFamilyModal';
 import { MedicalReportModal } from '../components/MedicalReportModal';
+import { SyncStatusCard } from '../components/SyncStatusCard';
 import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -234,6 +238,8 @@ export default function SettingsScreen() {
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isInviteFamilyOpen, setIsInviteFamilyOpen] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+  const [isHealthSearchOpen, setIsHealthSearchOpen] = useState(false);
   const [isJoinFamilyOpen, setIsJoinFamilyOpen] = useState(false);
   const [isNudgingMed, setIsNudgingMed] = useState(false);
   const [isNudgingMilestone, setIsNudgingMilestone] = useState(false);
@@ -492,6 +498,34 @@ export default function SettingsScreen() {
 
               <View style={styles.divider} />
 
+              {currentUser.provider === 'local' && (
+                <>
+                  <TouchableOpacity
+                    style={styles.actionRow}
+                    onPress={() => setIsChangePasswordOpen(true)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons
+                      name="key-outline"
+                      size={20}
+                      color={colors.primary}
+                    />
+                    <View style={styles.actionTextCol}>
+                      <Text style={styles.actionTitle}>Change Password</Text>
+                      <Text style={styles.actionSubtitle}>
+                        Update your local account password
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color={colors.onSurfaceVariant}
+                    />
+                  </TouchableOpacity>
+                  <View style={styles.divider} />
+                </>
+              )}
+
               <TouchableOpacity
                 style={styles.actionRow}
                 onPress={handleSignOut}
@@ -538,6 +572,21 @@ export default function SettingsScreen() {
             </View>
           )}
         </View>
+
+        {/* Sync Status (local-lite useSyncStatus / useSyncMetrics) */}
+        <SyncStatusCard
+          colors={colors}
+          userId={isSignedIn ? currentUser?.id : null}
+          provider={currentUser?.provider}
+          cloudSyncEnabled={isCloudSyncEnabled}
+        />
+
+        {/* Google Drive Cloud Backups (local-lite useGoogleDriveBackup) */}
+        <CloudBackupCard
+          colors={colors}
+          userId={isSignedIn ? currentUser?.id : null}
+          provider={currentUser?.provider}
+        />
 
         {/* Family & Household */}
         <View style={styles.section}>
@@ -1029,7 +1078,46 @@ export default function SettingsScreen() {
 
         {/* Generate Full Medical Report PDF */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Medical Reports & Records</Text>
+          <Text style={styles.sectionTitle}>Medical Reports &amp; Records</Text>
+          <TouchableOpacity
+            style={[
+              styles.reportActionCard,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.outlineVariant,
+                marginBottom: 10,
+              },
+            ]}
+            onPress={() => setIsHealthSearchOpen(true)}
+            activeOpacity={0.75}
+          >
+            <View
+              style={[
+                styles.reportIconBox,
+                { backgroundColor: colors.primaryContainer },
+              ]}
+            >
+              <Ionicons name="search" size={22} color={colors.primary} />
+            </View>
+            <View style={styles.reportTextCol}>
+              <Text style={[styles.reportTitle, { color: colors.onSurface }]}>
+                Search Health Records
+              </Text>
+              <Text
+                style={[
+                  styles.reportSubtitle,
+                  { color: colors.onSurfaceVariant },
+                ]}
+              >
+                Instant offline search across visits, symptoms &amp; medications
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={colors.onSurfaceVariant}
+            />
+          </TouchableOpacity>
           <TouchableOpacity
             style={[
               styles.reportActionCard,
@@ -1552,6 +1640,15 @@ export default function SettingsScreen() {
         onClose={() => setIsThemeModalOpen(false)}
       />
 
+      {/* Full-Text Health Search Modal (local-lite FTS5) */}
+      <HealthSearchModal
+        visible={isHealthSearchOpen}
+        colors={colors}
+        userId={isSignedIn ? currentUser?.id : null}
+        provider={currentUser?.provider}
+        onClose={() => setIsHealthSearchOpen(false)}
+      />
+
       {/* Pediatric Medical Report PDF Modal */}
       <MedicalReportModal
         visible={isReportModalOpen}
@@ -1570,6 +1667,14 @@ export default function SettingsScreen() {
             visible={isJoinFamilyOpen}
             onClose={() => setIsJoinFamilyOpen(false)}
           />
+          {currentUser?.provider === 'local' && (
+            <ChangePasswordModal
+              visible={isChangePasswordOpen}
+              userId={currentUser.id}
+              colors={colors}
+              onClose={() => setIsChangePasswordOpen(false)}
+            />
+          )}
         </>
       )}
     </View>

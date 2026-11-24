@@ -1,9 +1,54 @@
+import type { LocalFirstClient } from 'local-lite';
 import { api } from '../../convex/_generated/api';
 import type { OAuthProvider } from '../auth';
-import { getSharedConvexClient } from '../db';
+import { getSharedConvexClient, getSyncClient } from '../db';
 import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
 
 export type FamilyAuthProvider = OAuthProvider | 'local' | 'demo';
+
+const INVITE_EMAIL_ACTION = 'send_family_invite_email';
+
+interface InviteEmailPayload {
+  recipientEmail: string;
+  inviteCode: string;
+  familyName: string;
+  inviterName: string;
+  customMessage?: string;
+}
+
+interface EmailInviteResult {
+  success: boolean;
+  simulated?: boolean;
+  message?: string;
+  error?: string;
+}
+
+const inviteHandlerClients = new WeakSet<LocalFirstClient>();
+
+/** Registers (once per client) the executor that delivers queued invite emails. */
+function ensureInviteHandler(
+  syncClient: LocalFirstClient,
+  userId?: string | null,
+  authProvider?: FamilyAuthProvider,
+): void {
+  if (inviteHandlerClients.has(syncClient)) return;
+  inviteHandlerClients.add(syncClient);
+  syncClient.actions.registerHandler<InviteEmailPayload, EmailInviteResult>(
+    INVITE_EMAIL_ACTION,
+    async (action) => {
+      const convex = getSharedConvexClient(userId, authProvider);
+      if (!convex) throw new Error('Cloud service unavailable.');
+      const res = await convex.action(
+        api.emails.sendFamilyInviteEmail,
+        action.payload,
+      );
+      // Throwing keeps the action in the outbox so it is retried.
+      if (!res.success)
+        throw new Error(res.message || 'Email delivery failed.');
+      return res;
+    },
+  );
+}
 
 export interface FamilyState {
   family: Family | null;
@@ -11,6 +56,99 @@ export interface FamilyState {
   members: FamilyMember[];
   pendingMembers: FamilyMember[];
   pendingFamily?: PendingFamily | null;
+}
+
+/** Persists a family record into the local-lite synced `families` table. */
+async function persistFamilyLocally(
+  family: Family,
+  userId?: string | null,
+  authProvider?: FamilyAuthProvider,
+): Promise<void> {
+  try {
+    const syncClient = await getSyncClient(userId, authProvider);
+    await syncClient.insert('families', family.id, { ...family });
+  } catch {
+    // Non-fatal: table sync cache is best-effort.
+  }
+}
+
+/** Persists family members into the local-lite synced `family_members` table. */
+async function persistMembersLocally(
+  familyId: string,
+  members: FamilyMember[],
+  userId?: string | null,
+  authProvider?: FamilyAuthProvider,
+): Promise<void> {
+  try {
+    const syncClient = await getSyncClient(userId, authProvider);
+    for (const m of members) {
+      const rowId = `${familyId}_${m.userId}`;
+      await syncClient.insert('family_members', rowId, {
+        id: rowId,
+        familyId,
+        userId: m.userId,
+        displayName: m.displayName,
+        email: m.email,
+        role: m.role,
+        joinedAt: m.joinedAt,
+        status: m.status ?? 'active',
+      });
+    }
+  } catch {
+    // Non-fatal: table sync cache is best-effort.
+  }
+}
+
+/** Reads the cached family from the local-lite `families` table for offline use. */
+async function readLocalFamily(
+  userId?: string | null,
+  authProvider?: FamilyAuthProvider,
+): Promise<{ family: Family; role: FamilyRole } | null> {
+  try {
+    const syncClient = await getSyncClient(userId, authProvider);
+    const families = await syncClient.findMany<Family>('families');
+    if (!families || families.length === 0) return null;
+    const fam = families[0];
+    const members = await syncClient.findMany<
+      FamilyMember & { familyId?: string }
+    >('family_members');
+    const self = members.find(
+      (m) => m.familyId === fam.id && m.userId === userId,
+    );
+    return {
+      family: fam,
+      role: (self?.role as FamilyRole) || 'owner',
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Reads cached family members from the local-lite `family_members` table. */
+async function readLocalFamilyMembers(
+  familyId: string,
+  userId?: string | null,
+  authProvider?: FamilyAuthProvider,
+): Promise<FamilyMember[]> {
+  try {
+    const syncClient = await getSyncClient(userId, authProvider);
+    const rows = await syncClient.findMany<
+      FamilyMember & { familyId?: string }
+    >('family_members');
+    return rows
+      .filter((r) => r.familyId === familyId)
+      .map((r) => ({
+        userId: r.userId,
+        displayName: r.displayName,
+        email: r.email,
+        role: r.role as FamilyRole,
+        joinedAt: r.joinedAt,
+        status: r.status ?? 'active',
+        isSelf: Boolean(userId && r.userId === userId),
+      }));
+  } catch {
+    return [];
+  }
 }
 
 export async function fetchCurrentFamily(
@@ -23,6 +161,10 @@ export async function fetchCurrentFamily(
 } | null> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
+    const cached = await readLocalFamily(userId, authProvider);
+    if (cached) {
+      return { family: cached.family, role: cached.role, pendingFamily: null };
+    }
     if (!userId || authProvider === 'demo') {
       return {
         family: {
@@ -53,22 +195,31 @@ export async function fetchCurrentFamily(
     const result = await client.query(api.families.getCurrentFamily, {});
     if (!result) return null;
 
+    const mappedFamily: Family | null = result.family
+      ? {
+          id: result.family.id,
+          name: result.family.name,
+          ownerId: result.family.ownerId,
+          inviteCode: result.family.inviteCode,
+          createdAt: result.family.createdAt,
+        }
+      : null;
+
+    if (mappedFamily) {
+      void persistFamilyLocally(mappedFamily, userId, authProvider);
+    }
+
     return {
-      family: result.family
-        ? {
-            id: result.family.id,
-            name: result.family.name,
-            ownerId: result.family.ownerId,
-            inviteCode: result.family.inviteCode,
-            createdAt: result.family.createdAt,
-          }
-        : null,
+      family: mappedFamily,
       role: (result.membership?.role as FamilyRole) || 'owner',
       pendingFamily: result.pendingFamily || null,
     };
   } catch (err) {
     console.warn('Error fetching current family from Convex:', err);
-    return null;
+    const cached = await readLocalFamily(userId, authProvider);
+    return cached
+      ? { family: cached.family, role: cached.role, pendingFamily: null }
+      : null;
   }
 }
 
@@ -208,6 +359,8 @@ export async function fetchFamilyMembers(
 ): Promise<FamilyMember[]> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client || familyId === 'fam_local_default') {
+    const cached = await readLocalFamilyMembers(familyId, userId, authProvider);
+    if (cached.length > 0) return cached;
     return [
       {
         userId: userId || 'local_user',
@@ -224,7 +377,7 @@ export async function fetchFamilyMembers(
     const res = await client.query(api.families.listFamilyMembers, {
       familyId,
     });
-    return res.map((m: any) => ({
+    const mapped: FamilyMember[] = res.map((m: any) => ({
       userId: m.userId,
       displayName: m.displayName,
       email: m.email,
@@ -233,9 +386,11 @@ export async function fetchFamilyMembers(
       status: m.status,
       isSelf: m.isSelf,
     }));
+    void persistMembersLocally(familyId, mapped, userId, authProvider);
+    return mapped;
   } catch (err) {
     console.warn('Failed to list family members:', err);
-    return [];
+    return readLocalFamilyMembers(familyId, userId, authProvider);
   }
 }
 
@@ -308,8 +463,16 @@ export async function renameFamily(
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
 ): Promise<boolean> {
+  // Always update the local synced `families` table immediately (offline-first).
+  try {
+    const syncClient = await getSyncClient(userId, authProvider);
+    await syncClient.update('families', familyId, { name });
+  } catch {
+    // Continue to remote mutation if local row was not yet cached.
+  }
+
   const client = getSharedConvexClient(userId, authProvider);
-  if (!client) return false;
+  if (!client) return true;
 
   try {
     await client.mutation(api.families.updateFamilyName, {
@@ -324,7 +487,8 @@ export async function renameFamily(
 }
 
 /**
- * Sends a family invitation email via Convex backend using Nodemailer.
+ * Sends a family invitation email. The email is queued in the local-lite action
+ * outbox and delivered by the Convex backend (Nodemailer) when online.
  */
 export async function sendEmailInvite(
   recipientEmail: string,
@@ -353,14 +517,38 @@ export async function sendEmailInvite(
   }
 
   try {
-    const res = await client.action(api.emails.sendFamilyInviteEmail, {
-      recipientEmail,
-      inviteCode,
-      familyName,
-      inviterName,
-      customMessage: customMessage?.trim() || undefined,
+    // Queue through the local-lite action outbox so invites survive being
+    // offline and are retried automatically; the handler calls the Convex action.
+    const syncClient = await getSyncClient(userId, authProvider);
+    ensureInviteHandler(syncClient, userId, authProvider);
+    const record = await syncClient.actions.enqueue<InviteEmailPayload, EmailInviteResult>({
+      action: INVITE_EMAIL_ACTION,
+      payload: {
+        recipientEmail,
+        inviteCode,
+        familyName,
+        inviterName,
+        customMessage: customMessage?.trim() || undefined,
+      },
+      idempotencyKey: `invite:${inviteCode}:${recipientEmail.trim().toLowerCase()}`,
+      maxRetries: 5,
     });
-    return res;
+    await syncClient.actions.flush().catch(() => undefined);
+    const latest = await syncClient.actions.get(record.id);
+    if (latest?.status === 'COMPLETED') {
+      return (latest.result as EmailInviteResult | null) ?? { success: true };
+    }
+    if (latest?.status === 'FAILED' || latest?.status === 'EXPIRED') {
+      return {
+        success: false,
+        error: latest.lastError || 'Failed to send email invite.',
+      };
+    }
+    return {
+      success: true,
+      message:
+        'Invitation queued. It will be sent as soon as you are back online.',
+    };
   } catch (err: unknown) {
     const msg =
       err instanceof Error ? err.message : 'Failed to send email invite.';

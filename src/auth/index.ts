@@ -19,7 +19,7 @@ export const GOOGLE_CLIENT_ID =
 export const GITHUB_CLIENT_ID =
   process.env.EXPO_PUBLIC_GITHUB_CLIENT_ID || 'milestone-demo-github-client-id';
 
-const storage = {
+export const authStorage = {
   getItem: async (key: string) => {
     try {
       const val = await SecureStore.getItemAsync(key);
@@ -54,7 +54,7 @@ const storage = {
   },
 };
 
-const getRedirectUri = () => {
+export const getRedirectUri = () => {
   if (process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI) {
     return process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI;
   }
@@ -67,7 +67,7 @@ const getRedirectUri = () => {
   return 'milestone://oauth';
 };
 
-const authorizeOAuth = async ({
+export const authorizeOAuth = async ({
   authorizationUrl,
   redirectUri,
 }: {
@@ -116,7 +116,7 @@ const authorizeOAuth = async ({
 export const GOOGLE_CLIENT_SECRET =
   process.env.EXPO_PUBLIC_GOOGLE_CLIENT_SECRET;
 
-const googleFetch: typeof fetch = async (input, init) => {
+export const googleFetch: typeof fetch = async (input, init) => {
   const url =
     typeof input === 'string'
       ? input
@@ -152,7 +152,7 @@ export const googleAuthClient = new GoogleAuthClient({
   scopes: ['openid', 'email', 'profile'],
   prompt: 'consent',
   accessType: 'offline',
-  tokenStore: createGoogleAuthTokenStore(storage, 'milestone-google-auth'),
+  tokenStore: createGoogleAuthTokenStore(authStorage, 'milestone-google-auth'),
   authorize: authorizeOAuth,
   fetch: googleFetch,
 });
@@ -163,7 +163,7 @@ export const gitHubAuthClient = new GitHubAuthClient({
   tokenExchangeUrl: process.env.EXPO_PUBLIC_GITHUB_TOKEN_EXCHANGE_URL,
   redirectUri: getRedirectUri(),
   scopes: ['read:user', 'user:email'],
-  tokenStore: createGitHubAuthTokenStore(storage, 'milestone-gh-auth'),
+  tokenStore: createGitHubAuthTokenStore(authStorage, 'milestone-gh-auth'),
   authorize: authorizeOAuth,
 });
 

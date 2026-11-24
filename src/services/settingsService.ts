@@ -1,4 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
+import * as SQLite from 'expo-sqlite';
+import { KVStoreManager } from 'local-lite/kv-store';
+import { ExpoSQLiteAdapter } from 'local-lite/expo-sqlite';
 import type { ThemeMode } from '../constants/theme';
 
 export type WeightUnit = 'kg' | 'lbs';
@@ -38,6 +41,46 @@ export const DEFAULT_SETTINGS: AppSettings = {
   activeChildId: null,
 };
 
+// ----------------------------------------------------------------------------
+// Storage model
+//  - Preferences (theme, units, reminders, active child) live in the local-lite
+//    KV store (`milestone_settings.db`) and are mirrored in an in-memory cache so
+//    the synchronous getters used by the UI keep working. Call
+//    `hydrateSettings()` once at startup before the first read.
+//  - The cloud-sync flag stays in expo-secure-store because the sync client
+//    reads it synchronously while it is being created.
+// ----------------------------------------------------------------------------
+
+const SETTINGS_DB_NAME = 'milestone_settings.db';
+const KV_SETTINGS_KEYS: string[] = [
+  SETTINGS_KEYS.THEME_MODE,
+  SETTINGS_KEYS.WEIGHT_UNIT,
+  SETTINGS_KEYS.HEIGHT_UNIT,
+  SETTINGS_KEYS.TEMP_UNIT,
+  SETTINGS_KEYS.DOSE_REMINDERS,
+  SETTINGS_KEYS.MILESTONE_REMINDERS,
+  SETTINGS_KEYS.ACTIVE_CHILD_ID,
+];
+
+const settingsCache = new Map<string, string>();
+let kvPromise: Promise<KVStoreManager> | null = null;
+let hydratePromise: Promise<void> | null = null;
+
+function getKvStore(): Promise<KVStoreManager> {
+  if (!kvPromise) {
+    kvPromise = (async () => {
+      const db = await SQLite.openDatabaseAsync(SETTINGS_DB_NAME);
+      const kv = new KVStoreManager(new ExpoSQLiteAdapter(db));
+      await kv.initialize();
+      return kv;
+    })().catch((err: unknown) => {
+      kvPromise = null;
+      throw err;
+    });
+  }
+  return kvPromise;
+}
+
 function readSecureSetting(key: string): string | null {
   try {
     return SecureStore.getItem(key);
@@ -56,12 +99,66 @@ function writeSecureSetting(key: string, value: string): void {
   }
 }
 
+/**
+ * Loads preferences from the local-lite KV store into memory. Values that were
+ * previously stored in SecureStore are migrated once, then removed from it.
+ */
+export function hydrateSettings(): Promise<void> {
+  if (!hydratePromise) {
+    hydratePromise = (async () => {
+      const kv = await getKvStore();
+      for (const key of KV_SETTINGS_KEYS) {
+        let value = await kv.get<string>(key);
+        if (value === undefined || value === null) {
+          const legacy = readSecureSetting(key);
+          if (legacy !== null) {
+            await kv.set(key, legacy);
+            value = legacy;
+          }
+        }
+        if (value !== undefined && value !== null) {
+          settingsCache.set(key, String(value));
+        }
+        // Idempotent: drop any legacy copy once it is safely in the KV store.
+        if (value !== undefined && readSecureSetting(key) !== null) {
+          SecureStore.deleteItemAsync(key).catch(() => {});
+        }
+      }
+    })().catch((err: unknown) => {
+      hydratePromise = null;
+      console.warn('Could not load settings from local-lite KV store:', err);
+      // Fall back to legacy SecureStore values so preferences are not lost.
+      for (const key of KV_SETTINGS_KEYS) {
+        const legacy = readSecureSetting(key);
+        if (legacy !== null) settingsCache.set(key, legacy);
+      }
+    });
+  }
+  return hydratePromise;
+}
+
+function readSetting(key: string): string | null {
+  if (key === SETTINGS_KEYS.CLOUD_SYNC_ENABLED) return readSecureSetting(key);
+  return settingsCache.get(key) ?? null;
+}
+
+function writeSetting(key: string, value: string): void {
+  if (key === SETTINGS_KEYS.CLOUD_SYNC_ENABLED) {
+    writeSecureSetting(key, value);
+    return;
+  }
+  settingsCache.set(key, value);
+  getKvStore()
+    .then((kv) => kv.set(key, value))
+    .catch((err) => console.warn(`Failed to save setting "${key}":`, err));
+}
+
 function getSetting<T>(
   key: string,
   defaultValue: T,
   isValid?: (val: string) => boolean,
 ): T {
-  const val = readSecureSetting(key);
+  const val = readSetting(key);
   if (val === null) return defaultValue;
   if (typeof defaultValue === 'boolean')
     return (val === 'true') as unknown as T;
@@ -70,7 +167,7 @@ function getSetting<T>(
 }
 
 function setSetting(key: string, value: string | boolean): void {
-  writeSecureSetting(
+  writeSetting(
     key,
     typeof value === 'boolean' ? (value ? 'true' : 'false') : value,
   );
@@ -141,13 +238,16 @@ export const setCloudSyncEnabledSync = (enabled: boolean) =>
   setSetting(SETTINGS_KEYS.CLOUD_SYNC_ENABLED, enabled);
 
 export const getActiveChildIdSync = (): string | null =>
-  readSecureSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID);
+  readSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID);
 
 export const setActiveChildIdSync = (childId: string | null) => {
   if (childId) {
-    writeSecureSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID, childId);
+    writeSetting(SETTINGS_KEYS.ACTIVE_CHILD_ID, childId);
   } else {
-    SecureStore.deleteItemAsync(SETTINGS_KEYS.ACTIVE_CHILD_ID).catch(() => {});
+    settingsCache.delete(SETTINGS_KEYS.ACTIVE_CHILD_ID);
+    getKvStore()
+      .then((kv) => kv.delete(SETTINGS_KEYS.ACTIVE_CHILD_ID))
+      .catch(() => {});
   }
 };
 

@@ -1,5 +1,5 @@
 import 'react-native-get-random-values';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -11,6 +11,7 @@ import { AppProvider, useApp } from '../context/AppContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { setupNotificationChannels } from '../services/notificationService';
 import { checkForAppUpdate } from '../services/inAppUpdateService';
+import { hydrateSettings } from '../services/settingsService';
 
 // Prevent native splash screen from hiding before assets/initial state are ready
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -159,6 +160,24 @@ function RootApp() {
 }
 
 export default function RootLayout() {
+  const [settingsReady, setSettingsReady] = useState(false);
+
+  // Load preferences from the local-lite KV store before any provider reads them.
+  useEffect(() => {
+    let done = false;
+    const finish = () => {
+      if (!done) {
+        done = true;
+        setSettingsReady(true);
+      }
+    };
+    hydrateSettings().then(finish, finish);
+    const timer = setTimeout(finish, 3000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!settingsReady) return null;
+
   return (
     <SafeAreaProvider>
       <ThemeProvider>

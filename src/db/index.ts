@@ -1,8 +1,10 @@
-import { ConvexClient } from 'convex/browser';
-import * as SQLite from 'expo-sqlite';
 import NetInfo from '@react-native-community/netinfo';
+import { ConvexClient } from 'convex/browser';
+import { Directory, File, Paths } from 'expo-file-system';
+import * as SQLite from 'expo-sqlite';
 import { type LocalFirstClient, type RelationshipDefinition } from 'local-lite';
 import { createSyncClient, defineSyncConfig } from 'local-lite/config';
+import { ExpoFileDriver } from 'local-lite/storage';
 import {
   getOAuthAccessToken,
   isSessionExpiredError,
@@ -10,6 +12,7 @@ import {
   type OAuthProvider,
 } from '../auth';
 import { getRemoteSyncToken } from '../auth/local';
+import { ensureSearchIndices } from '../services/searchService';
 import { getCloudSyncEnabledSync } from '../services/settingsService';
 
 export const DEFAULT_DB_NAME = 'milestone.db';
@@ -102,6 +105,12 @@ export const APP_RELATIONSHIPS: RelationshipDefinition[] = [
     references: 'children',
     onDelete: 'cascade',
   },
+  {
+    table: 'family_members',
+    foreignKey: 'familyId',
+    references: 'families',
+    onDelete: 'cascade',
+  },
 ];
 
 let sharedConvexClient: ConvexClient | undefined;
@@ -120,7 +129,7 @@ export function getSharedConvexClient(
   if (sharedConvexClient) {
     try {
       sharedConvexClient.close();
-    } catch {}
+    } catch { }
     sharedConvexClient = undefined;
     sharedConvexClientUserId = null;
   }
@@ -178,7 +187,7 @@ export function getSharedConvexClient(
           return null as unknown as string;
         }
       },
-      () => {},
+      () => { },
     );
   }
   sharedConvexClient = client;
@@ -218,6 +227,8 @@ export function getSyncClient(
     const config = defineSyncConfig({
       database: () => SQLite.openDatabaseAsync(dbName),
       tables: [
+        'families',
+        'family_members',
         'children',
         'milestones',
         'vaccines',
@@ -230,17 +241,14 @@ export function getSyncClient(
       ],
       relationships: APP_RELATIONSHIPS,
       autoSchema: true,
+      touchUpdatedAt: 'updatedAt',
       localOnly: !canSync,
       autoStart: canSync,
-      // Avoid local-lite's dynamic `require('react-native')` AppState probe,
-      // which Metro cannot resolve from this bundled client.
       autoPauseOnBackground: false,
       network: mobileNetworkProvider,
       requestTimeoutMs: 15000,
       logger: {
         error: (message: string, ...args: unknown[]) => {
-          // On mobile, background sync timeouts or offline disconnects are expected
-          // during intermittent connectivity. Log via warn to avoid popping the React Native RedBox.
           console.warn('[local-lite]', message, ...args);
         },
         warn: (message: string, ...args: unknown[]) => {
@@ -249,12 +257,12 @@ export function getSyncClient(
       },
       convex: convexClient
         ? {
-            client: convexClient,
-            pushMutation: 'sync:pushBatch',
-            pullQuery: 'sync:pullDeltas',
-            updatedAtColumn: 'updatedAt',
-            deletedColumn: 'deleted',
-          }
+          client: convexClient,
+          pushMutation: 'sync:pushBatch',
+          pullQuery: 'sync:pullDeltas',
+          updatedAtColumn: 'updatedAt',
+          deletedColumn: 'deleted',
+        }
         : undefined,
       jsonColumns: {
         children: ['allergies'],
@@ -262,10 +270,16 @@ export function getSyncClient(
       },
     });
 
-    const createdPromise = createSyncClient(config).catch((err: unknown) => {
-      clientPromises.delete(dbName);
-      throw err;
-    });
+    const createdPromise = createSyncClient(config)
+      .then(async (client) => {
+        client.storage.setDriver(new ExpoFileDriver({ File, Directory, Paths }));
+        void ensureSearchIndices(client);
+        return client;
+      })
+      .catch((err: unknown) => {
+        clientPromises.delete(dbName);
+        throw err;
+      });
 
     clientPromises.set(dbName, createdPromise);
     return createdPromise;
@@ -278,7 +292,7 @@ export function resetSyncClientCache(userId?: string | null): void {
   if (sharedConvexClient) {
     try {
       sharedConvexClient.close();
-    } catch {}
+    } catch { }
     sharedConvexClient = undefined;
     sharedConvexClientUserId = null;
   }

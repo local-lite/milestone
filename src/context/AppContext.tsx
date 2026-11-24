@@ -47,6 +47,7 @@ import {
   exportDatabaseToJson,
   type ExportResult,
 } from '../services/exportService';
+import { syncReminderJobs } from '../services/reminderScheduler';
 import {
   getDoseRemindersSync,
   getHeightUnitSync,
@@ -939,6 +940,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       scheduleMilestoneCheckins(activeChild?.name, activeAge.formatted);
     }
   }, [milestoneReminders, activeChild?.name, activeAge.formatted]);
+
+  // Keep local-lite background reminder scheduler jobs aligned with user toggles
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    getSyncClient(currentUser.id, currentUser.provider)
+      .then((client) =>
+        syncReminderJobs(client, {
+          doseReminders,
+          milestoneReminders,
+          childName: activeChild?.name,
+          childAgeLabel: activeAge.formatted,
+        }),
+      )
+      .catch(() => {});
+  }, [
+    currentUser?.id,
+    currentUser?.provider,
+    doseReminders,
+    milestoneReminders,
+    activeChild?.name,
+    activeAge.formatted,
+  ]);
 
   // Trigger remote pull and reload user vault when family changes (e.g. joined or approved)
   useEffect(() => {

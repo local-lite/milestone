@@ -1,7 +1,7 @@
 import { v } from 'convex/values';
 import { mutation, query } from './_generated/server';
 
-const SYNC_TABLES = [
+const SYNCED_ROW_TABLES = [
   'children',
   'milestones',
   'vaccines',
@@ -13,7 +13,18 @@ const SYNC_TABLES = [
   'doctors',
 ] as const;
 
+const SYNC_TABLES = [
+  ...SYNCED_ROW_TABLES,
+  'families',
+  'family_members',
+] as const;
+
+type SyncedRowTable = (typeof SYNCED_ROW_TABLES)[number];
 type SyncTable = (typeof SYNC_TABLES)[number];
+
+function isSyncedRowTable(table: string): table is SyncedRowTable {
+  return (SYNCED_ROW_TABLES as readonly string[]).includes(table);
+}
 
 function isSyncTable(table: string): table is SyncTable {
   return (SYNC_TABLES as readonly string[]).includes(table);
@@ -64,6 +75,28 @@ export const pushBatch = mutation({
         throw new Error('Unsupported sync table.');
       if (!['INSERT', 'UPDATE', 'DELETE'].includes(operation.operation)) {
         throw new Error('Unsupported sync operation.');
+      }
+
+      // Families and family_members map to Convex's structured tables.
+      // Invite creation, joins, and approvals stay server-validated in convex/families.ts;
+      // owner renames pushed from offline clients are applied here safely.
+      if (!isSyncedRowTable(operation.tableName)) {
+        if (
+          operation.tableName === 'families' &&
+          operation.operation === 'UPDATE' &&
+          typeof operation.payload?.name === 'string'
+        ) {
+          const fam = await ctx.db
+            .query('families')
+            .filter((q) => q.eq(q.field('_id'), operation.rowId))
+            .first();
+          if (fam && fam.ownerId === userId) {
+            await ctx.db.patch(fam._id, {
+              name: operation.payload.name.trim(),
+            });
+          }
+        }
+        continue;
       }
 
       const table = operation.tableName;
@@ -172,6 +205,67 @@ export const pullDeltas = query({
 
     for (const tableName of tables) {
       if (!isSyncTable(tableName)) throw new Error('Unsupported sync table.');
+
+      if (tableName === 'families') {
+        for (const familyId of userFamilyIds) {
+          const fam = await ctx.db
+            .query('families')
+            .filter((q) => q.eq(q.field('_id'), familyId))
+            .first();
+          if (fam) {
+            const rowId = String(fam._id);
+            const ts = fam.createdAt || Date.now();
+            changesByRowId.set(`families:${rowId}`, {
+              tableName: 'families',
+              operation: 'UPDATE',
+              rowId,
+              payload: {
+                id: rowId,
+                name: fam.name,
+                ownerId: fam.ownerId,
+                inviteCode: fam.inviteCode,
+                createdAt: fam.createdAt,
+              },
+              timestamp: ts,
+            });
+          }
+        }
+        continue;
+      }
+
+      if (tableName === 'family_members') {
+        for (const familyId of userFamilyIds) {
+          const famMembers = await ctx.db
+            .query('familyMembers')
+            .withIndex('by_family', (q) => q.eq('familyId', familyId))
+            .collect();
+          for (const m of famMembers) {
+            const rowId = `${m.familyId}_${m.userId}`;
+            const isDeclined = m.status === 'declined';
+            changesByRowId.set(`family_members:${rowId}`, {
+              tableName: 'family_members',
+              operation: isDeclined ? 'DELETE' : 'UPDATE',
+              rowId,
+              payload: isDeclined
+                ? null
+                : {
+                    id: rowId,
+                    familyId: m.familyId,
+                    userId: m.userId,
+                    displayName: m.displayName,
+                    email: m.email,
+                    role: m.role,
+                    joinedAt: m.joinedAt,
+                    status: m.status ?? 'active',
+                  },
+              timestamp: m.joinedAt || Date.now(),
+            });
+          }
+        }
+        continue;
+      }
+
+      if (!isSyncedRowTable(tableName)) continue;
 
       // 1. Fetch rows owned directly by user
       const ownerRows = await ctx.db
