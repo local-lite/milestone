@@ -174,13 +174,13 @@ function ReminderAlertRow({
 
 const CLINICAL_STANDARDS = [
   {
-    title: 'CDC & AAP Developmental Surveillance',
+    title: 'CDC & AAP Child Milestones',
     badgeText: '2024 Revised',
     badgeType: 'success' as const,
     desc: 'Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.',
   },
   {
-    title: 'ACIP & WHO Immunization Schedules',
+    title: 'WHO & CDC Vaccine Schedules',
     badgeText: 'WHO Compliant',
     badgeType: 'primary' as const,
     desc: 'Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.',
@@ -485,13 +485,13 @@ export default function SettingsScreen() {
                   <Text style={styles.accountDetails}>
                     {currentUser.provider === 'local'
                       ? isCloudSyncEnabled
-                        ? 'Local SQLite Vault • Convex Cloud Sync'
-                        : 'Local SQLite Vault'
+                        ? 'Saved on device • Cloud sync on'
+                        : 'Saved on this device'
                       : currentUser.provider === 'github'
-                        ? 'GitHub OAuth'
+                        ? 'GitHub Account'
                         : currentUser.provider === 'google'
-                          ? 'Google OAuth 2.0'
-                          : 'Offline Demonstration Vault'}
+                          ? 'Google Account'
+                          : 'Demo Account'}
                   </Text>
                 </View>
               </View>
@@ -1152,8 +1152,8 @@ export default function SettingsScreen() {
                 ]}
               >
                 {activeChild
-                  ? `Clinical summary report for ${activeChild.name} with vitals, vaccines, medications & CDC milestones`
-                  : 'Generate clinical summary report with vitals, vaccines, medications & CDC milestones'}
+                  ? `Doctor-ready health summary for ${activeChild.name} with growth, vaccines, medicines & milestones`
+                  : 'Create a doctor-ready summary with growth, vaccines, medicines & milestones'}
               </Text>
             </View>
             <Ionicons
@@ -1319,7 +1319,7 @@ export default function SettingsScreen() {
 
         {/* Units & Measurements */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Units & Clinical Measurements</Text>
+          <Text style={styles.sectionTitle}>Measurement Units</Text>
           <View style={styles.card}>
             <SegmentedUnitRow
               icon="scale-outline"
@@ -1466,7 +1466,7 @@ export default function SettingsScreen() {
                 </View>
                 <Text style={styles.storageDetails}>
                   {isCloudSyncEnabled
-                    ? 'Syncing automatically to Convex cloud. Family sharing is enabled.'
+                    ? 'Syncing automatically across your family’s devices.'
                     : currentUser?.provider === 'demo'
                       ? 'Demo mode. Everything remains strictly on this phone.'
                       : 'Off. Everything remains strictly on this phone. Family sharing is hidden.'}
@@ -1531,7 +1531,7 @@ export default function SettingsScreen() {
               <View style={styles.actionTextCol}>
                 <Text style={styles.actionTitle}>Seed Demo Data</Text>
                 <Text style={styles.actionSubtitle}>
-                  Reset SQLite database to Kim Alexandra (14 mo) sample data
+                  Load the sample demo profile (Kim Alexandra, 14 mo)
                 </Text>
               </View>
               <Ionicons
@@ -1564,7 +1564,7 @@ export default function SettingsScreen() {
 
         {/* Clinical Guidelines Standards */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Clinical Catalogs & Standards</Text>
+          <Text style={styles.sectionTitle}>Health References</Text>
           <View style={styles.card}>
             {CLINICAL_STANDARDS.map((standard, index) => {
               const badgeStyle =
@@ -1600,7 +1600,7 @@ export default function SettingsScreen() {
 
         {/* Privacy & Medical Disclaimer */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Privacy & Clinical Disclaimer</Text>
+          <Text style={styles.sectionTitle}>Privacy &amp; Health Note</Text>
           <View style={styles.disclaimerCard}>
             <View style={styles.privacyRow}>
               <Ionicons

@@ -120,7 +120,7 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
           {!trimmed ? (
             <Text style={styles.emptyText}>
               Type a keyword (e.g. fever, ear, ibuprofen, checkup) to search
-              your offline SQLite records instantly.
+              your saved notes, visits, symptoms, and medicines.
             </Text>
           ) : !loading && totalCount === 0 ? (
             <Text style={styles.emptyText}>

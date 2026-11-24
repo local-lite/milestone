@@ -138,7 +138,7 @@ export default function VaccinesScreen() {
                   <Text
                     style={[styles.summaryTitle, { color: colors.onSurface }]}
                   >
-                    CDC / WHO Immunization Schedule
+                    CDC / WHO Vaccine Schedule
                   </Text>
                   <Text
                     style={[
@@ -146,7 +146,7 @@ export default function VaccinesScreen() {
                       { color: colors.onSurfaceVariant },
                     ]}
                   >
-                    {completedCount} of {totalCount} vaccinations administered
+                    {completedCount} of {totalCount} vaccines completed
                   </Text>
                 </View>
                 <View
@@ -290,7 +290,7 @@ export default function VaccinesScreen() {
                           color={colors.warning}
                         />
                         <Text style={styles.dueAlertText}>
-                          Due for immunization now (Recommended {v.dueAgeLabel})
+                          Due now (Recommended at {v.dueAgeLabel})
                         </Text>
                       </View>
                     ) : null}

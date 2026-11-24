@@ -133,7 +133,7 @@ function NavigationGate() {
           <Text
             style={[styles.splashSubtitle, { color: colors.onSurfaceVariant }]}
           >
-            Pediatric Development & Health Surveillance
+            Child Growth &amp; Health Tracker
           </Text>
           <ActivityIndicator
             size="small"

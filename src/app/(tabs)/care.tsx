@@ -235,7 +235,7 @@ export default function CareScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.emergencyTitle}>
-                    Clinical Support & Contacts
+                    Doctor &amp; Emergency Contacts
                   </Text>
                   <Text style={styles.emergencySubtitle}>
                     {primaryDoctor

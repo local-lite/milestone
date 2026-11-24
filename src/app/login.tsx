@@ -482,7 +482,7 @@ export default function LoginScreen() {
                       ]}
                     >
                       {authMode === 'signin'
-                        ? 'Sign In to Vault'
+                        ? 'Sign In'
                         : 'Create Local Account'}
                     </Text>
                   </>
@@ -728,7 +728,7 @@ export default function LoginScreen() {
                 { color: colors.onSurfaceVariant },
               ]}
             >
-              Clinical data is encrypted and saved locally on your device
+              Your family&apos;s health notes are private and saved on your device
             </Text>
           </View>
         </View>

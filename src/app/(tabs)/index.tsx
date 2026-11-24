@@ -361,7 +361,7 @@ export default function DashboardScreen() {
                     numberOfLines={1}
                   >
                     {nextVaccineDef.isDelayed
-                      ? 'Overdue Immunization'
+                      ? 'Overdue Vaccine'
                       : 'Vaccine Due Now'}
                   </Text>
                   <Badge

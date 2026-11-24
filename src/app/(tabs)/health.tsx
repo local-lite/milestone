@@ -561,7 +561,7 @@ export default function HealthScreen() {
                   <View style={styles.sectionHeaderRow}>
                     <View>
                       <Text style={styles.sectionTitle}>
-                        Pediatric Growth Measurements
+                        Growth Measurements
                       </Text>
                       <Text style={styles.sectionSubtitle}>
                         Weight, height & head circumference
@@ -730,7 +730,7 @@ export default function HealthScreen() {
                     <View style={styles.teethSummaryTopRow}>
                       <View style={styles.teethSummaryLeft}>
                         <Text style={styles.teethBannerTitle}>
-                          Primary Dentition (Baby Teeth)
+                          Baby Teeth
                         </Text>
                         <Text style={styles.teethBannerSubtitle}>
                           {eruptedTeethCount} of {totalTeeth} teeth erupted (
@@ -923,7 +923,7 @@ export default function HealthScreen() {
                                 isErupted && styles.toggleEruptBtnTextRemove,
                               ]}
                             >
-                              {isErupted ? 'Remove' : 'Mark Erupted'}
+                              {isErupted ? 'Remove' : 'Tooth Came In'}
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -1185,7 +1185,7 @@ export default function HealthScreen() {
                           styles.jawLegendDotErupted,
                         ]}
                       />
-                      <Text style={styles.jawLegendText}>Erupted</Text>
+                      <Text style={styles.jawLegendText}>Came In</Text>
                     </View>
                     <View style={styles.jawLegendItem}>
                       <View
@@ -1195,7 +1195,7 @@ export default function HealthScreen() {
                         ]}
                       />
                       <Text style={styles.jawLegendText}>
-                        Not Yet Erupted (Month window)
+                        Expected Window (Months)
                       </Text>
                     </View>
                     <View style={styles.jawLegendItem}>

@@ -160,14 +160,14 @@ export function CloudBackupCard({
             <Text style={styles.title}>
               {isConnected
                 ? 'Google Drive Connected'
-                : 'Encrypted Cloud Backups'}
+                : 'Google Drive Backups'}
             </Text>
             <Text style={styles.subtitle}>
               {isConnected
                 ? lastBackupAt
                   ? `Last backup: ${new Date(lastBackupAt).toLocaleString()}`
                   : `${backups.length} backup${backups.length === 1 ? '' : 's'} in Drive app folder`
-                : 'Store private SQLite backups in your Google Drive app folder'}
+                : 'Save a private backup of your family’s records to your Google Drive'}
             </Text>
           </View>
         </View>
@@ -191,7 +191,7 @@ export function CloudBackupCard({
           <>
             <TextInput
               style={styles.input}
-              placeholder="Optional AES-256 encryption passphrase"
+              placeholder="Optional backup password (for extra privacy)"
               placeholderTextColor={colors.onSurfaceVariant}
               secureTextEntry
               autoCapitalize="none"
