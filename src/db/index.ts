@@ -18,8 +18,6 @@ import { getRemoteSyncToken } from '../auth/local';
 import { ensureSearchIndices } from '../services/searchService';
 import { getCloudSyncEnabledSync } from '../services/settingsService';
 
-export const DEFAULT_DB_NAME = 'milestone.db';
-
 let activeUserId: string | null = null;
 
 export function setActiveDatabaseUser(userId: string | null): void {

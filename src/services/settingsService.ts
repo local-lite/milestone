@@ -231,16 +231,3 @@ export const setActiveChildIdSync = (childId: string | null) => {
       .catch(() => {});
   }
 };
-
-export function getAllSettingsSync(): AppSettings {
-  return {
-    themeMode: getThemeModeSync(),
-    weightUnit: getWeightUnitSync(),
-    heightUnit: getHeightUnitSync(),
-    tempUnit: getTempUnitSync(),
-    doseReminders: getDoseRemindersSync(),
-    milestoneReminders: getMilestoneRemindersSync(),
-    cloudSyncEnabled: getCloudSyncEnabledSync(),
-    activeChildId: getActiveChildIdSync(),
-  };
-}

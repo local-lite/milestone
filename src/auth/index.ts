@@ -116,9 +116,6 @@ export const authorizeOAuth = async ({
   return { code, state };
 };
 
-export const GOOGLE_CLIENT_SECRET =
-  process.env.EXPO_PUBLIC_GOOGLE_CLIENT_SECRET;
-
 export const googleFetch: typeof fetch = async (input, init) => {
   const url =
     typeof input === 'string'

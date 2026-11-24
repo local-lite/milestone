@@ -1887,44 +1887,6 @@ const createStyles = (colors: AppThemeColors) =>
       fontWeight: '700',
       color: colors.onWarningContainer,
     },
-    storageInfoRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingVertical: 12,
-    },
-    storageIconWrap: {
-      width: 42,
-      height: 42,
-      borderRadius: 12,
-      backgroundColor: colors.primaryContainer,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginRight: 12,
-    },
-    storageTextCol: {
-      flex: 1,
-    },
-    storageName: {
-      fontSize: 12,
-      fontWeight: '700',
-      color: colors.onSurface,
-    },
-    storageDetails: {
-      fontSize: 11,
-      color: colors.onSurfaceVariant,
-      marginTop: 1,
-    },
-    badgeActive: {
-      backgroundColor: colors.successContainer,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 9999,
-    },
-    badgeActiveText: {
-      fontSize: 10,
-      fontWeight: '700',
-      color: colors.onSuccessContainer,
-    },
     actionRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -2053,17 +2015,6 @@ const createStyles = (colors: AppThemeColors) =>
       color: colors.onSurfaceVariant,
       marginTop: 2,
       lineHeight: 16,
-    },
-    badgeInactive: {
-      backgroundColor: colors.surfaceVariant,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 9999,
-    },
-    badgeInactiveText: {
-      fontSize: 10,
-      fontWeight: '700',
-      color: colors.onSurfaceVariant,
     },
     reportActionCard: {
       flexDirection: 'row',

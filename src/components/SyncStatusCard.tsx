@@ -60,10 +60,6 @@ export function SyncStatusCard({
       label = 'Offline: changes will sync when back online';
       icon = 'cloud-offline-outline';
       tint = colors.onSurfaceVariant;
-    } else if (status.isSyncing) {
-      label = 'Syncing…';
-      icon = 'sync-outline';
-      tint = colors.primary;
     } else {
       label = 'Up to date';
       icon = 'cloud-done-outline';
@@ -95,13 +91,15 @@ export function SyncStatusCard({
         </View>
         {cloudSyncEnabled && (
           <View style={styles.details}>
-            <Text style={styles.detail}>
-              Pending changes: {status.pendingCount}
-              {failed > 0 ? ` (${failed} failed)` : ''}
-            </Text>
-            <Text style={styles.detail}>
-              Last sync: {formatTime(status.lastSyncedAt)}
-            </Text>
+            <View style={styles.detailsRow}>
+              <Text style={styles.detail}>
+                Pending changes: {status.pendingCount}
+                {failed > 0 ? ` (${failed} failed)` : ''}
+              </Text>
+              <Text style={styles.detail}>
+                Last sync: {formatTime(status.lastSyncedAt)}
+              </Text>
+            </View>
             {lastError ? (
               <Text style={[styles.detail, { color: colors.error }]}>
                 {lastError}
@@ -136,5 +134,11 @@ const createStyles = (colors: AppThemeColors) =>
     row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     label: { fontSize: 15, fontWeight: '600', color: colors.onSurface },
     details: { marginTop: 10, gap: 4 },
+    detailsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 8,
+    },
     detail: { fontSize: 13, color: colors.onSurfaceVariant },
   });
