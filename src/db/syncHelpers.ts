@@ -1,4 +1,5 @@
 import type { BatchMutation, LocalFirstClient } from 'local-lite';
+import { uuidv4 } from 'local-lite/uuid';
 import {
   INITIAL_CHILD,
   INITIAL_DOCTORS,
@@ -35,18 +36,24 @@ export function getSeedMutations(familyId?: string): BatchMutation[] {
 
   return [
     { tableName: 'children', rowId: cid, operation: 'INSERT', payload: child },
-    ...(INITIAL_MILESTONE_RECORDS[cid] || []).map((m) => ({
-      tableName: 'milestones',
-      rowId: `${cid}_${m.milestoneId}`,
-      operation: 'INSERT' as const,
-      payload: { id: `${cid}_${m.milestoneId}`, childId: cid, familyId: fam, ...m },
-    })),
-    ...(INITIAL_VACCINE_RECORDS[cid] || []).map((v) => ({
-      tableName: 'vaccines',
-      rowId: `${cid}_${v.vaccineId}`,
-      operation: 'INSERT' as const,
-      payload: { id: `${cid}_${v.vaccineId}`, childId: cid, familyId: fam, ...v },
-    })),
+    ...(INITIAL_MILESTONE_RECORDS[cid] || []).map((m) => {
+      const id = uuidv4();
+      return {
+        tableName: 'milestones',
+        rowId: id,
+        operation: 'INSERT' as const,
+        payload: { id, childId: cid, familyId: fam, ...m },
+      };
+    }),
+    ...(INITIAL_VACCINE_RECORDS[cid] || []).map((v) => {
+      const id = uuidv4();
+      return {
+        tableName: 'vaccines',
+        rowId: id,
+        operation: 'INSERT' as const,
+        payload: { id, childId: cid, familyId: fam, ...v },
+      };
+    }),
     ...INITIAL_MEDICATIONS.map((med) => ({
       tableName: 'medications',
       rowId: med.id,
@@ -59,12 +66,15 @@ export function getSeedMutations(familyId?: string): BatchMutation[] {
       operation: 'INSERT' as const,
       payload: { ...g, familyId: fam },
     })),
-    ...(INITIAL_TEETH_RECORDS[cid] || []).map((t) => ({
-      tableName: 'teeth',
-      rowId: `${cid}_${t.toothId}`,
-      operation: 'INSERT' as const,
-      payload: { id: `${cid}_${t.toothId}`, childId: cid, familyId: fam, ...t },
-    })),
+    ...(INITIAL_TEETH_RECORDS[cid] || []).map((t) => {
+      const id = uuidv4();
+      return {
+        tableName: 'teeth',
+        rowId: id,
+        operation: 'INSERT' as const,
+        payload: { id, childId: cid, familyId: fam, ...t },
+      };
+    }),
     ...INITIAL_VISITS.map((v) => ({
       tableName: 'visits',
       rowId: v.id,

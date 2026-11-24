@@ -1,5 +1,6 @@
-import { generateUUID as uuidv4, type LocalFirstClient } from 'local-lite';
+import type { LocalFirstClient } from 'local-lite';
 import { useLiveQueries } from 'local-lite/react';
+import { uuidv4 } from 'local-lite/uuid';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { accessEngine, type MilestoneAccessEvaluator } from '../access';
 import type { OAuthProvider } from '../auth';
@@ -323,19 +324,23 @@ export function useUserData(
   const setMilestoneStatus = useCallback(
     (milestoneId: string, status: MilestoneStatus, notes?: string, achievedDate?: string) => {
       if (!activeChildId) return;
-      const id = `${activeChildId}_${milestoneId}`;
+      const existing = (live.data.milestones || []).find(
+        (m: any) => m.childId === activeChildId && m.milestoneId === milestoneId,
+      ) as { id?: string } | undefined;
+      const payload = {
+        childId: activeChildId,
+        milestoneId,
+        status,
+        notes,
+        achievedDate: status === 'achieved' ? achievedDate || new Date().toISOString() : undefined,
+      };
       safePersist((c) =>
-        c.insert('milestones', id, {
-          id,
-          childId: activeChildId,
-          milestoneId,
-          status,
-          notes,
-          achievedDate: status === 'achieved' ? achievedDate || new Date().toISOString() : undefined,
-        }),
+        existing?.id
+          ? c.update('milestones', existing.id, payload)
+          : c.insert('milestones', { id: uuidv4(), ...payload }),
       );
     },
-    [activeChildId, safePersist],
+    [activeChildId, live.data.milestones, safePersist],
   );
 
   const setVaccineStatus = useCallback(
@@ -345,23 +350,27 @@ export function useUserData(
       details?: { administeredDate?: string; clinic?: string; batchLot?: string; notes?: string },
     ) => {
       if (!activeChildId) return;
-      const id = `${activeChildId}_${vaccineId}`;
+      const existing = (live.data.vaccines || []).find(
+        (v: any) => v.childId === activeChildId && v.vaccineId === vaccineId,
+      ) as { id?: string } | undefined;
+      const payload = {
+        childId: activeChildId,
+        vaccineId,
+        status,
+        administeredDate:
+          details?.administeredDate ||
+          (status === 'completed' ? new Date().toISOString().split('T')[0] : undefined),
+        clinic: details?.clinic,
+        batchLot: details?.batchLot,
+        notes: details?.notes,
+      };
       safePersist((c) =>
-        c.insert('vaccines', id, {
-          id,
-          childId: activeChildId,
-          vaccineId,
-          status,
-          administeredDate:
-            details?.administeredDate ||
-            (status === 'completed' ? new Date().toISOString().split('T')[0] : undefined),
-          clinic: details?.clinic,
-          batchLot: details?.batchLot,
-          notes: details?.notes,
-        }),
+        existing?.id
+          ? c.update('vaccines', existing.id, payload)
+          : c.insert('vaccines', { id: uuidv4(), ...payload }),
       );
     },
-    [activeChildId, safePersist],
+    [activeChildId, live.data.vaccines, safePersist],
   );
 
   const addMedication = useCallback(
@@ -414,21 +423,24 @@ export function useUserData(
   const toggleToothErupted = useCallback(
     (toothId: ToothPosition, eruptedDate?: string, notes?: string) => {
       if (!activeChildId) return;
-      const existing = teethRecords.find((t) => t.toothId === toothId);
-      const isErupted = !existing?.isErupted;
-      const id = `${activeChildId}_${toothId}`;
+      const existing = (live.data.teeth || []).find(
+        (t: any) => t.childId === activeChildId && t.toothId === toothId,
+      ) as { id?: string; isErupted?: boolean } | undefined;
+      const isErupted = !Boolean(existing?.isErupted);
+      const payload = {
+        childId: activeChildId,
+        toothId,
+        isErupted,
+        eruptedDate: isErupted ? eruptedDate || new Date().toISOString().split('T')[0] : undefined,
+        notes,
+      };
       safePersist((c) =>
-        c.insert('teeth', id, {
-          id,
-          childId: activeChildId,
-          toothId,
-          isErupted,
-          eruptedDate: isErupted ? eruptedDate || new Date().toISOString().split('T')[0] : undefined,
-          notes,
-        }),
+        existing?.id
+          ? c.update('teeth', existing.id, payload)
+          : c.insert('teeth', { id: uuidv4(), ...payload }),
       );
     },
-    [activeChildId, teethRecords, safePersist],
+    [activeChildId, live.data.teeth, safePersist],
   );
 
   const addDoctorVisit = useCallback(

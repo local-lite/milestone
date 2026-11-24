@@ -1,6 +1,8 @@
 import type { LocalFirstClient } from 'local-lite';
+import { uuidv4 } from 'local-lite/uuid';
 import { api } from '../../convex/_generated/api';
 import type { OAuthProvider } from '../auth';
+import { INITIAL_CHILD_ID } from '../constants/seedData';
 import { getSharedConvexClient, getSyncClient } from '../db';
 import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
 
@@ -105,10 +107,16 @@ async function persistMembersLocally(
 ): Promise<void> {
   try {
     const syncClient = await getSyncClient(userId, authProvider);
+    const existing = await syncClient.findMany<{
+      id: string;
+      familyId: string;
+      userId: string;
+    }>('family_members');
     for (const m of members) {
-      const rowId = `${familyId}_${m.userId}`;
-      await syncClient.insert('family_members', rowId, {
-        id: rowId,
+      const match = existing.find(
+        (r) => r.familyId === familyId && r.userId === m.userId,
+      );
+      const payload = {
         familyId,
         userId: m.userId,
         displayName: m.displayName,
@@ -116,7 +124,16 @@ async function persistMembersLocally(
         role: m.role,
         joinedAt: m.joinedAt,
         status: m.status ?? 'active',
-      });
+      };
+      if (match?.id) {
+        await syncClient.update('family_members', match.id, payload);
+      } else {
+        const rowId = uuidv4();
+        await syncClient.insert('family_members', rowId, {
+          id: rowId,
+          ...payload,
+        });
+      }
     }
   } catch {
     // Non-fatal: table sync cache is best-effort.
@@ -312,7 +329,7 @@ export async function previewFamilyInvite(
         memberCount: 1,
         children: [
           {
-            id: 'e7b0d244-15c4-42b7-a36a-6ebc41df2a10',
+            id: INITIAL_CHILD_ID,
             name: 'Kim Alexandra',
             gender: 'boy',
           },

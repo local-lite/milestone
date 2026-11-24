@@ -1,3 +1,4 @@
+import { uuidv4 } from 'local-lite/uuid';
 import type {
   Child,
   ChildMilestoneRecord,
@@ -19,7 +20,7 @@ const monthsAgo = (m: number) => {
 const daysAgoIso = (days: number) =>
   new Date(Date.now() - days * 86_400_000).toISOString();
 
-export const INITIAL_CHILD_ID = 'e7b0d244-15c4-42b7-a36a-6ebc41df2a10';
+export const INITIAL_CHILD_ID = uuidv4();
 
 export const INITIAL_CHILD: Child = {
   id: INITIAL_CHILD_ID,
@@ -37,7 +38,7 @@ export const INITIAL_CHILD: Child = {
 
 export const INITIAL_DOCTORS: FamilyDoctor[] = [
   {
-    id: 'doc-1',
+    id: uuidv4(),
     familyId: 'fam_local_default',
     name: 'Dr. Elena Rostova, MD',
     specialty: 'Pediatrician',
@@ -49,7 +50,7 @@ export const INITIAL_DOCTORS: FamilyDoctor[] = [
     notes: 'Primary doctor since birth. Walk-in hours 8am–10am.',
   },
   {
-    id: 'doc-2',
+    id: uuidv4(),
     familyId: 'fam_local_default',
     name: 'Dr. Marcus Chen, DDS',
     specialty: 'Kids Dentist',
@@ -105,7 +106,7 @@ export const INITIAL_VACCINE_RECORDS: Record<string, ChildVaccineRecord[]> = {
 
 export const INITIAL_MEDICATIONS: Medication[] = [
   {
-    id: 'med-1',
+    id: uuidv4(),
     childId: INITIAL_CHILD_ID,
     name: 'Vitamin D3 Infant Drops',
     dosage: '400 IU (1 mL)',
@@ -117,12 +118,12 @@ export const INITIAL_MEDICATIONS: Medication[] = [
     notes: 'Give with morning milk or breakfast.',
     lastDoseTime: daysAgoIso(0),
     doseHistory: [
-      { id: 'd-1', timestamp: daysAgoIso(0), givenBy: 'Mom' },
-      { id: 'd-2', timestamp: daysAgoIso(1), givenBy: 'Dad' },
+      { id: uuidv4(), timestamp: daysAgoIso(0), givenBy: 'Mom' },
+      { id: uuidv4(), timestamp: daysAgoIso(1), givenBy: 'Dad' },
     ],
   },
   {
-    id: 'med-2',
+    id: uuidv4(),
     childId: INITIAL_CHILD_ID,
     name: 'Children’s Acetaminophen',
     dosage: '3.75 mL (120 mg)',
@@ -137,11 +138,11 @@ export const INITIAL_MEDICATIONS: Medication[] = [
 ];
 
 export const INITIAL_GROWTH_RECORDS: GrowthRecord[] = [
-  { id: 'g-1', childId: INITIAL_CHILD_ID, date: monthsAgo(14), weightKg: 3.4, heightCm: 50.2, headCircumferenceCm: 34.5, notes: 'Birth' },
-  { id: 'g-2', childId: INITIAL_CHILD_ID, date: monthsAgo(12), weightKg: 5.5, heightCm: 58.1, headCircumferenceCm: 39.0, notes: '2-month checkup' },
-  { id: 'g-3', childId: INITIAL_CHILD_ID, date: monthsAgo(8), weightKg: 7.9, heightCm: 67.5, headCircumferenceCm: 43.2, notes: '6-month checkup' },
-  { id: 'g-4', childId: INITIAL_CHILD_ID, date: monthsAgo(5), weightKg: 8.9, heightCm: 72.0, headCircumferenceCm: 45.0, notes: '9-month checkup' },
-  { id: 'g-5', childId: INITIAL_CHILD_ID, date: monthsAgo(2), weightKg: 9.8, heightCm: 76.2, headCircumferenceCm: 46.2, notes: '12-month checkup' },
+  { id: uuidv4(), childId: INITIAL_CHILD_ID, date: monthsAgo(14), weightKg: 3.4, heightCm: 50.2, headCircumferenceCm: 34.5, notes: 'Birth' },
+  { id: uuidv4(), childId: INITIAL_CHILD_ID, date: monthsAgo(12), weightKg: 5.5, heightCm: 58.1, headCircumferenceCm: 39.0, notes: '2-month checkup' },
+  { id: uuidv4(), childId: INITIAL_CHILD_ID, date: monthsAgo(8), weightKg: 7.9, heightCm: 67.5, headCircumferenceCm: 43.2, notes: '6-month checkup' },
+  { id: uuidv4(), childId: INITIAL_CHILD_ID, date: monthsAgo(5), weightKg: 8.9, heightCm: 72.0, headCircumferenceCm: 45.0, notes: '9-month checkup' },
+  { id: uuidv4(), childId: INITIAL_CHILD_ID, date: monthsAgo(2), weightKg: 9.8, heightCm: 76.2, headCircumferenceCm: 46.2, notes: '12-month checkup' },
 ];
 
 const ERUPTED_TEETH: [ToothPosition, number][] = [
@@ -165,7 +166,7 @@ export const INITIAL_TEETH_RECORDS: Record<string, ChildToothRecord[]> = {
 
 export const INITIAL_VISITS: DoctorVisit[] = [
   {
-    id: 'v-1',
+    id: uuidv4(),
     childId: INITIAL_CHILD_ID,
     date: monthsAgo(2),
     reason: '12-Month Well-Child Checkup',
@@ -181,7 +182,7 @@ export const INITIAL_VISITS: DoctorVisit[] = [
 
 export const INITIAL_SYMPTOMS: SymptomLog[] = [
   {
-    id: 's-1',
+    id: uuidv4(),
     childId: INITIAL_CHILD_ID,
     timestamp: daysAgoIso(4),
     symptomType: 'Fever',
