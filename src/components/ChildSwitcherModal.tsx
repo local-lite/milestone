@@ -37,6 +37,16 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingChild, setEditingChild] = useState<Child | null>(null);
+  const [openMenuChildId, setOpenMenuChildId] = useState<string | null>(null);
+
+  const handleClose = () => {
+    setOpenMenuChildId(null);
+    onClose();
+  };
+
+  const canEdit = can('update', 'children');
+  const canDelete = can('delete', 'children');
+  const hasActions = canEdit || canDelete;
 
   const handleDelete = (child: Child) => {
     Alert.alert(
@@ -59,7 +69,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
         visible={visible}
         title="Switch Child"
         subtitle="Select a profile or add a new family member"
-        onClose={onClose}
+        onClose={handleClose}
         footer={
           can('create', 'children') ? (
             <View
@@ -71,6 +81,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
               <TouchableOpacity
                 style={[styles.addBtn, { backgroundColor: colors.primary }]}
                 onPress={() => {
+                  setOpenMenuChildId(null);
                   setEditingChild(null);
                   setIsAddModalOpen(true);
                 }}
@@ -96,72 +107,98 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
             </Text>
           </View>
         ) : (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 10, paddingBottom: 48 }}>
             {childrenList.map((child) => {
               const isSelected = child.id === activeChild?.id;
+              const isMenuOpen = openMenuChildId === child.id;
               const age = computeAge(child.birthDate);
               return (
-                <TouchableOpacity
-                  key={child.id}
-                  onPress={() => {
-                    setActiveChildId(child.id);
-                    onClose();
-                  }}
-                  activeOpacity={0.75}
-                  style={[
-                    styles.card,
-                    {
-                      backgroundColor: isSelected
-                        ? colors.primaryContainer
-                        : colors.surfaceVariant,
-                      borderColor: isSelected
-                        ? colors.primary
-                        : colors.outlineVariant,
-                    },
-                  ]}
-                >
-                  {child.photoUri ? (
-                    <Image source={{ uri: child.photoUri }} style={styles.avatar} />
-                  ) : (
-                    <View
-                      style={[styles.avatar, { backgroundColor: child.avatarColor }]}
-                    >
-                      <Text style={styles.avatarText}>
-                        {child.name.charAt(0).toUpperCase()}
+                <View key={child.id} style={{ position: 'relative', zIndex: isMenuOpen ? 50 : 1 }}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setOpenMenuChildId(null);
+                      setActiveChildId(child.id);
+                      onClose();
+                    }}
+                    activeOpacity={0.75}
+                    style={[
+                      styles.card,
+                      {
+                        backgroundColor: isSelected
+                          ? colors.primaryContainer
+                          : colors.surfaceVariant,
+                        borderColor: isSelected
+                          ? colors.primary
+                          : colors.outlineVariant,
+                      },
+                    ]}
+                  >
+                    {child.photoUri ? (
+                      <Image source={{ uri: child.photoUri }} style={styles.avatar} />
+                    ) : (
+                      <View
+                        style={[styles.avatar, { backgroundColor: child.avatarColor }]}
+                      >
+                        <Text style={styles.avatarText}>
+                          {child.name.charAt(0).toUpperCase()}
+                        </Text>
+                      </View>
+                    )}
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.name, { color: colors.onSurface }]}>
+                        {child.name}
+                      </Text>
+                      <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
+                        {age.formatted} • Born {child.birthDate}
                       </Text>
                     </View>
+                    {hasActions && (
+                      <TouchableOpacity
+                        onPress={() =>
+                          setOpenMenuChildId(isMenuOpen ? null : child.id)
+                        }
+                        style={styles.iconBtn}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <Ionicons
+                          name="ellipsis-vertical"
+                          size={18}
+                          color={colors.onSurfaceVariant}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </TouchableOpacity>
+
+                  {isMenuOpen && (
+                    <View style={[styles.dropdown, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+                      {canEdit && (
+                        <TouchableOpacity
+                          style={styles.dropdownItem}
+                          onPress={() => {
+                            setOpenMenuChildId(null);
+                            setEditingChild(child);
+                            setIsAddModalOpen(true);
+                          }}
+                        >
+                          <Ionicons name="create-outline" size={17} color={colors.onSurface} />
+                          <Text style={[styles.dropdownText, { color: colors.onSurface }]}>Edit Child</Text>
+                        </TouchableOpacity>
+                      )}
+                      {canDelete && (
+                        <TouchableOpacity
+                          style={[styles.dropdownItem, canEdit && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outlineVariant }]}
+                          onPress={() => {
+                            setOpenMenuChildId(null);
+                            handleDelete(child);
+                          }}
+                        >
+                          <Ionicons name="trash-outline" size={17} color={colors.error} />
+                          <Text style={[styles.dropdownText, { color: colors.error }]}>Delete Child</Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
                   )}
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.name, { color: colors.onSurface }]}>
-                      {child.name}
-                    </Text>
-                    <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
-                      {age.formatted} • Born {child.birthDate}
-                    </Text>
-                  </View>
-                  {isSelected && (
-                    <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
-                  )}
-                  {can('update', 'children') && (
-                    <TouchableOpacity
-                      onPress={() => {
-                        setEditingChild(child);
-                        setIsAddModalOpen(true);
-                      }}
-                      style={styles.iconBtn}
-                    >
-                      <Ionicons name="create-outline" size={18} color={colors.onSurfaceVariant} />
-                    </TouchableOpacity>
-                  )}
-                  {can('delete', 'children') && (
-                    <TouchableOpacity
-                      onPress={() => handleDelete(child)}
-                      style={styles.iconBtn}
-                    >
-                      <Ionicons name="trash-outline" size={18} color={colors.error} />
-                    </TouchableOpacity>
-                  )}
-                </TouchableOpacity>
+                </View>
               );
             })}
           </View>
@@ -205,6 +242,29 @@ const styles = StyleSheet.create({
   avatarText: { color: '#FFF', fontWeight: '800', fontSize: 17 },
   name: { fontSize: 15, fontWeight: '700' },
   iconBtn: { padding: 6 },
+  dropdown: {
+    position: 'absolute',
+    top: 48,
+    right: 10,
+    zIndex: 60,
+    minWidth: 148,
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: 'hidden',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  dropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  dropdownText: { fontSize: 14, fontWeight: '600' },
   footer: {
     paddingHorizontal: 20,
     paddingTop: 14,
