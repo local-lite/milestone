@@ -362,13 +362,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setCloudSyncEnabledSync(enabled);
       setCloudSyncSettingEnabled(enabled);
       if (currentUser?.id) {
+        // Detach live queries from the old client before closing its SQLite handle.
+        clearUserData();
         await stopSyncClient(currentUser.id).catch(() => {});
         resetSyncClientCache(currentUser.id);
         await reloadUserData();
       }
       await refreshFamily();
     },
-    [currentUser?.id, reloadUserData, refreshFamily],
+    [currentUser?.id, clearUserData, reloadUserData, refreshFamily],
   );
 
   const resetToSampleData = useCallback(async () => {

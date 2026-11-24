@@ -505,8 +505,9 @@ export function useUserData(
   );
 
   const reloadUserData = useCallback(async () => {
-    await live.refetch();
-  }, [live]);
+    setClient(null);
+    await loadVaultForUser(currentUser);
+  }, [currentUser, loadVaultForUser]);
 
   const resetToSampleData = useCallback(
     async (onProgress?: (message: string, progress: number) => void, familyId?: string) => {

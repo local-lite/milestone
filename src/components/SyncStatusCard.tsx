@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { LocalFirstClient } from 'local-lite';
 import { useSyncMetrics, useSyncStatus } from 'local-lite/react';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 import type { AppThemeColors } from '../constants/theme';
 import { getSyncClient } from '../db';
 
@@ -11,6 +11,7 @@ interface SyncStatusCardProps {
   userId?: string | null;
   provider?: 'google' | 'github' | 'local' | 'demo';
   cloudSyncEnabled: boolean;
+  onToggleCloudSync?: (enabled: boolean) => void;
 }
 
 function formatTime(ts: number | null | undefined): string {
@@ -27,6 +28,7 @@ export function SyncStatusCard({
   userId,
   provider,
   cloudSyncEnabled,
+  onToggleCloudSync,
 }: SyncStatusCardProps) {
   const [client, setClient] = useState<LocalFirstClient | null>(null);
 
@@ -43,7 +45,7 @@ export function SyncStatusCard({
     return () => {
       active = false;
     };
-  }, [userId, provider]);
+  }, [userId, provider, cloudSyncEnabled]);
 
   const activeClient = userId ? client : null;
   const status = useSyncStatus(activeClient);
@@ -78,7 +80,18 @@ export function SyncStatusCard({
       <View style={styles.card}>
         <View style={styles.row}>
           <Ionicons name={icon} size={22} color={tint} />
-          <Text style={styles.label}>{label}</Text>
+          <Text style={[styles.label, { flex: 1 }]}>{label}</Text>
+          {onToggleCloudSync && (
+            <Switch
+              value={cloudSyncEnabled}
+              onValueChange={onToggleCloudSync}
+              disabled={!userId || provider === 'demo'}
+              trackColor={{
+                false: colors.outlineVariant,
+                true: colors.primary,
+              }}
+            />
+          )}
         </View>
         {cloudSyncEnabled && (
           <View style={styles.details}>

@@ -15,8 +15,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
 import { ChangePasswordModal } from '../components/ChangePasswordModal';
-import { CloudBackupCard } from '../components/CloudBackupCard';
 import { HealthSearchModal } from '../components/HealthSearchModal';
+import { ModalSheet } from '../components/ModalSheet';
 import { InviteFamilyModal } from '../components/InviteFamilyModal';
 import { JoinFamilyModal } from '../components/JoinFamilyModal';
 import { MedicalReportModal } from '../components/MedicalReportModal';
@@ -240,6 +240,9 @@ export default function SettingsScreen() {
   const [isInviteFamilyOpen, setIsInviteFamilyOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isHealthSearchOpen, setIsHealthSearchOpen] = useState(false);
+  const [pendingSyncTarget, setPendingSyncTarget] = useState<boolean | null>(
+    null,
+  );
   const [isJoinFamilyOpen, setIsJoinFamilyOpen] = useState(false);
   const [isNudgingMed, setIsNudgingMed] = useState(false);
   const [isNudgingMilestone, setIsNudgingMilestone] = useState(false);
@@ -382,24 +385,14 @@ export default function SettingsScreen() {
       );
       return;
     }
-    if (!enabled) {
-      Alert.alert(
-        'Disable Cloud Sync?',
-        'All your data will stay on this device. Cloud sync and family sharing will be hidden.',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Disable Sync',
-            style: 'destructive',
-            onPress: () => {
-              void setCloudSyncEnabled(false);
-            },
-          },
-        ],
-      );
-      return;
-    }
-    void setCloudSyncEnabled(true);
+    setPendingSyncTarget(enabled);
+  };
+
+  const confirmCloudSyncToggle = () => {
+    if (pendingSyncTarget === null) return;
+    const next = pendingSyncTarget;
+    setPendingSyncTarget(null);
+    void setCloudSyncEnabled(next);
   };
 
   return (
@@ -579,13 +572,7 @@ export default function SettingsScreen() {
           userId={isSignedIn ? currentUser?.id : null}
           provider={currentUser?.provider}
           cloudSyncEnabled={isCloudSyncEnabled}
-        />
-
-        {/* Google Drive Cloud Backups (local-lite useGoogleDriveBackup) */}
-        <CloudBackupCard
-          colors={colors}
-          userId={isSignedIn ? currentUser?.id : null}
-          provider={currentUser?.provider}
+          onToggleCloudSync={handleToggleCloudSync}
         />
 
         {/* Family & Household */}
@@ -1639,6 +1626,67 @@ export default function SettingsScreen() {
         visible={isThemeModalOpen}
         onClose={() => setIsThemeModalOpen(false)}
       />
+
+      {/* Cloud Sync Confirmation & Disclaimer Modal */}
+      <ModalSheet
+        visible={pendingSyncTarget !== null}
+        title={
+          pendingSyncTarget ? 'Turn On Cloud Sync?' : 'Turn Off Cloud Sync?'
+        }
+        subtitle={
+          pendingSyncTarget
+            ? 'Sync across your family’s devices'
+            : 'Keep everything strictly on this device'
+        }
+        onClose={() => setPendingSyncTarget(null)}
+        onSave={confirmCloudSyncToggle}
+        saveLabel={
+          pendingSyncTarget ? 'Turn On Cloud Sync' : 'Turn Off Cloud Sync'
+        }
+        saveIcon={
+          pendingSyncTarget ? 'cloud-upload-outline' : 'cloud-offline-outline'
+        }
+      >
+        <View style={{ gap: 12 }}>
+          {pendingSyncTarget ? (
+            <>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Ionicons name="cloud-done-outline" size={20} color={colors.primary} />
+                <Text style={{ flex: 1, fontSize: 14, color: colors.onSurface, lineHeight: 20 }}>
+                  Your child profiles, growth logs, vaccines, milestones, medicines, and visit notes will sync securely to your cloud account.
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Ionicons name="people-outline" size={20} color={colors.primary} />
+                <Text style={{ flex: 1, fontSize: 14, color: colors.onSurface, lineHeight: 20 }}>
+                  Family sharing will be unlocked so you can invite co-parents or caregivers using a family code.
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Ionicons name="phone-portrait-outline" size={20} color={colors.primary} />
+                <Text style={{ flex: 1, fontSize: 14, color: colors.onSurface, lineHeight: 20 }}>
+                  Everything still works offline first — changes save on this phone immediately and sync when online. You can turn this off anytime.
+                </Text>
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Ionicons name="shield-checkmark-outline" size={20} color={colors.primary} />
+                <Text style={{ flex: 1, fontSize: 14, color: colors.onSurface, lineHeight: 20 }}>
+                  Nothing will be deleted. All of your child profiles and health notes stay safely saved on this device.
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Ionicons name="cloud-offline-outline" size={20} color={colors.onSurfaceVariant} />
+                <Text style={{ flex: 1, fontSize: 14, color: colors.onSurface, lineHeight: 20 }}>
+                  Automatic syncing and family sharing will pause until you turn Cloud Sync back on.
+                </Text>
+              </View>
+            </>
+          )}
+        </View>
+      </ModalSheet>
 
       {/* Full-Text Health Search Modal (local-lite FTS5) */}
       <HealthSearchModal
