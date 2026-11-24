@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import type { LocalFirstClient } from 'local-lite';
 import { useSearch } from 'local-lite/react';
 import type React from 'react';
@@ -8,9 +9,11 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import type { AppThemeColors } from '../constants/theme';
+import { useApp } from '../context/AppContext';
 import { getSyncClient } from '../db';
 import { ensureSearchIndices } from '../services/searchService';
 import type { DoctorVisit, Medication, SymptomLog } from '../types';
@@ -31,8 +34,21 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
   provider,
   onClose,
 }) => {
+  const router = useRouter();
+  const { setActiveChildId } = useApp();
   const [client, setClient] = useState<LocalFirstClient | null>(null);
   const [query, setQuery] = useState('');
+
+  const openResult = (
+    pathname: '/(tabs)/care' | '/(tabs)/health',
+    params: Record<string, string>,
+    childId?: string,
+  ) => {
+    if (childId) setActiveChildId(childId);
+    onClose();
+    if (router.canDismiss()) router.dismiss();
+    router.navigate({ pathname, params } as any);
+  };
 
   useEffect(() => {
     if (!visible || !userId) return;
@@ -94,43 +110,58 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
 
       <View style={{ gap: 10 }}>
         {visits.results.map((r) => (
-          <View
+          <TouchableOpacity
             key={`v-${r.rowId}`}
+            activeOpacity={0.75}
+            onPress={() => openResult('/(tabs)/care', { section: 'visits' }, r.data?.childId)}
             style={[styles.card, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}
           >
-            <Text style={[styles.title, { color: colors.onSurface }]}>
-              Visit: {r.data?.reason || 'Doctor Visit'}
-            </Text>
-            <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
-              {[r.data?.date, r.data?.pediatricianName, r.data?.clinic].filter(Boolean).join(' • ')}
-            </Text>
-          </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={[styles.title, { color: colors.onSurface }]}>
+                Visit: {r.data?.reason || 'Doctor Visit'}
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
+                {[r.data?.date, r.data?.pediatricianName, r.data?.clinic].filter(Boolean).join(' • ')}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+          </TouchableOpacity>
         ))}
         {symptoms.results.map((r) => (
-          <View
+          <TouchableOpacity
             key={`s-${r.rowId}`}
+            activeOpacity={0.75}
+            onPress={() => openResult('/(tabs)/care', { section: 'symptoms' }, r.data?.childId)}
             style={[styles.card, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}
           >
-            <Text style={[styles.title, { color: colors.onSurface }]}>
-              Symptom: {r.data?.symptomType} ({r.data?.severity})
-            </Text>
-            <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
-              {r.data?.notes}
-            </Text>
-          </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={[styles.title, { color: colors.onSurface }]}>
+                Symptom: {r.data?.symptomType} ({r.data?.severity})
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
+                {r.data?.notes}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+          </TouchableOpacity>
         ))}
         {meds.results.map((r) => (
-          <View
+          <TouchableOpacity
             key={`m-${r.rowId}`}
+            activeOpacity={0.75}
+            onPress={() => openResult('/(tabs)/health', { tab: 'meds' }, r.data?.childId)}
             style={[styles.card, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}
           >
-            <Text style={[styles.title, { color: colors.onSurface }]}>
-              Medicine: {r.data?.name}
-            </Text>
-            <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
-              {[r.data?.dosage, r.data?.frequency].filter(Boolean).join(' • ')}
-            </Text>
-          </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={[styles.title, { color: colors.onSurface }]}>
+                Medicine: {r.data?.name}
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
+                {[r.data?.dosage, r.data?.frequency].filter(Boolean).join(' • ')}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+          </TouchableOpacity>
         ))}
       </View>
     </ModalSheet>
@@ -149,6 +180,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   empty: { textAlign: 'center', fontSize: 14, paddingVertical: 20 },
-  card: { borderRadius: 12, borderWidth: 1, padding: 12, gap: 4 },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 12,
+    gap: 10,
+  },
   title: { fontSize: 14, fontWeight: '700' },
 });

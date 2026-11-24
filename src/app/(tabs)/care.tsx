@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import {
   View,
   Text,
@@ -38,9 +39,16 @@ export default function CareScreen() {
 
   const styles = useMemo(() => createStyles(colors), [colors]);
 
+  const { section } = useLocalSearchParams<{ section?: string }>();
   const [activeSection, setActiveSection] = useState<
     'visits' | 'symptoms' | 'doctors'
   >('visits');
+
+  useEffect(() => {
+    if (section === 'visits' || section === 'symptoms' || section === 'doctors') {
+      Promise.resolve().then(() => setActiveSection(section));
+    }
+  }, [section]);
   const [visitModalOpen, setVisitModalOpen] = useState(false);
   const [symptomModalOpen, setSymptomModalOpen] = useState(false);
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);

@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -71,9 +72,16 @@ export default function HealthScreen() {
 
   const styles = useMemo(() => createStyles(colors), [colors]);
 
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
   const [activeSubTab, setActiveSubTab] = useState<'meds' | 'growth' | 'teeth'>(
     'meds',
   );
+
+  useEffect(() => {
+    if (tab === 'meds' || tab === 'growth' || tab === 'teeth') {
+      Promise.resolve().then(() => setActiveSubTab(tab));
+    }
+  }, [tab]);
   const [activeJawTab, setActiveJawTab] = useState<'both' | 'upper' | 'lower'>(
     'both',
   );
