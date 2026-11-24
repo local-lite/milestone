@@ -1,7 +1,22 @@
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import type React from 'react';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useApp } from '../context/AppContext';
+import { getSyncClient } from '../db';
+import {
+  deleteChildPhoto,
+  saveChildPhoto,
+} from '../services/photoStorageService';
 import type { Child, Gender } from '../types';
 import { CollapsibleSection } from './CollapsibleSection';
 import { DatePickerField } from './DatePickerField';
@@ -47,7 +62,7 @@ const AddChildForm: React.FC<AddChildModalProps> = ({
   onSubmit,
   initialData,
 }) => {
-  const { colors } = useApp();
+  const { colors, currentUser } = useApp();
   const s = useMemo(() => createFormStyles(colors), [colors]);
 
   const [name, setName] = useState(initialData?.name || '');
@@ -62,13 +77,59 @@ const AddChildForm: React.FC<AddChildModalProps> = ({
   const [avatarColor, setAvatarColor] = useState(
     initialData?.avatarColor || AVATAR_COLORS[0],
   );
+  const [photoUri, setPhotoUri] = useState<string | undefined>(
+    initialData?.photoUri,
+  );
+  const [photoChanged, setPhotoChanged] = useState(false);
 
-  const handleSave = () => {
+  const handlePickPhoto = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert(
+        'Photo Access Needed',
+        'Please allow photo library access in your phone settings to choose a child photo.',
+      );
+      return;
+    }
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    if (!res.canceled && res.assets[0]?.uri) {
+      setPhotoUri(res.assets[0].uri);
+      setPhotoChanged(true);
+    }
+  };
+
+  const handleSave = async () => {
     if (!name.trim()) return;
     const allergies = allergiesText
       .split(',')
       .map((x) => x.trim())
       .filter(Boolean);
+
+    let finalPhotoUri = photoUri;
+    if (photoChanged) {
+      try {
+        const client = await getSyncClient(
+          currentUser?.id,
+          currentUser?.provider,
+        );
+        const photoKeyId = initialData?.id || `child-${Date.now()}`;
+        if (photoUri) {
+          const blob = await saveChildPhoto(client, photoKeyId, photoUri);
+          finalPhotoUri = blob.remoteUrl || blob.localPath || photoUri;
+        } else if (initialData?.id) {
+          await deleteChildPhoto(client, initialData.id);
+          finalPhotoUri = undefined;
+        }
+      } catch (err) {
+        console.warn('Could not persist child photo to local-lite storage:', err);
+      }
+    }
+
     onSubmit({
       name: name.trim(),
       birthDate: birthDate.trim(),
@@ -76,6 +137,7 @@ const AddChildForm: React.FC<AddChildModalProps> = ({
       bloodType: bloodType.trim() || undefined,
       allergies: allergies.length > 0 ? allergies : undefined,
       avatarColor,
+      photoUri: finalPhotoUri,
     });
     onClose();
   };
@@ -86,10 +148,46 @@ const AddChildForm: React.FC<AddChildModalProps> = ({
       title={initialData ? 'Edit Child Profile' : 'Add Child Profile'}
       subtitle="Personalize milestones, vaccines & growth tracking"
       onClose={onClose}
-      onSave={handleSave}
+      onSave={() => void handleSave()}
       saveLabel={initialData ? 'Save Changes' : 'Add Child'}
       saveDisabled={!name.trim()}
     >
+      <View style={styles.photoRow}>
+        {photoUri ? (
+          <Image source={{ uri: photoUri }} style={styles.photoPreview} />
+        ) : (
+          <View style={[styles.photoPreview, { backgroundColor: avatarColor }]}>
+            <Text style={styles.photoInitial}>
+              {(name.trim() || 'C').charAt(0).toUpperCase()}
+            </Text>
+          </View>
+        )}
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text style={s.label}>Child Photo (Optional)</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <TouchableOpacity
+              style={[s.chip, s.chipActive, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}
+              onPress={() => void handlePickPhoto()}
+            >
+              <Ionicons name="image-outline" size={16} color={colors.primary} />
+              <Text style={[s.chipText, s.chipTextActive]}>
+                {photoUri ? 'Change Photo' : 'Pick Photo'}
+              </Text>
+            </TouchableOpacity>
+            {photoUri && (
+              <TouchableOpacity
+                style={s.chip}
+                onPress={() => {
+                  setPhotoUri(undefined);
+                  setPhotoChanged(true);
+                }}
+              >
+                <Text style={[s.chipText, { color: colors.error }]}>Remove</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+      </View>
       <View style={s.fieldGroup}>
         <Text style={s.label}>Child’s Name *</Text>
         <TextInput
@@ -187,6 +285,21 @@ export const AddChildModal: React.FC<AddChildModalProps> = (props) => {
 };
 
 const styles = StyleSheet.create({
+  photoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginBottom: 16,
+  },
+  photoPreview: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  photoInitial: { color: '#FFF', fontSize: 24, fontWeight: '800' },
   colorRow: { flexDirection: 'row', gap: 12 },
   swatch: { width: 34, height: 34, borderRadius: 17 },
 });

@@ -3,6 +3,7 @@ import type React from 'react';
 import { useState } from 'react';
 import {
   Alert,
+  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -119,13 +120,17 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                     },
                   ]}
                 >
-                  <View
-                    style={[styles.avatar, { backgroundColor: child.avatarColor }]}
-                  >
-                    <Text style={styles.avatarText}>
-                      {child.name.charAt(0).toUpperCase()}
-                    </Text>
-                  </View>
+                  {child.photoUri ? (
+                    <Image source={{ uri: child.photoUri }} style={styles.avatar} />
+                  ) : (
+                    <View
+                      style={[styles.avatar, { backgroundColor: child.avatarColor }]}
+                    >
+                      <Text style={styles.avatarText}>
+                        {child.name.charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                  )}
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.name, { color: colors.onSurface }]}>
                       {child.name}

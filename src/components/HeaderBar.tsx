@@ -44,18 +44,25 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               onPress={() => setIsSwitcherOpen(true)}
               activeOpacity={0.7}
             >
-              <View
-                style={[
-                  styles.avatar,
-                  {
-                    backgroundColor: activeChild.avatarColor || colors.primary,
-                  },
-                ]}
-              >
-                <Text style={styles.avatarText}>
-                  {activeChild.name.charAt(0)}
-                </Text>
-              </View>
+              {activeChild.photoUri ? (
+                <Image
+                  source={{ uri: activeChild.photoUri }}
+                  style={styles.avatar}
+                />
+              ) : (
+                <View
+                  style={[
+                    styles.avatar,
+                    {
+                      backgroundColor: activeChild.avatarColor || colors.primary,
+                    },
+                  ]}
+                >
+                  <Text style={styles.avatarText}>
+                    {activeChild.name.charAt(0)}
+                  </Text>
+                </View>
+              )}
               <View style={styles.childMeta}>
                 <View style={styles.nameRow}>
                   <Text style={styles.childName} numberOfLines={1}>

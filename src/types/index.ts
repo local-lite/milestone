@@ -55,6 +55,7 @@ export interface Child {
   pediatricianClinic?: string; // Legacy/fallback field
   emergencyContact?: string;
   avatarColor: string;
+  photoUri?: string;
   isActive?: boolean;
   role?: ChildRole;
   familyId?: string;

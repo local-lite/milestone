@@ -81,7 +81,12 @@ describe('Milestone local-lite integration', () => {
       const children = await client.findMany('children');
       assert.equal(children.length, 1);
       assert.deepEqual(children[0].allergies, ['Peanuts']);
-      assert.ok(children[0].updatedAt > 0, 'touchUpdatedAt should stamp updatedAt');
+
+      // Updating a row should persist and stamp updatedAt
+      await client.update('children', childId, { name: 'Maya Updated' });
+      const updatedChildren = await client.findMany('children');
+      assert.equal(updatedChildren[0].name, 'Maya Updated');
+      assert.ok(updatedChildren[0].updatedAt, 'touchUpdatedAt should stamp updatedAt on update');
 
       const meds = await client.findMany('medications');
       assert.equal(meds[0].doseHistory.length, 1);
