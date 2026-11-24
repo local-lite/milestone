@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Linking,
   ScrollView,
   StyleSheet,
   Switch,
@@ -172,24 +173,39 @@ function ReminderAlertRow({
   );
 }
 
-const CLINICAL_STANDARDS = [
+const CLINICAL_STANDARDS: {
+  title: string;
+  badgeText: string;
+  badgeType: 'success' | 'primary' | 'info';
+  desc: string;
+  url?: string;
+}[] = [
   {
     title: 'CDC & AAP Child Milestones',
     badgeText: '2024 Revised',
-    badgeType: 'success' as const,
+    badgeType: 'success',
     desc: 'Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.',
   },
   {
     title: 'WHO & CDC Vaccine Schedules',
     badgeText: 'WHO Compliant',
-    badgeType: 'primary' as const,
+    badgeType: 'primary',
     desc: 'Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.',
+    url: 'https://www.who.int/teams/immunization-vaccines-and-biologicals/policies/who-recommendations-for-routine-immunization---summary-tables',
+  },
+  {
+    title: 'WHO Child Growth Standards',
+    badgeText: '0–5 Years',
+    badgeType: 'primary',
+    desc: 'Global reference benchmarks for child weight, height/length, and head circumference from birth through 5 years.',
+    url: 'https://www.who.int/tools/child-growth-standards',
   },
   {
     title: 'Primary Dentition Standard',
     badgeText: '20 Baby Teeth',
-    badgeType: 'info' as const,
+    badgeType: 'info',
     desc: 'Interactive eruption tracking based on standard pediatric dentistry chronological eruption windows.',
+    url: 'https://www.mouthhealthy.org/all-topics-a-z/eruption-charts',
   },
 ];
 
@@ -240,6 +256,7 @@ export default function SettingsScreen() {
   const [isInviteFamilyOpen, setIsInviteFamilyOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isHealthSearchOpen, setIsHealthSearchOpen] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [pendingSyncTarget, setPendingSyncTarget] = useState<boolean | null>(
     null,
   );
@@ -1495,7 +1512,55 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* Clinical Guidelines Standards */}
+        {/* About */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>About</Text>
+          <View style={styles.card}>
+            <TouchableOpacity
+              style={styles.actionRow}
+              onPress={() => setIsAboutOpen(true)}
+              activeOpacity={0.7}
+            >
+              <Ionicons
+                name="information-circle-outline"
+                size={22}
+                color={colors.primary}
+              />
+              <View style={styles.actionTextCol}>
+                <Text style={styles.actionTitle}>About Milestone</Text>
+                <Text style={styles.actionSubtitle}>
+                  Health references, privacy &amp; health note
+                </Text>
+              </View>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.onSurfaceVariant}
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* Child Switcher Bottom Sheet */}
+      <ChildSwitcherModal
+        visible={isSwitcherOpen}
+        onClose={() => setIsSwitcherOpen(false)}
+      />
+
+      {/* Theme Picker Modal */}
+      <ThemeModal
+        visible={isThemeModalOpen}
+        onClose={() => setIsThemeModalOpen(false)}
+      />
+
+      {/* About Modal (Health References & Privacy) */}
+      <ModalSheet
+        visible={isAboutOpen}
+        title="About Milestone"
+        subtitle="Health references, privacy & health note"
+        onClose={() => setIsAboutOpen(false)}
+      >
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Health References</Text>
           <View style={styles.card}>
@@ -1524,6 +1589,18 @@ export default function SettingsScreen() {
                       </View>
                     </View>
                     <Text style={styles.standardDesc}>{standard.desc}</Text>
+                    {standard.url && (
+                      <TouchableOpacity
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 }}
+                        onPress={() => void Linking.openURL(standard.url!)}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={{ fontSize: 12, fontWeight: '600', color: colors.primary }}>
+                          View official source
+                        </Text>
+                        <Ionicons name="open-outline" size={13} color={colors.primary} />
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
               );
@@ -1531,7 +1608,6 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* Privacy & Medical Disclaimer */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Privacy &amp; Health Note</Text>
           <View style={styles.disclaimerCard}>
@@ -1542,7 +1618,7 @@ export default function SettingsScreen() {
                 color={colors.success}
               />
               <Text style={styles.privacyTitle}>
-                Local Storage & Cloud Sync
+                Local Storage &amp; Cloud Sync
               </Text>
             </View>
             <Text style={styles.privacyBody}>
@@ -1559,19 +1635,7 @@ export default function SettingsScreen() {
             </Text>
           </View>
         </View>
-      </ScrollView>
-
-      {/* Child Switcher Bottom Sheet */}
-      <ChildSwitcherModal
-        visible={isSwitcherOpen}
-        onClose={() => setIsSwitcherOpen(false)}
-      />
-
-      {/* Theme Picker Modal */}
-      <ThemeModal
-        visible={isThemeModalOpen}
-        onClose={() => setIsThemeModalOpen(false)}
-      />
+      </ModalSheet>
 
       {/* Cloud Sync Confirmation & Disclaimer Modal */}
       <ModalSheet
