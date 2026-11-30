@@ -2,13 +2,10 @@ import * as Linking from 'expo-linking';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import {
-  GitHubAuthClient,
   GoogleAuthClient,
-  createGitHubAuthTokenStore,
   createGoogleAuthTokenStore,
   createUnifiedAuthUser,
   type AuthUser,
-  type GitHubUser,
   type GoogleUser,
   type SupportedAuthProvider,
 } from 'local-lite/auth';
@@ -18,9 +15,6 @@ WebBrowser.maybeCompleteAuthSession();
 export const GOOGLE_CLIENT_ID =
   process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ||
   '612502220194-milestone-demo.apps.googleusercontent.com';
-
-export const GITHUB_CLIENT_ID =
-  process.env.EXPO_PUBLIC_GITHUB_CLIENT_ID || 'milestone-demo-github-client-id';
 
 export const authStorage = {
   getItem: async (key: string) => {
@@ -157,17 +151,7 @@ export const googleAuthClient = new GoogleAuthClient({
   fetch: googleFetch,
 });
 
-export const gitHubAuthClient = new GitHubAuthClient({
-  clientId: GITHUB_CLIENT_ID,
-  clientSecret: process.env.EXPO_PUBLIC_GITHUB_CLIENT_SECRET,
-  tokenExchangeUrl: process.env.EXPO_PUBLIC_GITHUB_TOKEN_EXCHANGE_URL,
-  redirectUri: getRedirectUri(),
-  scopes: ['read:user', 'user:email'],
-  tokenStore: createGitHubAuthTokenStore(authStorage, 'milestone-gh-auth'),
-  authorize: authorizeOAuth,
-});
-
-export type OAuthProvider = 'google' | 'github';
+export type OAuthProvider = 'google';
 
 export type SessionExpiredListener = (reason?: string) => void;
 const sessionExpiredListeners = new Set<SessionExpiredListener>();
@@ -201,14 +185,9 @@ export function isSessionExpiredError(error: unknown): boolean {
 
 /** Gets a current provider access token for the server-side Convex token exchange. */
 export async function getOAuthAccessToken(
-  provider: OAuthProvider,
+  _provider: OAuthProvider,
 ): Promise<string> {
-  switch (provider) {
-    case 'google':
-      return await googleAuthClient.getValidAccessToken();
-    case 'github':
-      return await gitHubAuthClient.getValidAccessToken();
-  }
+  return await googleAuthClient.getValidAccessToken();
 }
 
 export function resolveCanonicalAuthUser(
@@ -220,7 +199,7 @@ export function resolveCanonicalAuthUser(
   });
 }
 
-export type { GitHubUser, GoogleUser };
+export type { GoogleUser };
 
 export * from './local';
 

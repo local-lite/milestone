@@ -5,56 +5,33 @@ import { httpAction } from './_generated/server';
 const JWT_ISSUER = 'https://milestone.local-lite';
 const JWT_AUDIENCE = 'milestone-mobile';
 
-type OAuthProvider = 'google' | 'github';
+type OAuthProvider = 'google';
 
 async function verifyProviderToken(
   provider: OAuthProvider,
   accessToken: string,
 ) {
-  const endpoints: Record<
-    OAuthProvider,
-    { url: string; headers?: Record<string, string> }
-  > = {
-    google: { url: 'https://openidconnect.googleapis.com/v1/userinfo' },
-    github: {
-      url: 'https://api.github.com/user',
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
+  const response = await fetch(
+    'https://openidconnect.googleapis.com/v1/userinfo',
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
     },
-  };
-  const response = await fetch(endpoints[provider].url, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      ...endpoints[provider].headers,
-    },
-  });
+  );
   if (!response.ok)
     throw new Error('OAuth provider rejected the access token.');
 
   const profile = (await response.json()) as Record<string, unknown>;
-  const id = provider === 'google' ? profile.sub : profile.id;
+  const id = profile.sub;
   if (id === undefined || id === null || String(id).length === 0) {
     throw new Error(
       'OAuth provider did not return a stable account identifier.',
     );
   }
 
-  let email =
+  const email =
     typeof profile.email === 'string' && profile.email.trim()
       ? profile.email.trim().toLowerCase()
       : undefined;
-
-  if (provider === 'github' && !email) {
-    const res = await fetch('https://api.github.com/user/emails', {
-      headers: { Authorization: `Bearer ${accessToken}`, ...endpoints.github.headers },
-    }).catch(() => null);
-    if (res?.ok) {
-      const list = (await res.json()) as { email?: string; primary?: boolean; verified?: boolean }[];
-      email = (list.find((e) => e.primary && e.verified) || list.find((e) => e.verified) || list[0])?.email?.trim().toLowerCase();
-    }
-  }
 
   return {
     subject: resolveUnifiedUserId(
@@ -67,9 +44,7 @@ async function verifyProviderToken(
         ? profile.name
         : typeof profile.displayName === 'string'
           ? profile.displayName
-          : typeof profile.login === 'string'
-            ? profile.login
-            : undefined,
+          : undefined,
     email,
   };
 }
@@ -102,11 +77,11 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
       return Response.json(
         {
           error:
-            'Cloud sync requires a verified Google or GitHub sign-in. Local accounts stay private on this device.',
+            'Cloud sync requires a verified Google sign-in. Local accounts stay private on this device.',
         },
         { status: 403, headers: corsHeaders },
       );
-    } else if (['google', 'github'].includes(provider ?? '')) {
+    } else if (provider === 'google') {
       if (
         typeof accessToken !== 'string' ||
         accessToken.length < 10 ||

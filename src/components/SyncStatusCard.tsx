@@ -9,7 +9,7 @@ import { getSyncClient } from '../db';
 interface SyncStatusCardProps {
   colors: AppThemeColors;
   userId?: string | null;
-  provider?: 'google' | 'github' | 'local' | 'demo';
+  provider?: 'google' | 'local' | 'demo';
   cloudSyncEnabled: boolean;
   onToggleCloudSync?: (enabled: boolean) => void;
 }

@@ -14,7 +14,6 @@ import {
   AUTH_PROVIDERS,
   deleteCurrentLocalUser,
   getLocalAuthEngine,
-  gitHubAuthClient,
   googleAuthClient,
   initLocalAuthEngine,
   isSessionExpiredError,
@@ -23,7 +22,6 @@ import {
   signInLocal,
   signOutLocal,
   signUpLocal,
-  type GitHubUser,
   type GoogleUser,
 } from '../auth';
 import { ProgressIndicator } from '../components/ProgressIndicator';
@@ -93,7 +91,7 @@ import { useTheme } from './ThemeContext';
 
 export type { HeightUnit, TemperatureUnit, WeightUnit };
 
-export type AuthProviderType = 'google' | 'github' | 'local' | 'demo';
+export type AuthProviderType = 'google' | 'local' | 'demo';
 
 export interface AppUser {
   id: string;
@@ -247,7 +245,7 @@ interface AppContextValue {
     error?: string;
   }>;
 
-  // Multi-Provider Auth (Google, GitHub, Local, Demo)
+  // Multi-Provider Auth (Google, Local, Demo)
   currentUser: AppUser | null;
   isSignedIn: boolean;
   isLoadingAuth: boolean;
@@ -255,7 +253,6 @@ interface AppContextValue {
   authProvider: AuthProviderType | null;
 
   signInWithGoogle: () => Promise<GoogleUser | null>;
-  signInWithGitHub: () => Promise<GitHubUser | null>;
   signInWithLocal: (identifier: string, password: string) => Promise<AppUser>;
   signUpWithLocal: (
     email: string,
@@ -479,15 +476,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
             }
           }
         }
-
-        // 3. Check GitHub
-        if (AUTH_PROVIDERS.github.active) {
-          const ghUser = await gitHubAuthClient.getUser();
-          if (ghUser && isMounted) {
-            setCurrentUser(toUnifiedAppUser(ghUser, 'github'));
-            return;
-          }
-        }
       } catch (err: any) {
         if (isMounted) setAuthError(err);
       } finally {
@@ -527,19 +515,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     });
 
-    const unsubGh = AUTH_PROVIDERS.github.active
-      ? gitHubAuthClient.onAuthStateChange((u) => {
-        if (!isMounted) return;
-        if (u) {
-          setCurrentUser(toUnifiedAppUser(u, 'github'));
-        } else {
-          setCurrentUser((prev) =>
-            prev?.provider === 'github' ? null : prev,
-          );
-        }
-      })
-      : () => { };
-
     const localEngine = getLocalAuthEngine();
     const unsubLocal = localEngine.onAuthStateChange((u: any) => {
       if (!isMounted) return;
@@ -559,7 +534,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         setActiveDatabaseUser(null);
         await Promise.allSettled([
           googleAuthClient.signOut(),
-          gitHubAuthClient.signOut(),
           signOutLocal(),
         ]);
       } catch (err) {
@@ -579,7 +553,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     return () => {
       isMounted = false;
       unsubGoogle();
-      unsubGh();
       unsubLocal();
       unsubExpired();
     };
@@ -614,15 +587,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         (u) => {
           setCurrentUser(toUnifiedAppUser(u, 'google'));
         },
-      ),
-    [executeSignIn],
-  );
-
-  const signInWithGitHub = useCallback(
-    () =>
-      executeSignIn(
-        () => gitHubAuthClient.signIn(),
-        (u) => setCurrentUser(toUnifiedAppUser(u, 'github')),
       ),
     [executeSignIn],
   );
@@ -736,7 +700,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       // 3. Sign out of providers
       await Promise.allSettled([
         googleAuthClient.signOut(),
-        gitHubAuthClient.signOut(),
         signOutLocal(),
       ]);
 
@@ -779,7 +742,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       // 4. Delete local credentials (or sign out of OAuth providers)
       await Promise.allSettled([
         googleAuthClient.signOut(),
-        gitHubAuthClient.signOut(),
         provider === 'local' ? deleteCurrentLocalUser() : signOutLocal(),
       ]);
 
@@ -961,7 +923,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       authError,
       authProvider: currentUser?.provider || null,
       signInWithGoogle,
-      signInWithGitHub,
       signInWithLocal,
       signUpWithLocal,
       signInAsDemoUser,
@@ -995,7 +956,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       currentUser,
       authError,
       signInWithGoogle,
-      signInWithGitHub,
       signInWithLocal,
       signUpWithLocal,
       signInAsDemoUser,

@@ -23,7 +23,7 @@ interface HealthSearchModalProps {
   visible: boolean;
   colors: AppThemeColors;
   userId?: string | null;
-  provider?: 'google' | 'github' | 'local' | 'demo';
+  provider?: 'google' | 'local' | 'demo';
   onClose: () => void;
 }
 

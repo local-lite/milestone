@@ -218,7 +218,6 @@ export default function SettingsScreen() {
     setActiveChildId,
     resetToSampleData,
     clearDemoData,
-    exportAllDataAsJson,
     childrenList,
     currentUser,
     isSignedIn,
@@ -264,7 +263,6 @@ export default function SettingsScreen() {
   const [isJoinFamilyOpen, setIsJoinFamilyOpen] = useState(false);
   const [isNudgingMed, setIsNudgingMed] = useState(false);
   const [isNudgingMilestone, setIsNudgingMilestone] = useState(false);
-  const [isExportingJson, setIsExportingJson] = useState(false);
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
   const [flexibleUpdateReady, setFlexibleUpdateReady] = useState(false);
 
@@ -286,25 +284,6 @@ export default function SettingsScreen() {
       }
     } finally {
       setIsCheckingUpdate(false);
-    }
-  };
-
-  const handleExportJson = async () => {
-    try {
-      setIsExportingJson(true);
-      const res = await exportAllDataAsJson();
-      Alert.alert(
-        'Export Complete',
-        `Successfully exported ${res.rowCount} records across ${res.tablesCount} tables to ${res.fileName}.`,
-      );
-    } catch (err: unknown) {
-      const errorMsg =
-        err instanceof Error
-          ? err.message
-          : 'Could not export database records.';
-      Alert.alert('Export Failed', errorMsg);
-    } finally {
-      setIsExportingJson(false);
     }
   };
 
@@ -484,25 +463,19 @@ export default function SettingsScreen() {
                       <Text style={styles.badgeSuccessText}>
                         {currentUser.provider === 'local'
                           ? 'Local Account'
-                          : currentUser.provider === 'github'
-                            ? 'GitHub Connected'
-                            : currentUser.provider === 'google'
-                              ? 'Google Connected'
-                              : 'Demo Account'}
+                          : currentUser.provider === 'google'
+                            ? 'Google Connected'
+                            : 'Demo Account'}
                       </Text>
                     </View>
                   </View>
                   <Text style={styles.accountEmail}>{currentUser.email}</Text>
                   <Text style={styles.accountDetails}>
                     {currentUser.provider === 'local'
-                      ? isCloudSyncEnabled
-                        ? 'Saved on device • Cloud sync on'
-                        : 'Saved on this device'
-                      : currentUser.provider === 'github'
-                        ? 'GitHub Account'
-                        : currentUser.provider === 'google'
-                          ? 'Google Account'
-                          : 'Demo Account'}
+                      ? 'Saved on this device'
+                      : currentUser.provider === 'google'
+                        ? 'Google Account'
+                        : 'Demo Account'}
                   </Text>
                 </View>
               </View>
@@ -575,7 +548,7 @@ export default function SettingsScreen() {
                 <View style={styles.guestTextCol}>
                   <Text style={styles.guestTitle}>Connect Cloud Account</Text>
                   <Text style={styles.guestSubtitle}>
-                    Sign in with Google or GitHub to sync your pediatric
+                    Sign in with Google to sync your pediatric
                     profiles.
                   </Text>
                 </View>
@@ -1432,92 +1405,58 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* Data Export & Reset */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Data &amp; Backup</Text>
-          <View style={styles.card}>
-            {/* Export All Data (JSON) */}
-            <TouchableOpacity
-              style={styles.actionRow}
-              onPress={handleExportJson}
-              activeOpacity={0.7}
-              disabled={isExportingJson}
-            >
-              <Ionicons
-                name="code-download-outline"
-                size={22}
-                color={colors.primary}
-              />
-              <View style={styles.actionTextCol}>
-                <Text style={styles.actionTitle}>Export All Data (JSON)</Text>
-                <Text style={styles.actionSubtitle}>
-                  {isExportingJson
-                    ? 'Exporting database...'
-                    : 'Export complete clinical records, vitals & profiles as JSON'}
-                </Text>
-              </View>
-              {isExportingJson ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <Ionicons
-                  name="chevron-forward"
-                  size={18}
-                  color={colors.onSurfaceVariant}
-                />
+        {/* Data & Account Management */}
+        {(currentUser?.provider === 'demo' || isSignedIn) && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Data &amp; Account</Text>
+            <View style={styles.card}>
+              {currentUser?.provider === 'demo' && (
+                <>
+                  <TouchableOpacity
+                    style={styles.actionRow}
+                    onPress={handleResetDemoData}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons
+                      name="refresh-circle-outline"
+                      size={22}
+                      color={colors.warning}
+                    />
+                    <View style={styles.actionTextCol}>
+                      <Text style={styles.actionTitle}>Seed Demo Data</Text>
+                      <Text style={styles.actionSubtitle}>
+                        Load the sample demo profile (Kim Alexandra, 14 mo)
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color={colors.onSurfaceVariant}
+                    />
+                  </TouchableOpacity>
+                  <View style={styles.divider} />
+                  <TouchableOpacity
+                    style={styles.actionRow}
+                    onPress={handleClearDemoData}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="trash-outline" size={22} color={colors.error} />
+                    <View style={styles.actionTextCol}>
+                      <Text style={styles.actionTitle}>Clear Demo Data</Text>
+                      <Text style={styles.actionSubtitle}>
+                        Delete all records from this local profile
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color={colors.onSurfaceVariant}
+                    />
+                  </TouchableOpacity>
+                </>
               )}
-            </TouchableOpacity>
 
-            {currentUser?.provider === 'demo' && (
-              <>
-                <View style={styles.divider} />
-
-                <TouchableOpacity
-                  style={styles.actionRow}
-                  onPress={handleResetDemoData}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons
-                    name="refresh-circle-outline"
-                    size={22}
-                    color={colors.warning}
-                  />
-                  <View style={styles.actionTextCol}>
-                    <Text style={styles.actionTitle}>Seed Demo Data</Text>
-                    <Text style={styles.actionSubtitle}>
-                      Load the sample demo profile (Kim Alexandra, 14 mo)
-                    </Text>
-                  </View>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={18}
-                    color={colors.onSurfaceVariant}
-                  />
-                </TouchableOpacity>
-                <View style={styles.divider} />
-                <TouchableOpacity
-                  style={styles.actionRow}
-                  onPress={handleClearDemoData}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="trash-outline" size={22} color={colors.error} />
-                  <View style={styles.actionTextCol}>
-                    <Text style={styles.actionTitle}>Clear Demo Data</Text>
-                    <Text style={styles.actionSubtitle}>
-                      Delete all records from this local profile
-                    </Text>
-                  </View>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={18}
-                    color={colors.onSurfaceVariant}
-                  />
-                </TouchableOpacity>
-              </>
-            )}
-
-            {isSignedIn && currentUser?.provider !== 'demo' && (
-              <>
-                <View style={styles.divider} />
+              {isSignedIn && currentUser?.provider !== 'demo' && (
                 <TouchableOpacity
                   style={styles.actionRow}
                   onPress={() => {
@@ -1561,10 +1500,10 @@ export default function SettingsScreen() {
                     color={colors.onSurfaceVariant}
                   />
                 </TouchableOpacity>
-              </>
-            )}
+              )}
+            </View>
           </View>
-        </View>
+        )}
 
         {/* About */}
         <View style={styles.section}>
