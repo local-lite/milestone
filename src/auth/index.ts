@@ -110,6 +110,16 @@ export const authorizeOAuth = async ({
   return { code, state };
 };
 
+function getGoogleTokenProxyUrl(): string | null {
+  const authUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL;
+  if (authUrl) return authUrl.replace(/\/auth\/exchange\/?$/, '/auth/google/token');
+  const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
+  if (convexUrl) {
+    return convexUrl.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/google/token');
+  }
+  return null;
+}
+
 export const googleFetch: typeof fetch = async (input, init) => {
   const url =
     typeof input === 'string'
@@ -118,22 +128,17 @@ export const googleFetch: typeof fetch = async (input, init) => {
         ? input.toString()
         : (input as Request).url;
 
-  const clientSecret = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_SECRET;
-
-  if (
-    url.includes('oauth2.googleapis.com/token') &&
-    clientSecret &&
-    init?.body
-  ) {
-    const params = new URLSearchParams(
-      typeof init.body === 'string' ? init.body : '',
-    );
-    if (!params.has('client_secret')) {
-      params.append('client_secret', clientSecret);
-      init = {
+  if (url.includes('oauth2.googleapis.com/token') && init?.body) {
+    const proxyUrl = getGoogleTokenProxyUrl();
+    if (proxyUrl) {
+      return fetch(proxyUrl, {
         ...init,
-        body: params.toString(),
-      };
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          ...(init.headers as Record<string, string> | undefined),
+        },
+      });
     }
   }
 
