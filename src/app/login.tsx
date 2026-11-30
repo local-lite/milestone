@@ -286,8 +286,8 @@ export default function LoginScreen() {
                   ) : (
                     <>
                       <Ionicons
-                        name="sparkles-outline"
-                        size={18}
+                        name="person-circle-outline"
+                        size={20}
                         color={colors.onPrimaryContainer}
                       />
                       <Text style={styles.tonalBtnText}>Try Demo Account</Text>
@@ -328,6 +328,8 @@ const createStyles = (colors: AppThemeColors) =>
       paddingHorizontal: 20,
     },
     formWrap: {
+      flex: 1,
+      justifyContent: 'center',
       width: '100%',
       maxWidth: 440,
       alignSelf: 'center',

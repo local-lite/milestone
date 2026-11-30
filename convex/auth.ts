@@ -49,6 +49,78 @@ async function verifyProviderToken(
   };
 }
 
+export const exchangeGoogleOAuthCode = httpAction(async (_ctx, request) => {
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+  };
+  if (request.method === 'OPTIONS')
+    return new Response(null, { headers: corsHeaders });
+  if (request.method !== 'POST') {
+    return Response.json(
+      { error: 'Method not allowed.' },
+      { status: 405, headers: corsHeaders },
+    );
+  }
+
+  try {
+    const contentType = request.headers.get('content-type') || '';
+    const params = new URLSearchParams();
+    const allowedKeys = [
+      'grant_type',
+      'code',
+      'redirect_uri',
+      'code_verifier',
+      'refresh_token',
+      'client_id',
+    ];
+
+    if (contentType.includes('application/json')) {
+      const json = (await request.json()) as Record<string, unknown>;
+      for (const k of allowedKeys) {
+        if (typeof json[k] === 'string' && json[k]) params.set(k, json[k]);
+      }
+    } else {
+      const incoming = new URLSearchParams(await request.text());
+      for (const k of allowedKeys) {
+        const val = incoming.get(k);
+        if (val) params.set(k, val);
+      }
+    }
+
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    if (clientSecret) {
+      params.set('client_secret', clientSecret);
+    }
+
+    const resp = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString(),
+    });
+    const text = await resp.text();
+    return new Response(text, {
+      status: resp.status,
+      headers: {
+        ...corsHeaders,
+        'Content-Type':
+          resp.headers.get('content-type') || 'application/json',
+      },
+    });
+  } catch (error) {
+    return Response.json(
+      {
+        error:
+          error instanceof Error
+            ? error.message
+            : 'Google token exchange failed.',
+      },
+      { status: 500, headers: corsHeaders },
+    );
+  }
+});
+
 export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
   const corsHeaders = {
     'Access-Control-Allow-Origin': '*',

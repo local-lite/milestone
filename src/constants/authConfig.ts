@@ -15,6 +15,6 @@ export const AUTH_PROVIDERS = {
   },
   demo: {
     name: 'Demo Account',
-    active: true,
+    active: false,
   },
 };

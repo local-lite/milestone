@@ -19,6 +19,7 @@ import { PRIMARY_TEETH } from '../../constants/teethData';
 import { LogGrowthModal } from '../../components/LogGrowthModal';
 import { LogMedicationModal } from '../../components/LogMedicationModal';
 import { LogDoseModal } from '../../components/LogDoseModal';
+import { ModalSheet, createFormStyles } from '../../components/ModalSheet';
 import type { Medication, ToothPosition } from '../../types';
 import { computeAge } from '../../utils/age';
 import { parseMedicationSchedule } from '../../services/notificationService';
@@ -59,6 +60,7 @@ function getToothType(id: string): 'incisor' | 'canine' | 'molar' {
 export default function HealthScreen() {
   const {
     activeChild,
+    updateChild,
     medications,
     growthRecords,
     teethRecords,
@@ -71,6 +73,24 @@ export default function HealthScreen() {
   } = useApp();
 
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const formStyles = useMemo(() => createFormStyles(colors), [colors]);
+  const [allergiesModalOpen, setAllergiesModalOpen] = useState(false);
+  const [allergiesDraft, setAllergiesDraft] = useState('');
+
+  const openEditAllergies = () => {
+    setAllergiesDraft((activeChild?.allergies || []).join(', '));
+    setAllergiesModalOpen(true);
+  };
+
+  const saveAllergies = () => {
+    if (!activeChild) return;
+    const parsed = allergiesDraft
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    updateChild(activeChild.id, { allergies: parsed });
+    setAllergiesModalOpen(false);
+  };
 
   const { tab } = useLocalSearchParams<{ tab?: string }>();
   const [activeSubTab, setActiveSubTab] = useState<'meds' | 'growth' | 'teeth'>(
@@ -315,24 +335,74 @@ export default function HealthScreen() {
               ) : (
                 <View>
                   {/* Allergies Banner */}
-                  {activeChild?.allergies &&
-                    activeChild.allergies.length > 0 && (
-                      <View style={styles.allergyBanner}>
-                        <Ionicons
-                          name="warning"
-                          size={20}
-                          color={colors.error}
-                        />
-                        <View style={{ flex: 1 }}>
-                          <Text style={styles.allergyBannerTitle}>
-                            Known Drug & Food Allergies
-                          </Text>
-                          <Text style={styles.allergyBannerDesc}>
-                            {activeChild.allergies.join(' • ')}
-                          </Text>
-                        </View>
+                  {activeChild && (
+                    <View
+                      style={[
+                        styles.allergyBanner,
+                        (!activeChild.allergies ||
+                          activeChild.allergies.length === 0) && {
+                          backgroundColor: colors.surfaceVariant,
+                          borderColor: colors.outlineVariant,
+                        },
+                      ]}
+                    >
+                      <Ionicons
+                        name={
+                          activeChild.allergies &&
+                          activeChild.allergies.length > 0
+                            ? 'warning'
+                            : 'shield-checkmark-outline'
+                        }
+                        size={20}
+                        color={
+                          activeChild.allergies &&
+                          activeChild.allergies.length > 0
+                            ? colors.error
+                            : colors.onSurfaceVariant
+                        }
+                      />
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          style={[
+                            styles.allergyBannerTitle,
+                            (!activeChild.allergies ||
+                              activeChild.allergies.length === 0) && {
+                              color: colors.onSurface,
+                            },
+                          ]}
+                        >
+                          {activeChild.allergies &&
+                          activeChild.allergies.length > 0
+                            ? 'Known Drug & Food Allergies'
+                            : 'No Known Allergies'}
+                        </Text>
+                        {activeChild.allergies &&
+                          activeChild.allergies.length > 0 && (
+                            <Text style={styles.allergyBannerDesc}>
+                              {activeChild.allergies.join(' • ')}
+                            </Text>
+                          )}
                       </View>
-                    )}
+                      {can('update', 'children') && (
+                        <TouchableOpacity
+                          onPress={openEditAllergies}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          style={{ padding: 4 }}
+                        >
+                          <Ionicons
+                            name="create-outline"
+                            size={18}
+                            color={
+                              activeChild.allergies &&
+                              activeChild.allergies.length > 0
+                                ? colors.error
+                                : colors.primary
+                            }
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  )}
 
                   {/* Header with Add Button */}
                   <View style={styles.sectionHeaderRow}>
@@ -1137,6 +1207,26 @@ export default function HealthScreen() {
           onClose={() => setSelectedDoseMed(null)}
         />
       )}
+      <ModalSheet
+        visible={allergiesModalOpen}
+        title="Edit Allergies"
+        subtitle="Separate multiple allergies with commas"
+        onClose={() => setAllergiesModalOpen(false)}
+        onSave={saveAllergies}
+        saveLabel="Save Allergies"
+      >
+        <View style={formStyles.fieldGroup}>
+          <Text style={formStyles.label}>Known Drug &amp; Food Allergies</Text>
+          <TextInput
+            style={[formStyles.input, formStyles.textArea]}
+            placeholder="e.g. Peanuts, Amoxicillin (leave blank if none)"
+            placeholderTextColor={colors.onSurfaceVariant}
+            value={allergiesDraft}
+            onChangeText={setAllergiesDraft}
+            multiline
+          />
+        </View>
+      </ModalSheet>
     </View>
   );
 }
