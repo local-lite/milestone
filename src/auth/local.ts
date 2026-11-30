@@ -2,7 +2,6 @@ import * as SQLite from 'expo-sqlite';
 import {
   LocalAuthEngine,
   type LocalUser,
-  type RemoteAuthExchangeContext,
   type SignInResult,
   type SignUpOptions,
 } from 'local-lite/auth';
@@ -20,44 +19,6 @@ export function getLocalAuthEngine(): LocalAuthEngine {
       maxFailedAttempts: 5,
       lockoutDurationMs: 15 * 60 * 1000,
       resetTokenExpiryMs: 60 * 60 * 1000,
-      remoteAuthHandler: async ({
-        user,
-        session,
-      }: RemoteAuthExchangeContext) => {
-        const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
-        const convexAuthUrl =
-          process.env.EXPO_PUBLIC_CONVEX_AUTH_URL ||
-          convexUrl?.replace(
-            /\.convex\.cloud\/?$/,
-            '.convex.site/auth/exchange',
-          );
-        if (!convexAuthUrl) return null;
-
-        try {
-          const resp = await fetch(convexAuthUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              provider: 'local',
-              userId: user.id,
-              email: user.email,
-              displayName: user.displayName,
-              sessionToken: session.token || session.id,
-            }),
-          });
-          if (!resp.ok) {
-            const errBody = await resp.text().catch(() => '');
-            console.warn('Convex auth exchange failed:', resp.status, errBody);
-            return null;
-          }
-          const data = (await resp.json()) as { token: string };
-          return data.token ? { token: data.token } : null;
-        } catch (e) {
-          console.warn('Convex auth exchange network error:', e);
-          // Network unavailable: local offline auth remains valid
-          return null;
-        }
-      },
     });
   }
   return localAuthInstance;
@@ -121,16 +82,6 @@ export async function deleteCurrentLocalUser(): Promise<void> {
   } else {
     await engine.signOut();
   }
-}
-
-export async function getRemoteSyncToken(): Promise<string | null> {
-  const engine = await initLocalAuthEngine();
-  let token = await engine.getRemoteAuthToken();
-  if (!token) {
-    const res = await engine.exchangeRemoteAuth();
-    token = res?.token || null;
-  }
-  return token;
 }
 
 export { LocalAuthEngine, type LocalUser };

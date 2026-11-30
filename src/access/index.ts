@@ -83,15 +83,5 @@ export const accessControl = createAccessControl<
 
 export const {
   AccessProvider,
-  useAccess,
-  Can,
-  Cannot,
-  Protect,
-  createRoleGuard,
-  scopeRecords,
   engine: accessEngine,
 } = accessControl;
-
-// Reusable role-specific guard components for screens and controls
-export const OwnerOnly = createRoleGuard('owner');
-export const EditorOrOwner = createRoleGuard(['owner', 'editor']);

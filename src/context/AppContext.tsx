@@ -122,7 +122,6 @@ export { computeAge, useUserData };
 export type { AgeBreakdown };
 
 interface AppContextValue {
-  isLoading: boolean;
   childrenList: Child[];
   activeChild: Child | null;
   activeChildId: string;
@@ -238,7 +237,6 @@ interface AppContextValue {
   removeFamilyMember: (userId: string) => Promise<boolean>;
   approveFamilyMember: (userId: string) => Promise<boolean>;
   declineFamilyMember: (userId: string) => Promise<boolean>;
-  updateFamilyName: (name: string) => Promise<boolean>;
   sendInviteViaEmail: (
     recipientEmail: string,
     customMessage?: string,
@@ -342,7 +340,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   // Hook controlling user-scoped local-lite SQLite data
   const userData = useUserData(currentUser, isLoadingAuth);
   const {
-    isLoadingData,
     childrenList,
     activeChild,
     activeRole,
@@ -950,9 +947,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       ...userData,
       ...familyData,
       familyMembers: familyData.members,
-      updateFamilyName: familyData.updateName,
       ...themeContext,
-      isLoading: isLoadingAuth || isLoadingData,
       activeAge,
       addChild: handleAddChild,
       resetToSampleData,
@@ -990,7 +985,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       familyData,
       themeContext,
       isLoadingAuth,
-      isLoadingData,
       activeAge,
       handleAddChild,
       resetToSampleData,

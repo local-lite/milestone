@@ -8,7 +8,6 @@ import {
   fetchFamilyMembers,
   joinFamily,
   removeMember,
-  renameFamily,
   approveMember,
   declineMember,
   sendEmailInvite,
@@ -31,57 +30,37 @@ export function useFamily(
   );
   const [isLoadingFamily, setIsLoadingFamily] = useState(true);
 
+  const applyLocalFamily = useCallback(
+    (user?: { id: string; name?: string } | null) => {
+      const now = Date.now();
+      const userId = user?.id || 'local_user';
+      setFamily({
+        id: user ? `fam_local_${user.id}` : 'fam_local_default',
+        name: user?.name ? `${user.name}'s Family` : 'My Family',
+        ownerId: userId,
+        inviteCode: user ? 'FAM-LOCAL' : 'FAM-DEMO',
+        createdAt: now,
+      });
+      setFamilyRole('owner');
+      setMembers([
+        {
+          userId,
+          displayName: user?.name || 'You',
+          role: 'owner',
+          joinedAt: now,
+          status: 'active',
+          isSelf: true,
+        },
+      ]);
+      setPendingMembers([]);
+    },
+    [],
+  );
+
   const refreshFamily = useCallback(async () => {
     if (isAuthLoading) return;
-    if (!currentUser) {
-      setFamily({
-        id: 'fam_local_default',
-        name: 'My Family',
-        ownerId: 'local_user',
-        inviteCode: 'FAM-DEMO',
-        createdAt: Date.now(),
-      });
-      setFamilyRole('owner');
-      setMembers([
-        {
-          userId: 'local_user',
-          displayName: 'You',
-          role: 'owner',
-          joinedAt: Date.now(),
-          status: 'active',
-          isSelf: true,
-        },
-      ]);
-      setPendingMembers([]);
-      setPendingFamily(null);
-      setIsLoadingFamily(false);
-      return;
-    }
-
-    // When cloud sync is disabled, provide the logged in user's family locally without Convex
-    if (!isCloudSyncConfigured(currentUser.provider)) {
-      const defaultName = currentUser.name
-        ? `${currentUser.name}'s Family`
-        : 'My Family';
-      setFamily({
-        id: `fam_local_${currentUser.id}`,
-        name: defaultName,
-        ownerId: currentUser.id,
-        inviteCode: 'FAM-LOCAL',
-        createdAt: Date.now(),
-      });
-      setFamilyRole('owner');
-      setMembers([
-        {
-          userId: currentUser.id,
-          displayName: currentUser.name || 'You',
-          role: 'owner',
-          joinedAt: Date.now(),
-          status: 'active',
-          isSelf: true,
-        },
-      ]);
-      setPendingMembers([]);
+    if (!currentUser || !isCloudSyncConfigured(currentUser.provider)) {
+      applyLocalFamily(currentUser);
       setPendingFamily(null);
       setIsLoadingFamily(false);
       return;
@@ -134,57 +113,15 @@ export function useFamily(
         );
         setPendingMembers(memberList.filter((m) => m.status === 'pending'));
       } else {
-        const defaultName = currentUser.name
-          ? `${currentUser.name}'s Family`
-          : 'My Family';
-        setFamily({
-          id: `fam_local_${currentUser.id}`,
-          name: defaultName,
-          ownerId: currentUser.id,
-          inviteCode: 'FAM-LOCAL',
-          createdAt: Date.now(),
-        });
-        setFamilyRole('owner');
-        setMembers([
-          {
-            userId: currentUser.id,
-            displayName: currentUser.name || 'You',
-            role: 'owner',
-            joinedAt: Date.now(),
-            status: 'active',
-            isSelf: true,
-          },
-        ]);
-        setPendingMembers([]);
+        applyLocalFamily(currentUser);
       }
     } catch (err) {
       console.warn('Could not load family:', err);
-      const defaultName = currentUser.name
-        ? `${currentUser.name}'s Family`
-        : 'My Family';
-      setFamily({
-        id: `fam_local_${currentUser.id}`,
-        name: defaultName,
-        ownerId: currentUser.id,
-        inviteCode: 'FAM-LOCAL',
-        createdAt: Date.now(),
-      });
-      setFamilyRole('owner');
-      setMembers([
-        {
-          userId: currentUser.id,
-          displayName: currentUser.name || 'You',
-          role: 'owner',
-          joinedAt: Date.now(),
-          status: 'active',
-          isSelf: true,
-        },
-      ]);
-      setPendingMembers([]);
+      applyLocalFamily(currentUser);
     } finally {
       setIsLoadingFamily(false);
     }
-  }, [currentUser, isAuthLoading]);
+  }, [applyLocalFamily, currentUser, isAuthLoading]);
 
   useEffect(() => {
     let isMounted = true;
@@ -283,23 +220,6 @@ export function useFamily(
     [family, currentUser],
   );
 
-  const updateName = useCallback(
-    async (name: string) => {
-      if (!family || !currentUser) return false;
-      const success = await renameFamily(
-        family.id,
-        name,
-        currentUser.id,
-        currentUser.provider,
-      );
-      if (success) {
-        setFamily((prev) => (prev ? { ...prev, name } : null));
-      }
-      return success;
-    },
-    [family, currentUser],
-  );
-
   const sendInviteViaEmail = useCallback(
     async (recipientEmail: string, customMessage?: string) => {
       if (!family) return { success: false, error: 'No active family found.' };
@@ -335,7 +255,6 @@ export function useFamily(
     removeFamilyMember,
     approveFamilyMember,
     declineFamilyMember,
-    updateName,
     sendInviteViaEmail,
   };
 }

@@ -347,39 +347,3 @@ export const sendJoinRequestNotificationEmail = internalAction({
     }
   },
 });
-
-/**
- * Tests whether the configured SMTP secrets are able to establish a connection with the mail server.
- */
-export const testSmtpConnection = action({
-  args: {},
-  handler: async () => {
-    const transporter = getTransporter();
-    if (!transporter) {
-      return {
-        connected: false,
-        configured: false,
-        error:
-          'SMTP secrets are missing or incomplete. Required: SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_PORT.',
-      };
-    }
-
-    try {
-      await transporter.verify();
-      return {
-        connected: true,
-        configured: true,
-        host: process.env.SMTP_HOST,
-        port: process.env.SMTP_PORT || '587',
-        from: getFromAddress(),
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        connected: false,
-        configured: true,
-        error: msg,
-      };
-    }
-  },
-});

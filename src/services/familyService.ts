@@ -76,14 +76,6 @@ function ensureFamilyActionHandlers(
   );
 }
 
-export interface FamilyState {
-  family: Family | null;
-  role: FamilyRole;
-  members: FamilyMember[];
-  pendingMembers: FamilyMember[];
-  pendingFamily?: PendingFamily | null;
-}
-
 /** Persists a family record into the local-lite synced `families` table. */
 async function persistFamilyLocally(
   family: Family,
@@ -493,23 +485,6 @@ export const removeMember = (
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
 ) => enqueueMemberMutation('remove', familyId, targetUserId, userId, authProvider);
-
-export async function renameFamily(
-  familyId: string,
-  name: string,
-  userId?: string | null,
-  authProvider?: FamilyAuthProvider,
-): Promise<boolean> {
-  // Pure local-lite write: syncs to Convex automatically via sync:pushBatch.
-  try {
-    const syncClient = await getSyncClient(userId, authProvider);
-    await syncClient.update('families', familyId, { name: name.trim() });
-    return true;
-  } catch (err) {
-    console.error('Failed to rename family:', err);
-    return false;
-  }
-}
 
 /**
  * Sends a family invitation email. The email is queued in the local-lite action

@@ -93,10 +93,6 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
     const body = (await request.json()) as {
       provider?: string;
       accessToken?: string;
-      userId?: string;
-      sessionToken?: string;
-      email?: string;
-      displayName?: string;
     };
     const { provider, accessToken } = body;
 
@@ -153,7 +149,7 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
     return Response.json(
       {
         token,
-        userId: account.subject.replace('local:', ''),
+        userId: account.subject,
         name: account.name,
         email: account.email,
       },
