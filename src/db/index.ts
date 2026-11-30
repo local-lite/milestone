@@ -58,6 +58,7 @@ export function isCloudSyncConfigured(
     convexAuthUrl &&
     authProvider &&
     authProvider !== 'demo' &&
+    authProvider !== 'local' &&
     userAllowed,
   );
 }

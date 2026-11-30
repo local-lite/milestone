@@ -223,6 +223,7 @@ export default function SettingsScreen() {
     currentUser,
     isSignedIn,
     signOut,
+    deleteAccount,
     themeMode,
     colors,
     weightUnit,
@@ -1466,49 +1467,102 @@ export default function SettingsScreen() {
               )}
             </TouchableOpacity>
 
-            <View style={styles.divider} />
+            {currentUser?.provider === 'demo' && (
+              <>
+                <View style={styles.divider} />
 
-            <TouchableOpacity
-              style={styles.actionRow}
-              onPress={handleResetDemoData}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name="refresh-circle-outline"
-                size={22}
-                color={colors.warning}
-              />
-              <View style={styles.actionTextCol}>
-                <Text style={styles.actionTitle}>Seed Demo Data</Text>
-                <Text style={styles.actionSubtitle}>
-                  Load the sample demo profile (Kim Alexandra, 14 mo)
-                </Text>
-              </View>
-              <Ionicons
-                name="chevron-forward"
-                size={18}
-                color={colors.onSurfaceVariant}
-              />
-            </TouchableOpacity>
-            <View style={styles.divider} />
-            <TouchableOpacity
-              style={styles.actionRow}
-              onPress={handleClearDemoData}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="trash-outline" size={22} color={colors.error} />
-              <View style={styles.actionTextCol}>
-                <Text style={styles.actionTitle}>Clear Demo Data</Text>
-                <Text style={styles.actionSubtitle}>
-                  Delete all records from this local profile
-                </Text>
-              </View>
-              <Ionicons
-                name="chevron-forward"
-                size={18}
-                color={colors.onSurfaceVariant}
-              />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.actionRow}
+                  onPress={handleResetDemoData}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name="refresh-circle-outline"
+                    size={22}
+                    color={colors.warning}
+                  />
+                  <View style={styles.actionTextCol}>
+                    <Text style={styles.actionTitle}>Seed Demo Data</Text>
+                    <Text style={styles.actionSubtitle}>
+                      Load the sample demo profile (Kim Alexandra, 14 mo)
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color={colors.onSurfaceVariant}
+                  />
+                </TouchableOpacity>
+                <View style={styles.divider} />
+                <TouchableOpacity
+                  style={styles.actionRow}
+                  onPress={handleClearDemoData}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="trash-outline" size={22} color={colors.error} />
+                  <View style={styles.actionTextCol}>
+                    <Text style={styles.actionTitle}>Clear Demo Data</Text>
+                    <Text style={styles.actionSubtitle}>
+                      Delete all records from this local profile
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color={colors.onSurfaceVariant}
+                  />
+                </TouchableOpacity>
+              </>
+            )}
+
+            {isSignedIn && currentUser?.provider !== 'demo' && (
+              <>
+                <View style={styles.divider} />
+                <TouchableOpacity
+                  style={styles.actionRow}
+                  onPress={() => {
+                    Alert.alert(
+                      'Delete Account',
+                      'This permanently deletes your account, child profiles, health records, and any synced cloud data. This cannot be undone.',
+                      [
+                        { text: 'Cancel', style: 'cancel' },
+                        {
+                          text: 'Delete Account',
+                          style: 'destructive',
+                          onPress: async () => {
+                            try {
+                              await deleteAccount();
+                              router.replace('/login');
+                            } catch {
+                              Alert.alert(
+                                'Could Not Delete Account',
+                                'Please try again.',
+                              );
+                            }
+                          },
+                        },
+                      ],
+                    );
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="person-remove-outline" size={22} color={colors.error} />
+                  <View style={styles.actionTextCol}>
+                    <Text style={[styles.actionTitle, { color: colors.error }]}>
+                      Delete Account
+                    </Text>
+                    <Text style={styles.actionSubtitle}>
+                      Permanently remove your account and all saved data
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color={colors.onSurfaceVariant}
+                  />
+                </TouchableOpacity>
+              </>
+            )}
           </View>
         </View>
 

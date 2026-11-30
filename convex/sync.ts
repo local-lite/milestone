@@ -320,3 +320,45 @@ export const pullDeltas = query({
     return { timestamp, changes };
   },
 });
+
+/** Permanently deletes all cloud-synced records and memberships owned by the signed-in user. */
+export const deleteAccountData = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await requireUser(ctx);
+
+    for (const table of SYNCED_ROW_TABLES) {
+      const rows = await ctx.db
+        .query(table)
+        .withIndex('by_owner_row', (q) => q.eq('ownerId', userId))
+        .collect();
+      for (const row of rows) await ctx.db.delete(row._id);
+    }
+
+    const meta = await ctx.db
+      .query('syncMeta')
+      .withIndex('by_owner', (q) => q.eq('ownerId', userId))
+      .unique();
+    if (meta) await ctx.db.delete(meta._id);
+
+    const memberships = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_user', (q) => q.eq('userId', userId))
+      .collect();
+    for (const m of memberships) await ctx.db.delete(m._id);
+
+    const ownedFamilies = await ctx.db
+      .query('families')
+      .filter((q) => q.eq(q.field('ownerId'), userId))
+      .collect();
+    for (const fam of ownedFamilies) {
+      const remaining = await ctx.db
+        .query('familyMembers')
+        .withIndex('by_family', (q) => q.eq('familyId', fam._id))
+        .first();
+      if (!remaining) await ctx.db.delete(fam._id);
+    }
+
+    return { deleted: true };
+  },
+});

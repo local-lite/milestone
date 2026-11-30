@@ -112,6 +112,17 @@ export async function changeLocalPassword(
   });
 }
 
+/** Permanently deletes the currently signed-in local account and its session. */
+export async function deleteCurrentLocalUser(): Promise<void> {
+  const engine = await initLocalAuthEngine();
+  const active = await engine.getCurrentUser();
+  if (active?.id) {
+    await engine.deleteUser(active.id);
+  } else {
+    await engine.signOut();
+  }
+}
+
 export async function getRemoteSyncToken(): Promise<string | null> {
   const engine = await initLocalAuthEngine();
   let token = await engine.getRemoteAuthToken();

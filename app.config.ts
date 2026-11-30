@@ -73,6 +73,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-sharing',
     'expo-secure-store',
     [
+      'expo-image-picker',
+      {
+        photosPermission:
+          'Allow Milestone to access your photos so you can set a profile picture for your child.',
+      },
+    ],
+    [
       'expo-notifications',
       {
         icon: './assets/images/icon.png',

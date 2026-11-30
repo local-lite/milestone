@@ -103,35 +103,13 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
     let account: { subject: string; name?: string; email?: string };
 
     if (provider === 'local') {
-      const userId = typeof body.userId === 'string' ? body.userId.trim() : '';
-      const sessionToken =
-        typeof body.sessionToken === 'string' ? body.sessionToken.trim() : '';
-      if (!userId || !sessionToken || sessionToken.length < 8) {
-        return Response.json(
-          { error: 'Valid local-lite user session is required.' },
-          { status: 400, headers: corsHeaders },
-        );
-      }
-
-      const normalizedEmail =
-        typeof body.email === 'string' && body.email.includes('@')
-          ? body.email.trim().toLowerCase()
-          : undefined;
-
-      account = {
-        subject: resolveUnifiedUserId(
-          { id: userId, email: normalizedEmail },
-          'local',
-          { requireVerifiedEmail: false },
-        ),
-        name:
-          typeof body.displayName === 'string' && body.displayName.trim()
-            ? body.displayName.trim()
-            : normalizedEmail
-              ? normalizedEmail.split('@')[0]
-              : 'Local User',
-        email: normalizedEmail,
-      };
+      return Response.json(
+        {
+          error:
+            'Cloud sync requires a verified Google or GitHub sign-in. Local accounts stay private on this device.',
+        },
+        { status: 403, headers: corsHeaders },
+      );
     } else if (['google', 'github'].includes(provider ?? '')) {
       if (
         typeof accessToken !== 'string' ||

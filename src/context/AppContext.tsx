@@ -8,9 +8,11 @@ import {
   useState,
 } from 'react';
 import { Alert } from 'react-native';
+import { api } from '../../convex/_generated/api';
 import { AccessProvider, type MilestoneAccessEvaluator } from '../access';
 import {
   AUTH_PROVIDERS,
+  deleteCurrentLocalUser,
   getLocalAuthEngine,
   gitHubAuthClient,
   googleAuthClient,
@@ -27,6 +29,7 @@ import {
 import { ProgressIndicator } from '../components/ProgressIndicator';
 import type { AppTheme, AppThemeColors, ThemeMode } from '../constants/theme';
 import {
+  getSharedConvexClient,
   getSyncClient,
   isCloudSyncConfigured,
   resetSyncClientCache,
@@ -263,6 +266,7 @@ interface AppContextValue {
   ) => Promise<AppUser>;
   signInAsDemoUser: () => Promise<AppUser>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 
   // Theme & Appearance (react-native-paper MD3)
   themeMode: ThemeMode;
@@ -750,6 +754,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [clearUserData, currentUser?.id]);
 
+  const deleteAccount = useCallback(async () => {
+    setIsLoadingAuth(true);
+    setAuthError(null);
+    try {
+      const uid = currentUser?.id;
+      const provider = currentUser?.provider;
+
+      // 1. Delete cloud-synced data if this account uses verified cloud sync
+      if (uid && provider && provider !== 'demo' && provider !== 'local') {
+        const convex = getSharedConvexClient(uid, provider);
+        if (convex) {
+          await convex.mutation(api.sync.deleteAccountData, {}).catch((err) => {
+            console.warn('Cloud account deletion skipped:', err);
+          });
+        }
+      }
+
+      // 2. Wipe all local SQLite records for this account
+      await userData.clearDemoData().catch(() => {});
+
+      // 3. Disconnect & stop sync client
+      resetSyncClientCache();
+      setActiveDatabaseUser(null);
+      if (uid) await stopSyncClient(uid).catch(() => {});
+
+      // 4. Delete local credentials (or sign out of OAuth providers)
+      await Promise.allSettled([
+        googleAuthClient.signOut(),
+        gitHubAuthClient.signOut(),
+        provider === 'local' ? deleteCurrentLocalUser() : signOutLocal(),
+      ]);
+
+      setCurrentUser(null);
+      clearUserData();
+    } catch (err: any) {
+      console.warn('Error during account deletion:', err);
+      setAuthError(err);
+      throw err;
+    } finally {
+      setIsLoadingAuth(false);
+    }
+  }, [clearUserData, currentUser?.id, currentUser?.provider, userData]);
+
   const activeAge = useMemo(() => {
     if (!activeChild)
       return {
@@ -924,6 +971,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       signUpWithLocal,
       signInAsDemoUser,
       signOut,
+      deleteAccount,
       weightUnit,
       setWeightUnit,
       heightUnit,
@@ -958,6 +1006,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       signUpWithLocal,
       signInAsDemoUser,
       signOut,
+      deleteAccount,
       weightUnit,
       setWeightUnit,
       heightUnit,

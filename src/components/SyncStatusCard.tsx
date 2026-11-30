@@ -52,10 +52,13 @@ export function SyncStatusCard({
   const { metrics } = useSyncMetrics(activeClient, 5000);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  let label = 'Saved on this device only';
+  let label =
+    provider === 'local'
+      ? 'On-device only (sign in with Google to sync)'
+      : 'Saved on this device only';
   let icon: keyof typeof Ionicons.glyphMap = 'phone-portrait-outline';
   let tint = colors.onSurfaceVariant;
-  if (cloudSyncEnabled) {
+  if (cloudSyncEnabled && provider !== 'local' && provider !== 'demo') {
     if (!status.isOnline) {
       label = 'Offline: changes will sync when back online';
       icon = 'cloud-offline-outline';
@@ -79,9 +82,9 @@ export function SyncStatusCard({
           <Text style={[styles.label, { flex: 1 }]}>{label}</Text>
           {onToggleCloudSync && (
             <Switch
-              value={cloudSyncEnabled}
+              value={cloudSyncEnabled && provider !== 'local' && provider !== 'demo'}
               onValueChange={onToggleCloudSync}
-              disabled={!userId || provider === 'demo'}
+              disabled={!userId || provider === 'demo' || provider === 'local'}
               trackColor={{
                 false: colors.outlineVariant,
                 true: colors.primary,
@@ -89,7 +92,7 @@ export function SyncStatusCard({
             />
           )}
         </View>
-        {cloudSyncEnabled && (
+        {cloudSyncEnabled && provider !== 'local' && provider !== 'demo' && (
           <View style={styles.details}>
             <View style={styles.detailsRow}>
               <Text style={styles.detail}>
