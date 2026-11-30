@@ -1,5 +1,10 @@
 import { httpRouter } from 'convex/server';
-import { exchangeGoogleOAuthCode, exchangeOAuthToken } from './auth';
+import {
+  exchangeGoogleOAuthCode,
+  exchangeOAuthToken,
+  handleLocalAuth,
+  handleLocalAuthRefresh,
+} from './auth';
 
 const http = httpRouter();
 
@@ -25,6 +30,30 @@ http.route({
   path: '/auth/google/token',
   method: 'POST',
   handler: exchangeGoogleOAuthCode,
+});
+
+http.route({
+  path: '/auth/local',
+  method: 'OPTIONS',
+  handler: handleLocalAuth,
+});
+
+http.route({
+  path: '/auth/local',
+  method: 'POST',
+  handler: handleLocalAuth,
+});
+
+http.route({
+  path: '/auth/local/refresh',
+  method: 'OPTIONS',
+  handler: handleLocalAuthRefresh,
+});
+
+http.route({
+  path: '/auth/local/refresh',
+  method: 'POST',
+  handler: handleLocalAuthRefresh,
 });
 
 export default http;

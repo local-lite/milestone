@@ -14,6 +14,7 @@ import {
   notifySessionExpired,
   type OAuthProvider,
 } from '../auth';
+import { getRemoteSyncToken } from '../auth/local';
 import { ensureSearchIndices } from '../services/searchService';
 import { getCloudSyncEnabledSync } from '../services/settingsService';
 
@@ -57,7 +58,6 @@ export function isCloudSyncConfigured(
     convexAuthUrl &&
     authProvider &&
     authProvider !== 'demo' &&
-    authProvider !== 'local' &&
     userAllowed,
   );
 }
@@ -147,10 +147,15 @@ export function getSharedConvexClient(
   if (!canSync || !convexUrl) return undefined;
 
   const client = new ConvexClient(convexUrl);
-  if (authProvider && authProvider !== 'demo' && authProvider !== 'local') {
+  if (authProvider && authProvider !== 'demo') {
     client.setAuth(
       async () => {
         try {
+          if (authProvider === 'local') {
+            const remoteToken = await getRemoteSyncToken();
+            return remoteToken || (null as unknown as string);
+          }
+
           const accessToken = await getOAuthAccessToken(authProvider);
           const requestBody = { provider: authProvider, accessToken };
 

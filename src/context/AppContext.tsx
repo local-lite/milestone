@@ -37,10 +37,6 @@ import {
 import { useUserData } from '../hooks';
 import { useFamily } from '../hooks/useFamily';
 import {
-  exportDatabaseToJson,
-  type ExportResult,
-} from '../services/exportService';
-import {
   cancelMedicationReminders,
   cancelMilestoneCheckins,
   requestNotificationPermissions,
@@ -203,10 +199,9 @@ interface AppContextValue {
   deleteDoctor: (id: string) => void;
   setPrimaryDoctor: (id: string) => void;
 
-  // Reset & Export
+  // Reset
   resetToSampleData: () => Promise<void>;
   clearDemoData: () => Promise<void>;
-  exportAllDataAsJson: () => Promise<ExportResult>;
 
   // Family & Household Sharing
   isCloudSyncEnabled: boolean;
@@ -402,10 +397,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setDemoDataOperation(null);
     }
   }, [clearDemoRecords]);
-
-  const exportAllDataAsJson = useCallback(async () => {
-    return exportDatabaseToJson(currentUser?.id, currentUser?.provider);
-  }, [currentUser]);
 
   useEffect(() => {
     let isMounted = true;
@@ -721,8 +712,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       const uid = currentUser?.id;
       const provider = currentUser?.provider;
 
-      // 1. Delete cloud-synced data if this account uses verified cloud sync
-      if (uid && provider && provider !== 'demo' && provider !== 'local') {
+      // 1. Delete cloud-synced data if this account uses cloud sync
+      if (uid && provider && provider !== 'demo') {
         const convex = getSharedConvexClient(uid, provider);
         if (convex) {
           await convex.mutation(api.sync.deleteAccountData, {}).catch((err) => {
@@ -914,7 +905,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       addChild: handleAddChild,
       resetToSampleData,
       clearDemoData,
-      exportAllDataAsJson,
       isCloudSyncEnabled,
       setCloudSyncEnabled,
       currentUser,
@@ -950,7 +940,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       handleAddChild,
       resetToSampleData,
       clearDemoData,
-      exportAllDataAsJson,
       isCloudSyncEnabled,
       setCloudSyncEnabled,
       currentUser,

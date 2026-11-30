@@ -364,6 +364,12 @@ export const deleteAccountData = mutation({
       if (!remaining) await ctx.db.delete(fam._id);
     }
 
+    const localUsers = await ctx.db
+      .query('localUsers')
+      .withIndex('by_userId', (q) => q.eq('userId', userId))
+      .collect();
+    for (const lu of localUsers) await ctx.db.delete(lu._id);
+
     return { deleted: true };
   },
 });

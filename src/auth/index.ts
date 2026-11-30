@@ -9,6 +9,7 @@ import {
   type GoogleUser,
   type SupportedAuthProvider,
 } from 'local-lite/auth';
+import { getConvexSiteBaseUrl } from './local';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -110,16 +111,6 @@ export const authorizeOAuth = async ({
   return { code, state };
 };
 
-function getGoogleTokenProxyUrl(): string | null {
-  const authUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL;
-  if (authUrl) return authUrl.replace(/\/auth\/exchange\/?$/, '/auth/google/token');
-  const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
-  if (convexUrl) {
-    return convexUrl.replace(/\.convex\.cloud\/?$/, '.convex.site/auth/google/token');
-  }
-  return null;
-}
-
 export const googleFetch: typeof fetch = async (input, init) => {
   const url =
     typeof input === 'string'
@@ -129,9 +120,9 @@ export const googleFetch: typeof fetch = async (input, init) => {
         : (input as Request).url;
 
   if (url.includes('oauth2.googleapis.com/token') && init?.body) {
-    const proxyUrl = getGoogleTokenProxyUrl();
-    if (proxyUrl) {
-      return fetch(proxyUrl, {
+    const baseUrl = getConvexSiteBaseUrl();
+    if (baseUrl) {
+      return fetch(`${baseUrl}/auth/google/token`, {
         ...init,
         method: 'POST',
         headers: {

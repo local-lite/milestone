@@ -75,4 +75,14 @@ export default defineSchema({
     ownerId: v.string(),
     lastUpdatedAt: v.number(),
   }).index('by_owner', ['ownerId']),
+  localUsers: defineTable({
+    userId: v.string(),
+    email: v.string(),
+    displayName: v.optional(v.string()),
+    passwordHash: v.string(),
+    salt: v.string(),
+    createdAt: v.number(),
+  })
+    .index('by_email', ['email'])
+    .index('by_userId', ['userId']),
 });
