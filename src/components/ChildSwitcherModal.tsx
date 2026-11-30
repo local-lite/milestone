@@ -140,7 +140,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                         style={[styles.avatar, { backgroundColor: child.avatarColor }]}
                       >
                         <Text style={styles.avatarText}>
-                          {child.name.charAt(0).toUpperCase()}
+                          {(child.name || '?').charAt(0).toUpperCase()}
                         </Text>
                       </View>
                     )}

@@ -59,7 +59,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   ]}
                 >
                   <Text style={styles.avatarText}>
-                    {activeChild.name.charAt(0)}
+                    {(activeChild.name || '?').charAt(0).toUpperCase()}
                   </Text>
                 </View>
               )}

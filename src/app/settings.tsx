@@ -727,7 +727,7 @@ export default function SettingsScreen() {
                             .join('')
                             .slice(0, 2)
                             .toUpperCase() ||
-                            child.name.charAt(0).toUpperCase()}
+                            (child.name || '?').charAt(0).toUpperCase()}
                         </Text>
                       </View>
                       <View style={{ flex: 1 }}>
@@ -884,7 +884,7 @@ export default function SettingsScreen() {
                             .join('')
                             .slice(0, 2)
                             .toUpperCase() ||
-                            member.displayName.charAt(0).toUpperCase()}
+                            (member.displayName || '?').charAt(0).toUpperCase()}
                         </Text>
                       </View>
                       <View style={{ flex: 1 }}>
@@ -995,7 +995,7 @@ export default function SettingsScreen() {
                             .join('')
                             .slice(0, 2)
                             .toUpperCase() ||
-                            memberFullName.charAt(0).toUpperCase()}
+                            (memberFullName || '?').charAt(0).toUpperCase()}
                         </Text>
                       </View>
                       <View style={{ flex: 1 }}>

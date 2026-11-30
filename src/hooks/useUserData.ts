@@ -147,12 +147,17 @@ export function useUserData(
   // --- Reactive Domain Collections ---
   const childrenList = useMemo<Child[]>(
     () =>
-      (live.data.children || []).map((c: any) => ({
-        ...c,
-        isActive: Boolean(c.isActive),
-        role: c.role || 'owner',
-        allergies: parseJsonArray(c.allergies),
-      })),
+      (live.data.children || [])
+        .filter((c: any) => Boolean(c?.id && typeof c?.name === 'string' && c.name.trim().length > 0))
+        .map((c: any) => ({
+          ...c,
+          name: c.name.trim(),
+          birthDate: typeof c.birthDate === 'string' ? c.birthDate : '',
+          avatarColor: c.avatarColor || '#0284C7',
+          isActive: Boolean(c.isActive),
+          role: c.role || 'owner',
+          allergies: parseJsonArray(c.allergies),
+        })),
     [live.data.children],
   );
 

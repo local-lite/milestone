@@ -144,6 +144,18 @@ export const pushBatch = mutation({
       if (existing?.lastOperationId === operation.id) continue;
 
       const deleted = operation.operation === 'DELETE';
+      // Never create an orphaned partial child row in Convex if an UPDATE (e.g. familyId/isActive)
+      // arrives without a corresponding child record or name.
+      if (
+        table === 'children' &&
+        !deleted &&
+        !existing &&
+        (typeof operation.payload?.name !== 'string' ||
+          !operation.payload.name.trim())
+      ) {
+        continue;
+      }
+
       const payload = deleted
         ? (existing?.payload ?? null)
         : {
@@ -276,6 +288,13 @@ export const pullDeltas = query({
         .collect();
 
       for (const row of ownerRows) {
+        if (
+          tableName === 'children' &&
+          !row.deleted &&
+          (typeof row.payload?.name !== 'string' || !row.payload.name.trim())
+        ) {
+          continue;
+        }
         changesByRowId.set(row.rowId, {
           tableName,
           operation: row.deleted ? 'DELETE' : 'UPDATE',
@@ -293,6 +312,13 @@ export const pullDeltas = query({
           .collect();
 
         for (const row of familyRows) {
+          if (
+            tableName === 'children' &&
+            !row.deleted &&
+            (typeof row.payload?.name !== 'string' || !row.payload.name.trim())
+          ) {
+            continue;
+          }
           // Include row if updated after cursor OR if active (non-deleted) record in family
           // so newly joined members receive existing family children and health data.
           if (row.updatedAt > sinceTimestamp || !row.deleted) {
