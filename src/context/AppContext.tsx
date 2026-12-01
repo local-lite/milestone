@@ -587,8 +587,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setIsLoadingAuth(true);
       setAuthError(null);
       try {
-        resetSyncClientCache();
         const res = await signInLocal(identifier, password);
+        resetSyncClientCache();
         const user = toUnifiedAppUser(res.user, 'local');
         setCurrentUser(user);
         return user;
@@ -611,12 +611,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setIsLoadingAuth(true);
       setAuthError(null);
       try {
-        resetSyncClientCache();
         const res = await signUpLocal({
           email,
           password,
           displayName: displayName || undefined,
         });
+        resetSyncClientCache();
         const user = toUnifiedAppUser(res.user, 'local');
         setCurrentUser(user);
         return user;

@@ -9,8 +9,11 @@ import { ExpoSQLiteAdapter } from 'local-lite/expo-sqlite';
 
 let localAuthInstance: LocalAuthEngine | null = null;
 let initPromise: Promise<LocalAuthEngine> | null = null;
+let pendingAuthExchange: Promise<unknown> | null = null;
 
 export function getConvexSiteBaseUrl(): string | null {
+  const siteUrl = process.env.EXPO_PUBLIC_CONVEX_SITE_URL;
+  if (siteUrl) return siteUrl.replace(/\/+$/, '');
   const authUrl = process.env.EXPO_PUBLIC_CONVEX_AUTH_URL;
   if (authUrl) return authUrl.replace(/\/auth\/exchange\/?$/, '');
   const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
@@ -19,6 +22,15 @@ export function getConvexSiteBaseUrl(): string | null {
   }
   return null;
 }
+
+const loggingFetch: typeof fetch = async (input, init) => {
+  const res = await fetch(input, init);
+  if (!res.ok) {
+    const body = await res.clone().text().catch(() => '');
+    console.warn('[local-auth] remote exchange failed:', res.status, body);
+  }
+  return res;
+};
 
 export function getLocalAuthEngine(): LocalAuthEngine {
   if (!localAuthInstance) {
@@ -30,7 +42,7 @@ export function getLocalAuthEngine(): LocalAuthEngine {
       maxFailedAttempts: 5,
       lockoutDurationMs: 15 * 60 * 1000,
       resetTokenExpiryMs: 60 * 60 * 1000,
-      remote: remoteUrl ? { url: remoteUrl } : undefined,
+      remote: remoteUrl ? { url: remoteUrl, fetch: loggingFetch } : undefined,
     });
   }
   return localAuthInstance;
@@ -54,7 +66,13 @@ export async function signUpLocal(
   options: SignUpOptions,
 ): Promise<SignInResult> {
   const engine = await initLocalAuthEngine();
-  return engine.signUp(options);
+  const task = engine.signUp(options);
+  pendingAuthExchange = task;
+  try {
+    return await task;
+  } finally {
+    if (pendingAuthExchange === task) pendingAuthExchange = null;
+  }
 }
 
 export async function signInLocal(
@@ -62,7 +80,13 @@ export async function signInLocal(
   password: string,
 ): Promise<SignInResult> {
   const engine = await initLocalAuthEngine();
-  return engine.signIn({ identifier, password });
+  const task = engine.signIn({ identifier, password });
+  pendingAuthExchange = task;
+  try {
+    return await task;
+  } finally {
+    if (pendingAuthExchange === task) pendingAuthExchange = null;
+  }
 }
 
 export async function signOutLocal(): Promise<void> {
@@ -97,6 +121,9 @@ export async function deleteCurrentLocalUser(): Promise<void> {
 }
 
 export async function getRemoteSyncToken(): Promise<string | null> {
+  if (pendingAuthExchange) {
+    await pendingAuthExchange.catch(() => {});
+  }
   const engine = await initLocalAuthEngine();
   let token = await engine.getRemoteAuthToken();
   if (!token) {
