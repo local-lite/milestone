@@ -11,7 +11,7 @@ export const AUTH_PROVIDERS = {
   },
   google: {
     name: 'Google',
-    active: true || process.env.EXPO_PUBLIC_ENABLE_GOOGLE_AUTH === 'true',
+    active: process.env.EXPO_PUBLIC_ENABLE_GOOGLE_AUTH === 'true',
   },
   demo: {
     name: 'Demo Account',

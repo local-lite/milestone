@@ -46,7 +46,7 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
+      {/* <Tabs.Screen
         name="milestones"
         options={{
           title: 'Milestones',
@@ -58,7 +58,7 @@ export default function TabLayout() {
             />
           ),
         }}
-      />
+      /> */}
       <Tabs.Screen
         name="vaccines"
         options={{

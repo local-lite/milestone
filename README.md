@@ -5,7 +5,7 @@ Offline-first child health, growth, vaccine, medication, and milestone tracker b
 ## Highlights
 
 - **Offline-first local SQLite** via `local-lite` — children, milestones, vaccines, medications, growth records, teeth, visits, symptoms, doctors, and family state all work without an internet connection.
-- **Email-unified auth** — sign in with Local, Google, or GitHub using the same email and keep the same local vault and cloud sync identity.
+- **Email-unified auth** — sign in with Local or Google using the same email and keep the same local vault and cloud sync identity.
 - **Optional Convex Cloud Sync** — opt-in delta sync, offline action outbox, and photo uploads via Convex File Storage.
 - **Fast on-device search & reminders** — SQLite FTS5 health record search, local medication/milestone reminders, and exportable PDF health summaries.
 
@@ -49,3 +49,7 @@ The app writes all health data to local SQLite through `local-lite`. When Cloud 
    ```
 4. Run `npm run convex:dev` (or `npm run convex:deploy`) to push `convex/auth.ts`, `convex/sync.ts`, `convex/families.ts`, `convex/files.ts`, and `convex/emails.ts`.
 5. Restart Expo after changing `.env.local`.
+
+For web deployments, set the Convex environment variable `CORS_ALLOWED_ORIGINS`
+to the exact comma-separated browser origins that should access the HTTP auth
+endpoints. Native mobile requests do not require a CORS origin.

@@ -305,7 +305,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [authError, setAuthError] = useState<Error | null>(null);
   const [remoteConfig, setRemoteConfig] = useState<RemoteAppConfig>({
     demoEnabled: AUTH_PROVIDERS.demo.active,
-    googleAuthEnabled: AUTH_PROVIDERS.google.active,
+    // Fail closed: Convex must explicitly enable Google auth at runtime.
+    googleAuthEnabled: false,
     localAuthEnabled: AUTH_PROVIDERS.local.active,
     cloudSyncEnabled: true,
     familySharingEnabled: true,

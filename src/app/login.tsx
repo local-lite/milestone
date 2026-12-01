@@ -106,8 +106,8 @@ export default function LoginScreen() {
 
   const handleForgotPassword = () => {
     Alert.alert(
-      'Forgot Password?',
-      'Local accounts are stored privately on this device. If you also use Google with the same email, you can sign in with Google below to access your data.',
+      'Local account password',
+      'Local account passwords are stored on this device and cannot be recovered by email. If you use Google with the same email, sign in with Google below. Otherwise, contact support before deleting this app because uninstalling it can remove access to the local account.',
     );
   };
 

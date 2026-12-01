@@ -85,4 +85,9 @@ export default defineSchema({
   })
     .index('by_email', ['email'])
     .index('by_userId', ['userId']),
+  authRateLimits: defineTable({
+    key: v.string(),
+    windowStartedAt: v.number(),
+    requestCount: v.number(),
+  }).index('by_key', ['key']),
 });

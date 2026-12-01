@@ -3,6 +3,7 @@ import { resolveUnifiedUserId } from 'local-lite/auth';
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import {
+  type ActionCtx,
   httpAction,
   internalMutation,
   internalQuery,
@@ -13,19 +14,29 @@ const JWT_ISSUER = 'https://milestone.local-lite';
 const JWT_AUDIENCE = 'milestone-mobile';
 const PBKDF2_ITERATIONS = 100_000;
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
+const BASE_CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
-const envFlag = (key: string): boolean => {
-  const raw = (process.env[key] ?? 'true').trim().toLowerCase();
+function getCorsHeaders(request: Request): Record<string, string> {
+  const origin = request.headers.get('origin');
+  const allowed = (process.env.CORS_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  return origin && allowed.includes(origin)
+    ? { ...BASE_CORS_HEADERS, 'Access-Control-Allow-Origin': origin, Vary: 'Origin' }
+    : BASE_CORS_HEADERS;
+}
+
+const envFlag = (key: string, fallback = false): boolean => {
+  const raw = (process.env[key] ?? String(fallback)).trim().toLowerCase();
   return raw !== 'false' && raw !== '0';
 };
 
 /** Public remote feature flags controlled by Convex env vars. */
-export const getAppConfig = httpAction(async () => {
+export const getAppConfig = httpAction(async (_ctx, request) => {
   return Response.json(
     {
       demoEnabled: envFlag('ENABLE_DEMO_MODE'),
@@ -34,7 +45,7 @@ export const getAppConfig = httpAction(async () => {
       cloudSyncEnabled: envFlag('ENABLE_CLOUD_SYNC'),
       familySharingEnabled: envFlag('ENABLE_FAMILY_SHARING'),
     },
-    { headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' } },
+    { headers: { ...getCorsHeaders(request), 'Cache-Control': 'no-store' } },
   );
 });
 
@@ -131,14 +142,63 @@ export const createLocalUser = internalMutation({
   },
 });
 
+export const consumeAuthRateLimit = internalMutation({
+  args: { key: v.string(), limit: v.number(), windowMs: v.number() },
+  handler: async (ctx, { key, limit, windowMs }) => {
+    const now = Date.now();
+    const existing = await ctx.db
+      .query('authRateLimits')
+      .withIndex('by_key', (q) => q.eq('key', key))
+      .unique();
+    if (!existing || now - existing.windowStartedAt >= windowMs) {
+      if (existing)
+        await ctx.db.patch(existing._id, {
+          windowStartedAt: now,
+          requestCount: 1,
+        });
+      else
+        await ctx.db.insert('authRateLimits', {
+          key,
+          windowStartedAt: now,
+          requestCount: 1,
+        });
+      return true;
+    }
+    if (existing.requestCount >= limit) return false;
+    await ctx.db.patch(existing._id, { requestCount: existing.requestCount + 1 });
+    return true;
+  },
+});
+
+async function enforceAuthRateLimit(
+  ctx: ActionCtx,
+  request: Request,
+  scope: string,
+  identifier: string,
+): Promise<Response | null> {
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  const key = `${scope}:${ip}:${identifier}`;
+  const allowed = await ctx.runMutation(internal.auth.consumeAuthRateLimit, {
+    key,
+    limit: 10,
+    windowMs: 15 * 60 * 1000,
+  });
+  return allowed
+    ? null
+    : Response.json(
+        { error: 'Too many authentication attempts. Please try again later.' },
+        { status: 429, headers: getCorsHeaders(request) },
+      );
+}
+
 /** LocalAuthEngine `remote.url` handler: POST /auth/local (verifies PBKDF2 password hash). */
 export const handleLocalAuth = httpAction(async (ctx, request) => {
   if (request.method === 'OPTIONS')
-    return new Response(null, { headers: CORS_HEADERS });
+    return new Response(null, { headers: getCorsHeaders(request) });
   if (request.method !== 'POST') {
     return Response.json(
       { error: 'Method not allowed.' },
-      { status: 405, headers: CORS_HEADERS },
+      { status: 405, headers: getCorsHeaders(request) },
     );
   }
 
@@ -152,10 +212,12 @@ export const handleLocalAuth = httpAction(async (ctx, request) => {
     const email =
       typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
+    const rateLimitResponse = await enforceAuthRateLimit(ctx, request, 'local', email);
+    if (rateLimitResponse) return rateLimitResponse;
     if (!email.includes('@') || password.length < 8) {
       return Response.json(
         { error: 'Valid email and password (8+ chars) are required.' },
-        { status: 400, headers: CORS_HEADERS },
+        { status: 400, headers: getCorsHeaders(request) },
       );
     }
 
@@ -175,7 +237,7 @@ export const handleLocalAuth = httpAction(async (ctx, request) => {
       if (!constantTimeEqual(candidateHash, existing.passwordHash)) {
         return Response.json(
           { error: 'Invalid email or password.' },
-          { status: 401, headers: CORS_HEADERS },
+          { status: 401, headers: getCorsHeaders(request) },
         );
       }
       displayName = existing.displayName || displayName;
@@ -199,14 +261,14 @@ export const handleLocalAuth = httpAction(async (ctx, request) => {
     });
     return Response.json(
       { token, userId: subject, name: displayName, email },
-      { headers: CORS_HEADERS },
+      { headers: getCorsHeaders(request) },
     );
   } catch (error) {
     const message =
       error instanceof Error ? error.message : 'Local auth failed.';
     return Response.json(
       { error: message },
-      { status: message.includes('signing key') ? 503 : 500, headers: CORS_HEADERS },
+      { status: message.includes('signing key') ? 503 : 500, headers: getCorsHeaders(request) },
     );
   }
 });
@@ -214,11 +276,11 @@ export const handleLocalAuth = httpAction(async (ctx, request) => {
 /** LocalAuthEngine `remote.url` refresh handler: POST /auth/local/refresh. */
 export const handleLocalAuthRefresh = httpAction(async (ctx, request) => {
   if (request.method === 'OPTIONS')
-    return new Response(null, { headers: CORS_HEADERS });
+    return new Response(null, { headers: getCorsHeaders(request) });
   if (request.method !== 'POST') {
     return Response.json(
       { error: 'Method not allowed.' },
-      { status: 405, headers: CORS_HEADERS },
+      { status: 405, headers: getCorsHeaders(request) },
     );
   }
 
@@ -228,7 +290,7 @@ export const handleLocalAuthRefresh = httpAction(async (ctx, request) => {
     if (!bearer) {
       return Response.json(
         { error: 'Missing bearer token.' },
-        { status: 401, headers: CORS_HEADERS },
+        { status: 401, headers: getCorsHeaders(request) },
       );
     }
 
@@ -242,7 +304,7 @@ export const handleLocalAuthRefresh = httpAction(async (ctx, request) => {
     if (!email || !subject) {
       return Response.json(
         { error: 'Invalid token claims.' },
-        { status: 401, headers: CORS_HEADERS },
+        { status: 401, headers: getCorsHeaders(request) },
       );
     }
 
@@ -252,7 +314,7 @@ export const handleLocalAuthRefresh = httpAction(async (ctx, request) => {
     if (!existing || existing.userId !== subject) {
       return Response.json(
         { error: 'Account no longer exists.' },
-        { status: 401, headers: CORS_HEADERS },
+        { status: 401, headers: getCorsHeaders(request) },
       );
     }
 
@@ -262,11 +324,11 @@ export const handleLocalAuthRefresh = httpAction(async (ctx, request) => {
       name: existing.displayName || email.split('@')[0],
       email,
     });
-    return Response.json({ token }, { headers: CORS_HEADERS });
+    return Response.json({ token }, { headers: getCorsHeaders(request) });
   } catch {
     return Response.json(
       { error: 'Session expired. Please sign in again.' },
-      { status: 401, headers: CORS_HEADERS },
+      { status: 401, headers: getCorsHeaders(request) },
     );
   }
 });
@@ -310,15 +372,23 @@ async function verifyGoogleToken(accessToken: string) {
   };
 }
 
-export const exchangeGoogleOAuthCode = httpAction(async (_ctx, request) => {
+export const exchangeGoogleOAuthCode = httpAction(async (ctx, request) => {
   if (request.method === 'OPTIONS')
-    return new Response(null, { headers: CORS_HEADERS });
+    return new Response(null, { headers: getCorsHeaders(request) });
   if (request.method !== 'POST') {
     return Response.json(
       { error: 'Method not allowed.' },
-      { status: 405, headers: CORS_HEADERS },
+      { status: 405, headers: getCorsHeaders(request) },
     );
   }
+
+  const rateLimitResponse = await enforceAuthRateLimit(
+    ctx,
+    request,
+    'google-code',
+    'exchange',
+  );
+  if (rateLimitResponse) return rateLimitResponse;
 
   try {
     const contentType = request.headers.get('content-type') || '';
@@ -357,7 +427,7 @@ export const exchangeGoogleOAuthCode = httpAction(async (_ctx, request) => {
     return new Response(text, {
       status: resp.status,
       headers: {
-        ...CORS_HEADERS,
+        ...getCorsHeaders(request),
         'Content-Type':
           resp.headers.get('content-type') || 'application/json',
       },
@@ -370,20 +440,28 @@ export const exchangeGoogleOAuthCode = httpAction(async (_ctx, request) => {
             ? error.message
             : 'Google token exchange failed.',
       },
-      { status: 500, headers: CORS_HEADERS },
+      { status: 500, headers: getCorsHeaders(request) },
     );
   }
 });
 
-export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
+export const exchangeOAuthToken = httpAction(async (ctx, request) => {
   if (request.method === 'OPTIONS')
-    return new Response(null, { headers: CORS_HEADERS });
+    return new Response(null, { headers: getCorsHeaders(request) });
   if (request.method !== 'POST') {
     return Response.json(
       { error: 'Method not allowed.' },
-      { status: 405, headers: CORS_HEADERS },
+      { status: 405, headers: getCorsHeaders(request) },
     );
   }
+
+  const rateLimitResponse = await enforceAuthRateLimit(
+    ctx,
+    request,
+    'oauth-token',
+    'exchange',
+  );
+  if (rateLimitResponse) return rateLimitResponse;
 
   try {
     const body = (await request.json()) as {
@@ -395,7 +473,7 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
     if (provider !== 'google') {
       return Response.json(
         { error: 'Unsupported auth provider.' },
-        { status: 400, headers: CORS_HEADERS },
+        { status: 400, headers: getCorsHeaders(request) },
       );
     }
     if (
@@ -405,7 +483,7 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
     ) {
       return Response.json(
         { error: 'Invalid OAuth credentials.' },
-        { status: 400, headers: CORS_HEADERS },
+      { status: 400, headers: getCorsHeaders(request) },
       );
     }
 
@@ -419,7 +497,7 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
         name: account.name,
         email: account.email,
       },
-      { headers: CORS_HEADERS },
+      { headers: getCorsHeaders(request) },
     );
   } catch (error) {
     const message =
@@ -427,6 +505,6 @@ export const exchangeOAuthToken = httpAction(async (_ctx, request) => {
         ? error.message
         : 'Authentication token exchange failed.';
     const status = message.includes('signing key') ? 503 : 401;
-    return Response.json({ error: message }, { status, headers: CORS_HEADERS });
+    return Response.json({ error: message }, { status, headers: getCorsHeaders(request) });
   }
 });
