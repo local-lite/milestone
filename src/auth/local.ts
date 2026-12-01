@@ -120,6 +120,60 @@ export async function deleteCurrentLocalUser(): Promise<void> {
   }
 }
 
+/** Requests a 6-digit password reset code emailed via Convex. */
+export async function requestLocalPasswordReset(
+  email: string,
+): Promise<string> {
+  const baseUrl = getConvexSiteBaseUrl();
+  if (!baseUrl) {
+    throw new Error('Password reset requires a configured cloud connection.');
+  }
+  const res = await fetch(`${baseUrl}/auth/local/forgot`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email.trim().toLowerCase() }),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    message?: string;
+    error?: string;
+  };
+  if (!res.ok) throw new Error(data.error || 'Could not send reset code.');
+  return (
+    data.message ||
+    'If an account exists for that email, a 6-digit reset code has been sent.'
+  );
+}
+
+/** Verifies the 6-digit reset code on Convex and updates both cloud and local SQLite passwords. */
+export async function confirmLocalPasswordReset(
+  email: string,
+  code: string,
+  newPassword: string,
+): Promise<void> {
+  const normalized = email.trim().toLowerCase();
+  const baseUrl = getConvexSiteBaseUrl();
+  if (!baseUrl) {
+    throw new Error('Password reset requires a configured cloud connection.');
+  }
+  const res = await fetch(`${baseUrl}/auth/local/reset`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: normalized, code: code.trim(), newPassword }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { error?: string };
+  if (!res.ok) throw new Error(data.error || 'Could not reset password.');
+
+  // Sync the new password to local SQLite if the account exists on this device.
+  const engine = await initLocalAuthEngine();
+  const localUser = await engine.getUserByEmail(normalized);
+  if (localUser) {
+    const localToken = await engine.createPasswordResetToken(normalized);
+    await engine.resetPasswordWithToken(localToken.token, newPassword, {
+      identifier: normalized,
+    });
+  }
+}
+
 export async function getRemoteSyncToken(
   forceRefresh: boolean = false,
 ): Promise<string | null> {

@@ -12,6 +12,11 @@ import {
 } from 'react-native';
 import { KeyboardScrollView } from 'react-native-keyboard-scroll';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  confirmLocalPasswordReset,
+  requestLocalPasswordReset,
+} from '../auth/local';
+import { ModalSheet, createFormStyles } from '../components/ModalSheet';
 import { AUTH_PROVIDERS } from '../constants/authConfig';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
@@ -31,6 +36,7 @@ export default function LoginScreen() {
     colors,
   } = useApp();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const formStyles = useMemo(() => createFormStyles(colors), [colors]);
 
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
@@ -39,6 +45,16 @@ export default function LoginScreen() {
   const [displayName, setDisplayName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+
+  // Forgot Password Modal State
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetStep, setResetStep] = useState<'request' | 'confirm'>('request');
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetInfo, setResetInfo] = useState<string | null>(null);
 
   const isAnyLoading = isLoadingAuth || loadingProvider !== null;
   const showLocal = AUTH_PROVIDERS.local.active && remoteConfig.localAuthEnabled;
@@ -105,10 +121,58 @@ export default function LoginScreen() {
   };
 
   const handleForgotPassword = () => {
-    Alert.alert(
-      'Local account password',
-      'Local account passwords are stored on this device and cannot be recovered by email. If you use Google with the same email, sign in with Google below. Otherwise, contact support before deleting this app because uninstalling it can remove access to the local account.',
-    );
+    setResetEmail(email.trim());
+    setResetCode('');
+    setResetNewPassword('');
+    setResetError(null);
+    setResetInfo(null);
+    setResetStep('request');
+    setResetOpen(true);
+  };
+
+  const handleSendResetCode = async () => {
+    if (!resetEmail.trim().includes('@')) {
+      setResetError('Please enter a valid email address.');
+      return;
+    }
+    setResetBusy(true);
+    setResetError(null);
+    try {
+      const msg = await requestLocalPasswordReset(resetEmail);
+      setResetInfo(msg);
+      setResetStep('confirm');
+    } catch (err: any) {
+      setResetError(err?.message || 'Could not send reset code.');
+    } finally {
+      setResetBusy(false);
+    }
+  };
+
+  const handleConfirmReset = async () => {
+    if (!/^\d{6}$/.test(resetCode.trim())) {
+      setResetError('Enter the 6-digit code sent to your email.');
+      return;
+    }
+    if (resetNewPassword.length < 8) {
+      setResetError('New password must be at least 8 characters.');
+      return;
+    }
+    setResetBusy(true);
+    setResetError(null);
+    try {
+      await confirmLocalPasswordReset(resetEmail, resetCode, resetNewPassword);
+      setEmail(resetEmail.trim());
+      setPassword('');
+      setResetOpen(false);
+      Alert.alert(
+        'Password Reset',
+        'Your password has been updated. You can now sign in with your new password.',
+      );
+    } catch (err: any) {
+      setResetError(err?.message || 'Could not reset password.');
+    } finally {
+      setResetBusy(false);
+    }
   };
 
   const toggleMode = () => {
@@ -320,6 +384,90 @@ export default function LoginScreen() {
           )}
         </View>
       </KeyboardScrollView>
+
+      <ModalSheet
+        visible={resetOpen}
+        title="Reset Password"
+        subtitle={
+          resetStep === 'request'
+            ? 'We will email you a 6-digit reset code'
+            : 'Enter the 6-digit code and choose a new password'
+        }
+        onClose={() => setResetOpen(false)}
+        onSave={
+          resetStep === 'request' ? handleSendResetCode : handleConfirmReset
+        }
+        saveLabel={
+          resetBusy
+            ? 'Please wait...'
+            : resetStep === 'request'
+              ? 'Send Reset Code'
+              : 'Reset Password'
+        }
+        saveDisabled={resetBusy}
+      >
+        {resetInfo && resetStep === 'confirm' ? (
+          <Text
+            style={{
+              fontSize: 13,
+              color: colors.onSurfaceVariant,
+              marginBottom: 12,
+            }}
+          >
+            {resetInfo}
+          </Text>
+        ) : null}
+
+        <View style={formStyles.fieldGroup}>
+          <Text style={formStyles.label}>Email</Text>
+          <TextInput
+            style={formStyles.input}
+            placeholder="you@example.com"
+            placeholderTextColor={colors.onSurfaceVariant}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={resetStep === 'request' && !resetBusy}
+            value={resetEmail}
+            onChangeText={setResetEmail}
+          />
+        </View>
+
+        {resetStep === 'confirm' && (
+          <>
+            <View style={formStyles.fieldGroup}>
+              <Text style={formStyles.label}>6-Digit Reset Code</Text>
+              <TextInput
+                style={formStyles.input}
+                placeholder="123456"
+                placeholderTextColor={colors.onSurfaceVariant}
+                keyboardType="number-pad"
+                maxLength={6}
+                editable={!resetBusy}
+                value={resetCode}
+                onChangeText={setResetCode}
+              />
+            </View>
+            <View style={formStyles.fieldGroup}>
+              <Text style={formStyles.label}>New Password</Text>
+              <TextInput
+                style={formStyles.input}
+                placeholder="At least 8 characters"
+                placeholderTextColor={colors.onSurfaceVariant}
+                secureTextEntry
+                autoCapitalize="none"
+                editable={!resetBusy}
+                value={resetNewPassword}
+                onChangeText={setResetNewPassword}
+              />
+            </View>
+          </>
+        )}
+
+        {resetError ? (
+          <Text style={{ color: colors.error, fontSize: 13 }}>{resetError}</Text>
+        ) : null}
+      </ModalSheet>
     </View>
   );
 }

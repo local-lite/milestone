@@ -142,6 +142,229 @@ export const createLocalUser = internalMutation({
   },
 });
 
+export const updateLocalUserPassword = internalMutation({
+  args: {
+    id: v.id('localUsers'),
+    passwordHash: v.string(),
+    salt: v.string(),
+  },
+  handler: async (ctx, { id, passwordHash, salt }) => {
+    await ctx.db.patch(id, { passwordHash, salt });
+  },
+});
+
+export const savePasswordResetOtp = internalMutation({
+  args: {
+    email: v.string(),
+    otpHash: v.string(),
+    expiresAt: v.number(),
+  },
+  handler: async (ctx, { email, otpHash, expiresAt }) => {
+    const now = Date.now();
+    const existing = await ctx.db
+      .query('passwordResetOtps')
+      .withIndex('by_email', (q) => q.eq('email', email))
+      .collect();
+    for (const row of existing) {
+      if (!row.usedAt) await ctx.db.patch(row._id, { usedAt: now });
+    }
+    await ctx.db.insert('passwordResetOtps', {
+      email,
+      otpHash,
+      expiresAt,
+      attempts: 0,
+      createdAt: now,
+    });
+  },
+});
+
+export const getLatestResetOtp = internalQuery({
+  args: { email: v.string() },
+  handler: async (ctx, { email }) => {
+    const rows = await ctx.db
+      .query('passwordResetOtps')
+      .withIndex('by_email', (q) => q.eq('email', email))
+      .order('desc')
+      .take(1);
+    return rows[0] ?? null;
+  },
+});
+
+export const updateResetOtpState = internalMutation({
+  args: {
+    id: v.id('passwordResetOtps'),
+    attempts: v.number(),
+    usedAt: v.optional(v.number()),
+  },
+  handler: async (ctx, { id, attempts, usedAt }) => {
+    await ctx.db.patch(id, usedAt ? { attempts, usedAt } : { attempts });
+  },
+});
+
+async function sha256Hex(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(input),
+  );
+  return toHex(new Uint8Array(digest));
+}
+
+function generateOtp6(): string {
+  const arr = crypto.getRandomValues(new Uint32Array(1));
+  return String(arr[0] % 1_000_000).padStart(6, '0');
+}
+
+/** POST /auth/local/forgot — sends a 6-digit password reset OTP via email. */
+export const handleLocalForgotPassword = httpAction(async (ctx, request) => {
+  const corsHeaders = getCorsHeaders(request);
+  if (request.method === 'OPTIONS')
+    return new Response(null, { headers: corsHeaders });
+  if (request.method !== 'POST') {
+    return Response.json(
+      { error: 'Method not allowed.' },
+      { status: 405, headers: corsHeaders },
+    );
+  }
+
+  try {
+    const body = (await request.json()) as { email?: string };
+    const email =
+      typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    if (!email.includes('@')) {
+      return Response.json(
+        { error: 'Please enter a valid email address.' },
+        { status: 400, headers: corsHeaders },
+      );
+    }
+
+    const existing = await ctx.runQuery(internal.auth.getLocalUserByEmail, {
+      email,
+    });
+    if (existing) {
+      const code = generateOtp6();
+      const otpHash = await sha256Hex(`${email}:${code}`);
+      const expiresMinutes = 15;
+      await ctx.runMutation(internal.auth.savePasswordResetOtp, {
+        email,
+        otpHash,
+        expiresAt: Date.now() + expiresMinutes * 60 * 1000,
+      });
+      await ctx.runAction(internal.emails.sendPasswordResetOtpEmail, {
+        recipientEmail: email,
+        code,
+        expiresMinutes,
+      });
+    }
+
+    return Response.json(
+      {
+        ok: true,
+        message:
+          'If an account exists for that email, a 6-digit reset code has been sent.',
+      },
+      { headers: corsHeaders },
+    );
+  } catch (error) {
+    return Response.json(
+      {
+        error:
+          error instanceof Error
+            ? error.message
+            : 'Could not send reset code.',
+      },
+      { status: 500, headers: corsHeaders },
+    );
+  }
+});
+
+/** POST /auth/local/reset — verifies 6-digit OTP and updates the password hash. */
+export const handleLocalResetPassword = httpAction(async (ctx, request) => {
+  const corsHeaders = getCorsHeaders(request);
+  if (request.method === 'OPTIONS')
+    return new Response(null, { headers: corsHeaders });
+  if (request.method !== 'POST') {
+    return Response.json(
+      { error: 'Method not allowed.' },
+      { status: 405, headers: corsHeaders },
+    );
+  }
+
+  try {
+    const body = (await request.json()) as {
+      email?: string;
+      code?: string;
+      newPassword?: string;
+    };
+    const email =
+      typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const code = typeof body.code === 'string' ? body.code.trim() : '';
+    const newPassword =
+      typeof body.newPassword === 'string' ? body.newPassword : '';
+
+    if (!email.includes('@') || !/^\d{6}$/.test(code)) {
+      return Response.json(
+        { error: 'Enter your email and the 6-digit code.' },
+        { status: 400, headers: corsHeaders },
+      );
+    }
+    if (newPassword.length < 8) {
+      return Response.json(
+        { error: 'New password must be at least 8 characters.' },
+        { status: 400, headers: corsHeaders },
+      );
+    }
+
+    const user = await ctx.runQuery(internal.auth.getLocalUserByEmail, {
+      email,
+    });
+    const otp = await ctx.runQuery(internal.auth.getLatestResetOtp, { email });
+    const now = Date.now();
+    if (!user || !otp || otp.usedAt || otp.expiresAt < now || otp.attempts >= 5) {
+      return Response.json(
+        { error: 'Reset code is invalid or expired. Please request a new code.' },
+        { status: 400, headers: corsHeaders },
+      );
+    }
+
+    const candidateHash = await sha256Hex(`${email}:${code}`);
+    if (!constantTimeEqual(candidateHash, otp.otpHash)) {
+      const nextAttempts = otp.attempts + 1;
+      await ctx.runMutation(internal.auth.updateResetOtpState, {
+        id: otp._id,
+        attempts: nextAttempts,
+        usedAt: nextAttempts >= 5 ? now : undefined,
+      });
+      return Response.json(
+        { error: 'Incorrect reset code. Please check and try again.' },
+        { status: 400, headers: corsHeaders },
+      );
+    }
+
+    const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const passwordHash = await derivePasswordHash(newPassword, salt);
+    await ctx.runMutation(internal.auth.updateLocalUserPassword, {
+      id: user._id,
+      passwordHash,
+      salt,
+    });
+    await ctx.runMutation(internal.auth.updateResetOtpState, {
+      id: otp._id,
+      attempts: otp.attempts + 1,
+      usedAt: now,
+    });
+
+    return Response.json({ ok: true }, { headers: corsHeaders });
+  } catch (error) {
+    return Response.json(
+      {
+        error:
+          error instanceof Error ? error.message : 'Could not reset password.',
+      },
+      { status: 500, headers: corsHeaders },
+    );
+  }
+});
+
 export const consumeAuthRateLimit = internalMutation({
   args: { key: v.string(), limit: v.number(), windowMs: v.number() },
   handler: async (ctx, { key, limit, windowMs }) => {

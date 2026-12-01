@@ -90,4 +90,12 @@ export default defineSchema({
     windowStartedAt: v.number(),
     requestCount: v.number(),
   }).index('by_key', ['key']),
+  passwordResetOtps: defineTable({
+    email: v.string(),
+    otpHash: v.string(),
+    expiresAt: v.number(),
+    attempts: v.number(),
+    usedAt: v.optional(v.number()),
+    createdAt: v.number(),
+  }).index('by_email', ['email']),
 });

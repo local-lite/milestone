@@ -347,3 +347,37 @@ export const sendJoinRequestNotificationEmail = internalAction({
     }
   },
 });
+
+/** Sends a 6-digit password reset code via SMTP (or logs in dev when SMTP is unset). */
+export const sendPasswordResetOtpEmail = internalAction({
+  args: {
+    recipientEmail: v.string(),
+    code: v.string(),
+    expiresMinutes: v.number(),
+  },
+  handler: async (_ctx, { recipientEmail, code, expiresMinutes }) => {
+    const subject = `Your Milestone Password Reset Code: ${code}`;
+    const text = `Your Milestone password reset code is: ${code}\n\nThis code expires in ${expiresMinutes} minutes. If you did not request a password reset, you can safely ignore this email.`;
+    const html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#0F172A;">
+      <h2 style="margin:0 0 12px;">Reset Your Password</h2>
+      <p style="margin:0 0 16px;color:#475569;line-height:1.5;">Enter this 6-digit code in Milestone to reset your password:</p>
+      <div style="font-size:32px;font-weight:800;letter-spacing:8px;text-align:center;padding:16px;background:#F1F5F9;border-radius:12px;margin:0 0 16px;">${code}</div>
+      <p style="margin:0;font-size:13px;color:#64748B;">This code expires in ${expiresMinutes} minutes. If you did not request this, you can safely ignore this email.</p>
+    </div>`;
+
+    const transporter = getTransporter();
+    if (!transporter) {
+      console.log(`[SIMULATED PASSWORD RESET OTP] To: ${recipientEmail} | Code: ${code}`);
+      return { success: true, simulated: true };
+    }
+
+    await transporter.sendMail({
+      from: getFromAddress(),
+      to: recipientEmail.trim(),
+      subject,
+      text,
+      html,
+    });
+    return { success: true, simulated: false };
+  },
+});
