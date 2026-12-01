@@ -120,15 +120,26 @@ export async function deleteCurrentLocalUser(): Promise<void> {
   }
 }
 
-export async function getRemoteSyncToken(): Promise<string | null> {
+export async function getRemoteSyncToken(
+  forceRefresh: boolean = false,
+): Promise<string | null> {
   if (pendingAuthExchange) {
     await pendingAuthExchange.catch(() => {});
   }
   const engine = await initLocalAuthEngine();
+  if (forceRefresh) {
+    const refreshed = await engine.exchangeRemoteAuth().catch(() => null);
+    if (refreshed?.token) return refreshed.token;
+  }
   let token = await engine.getRemoteAuthToken();
   if (!token) {
-    const res = await engine.exchangeRemoteAuth();
+    const res = await engine.exchangeRemoteAuth().catch(() => null);
     token = res?.token || null;
+  }
+  if (!token) {
+    console.warn(
+      '[local-auth] No remote sync token cached for this session. Sign out and sign back in to refresh Cloud Sync.',
+    );
   }
   return token;
 }

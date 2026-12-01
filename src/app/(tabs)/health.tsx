@@ -66,6 +66,7 @@ export default function HealthScreen() {
     teethRecords,
     toggleToothErupted,
     deleteGrowthRecord,
+    toggleMedicationActive,
     deleteMedication,
     can,
     cannot,
@@ -107,13 +108,15 @@ export default function HealthScreen() {
   );
   const [recordSearch, setRecordSearch] = useState('');
   const normalizedRecordSearch = recordSearch.trim().toLowerCase();
-  const filteredMedications = medications.filter((med) =>
-    [med.name, med.dosage, med.frequency, med.reason, med.route, med.notes]
-      .filter(Boolean)
-      .some((value) =>
-        String(value).toLowerCase().includes(normalizedRecordSearch),
-      ),
-  );
+  const filteredMedications = medications
+    .filter((med) =>
+      [med.name, med.dosage, med.frequency, med.reason, med.route, med.notes]
+        .filter(Boolean)
+        .some((value) =>
+          String(value).toLowerCase().includes(normalizedRecordSearch),
+        ),
+    )
+    .sort((a, b) => Number(b.isActive) - Number(a.isActive));
   const filteredGrowthRecords = growthRecords.filter((record) =>
     [
       record.date,
@@ -134,6 +137,9 @@ export default function HealthScreen() {
   const [selectedDoseMed, setSelectedDoseMed] = useState<Medication | null>(
     null,
   );
+  const [historyMedId, setHistoryMedId] = useState<string | null>(null);
+  const [openMedMenuId, setOpenMedMenuId] = useState<string | null>(null);
+  const historyMed = medications.find((m) => m.id === historyMedId) ?? null;
 
   // Teeth calculation
   const totalTeeth = PRIMARY_TEETH.length; // 20
@@ -205,15 +211,35 @@ export default function HealthScreen() {
     ]);
   };
 
+  const handleArchiveMed = (med: Medication) => {
+    Alert.alert(
+      med.isActive ? 'Archive Medication' : 'Restore Medication',
+      med.isActive
+        ? `Archive ${med.name}? Its full dose history will be kept.`
+        : `Restore ${med.name} to active medications?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: med.isActive ? 'Archive' : 'Restore',
+          onPress: () => toggleMedicationActive(med.id),
+        },
+      ],
+    );
+  };
+
   const handleDeleteMed = (id: string, name: string) => {
-    Alert.alert('Remove Medication', `Remove ${name} from records?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: () => deleteMedication(id),
-      },
-    ]);
+    Alert.alert(
+      'Delete Medication',
+      `Permanently delete ${name} and its dose history?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => deleteMedication(id),
+        },
+      ],
+    );
   };
 
   return (
@@ -470,15 +496,22 @@ export default function HealthScreen() {
                           : null;
 
                         const schedule = parseMedicationSchedule(med);
+                        const isMenuOpen = openMedMenuId === med.id;
 
                         return (
                           <View
                             key={med.id}
-                            style={[
-                              styles.medCard,
-                              !med.isActive && styles.medCardInactive,
-                            ]}
+                            style={{
+                              position: 'relative',
+                              zIndex: isMenuOpen ? 50 : 1,
+                            }}
                           >
+                            <View
+                              style={[
+                                styles.medCard,
+                                !med.isActive && styles.medCardInactive,
+                              ]}
+                            >
                             <View style={styles.medCardTop}>
                               <View style={styles.medTitleBlock}>
                                 <Text style={styles.medCardName}>
@@ -488,11 +521,26 @@ export default function HealthScreen() {
                                   {med.dosage} • {med.frequency}
                                 </Text>
                               </View>
-                              <Badge
-                                label={med.isActive ? 'Active' : 'Completed'}
-                                variant={med.isActive ? 'teal' : 'neutral'}
-                                size="sm"
-                              />
+                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                                <Badge
+                                  label={med.isActive ? 'Active' : 'Archived'}
+                                  variant={med.isActive ? 'teal' : 'neutral'}
+                                  size="sm"
+                                />
+                                <TouchableOpacity
+                                  style={styles.medMenuBtn}
+                                  onPress={() =>
+                                    setOpenMedMenuId(isMenuOpen ? null : med.id)
+                                  }
+                                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                                >
+                                  <Ionicons
+                                    name="ellipsis-vertical"
+                                    size={18}
+                                    color={colors.onSurfaceVariant}
+                                  />
+                                </TouchableOpacity>
+                              </View>
                             </View>
 
                             {/* Indication / Route info */}
@@ -564,33 +612,20 @@ export default function HealthScreen() {
                                       ]}
                                     >
                                       {schedule.statusLabel}
-                                      {schedule.nextDoseDisplay}
                                     </Text>
                                   </View>
                                 )}
                               </View>
 
                               <View style={styles.medActionsRow}>
-                                {can('delete', 'medications') && (
-                                  <TouchableOpacity
-                                    style={styles.deleteMedBtn}
-                                    onPress={() =>
-                                      handleDeleteMed(med.id, med.name)
-                                    }
-                                  >
-                                    <Ionicons
-                                      name="trash-outline"
-                                      size={16}
-                                      color={colors.error}
-                                    />
-                                  </TouchableOpacity>
-                                )}
-
                                 {med.isActive &&
                                   can('update', 'medications') && (
                                     <TouchableOpacity
                                       style={styles.giveDoseBtn}
-                                      onPress={() => setSelectedDoseMed(med)}
+                                      onPress={() => {
+                                        setOpenMedMenuId(null);
+                                        setSelectedDoseMed(med);
+                                      }}
                                     >
                                       <Ionicons
                                         name="checkmark-circle"
@@ -604,6 +639,85 @@ export default function HealthScreen() {
                                   )}
                               </View>
                             </View>
+                            </View>
+
+                            {isMenuOpen && (
+                              <View style={styles.medDropdown}>
+                                <TouchableOpacity
+                                  style={styles.medDropdownItem}
+                                  onPress={() => {
+                                    setOpenMedMenuId(null);
+                                    setHistoryMedId(med.id);
+                                  }}
+                                >
+                                  <Ionicons
+                                    name="time-outline"
+                                    size={17}
+                                    color={colors.onSurface}
+                                  />
+                                  <Text style={styles.medDropdownText}>
+                                    View History
+                                  </Text>
+                                </TouchableOpacity>
+                                {can('update', 'medications') && (
+                                  <TouchableOpacity
+                                    style={[
+                                      styles.medDropdownItem,
+                                      {
+                                        borderTopWidth: StyleSheet.hairlineWidth,
+                                        borderTopColor: colors.outlineVariant,
+                                      },
+                                    ]}
+                                    onPress={() => {
+                                      setOpenMedMenuId(null);
+                                      handleArchiveMed(med);
+                                    }}
+                                  >
+                                    <Ionicons
+                                      name={
+                                        med.isActive
+                                          ? 'archive-outline'
+                                          : 'refresh-outline'
+                                      }
+                                      size={17}
+                                      color={colors.onSurface}
+                                    />
+                                    <Text style={styles.medDropdownText}>
+                                      {med.isActive ? 'Archive' : 'Restore'}
+                                    </Text>
+                                  </TouchableOpacity>
+                                )}
+                                {can('delete', 'medications') && (
+                                  <TouchableOpacity
+                                    style={[
+                                      styles.medDropdownItem,
+                                      {
+                                        borderTopWidth: StyleSheet.hairlineWidth,
+                                        borderTopColor: colors.outlineVariant,
+                                      },
+                                    ]}
+                                    onPress={() => {
+                                      setOpenMedMenuId(null);
+                                      handleDeleteMed(med.id, med.name);
+                                    }}
+                                  >
+                                    <Ionicons
+                                      name="trash-outline"
+                                      size={17}
+                                      color={colors.error}
+                                    />
+                                    <Text
+                                      style={[
+                                        styles.medDropdownText,
+                                        { color: colors.error },
+                                      ]}
+                                    >
+                                      Delete
+                                    </Text>
+                                  </TouchableOpacity>
+                                )}
+                              </View>
+                            )}
                           </View>
                         );
                       })}
@@ -1208,6 +1322,122 @@ export default function HealthScreen() {
         />
       )}
       <ModalSheet
+        visible={!!historyMed}
+        title={historyMed ? historyMed.name : 'Medication History'}
+        subtitle={
+          historyMed
+            ? `${historyMed.dosage} • ${historyMed.frequency} • ${historyMed.isActive ? 'Active' : 'Archived'}`
+            : undefined
+        }
+        onClose={() => setHistoryMedId(null)}
+      >
+        {historyMed && (
+          <View style={{ gap: 12 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                padding: 12,
+                borderRadius: 12,
+                backgroundColor: colors.surfaceVariant,
+              }}
+            >
+              <Text style={{ fontSize: 13, color: colors.onSurfaceVariant }}>
+                Started {historyMed.startDate}
+              </Text>
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: '700',
+                  color: colors.onSurface,
+                }}
+              >
+                {historyMed.doseHistory.length} dose
+                {historyMed.doseHistory.length === 1 ? '' : 's'} logged
+              </Text>
+            </View>
+
+            {historyMed.doseHistory.length === 0 ? (
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: colors.onSurfaceVariant,
+                  textAlign: 'center',
+                  paddingVertical: 20,
+                }}
+              >
+                No doses recorded yet for this medication.
+              </Text>
+            ) : (
+              <View style={{ gap: 8 }}>
+                {historyMed.doseHistory.map((dose) => {
+                  const dt = new Date(dose.timestamp);
+                  const formatted = dt.toLocaleString(undefined, {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  });
+                  return (
+                    <View
+                      key={dose.id}
+                      style={{
+                        padding: 12,
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        borderColor: colors.outlineVariant,
+                        backgroundColor: colors.surface,
+                        gap: 4,
+                      }}
+                    >
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 13,
+                            fontWeight: '700',
+                            color: colors.onSurface,
+                          }}
+                        >
+                          {formatted}
+                        </Text>
+                        {dose.givenBy ? (
+                          <Text
+                            style={{
+                              fontSize: 12,
+                              color: colors.primary,
+                              fontWeight: '600',
+                            }}
+                          >
+                            By {dose.givenBy}
+                          </Text>
+                        ) : null}
+                      </View>
+                      {dose.notes ? (
+                        <Text
+                          style={{
+                            fontSize: 13,
+                            color: colors.onSurfaceVariant,
+                          }}
+                        >
+                          {dose.notes}
+                        </Text>
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+        )}
+      </ModalSheet>
+      <ModalSheet
         visible={allergiesModalOpen}
         title="Edit Allergies"
         subtitle="Separate multiple allergies with commas"
@@ -1469,10 +1699,37 @@ const createStyles = (colors: AppThemeColors) =>
       alignItems: 'center',
       gap: 8,
     },
-    deleteMedBtn: {
+    medMenuBtn: {
       padding: 6,
-      borderRadius: 6,
-      backgroundColor: colors.surfaceVariant,
+    },
+    medDropdown: {
+      position: 'absolute',
+      top: 44,
+      right: 12,
+      zIndex: 60,
+      minWidth: 156,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.outlineVariant,
+      backgroundColor: colors.surface,
+      overflow: 'hidden',
+      elevation: 8,
+      shadowColor: '#000',
+      shadowOpacity: 0.16,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 4 },
+    },
+    medDropdownItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 11,
+    },
+    medDropdownText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.onSurface,
     },
     giveDoseBtn: {
       flexDirection: 'row',

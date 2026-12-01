@@ -85,7 +85,7 @@ async function mintSyncJwt(account: {
     .setAudience(JWT_AUDIENCE)
     .setSubject(account.subject)
     .setIssuedAt(now)
-    .setExpirationTime(now + 60 * 60)
+    .setExpirationTime(now + 60 * 60 * 24 * 7)
     .sign(privateKey);
 }
 
@@ -216,6 +216,7 @@ export const handleLocalAuthRefresh = httpAction(async (ctx, request) => {
     const { payload } = await jwtVerify(bearer, localJwks, {
       issuer: JWT_ISSUER,
       audience: JWT_AUDIENCE,
+      clockTolerance: 60 * 60 * 24 * 30,
     });
     const email = typeof payload.email === 'string' ? payload.email : '';
     const subject = typeof payload.sub === 'string' ? payload.sub : '';

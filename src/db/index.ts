@@ -149,10 +149,10 @@ export function getSharedConvexClient(
   const client = new ConvexClient(convexUrl);
   if (authProvider && authProvider !== 'demo') {
     client.setAuth(
-      async () => {
+      async ({ forceRefreshToken }) => {
         try {
           if (authProvider === 'local') {
-            const remoteToken = await getRemoteSyncToken();
+            const remoteToken = await getRemoteSyncToken(forceRefreshToken);
             return remoteToken || (null as unknown as string);
           }
 

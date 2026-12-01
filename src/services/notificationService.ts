@@ -100,7 +100,6 @@ export interface MedicationScheduleInfo {
   intervalHours: number | null;
   dueTime: Date;
   nextDoseTime: Date;
-  nextDoseDisplay: string;
   isOverdue: boolean;
   statusLabel: string;
 }
@@ -141,7 +140,6 @@ export function parseMedicationSchedule(
     intervalHours,
     dueTime,
     nextDoseTime,
-    nextDoseDisplay: formatScheduleTime(nextDoseTime, now),
     isOverdue,
     statusLabel: isOverdue ? 'Due now' : `Next: ${formatScheduleTime(nextDoseTime, now)}`,
   };
