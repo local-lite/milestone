@@ -98,17 +98,15 @@ export default function CareScreen() {
   };
 
   const handleCallEmergency = () => {
-    if (!activeChild?.emergencyContact) {
-      Alert.alert('Emergency', 'Calling standard emergency services (911).');
-      Linking.openURL('tel:911');
+    const match = activeChild?.emergencyContact?.match(/[\d+()\-\s]{7,}/);
+    if (!match) {
+      Alert.alert(
+        'No Emergency Contact',
+        'Please add an emergency contact phone number in your child’s profile.',
+      );
       return;
     }
-    const match = activeChild.emergencyContact.match(/[\d+()\-\s]{7,}/);
-    if (match) {
-      Linking.openURL(`tel:${match[0].trim()}`);
-    } else {
-      Linking.openURL('tel:911');
-    }
+    Linking.openURL(`tel:${match[0].trim()}`);
   };
 
   return (

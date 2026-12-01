@@ -1,11 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { useMemo, useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
   Linking,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -14,13 +16,13 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
 import { ChangePasswordModal } from '../components/ChangePasswordModal';
+import { ChildSwitcherModal } from '../components/ChildSwitcherModal';
 import { HealthSearchModal } from '../components/HealthSearchModal';
-import { ModalSheet } from '../components/ModalSheet';
 import { InviteFamilyModal } from '../components/InviteFamilyModal';
 import { JoinFamilyModal } from '../components/JoinFamilyModal';
 import { MedicalReportModal } from '../components/MedicalReportModal';
+import { ModalSheet } from '../components/ModalSheet';
 import { SyncStatusCard } from '../components/SyncStatusCard';
 import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
@@ -180,34 +182,34 @@ const CLINICAL_STANDARDS: {
   desc: string;
   url?: string;
 }[] = [
-  {
-    title: 'CDC & AAP Child Milestones',
-    badgeText: '2024 Revised',
-    badgeType: 'success',
-    desc: 'Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.',
-  },
-  {
-    title: 'WHO & CDC Vaccine Schedules',
-    badgeText: 'WHO Compliant',
-    badgeType: 'primary',
-    desc: 'Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.',
-    url: 'https://www.who.int/teams/immunization-vaccines-and-biologicals/policies/who-recommendations-for-routine-immunization---summary-tables',
-  },
-  {
-    title: 'WHO Child Growth Standards',
-    badgeText: '0–5 Years',
-    badgeType: 'primary',
-    desc: 'Global reference benchmarks for child weight, height/length, and head circumference from birth through 5 years.',
-    url: 'https://www.who.int/tools/child-growth-standards',
-  },
-  {
-    title: 'Primary Dentition Standard',
-    badgeText: '20 Baby Teeth',
-    badgeType: 'info',
-    desc: 'Interactive eruption tracking based on standard pediatric dentistry chronological eruption windows.',
-    url: 'https://www.mouthhealthy.org/all-topics-a-z/eruption-charts',
-  },
-];
+    {
+      title: 'CDC & AAP Child Milestones',
+      badgeText: '2024 Revised',
+      badgeType: 'success',
+      desc: 'Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.',
+    },
+    {
+      title: 'WHO & CDC Vaccine Schedules',
+      badgeText: 'WHO Compliant',
+      badgeType: 'primary',
+      desc: 'Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.',
+      url: 'https://www.who.int/teams/immunization-vaccines-and-biologicals/policies/who-recommendations-for-routine-immunization---summary-tables',
+    },
+    {
+      title: 'WHO Child Growth Standards',
+      badgeText: '0–5 Years',
+      badgeType: 'primary',
+      desc: 'Global reference benchmarks for child weight, height/length, and head circumference from birth through 5 years.',
+      url: 'https://www.who.int/tools/child-growth-standards',
+    },
+    {
+      title: 'Primary Dentition Standard',
+      badgeText: '20 Baby Teeth',
+      badgeType: 'info',
+      desc: 'Interactive eruption tracking based on standard pediatric dentistry chronological eruption windows.',
+      url: 'https://www.mouthhealthy.org/all-topics-a-z/eruption-charts',
+    },
+  ];
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -322,7 +324,7 @@ export default function SettingsScreen() {
               if (router.canDismiss()) {
                 router.dismissAll();
               }
-            } catch {}
+            } catch { }
             router.replace('/login');
           },
         },
@@ -1217,83 +1219,87 @@ export default function SettingsScreen() {
               </View>
             </TouchableOpacity>
 
-            <View style={styles.divider} />
+            {Platform.OS === 'android' && (
+              <>
+                <View style={styles.divider} />
 
-            {/* In-App Updates via Google Play Core */}
-            <TouchableOpacity
-              style={styles.row}
-              onPress={
-                flexibleUpdateReady
-                  ? completeFlexibleUpdate
-                  : handleCheckForUpdates
-              }
-              disabled={isCheckingUpdate}
-              activeOpacity={0.7}
-            >
-              <View style={styles.rowLabelCol}>
-                <Ionicons
-                  name={
+                {/* In-App Updates via Google Play Core */}
+                <TouchableOpacity
+                  style={styles.row}
+                  onPress={
                     flexibleUpdateReady
-                      ? 'cloud-done-outline'
-                      : 'cloud-download-outline'
+                      ? completeFlexibleUpdate
+                      : handleCheckForUpdates
                   }
-                  size={20}
-                  color={flexibleUpdateReady ? colors.success : colors.primary}
-                  style={styles.rowIcon}
-                />
-                <View>
-                  <Text style={[styles.rowTitle, { color: colors.onSurface }]}>
-                    {flexibleUpdateReady
-                      ? 'Update Ready to Install'
-                      : 'App Updates'}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.rowSubtitle,
-                      { color: colors.onSurfaceVariant },
-                    ]}
-                  >
-                    {flexibleUpdateReady
-                      ? 'Tap to restart and apply the downloaded update'
-                      : 'Milestone Health v1.0.6 (Google Play)'}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.themeSelectorSummaryRow}>
-                {isCheckingUpdate ? (
-                  <ActivityIndicator size="small" color={colors.primary} />
-                ) : flexibleUpdateReady ? (
-                  <View
-                    style={[
-                      styles.badgeSuccess,
-                      {
-                        paddingHorizontal: 8,
-                        paddingVertical: 4,
-                        borderRadius: 6,
-                      },
-                    ]}
-                  >
-                    <Text style={styles.badgeSuccessText}>Restart</Text>
-                  </View>
-                ) : (
-                  <>
-                    <Text
-                      style={[
-                        styles.themeSelectorSummaryText,
-                        { color: colors.primary },
-                      ]}
-                    >
-                      Check
-                    </Text>
+                  disabled={isCheckingUpdate}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.rowLabelCol}>
                     <Ionicons
-                      name="chevron-forward"
-                      size={18}
-                      color={colors.onSurfaceVariant}
+                      name={
+                        flexibleUpdateReady
+                          ? 'cloud-done-outline'
+                          : 'cloud-download-outline'
+                      }
+                      size={20}
+                      color={flexibleUpdateReady ? colors.success : colors.primary}
+                      style={styles.rowIcon}
                     />
-                  </>
-                )}
-              </View>
-            </TouchableOpacity>
+                    <View>
+                      <Text style={[styles.rowTitle, { color: colors.onSurface }]}>
+                        {flexibleUpdateReady
+                          ? 'Update Ready to Install'
+                          : 'App Updates'}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.rowSubtitle,
+                          { color: colors.onSurfaceVariant },
+                        ]}
+                      >
+                        {flexibleUpdateReady
+                          ? 'Tap to restart and apply the downloaded update'
+                          : `Milestone v${Constants.expoConfig?.version || '1.0.10'}`}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.themeSelectorSummaryRow}>
+                    {isCheckingUpdate ? (
+                      <ActivityIndicator size="small" color={colors.primary} />
+                    ) : flexibleUpdateReady ? (
+                      <View
+                        style={[
+                          styles.badgeSuccess,
+                          {
+                            paddingHorizontal: 8,
+                            paddingVertical: 4,
+                            borderRadius: 6,
+                          },
+                        ]}
+                      >
+                        <Text style={styles.badgeSuccessText}>Restart</Text>
+                      </View>
+                    ) : (
+                      <>
+                        <Text
+                          style={[
+                            styles.themeSelectorSummaryText,
+                            { color: colors.primary },
+                          ]}
+                        >
+                          Check
+                        </Text>
+                        <Ionicons
+                          name="chevron-forward"
+                          size={18}
+                          color={colors.onSurfaceVariant}
+                        />
+                      </>
+                    )}
+                  </View>
+                </TouchableOpacity>
+              </>
+            )}
           </View>
         </View>
 
@@ -1410,103 +1416,103 @@ export default function SettingsScreen() {
         {/* Data & Account Management */}
         {((isDemoEnabled && currentUser?.provider === 'demo') ||
           (isSignedIn && currentUser?.provider !== 'demo')) && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Data &amp; Account</Text>
-            <View style={styles.card}>
-              {isDemoEnabled && currentUser?.provider === 'demo' && (
-                <>
-                  <TouchableOpacity
-                    style={styles.actionRow}
-                    onPress={handleResetDemoData}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons
-                      name="refresh-circle-outline"
-                      size={22}
-                      color={colors.warning}
-                    />
-                    <View style={styles.actionTextCol}>
-                      <Text style={styles.actionTitle}>Seed Demo Data</Text>
-                      <Text style={styles.actionSubtitle}>
-                        Load the sample demo profile (Kim Alexandra, 14 mo)
-                      </Text>
-                    </View>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={18}
-                      color={colors.onSurfaceVariant}
-                    />
-                  </TouchableOpacity>
-                  <View style={styles.divider} />
-                  <TouchableOpacity
-                    style={styles.actionRow}
-                    onPress={handleClearDemoData}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="trash-outline" size={22} color={colors.error} />
-                    <View style={styles.actionTextCol}>
-                      <Text style={styles.actionTitle}>Clear Demo Data</Text>
-                      <Text style={styles.actionSubtitle}>
-                        Delete all records from this local profile
-                      </Text>
-                    </View>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={18}
-                      color={colors.onSurfaceVariant}
-                    />
-                  </TouchableOpacity>
-                </>
-              )}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Data &amp; Account</Text>
+              <View style={styles.card}>
+                {isDemoEnabled && currentUser?.provider === 'demo' && (
+                  <>
+                    <TouchableOpacity
+                      style={styles.actionRow}
+                      onPress={handleResetDemoData}
+                      activeOpacity={0.7}
+                    >
+                      <Ionicons
+                        name="refresh-circle-outline"
+                        size={22}
+                        color={colors.warning}
+                      />
+                      <View style={styles.actionTextCol}>
+                        <Text style={styles.actionTitle}>Seed Demo Data</Text>
+                        <Text style={styles.actionSubtitle}>
+                          Load the sample demo profile (Kim Alexandra, 14 mo)
+                        </Text>
+                      </View>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={18}
+                        color={colors.onSurfaceVariant}
+                      />
+                    </TouchableOpacity>
+                    <View style={styles.divider} />
+                    <TouchableOpacity
+                      style={styles.actionRow}
+                      onPress={handleClearDemoData}
+                      activeOpacity={0.7}
+                    >
+                      <Ionicons name="trash-outline" size={22} color={colors.error} />
+                      <View style={styles.actionTextCol}>
+                        <Text style={styles.actionTitle}>Clear Demo Data</Text>
+                        <Text style={styles.actionSubtitle}>
+                          Delete all records from this local profile
+                        </Text>
+                      </View>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={18}
+                        color={colors.onSurfaceVariant}
+                      />
+                    </TouchableOpacity>
+                  </>
+                )}
 
-              {isSignedIn && currentUser?.provider !== 'demo' && (
-                <TouchableOpacity
-                  style={styles.actionRow}
-                  onPress={() => {
-                    Alert.alert(
-                      'Delete Account',
-                      'This permanently deletes your account, child profiles, health records, and any synced cloud data. This cannot be undone.',
-                      [
-                        { text: 'Cancel', style: 'cancel' },
-                        {
-                          text: 'Delete Account',
-                          style: 'destructive',
-                          onPress: async () => {
-                            try {
-                              await deleteAccount();
-                              router.replace('/login');
-                            } catch {
-                              Alert.alert(
-                                'Could Not Delete Account',
-                                'Please try again.',
-                              );
-                            }
+                {isSignedIn && currentUser?.provider !== 'demo' && (
+                  <TouchableOpacity
+                    style={styles.actionRow}
+                    onPress={() => {
+                      Alert.alert(
+                        'Delete Account',
+                        'This permanently deletes your account, child profiles, health records, and any synced cloud data. This cannot be undone.',
+                        [
+                          { text: 'Cancel', style: 'cancel' },
+                          {
+                            text: 'Delete Account',
+                            style: 'destructive',
+                            onPress: async () => {
+                              try {
+                                await deleteAccount();
+                                router.replace('/login');
+                              } catch {
+                                Alert.alert(
+                                  'Could Not Delete Account',
+                                  'Please try again.',
+                                );
+                              }
+                            },
                           },
-                        },
-                      ],
-                    );
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="person-remove-outline" size={22} color={colors.error} />
-                  <View style={styles.actionTextCol}>
-                    <Text style={[styles.actionTitle, { color: colors.error }]}>
-                      Delete Account
-                    </Text>
-                    <Text style={styles.actionSubtitle}>
-                      Permanently remove your account and all saved data
-                    </Text>
-                  </View>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={18}
-                    color={colors.onSurfaceVariant}
-                  />
-                </TouchableOpacity>
-              )}
+                        ],
+                      );
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="person-remove-outline" size={22} color={colors.error} />
+                    <View style={styles.actionTextCol}>
+                      <Text style={[styles.actionTitle, { color: colors.error }]}>
+                        Delete Account
+                      </Text>
+                      <Text style={styles.actionSubtitle}>
+                        Permanently remove your account and all saved data
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color={colors.onSurfaceVariant}
+                    />
+                  </TouchableOpacity>
+                )}
+              </View>
             </View>
-          </View>
-        )}
+          )}
 
         {/* About */}
         <View style={styles.section}>
@@ -1629,6 +1635,29 @@ export default function SettingsScreen() {
               medical diagnoses and is not a substitute for clinical advice from
               a board-certified pediatrician.
             </Text>
+            {remoteConfig.privacyPolicyUrl && (
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 4,
+                  marginTop: 10,
+                }}
+                onPress={() => void Linking.openURL(remoteConfig.privacyPolicyUrl!)}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={{
+                    fontSize: 13,
+                    fontWeight: '600',
+                    color: colors.primary,
+                  }}
+                >
+                  View Privacy Policy
+                </Text>
+                <Ionicons name="open-outline" size={14} color={colors.primary} />
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </ModalSheet>

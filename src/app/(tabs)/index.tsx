@@ -38,6 +38,7 @@ export default function DashboardScreen() {
     doctors,
     primaryDoctor,
     addChild,
+    remoteConfig,
     colors,
   } = useApp();
 
@@ -299,35 +300,37 @@ export default function DashboardScreen() {
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[
-              styles.actionBtn,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.outlineVariant,
-              },
-            ]}
-            onPress={() => router.push('/(tabs)/milestones')}
-            activeOpacity={0.7}
-          >
-            <View
+          {remoteConfig.milestonesEnabled && (
+            <TouchableOpacity
               style={[
-                styles.actionIconBox,
-                { backgroundColor: colors.successContainer },
+                styles.actionBtn,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.outlineVariant,
+                },
               ]}
+              onPress={() => router.push('/(tabs)/milestones')}
+              activeOpacity={0.7}
             >
-              <Ionicons
-                name="ribbon-outline"
-                size={20}
-                color={colors.success}
-              />
-            </View>
-            <Text
-              style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}
-            >
-              Milestones
-            </Text>
-          </TouchableOpacity>
+              <View
+                style={[
+                  styles.actionIconBox,
+                  { backgroundColor: colors.successContainer },
+                ]}
+              >
+                <Ionicons
+                  name="ribbon-outline"
+                  size={20}
+                  color={colors.success}
+                />
+              </View>
+              <Text
+                style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}
+              >
+                Milestones
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Clinical Priority Alert (Due Vaccines) */}
@@ -406,19 +409,21 @@ export default function DashboardScreen() {
         </View>
 
         <View style={styles.statsGrid}>
-          <StatCard
-            title="Development"
-            value={activeChild ? `${milestonePercent}%` : '—'}
-            subtitle={
-              activeChild
-                ? `${achievedMilestones} of ${totalMilestones} milestones`
-                : 'No child selected'
-            }
-            iconName="ribbon-outline"
-            iconColor={colors.primary}
-            iconBgColor={colors.primaryContainer}
-            onPress={() => router.push('/(tabs)/milestones')}
-          />
+          {remoteConfig.milestonesEnabled && (
+            <StatCard
+              title="Development"
+              value={activeChild ? `${milestonePercent}%` : '—'}
+              subtitle={
+                activeChild
+                  ? `${achievedMilestones} of ${totalMilestones} milestones`
+                  : 'No child selected'
+              }
+              iconName="ribbon-outline"
+              iconColor={colors.primary}
+              iconBgColor={colors.primaryContainer}
+              onPress={() => router.push('/(tabs)/milestones')}
+            />
+          )}
           <StatCard
             title="Vaccines"
             value={activeChild ? `${completedVaccineCount}` : '—'}

@@ -249,6 +249,7 @@ export const getAppConfig = httpAction(async (_ctx, request) =>
       cloudSyncEnabled: envFlag('ENABLE_CLOUD_SYNC'),
       familySharingEnabled: envFlag('ENABLE_FAMILY_SHARING'),
       milestonesEnabled: envFlag('ENABLE_MILESTONES_TAB', false),
+      privacyPolicyUrl: process.env.PRIVACY_POLICY_URL?.trim() || null,
     },
     { headers: { ...getCorsHeaders(request), 'Cache-Control': 'no-store' } },
   ),
