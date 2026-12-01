@@ -19,12 +19,21 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
-/** Public remote feature flags controlled by Convex env vars (e.g. ENABLE_DEMO_MODE). */
+const envFlag = (key: string): boolean => {
+  const raw = (process.env[key] ?? 'true').trim().toLowerCase();
+  return raw !== 'false' && raw !== '0';
+};
+
+/** Public remote feature flags controlled by Convex env vars. */
 export const getAppConfig = httpAction(async () => {
-  const raw = (process.env.ENABLE_DEMO_MODE ?? 'true').trim().toLowerCase();
-  const demoEnabled = raw !== 'false' && raw !== '0';
   return Response.json(
-    { demoEnabled },
+    {
+      demoEnabled: envFlag('ENABLE_DEMO_MODE'),
+      googleAuthEnabled: envFlag('ENABLE_GOOGLE_AUTH'),
+      localAuthEnabled: envFlag('ENABLE_LOCAL_AUTH'),
+      cloudSyncEnabled: envFlag('ENABLE_CLOUD_SYNC'),
+      familySharingEnabled: envFlag('ENABLE_FAMILY_SHARING'),
+    },
     { headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' } },
   );
 });

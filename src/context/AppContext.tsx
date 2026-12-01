@@ -98,6 +98,14 @@ export interface AppUser {
   provider: AuthProviderType;
 }
 
+export interface RemoteAppConfig {
+  demoEnabled: boolean;
+  googleAuthEnabled: boolean;
+  localAuthEnabled: boolean;
+  cloudSyncEnabled: boolean;
+  familySharingEnabled: boolean;
+}
+
 function toUnifiedAppUser(
   rawUser: Record<string, any>,
   provider: Exclude<AuthProviderType, 'demo'>,
@@ -259,6 +267,7 @@ interface AppContextValue {
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
   isDemoEnabled: boolean;
+  remoteConfig: RemoteAppConfig;
 
   // Theme & Appearance (react-native-paper MD3)
   themeMode: ThemeMode;
@@ -294,9 +303,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<Error | null>(null);
-  const [isDemoEnabled, setIsDemoEnabled] = useState<boolean>(
-    AUTH_PROVIDERS.demo.active,
-  );
+  const [remoteConfig, setRemoteConfig] = useState<RemoteAppConfig>({
+    demoEnabled: AUTH_PROVIDERS.demo.active,
+    googleAuthEnabled: AUTH_PROVIDERS.google.active,
+    localAuthEnabled: AUTH_PROVIDERS.local.active,
+    cloudSyncEnabled: true,
+    familySharingEnabled: true,
+  });
 
   useEffect(() => {
     const baseUrl = getConvexSiteBaseUrl();
@@ -304,16 +317,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     let active = true;
     fetch(`${baseUrl}/config`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { demoEnabled?: boolean } | null) => {
-        if (active && typeof data?.demoEnabled === 'boolean') {
-          setIsDemoEnabled(data.demoEnabled);
-        }
+      .then((data: Partial<RemoteAppConfig> | null) => {
+        if (!active || !data) return;
+        setRemoteConfig((prev) => ({
+          demoEnabled:
+            typeof data.demoEnabled === 'boolean'
+              ? data.demoEnabled
+              : prev.demoEnabled,
+          googleAuthEnabled:
+            typeof data.googleAuthEnabled === 'boolean'
+              ? data.googleAuthEnabled
+              : prev.googleAuthEnabled,
+          localAuthEnabled:
+            typeof data.localAuthEnabled === 'boolean'
+              ? data.localAuthEnabled
+              : prev.localAuthEnabled,
+          cloudSyncEnabled:
+            typeof data.cloudSyncEnabled === 'boolean'
+              ? data.cloudSyncEnabled
+              : prev.cloudSyncEnabled,
+          familySharingEnabled:
+            typeof data.familySharingEnabled === 'boolean'
+              ? data.familySharingEnabled
+              : prev.familySharingEnabled,
+        }));
       })
       .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
+
+  const isDemoEnabled = remoteConfig.demoEnabled;
   const [demoDataOperation, setDemoDataOperation] = useState<{
     message: string;
     progress: number;
@@ -373,6 +408,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     useState<boolean>(() => getCloudSyncEnabledSync());
 
   const isCloudSyncEnabled = Boolean(
+    remoteConfig.cloudSyncEnabled &&
     currentUser &&
     currentUser.provider !== 'demo' &&
     cloudSyncSettingEnabled &&
@@ -941,6 +977,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       signOut,
       deleteAccount,
       isDemoEnabled,
+      remoteConfig,
       weightUnit,
       setWeightUnit,
       heightUnit,
@@ -974,6 +1011,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       signOut,
       deleteAccount,
       isDemoEnabled,
+      remoteConfig,
       weightUnit,
       setWeightUnit,
       heightUnit,

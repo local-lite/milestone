@@ -25,6 +25,7 @@ export default function LoginScreen() {
     signInWithLocal,
     signUpWithLocal,
     isDemoEnabled,
+    remoteConfig,
     isLoadingAuth,
     authError,
     colors,
@@ -40,7 +41,10 @@ export default function LoginScreen() {
   const [localError, setLocalError] = useState<string | null>(null);
 
   const isAnyLoading = isLoadingAuth || loadingProvider !== null;
-  const hasSocialProviders = AUTH_PROVIDERS.google.active;
+  const showLocal = AUTH_PROVIDERS.local.active && remoteConfig.localAuthEnabled;
+  const showGoogle =
+    AUTH_PROVIDERS.google.active && remoteConfig.googleAuthEnabled;
+  const hasSocialProviders = showGoogle;
 
   const handleLocalSubmit = async () => {
     setLocalError(null);
@@ -152,7 +156,7 @@ export default function LoginScreen() {
           )}
 
           {/* Local Email / Password Form */}
-          {AUTH_PROVIDERS.local.active && (
+          {showLocal && (
             <View style={styles.inputsGroup}>
               {authMode === 'signup' && (
                 <View style={styles.inputBox}>
@@ -237,7 +241,7 @@ export default function LoginScreen() {
           )}
 
           {/* OR Divider */}
-          {AUTH_PROVIDERS.local.active && hasSocialProviders && (
+          {showLocal && (hasSocialProviders || isDemoEnabled) && (
             <View style={styles.dividerRow}>
               <View style={styles.dividerLine} />
               <Text style={styles.dividerText}>OR</Text>
@@ -248,7 +252,7 @@ export default function LoginScreen() {
           {/* Social & Demo Buttons */}
           {(hasSocialProviders || isDemoEnabled) && (
             <View style={styles.socialGroup}>
-              {AUTH_PROVIDERS.google.active && (
+              {showGoogle && (
                 <TouchableOpacity
                   style={[styles.socialBtn, isAnyLoading && styles.disabledBtn]}
                   onPress={handleGoogleSignIn}
@@ -300,7 +304,7 @@ export default function LoginScreen() {
           )}
 
           {/* Footer Toggle */}
-          {AUTH_PROVIDERS.local.active && (
+          {showLocal && (
             <View style={styles.footerRow}>
               <Text style={styles.footerText}>
                 {authMode === 'signin'

@@ -224,6 +224,7 @@ export default function SettingsScreen() {
     signOut,
     deleteAccount,
     isDemoEnabled,
+    remoteConfig,
     themeMode,
     colors,
     weightUnit,
@@ -608,7 +609,7 @@ export default function SettingsScreen() {
             </View>
 
             {/* Quick Actions Row (Cloud Sharing) */}
-            {isCloudSyncEnabled && (
+            {isCloudSyncEnabled && remoteConfig.familySharingEnabled && (
               <View style={styles.familyActionsRow}>
                 <TouchableOpacity
                   style={styles.familyInviteBtn}
@@ -1709,7 +1710,7 @@ export default function SettingsScreen() {
       />
 
       {/* Family Sharing Modals */}
-      {isCloudSyncEnabled && (
+      {isCloudSyncEnabled && remoteConfig.familySharingEnabled && (
         <>
           <InviteFamilyModal
             visible={isInviteFamilyOpen}
