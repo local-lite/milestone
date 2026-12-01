@@ -1,11 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useApp } from '../../context/AppContext';
 import { useTheme } from '../../context/ThemeContext';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  const { remoteConfig } = useApp();
 
   return (
     <Tabs
@@ -46,10 +48,11 @@ export default function TabLayout() {
           ),
         }}
       />
-      {/* <Tabs.Screen
+      <Tabs.Screen
         name="milestones"
         options={{
           title: 'Milestones',
+          href: remoteConfig.milestonesEnabled ? undefined : null,
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'ribbon' : 'ribbon-outline'}
@@ -58,7 +61,7 @@ export default function TabLayout() {
             />
           ),
         }}
-      /> */}
+      />
       <Tabs.Screen
         name="vaccines"
         options={{

@@ -248,6 +248,7 @@ export const getAppConfig = httpAction(async (_ctx, request) =>
       localAuthEnabled: envFlag('ENABLE_LOCAL_AUTH'),
       cloudSyncEnabled: envFlag('ENABLE_CLOUD_SYNC'),
       familySharingEnabled: envFlag('ENABLE_FAMILY_SHARING'),
+      milestonesEnabled: envFlag('ENABLE_MILESTONES_TAB', false),
     },
     { headers: { ...getCorsHeaders(request), 'Cache-Control': 'no-store' } },
   ),

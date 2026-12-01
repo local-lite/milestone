@@ -104,6 +104,7 @@ export interface RemoteAppConfig {
   localAuthEnabled: boolean;
   cloudSyncEnabled: boolean;
   familySharingEnabled: boolean;
+  milestonesEnabled: boolean;
 }
 
 function toUnifiedAppUser(
@@ -310,6 +311,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     localAuthEnabled: AUTH_PROVIDERS.local.active,
     cloudSyncEnabled: true,
     familySharingEnabled: true,
+    milestonesEnabled: false,
   });
 
   useEffect(() => {
@@ -341,6 +343,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
             typeof data.familySharingEnabled === 'boolean'
               ? data.familySharingEnabled
               : prev.familySharingEnabled,
+          milestonesEnabled:
+            typeof data.milestonesEnabled === 'boolean'
+              ? data.milestonesEnabled
+              : prev.milestonesEnabled,
         }));
       })
       .catch(() => {});
