@@ -15,9 +15,19 @@ const PBKDF2_ITERATIONS = 100_000;
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
+
+/** Public remote feature flags controlled by Convex env vars (e.g. ENABLE_DEMO_MODE). */
+export const getAppConfig = httpAction(async () => {
+  const raw = (process.env.ENABLE_DEMO_MODE ?? 'true').trim().toLowerCase();
+  const demoEnabled = raw !== 'false' && raw !== '0';
+  return Response.json(
+    { demoEnabled },
+    { headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' } },
+  );
+});
 
 const localJwks = createLocalJWKSet(jwks);
 

@@ -223,6 +223,7 @@ export default function SettingsScreen() {
     isSignedIn,
     signOut,
     deleteAccount,
+    isDemoEnabled,
     themeMode,
     colors,
     weightUnit,
@@ -1406,11 +1407,12 @@ export default function SettingsScreen() {
         </View>
 
         {/* Data & Account Management */}
-        {(currentUser?.provider === 'demo' || isSignedIn) && (
+        {((isDemoEnabled && currentUser?.provider === 'demo') ||
+          (isSignedIn && currentUser?.provider !== 'demo')) && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Data &amp; Account</Text>
             <View style={styles.card}>
-              {currentUser?.provider === 'demo' && (
+              {isDemoEnabled && currentUser?.provider === 'demo' && (
                 <>
                   <TouchableOpacity
                     style={styles.actionRow}

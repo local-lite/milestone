@@ -24,6 +24,7 @@ export default function LoginScreen() {
     signInAsDemoUser,
     signInWithLocal,
     signUpWithLocal,
+    isDemoEnabled,
     isLoadingAuth,
     authError,
     colors,
@@ -245,7 +246,7 @@ export default function LoginScreen() {
           )}
 
           {/* Social & Demo Buttons */}
-          {(hasSocialProviders || AUTH_PROVIDERS.demo.active) && (
+          {(hasSocialProviders || isDemoEnabled) && (
             <View style={styles.socialGroup}>
               {AUTH_PROVIDERS.google.active && (
                 <TouchableOpacity
@@ -271,7 +272,7 @@ export default function LoginScreen() {
                 </TouchableOpacity>
               )}
 
-              {AUTH_PROVIDERS.demo.active && (
+              {isDemoEnabled && (
                 <TouchableOpacity
                   style={[styles.tonalBtn, isAnyLoading && styles.disabledBtn]}
                   onPress={handleDemoSignIn}

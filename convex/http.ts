@@ -2,11 +2,18 @@ import { httpRouter } from 'convex/server';
 import {
   exchangeGoogleOAuthCode,
   exchangeOAuthToken,
+  getAppConfig,
   handleLocalAuth,
   handleLocalAuthRefresh,
 } from './auth';
 
 const http = httpRouter();
+
+http.route({
+  path: '/config',
+  method: 'GET',
+  handler: getAppConfig,
+});
 
 http.route({
   path: '/auth/exchange',

@@ -13,6 +13,7 @@ import { AccessProvider, type MilestoneAccessEvaluator } from '../access';
 import {
   AUTH_PROVIDERS,
   deleteCurrentLocalUser,
+  getConvexSiteBaseUrl,
   getLocalAuthEngine,
   googleAuthClient,
   initLocalAuthEngine,
@@ -257,6 +258,7 @@ interface AppContextValue {
   signInAsDemoUser: () => Promise<AppUser>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
+  isDemoEnabled: boolean;
 
   // Theme & Appearance (react-native-paper MD3)
   themeMode: ThemeMode;
@@ -292,6 +294,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<Error | null>(null);
+  const [isDemoEnabled, setIsDemoEnabled] = useState<boolean>(
+    AUTH_PROVIDERS.demo.active,
+  );
+
+  useEffect(() => {
+    const baseUrl = getConvexSiteBaseUrl();
+    if (!baseUrl) return;
+    let active = true;
+    fetch(`${baseUrl}/config`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { demoEnabled?: boolean } | null) => {
+        if (active && typeof data?.demoEnabled === 'boolean') {
+          setIsDemoEnabled(data.demoEnabled);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const [demoDataOperation, setDemoDataOperation] = useState<{
     message: string;
     progress: number;
@@ -918,6 +940,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       signInAsDemoUser,
       signOut,
       deleteAccount,
+      isDemoEnabled,
       weightUnit,
       setWeightUnit,
       heightUnit,
@@ -950,6 +973,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       signInAsDemoUser,
       signOut,
       deleteAccount,
+      isDemoEnabled,
       weightUnit,
       setWeightUnit,
       heightUnit,
