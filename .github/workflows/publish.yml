@@ -72,6 +72,6 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
           packageName: ${{ inputs.package_name }}
           releaseFiles: release-artifacts/*.aab
-          tracks: ${{ inputs.track || 'alpha' }}
+          track: ${{ inputs.track || 'alpha' }}
           status: completed
           whatsNewDirectory: whatsnew
