@@ -93,7 +93,7 @@ export async function signOutLocal(): Promise<void> {
   return engine.signOut();
 }
 
-/** Changes the password of a signed-in local account (verifies the old one). */
+/** Changes the password of a signed-in local account (local SQLite + Convex sync). */
 export async function changeLocalPassword(
   userId: string,
   oldPassword: string,
@@ -101,11 +101,47 @@ export async function changeLocalPassword(
 ): Promise<void> {
   const engine = await initLocalAuthEngine();
   const active = await engine.getCurrentUser();
+  const targetUserId = active?.id || userId;
   await engine.changePassword({
-    userId: active?.id || userId,
+    userId: targetUserId,
     oldPassword,
     newPassword,
   });
+
+  const baseUrl = getConvexSiteBaseUrl();
+  if (!baseUrl || !active?.email) return;
+
+  try {
+    const res = await fetch(`${baseUrl}/auth/local/password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: active.email.trim().toLowerCase(),
+        oldPassword,
+        newPassword,
+        displayName: active.displayName,
+      }),
+    });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      // Revert local password so local & cloud credentials never diverge on server rejection.
+      await engine
+        .changePassword({
+          userId: targetUserId,
+          oldPassword: newPassword,
+          newPassword: oldPassword,
+        })
+        .catch(() => {});
+      throw new Error(data.error || 'Could not update cloud password.');
+    }
+  } catch (err: any) {
+    // Allow offline local password changes; rethrow explicit server rejections.
+    if (err instanceof TypeError) {
+      console.warn('[local-auth] Offline during password change; cloud password will sync on next reset.');
+      return;
+    }
+    throw err;
+  }
 }
 
 /** Permanently deletes the currently signed-in local account and its session. */

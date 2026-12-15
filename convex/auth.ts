@@ -406,6 +406,72 @@ export const handleLocalAuthRefresh = postAction(async (ctx, request, json) => {
   return json({ token });
 }, 'Session expired. Please sign in again.', 401);
 
+/** POST /auth/local/password — verifies current password and updates the password hash. */
+export const handleLocalChangePassword = postAction(async (ctx, request, json) => {
+  const body = (await request.json()) as {
+    email?: string;
+    oldPassword?: string;
+    newPassword?: string;
+    displayName?: string;
+  };
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const oldPassword = typeof body.oldPassword === 'string' ? body.oldPassword : '';
+  const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+  const limited = await enforceAuthRateLimit(ctx, request, 'local-password', email || 'anon');
+  if (limited) return limited;
+
+  if (!email.includes('@') || !oldPassword) {
+    return json({ error: 'Valid email and current password are required.' }, 400);
+  }
+  if (newPassword.length < 8) {
+    return json({ error: 'New password must be at least 8 characters.' }, 400);
+  }
+
+  const existing = await ctx.runQuery(internal.auth.getLocalUserByEmail, { email });
+  const subject = resolveUnifiedUserId({ id: email, email }, 'local', {
+    requireVerifiedEmail: false,
+  });
+  const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  const passwordHash = await derivePasswordHash(newPassword, salt);
+
+  if (existing) {
+    const candidateHash = await derivePasswordHash(oldPassword, existing.salt);
+    if (!constantTimeEqual(candidateHash, existing.passwordHash)) {
+      return json({ error: 'Current password is incorrect.' }, 401);
+    }
+    await ctx.runMutation(internal.auth.updateLocalUserPassword, {
+      id: existing._id,
+      passwordHash,
+      salt,
+    });
+  } else {
+    const displayName =
+      typeof body.displayName === 'string' && body.displayName.trim()
+        ? body.displayName.trim()
+        : email.split('@')[0];
+    await ctx.runMutation(internal.auth.createLocalUser, {
+      userId: subject,
+      email,
+      displayName,
+      passwordHash,
+      salt,
+    });
+  }
+
+  const displayName =
+    existing?.displayName ||
+    (typeof body.displayName === 'string' && body.displayName.trim()
+      ? body.displayName.trim()
+      : email.split('@')[0]);
+  const token = await mintSyncJwt({
+    provider: 'local',
+    subject,
+    name: displayName,
+    email,
+  });
+  return json({ ok: true, token });
+}, 'Could not update password.');
+
 /** POST /auth/google/token — proxies Google OAuth code exchange with server-side secret. */
 export const exchangeGoogleOAuthCode = postAction(async (ctx, request, _json, cors) => {
   const limited = await enforceAuthRateLimit(ctx, request, 'google-code', 'exchange');

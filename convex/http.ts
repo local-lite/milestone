@@ -5,6 +5,7 @@ import {
   getAppConfig,
   handleLocalAuth,
   handleLocalAuthRefresh,
+  handleLocalChangePassword,
   handleLocalForgotPassword,
   handleLocalResetPassword,
 } from './auth';
@@ -87,6 +88,18 @@ http.route({
   path: '/auth/local/reset',
   method: 'POST',
   handler: handleLocalResetPassword,
+});
+
+http.route({
+  path: '/auth/local/password',
+  method: 'OPTIONS',
+  handler: handleLocalChangePassword,
+});
+
+http.route({
+  path: '/auth/local/password',
+  method: 'POST',
+  handler: handleLocalChangePassword,
 });
 
 export default http;
