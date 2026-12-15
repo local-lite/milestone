@@ -1,5 +1,5 @@
 import type { LocalFirstClient } from 'local-lite';
-import { uuidv4 } from 'local-lite/uuid';
+import { generateUUID } from 'local-lite/uuid';
 import { api } from '../../convex/_generated/api';
 import type { OAuthProvider } from '../auth';
 import { getSharedConvexClient, getSyncClient } from '../db';
@@ -119,7 +119,7 @@ async function persistMembersLocally(
       if (match?.id) {
         await syncClient.update('family_members', match.id, payload);
       } else {
-        const rowId = uuidv4();
+        const rowId = generateUUID();
         await syncClient.insert('family_members', rowId, {
           id: rowId,
           ...payload,

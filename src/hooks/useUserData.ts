@@ -1,6 +1,6 @@
 import type { LocalFirstClient } from 'local-lite';
 import { useLiveQueries } from 'local-lite/react';
-import { uuidv4 } from 'local-lite/uuid';
+import { generateUUID } from 'local-lite/uuid';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { accessEngine, type MilestoneAccessEvaluator } from '../access';
 import type { OAuthProvider } from '../auth';
@@ -285,7 +285,7 @@ export function useUserData(
     (data: Omit<Child, 'id'>) => {
       const newChild: Child = {
         ...data,
-        id: uuidv4(),
+        id: generateUUID(),
         isActive: true,
         allergies: data.allergies || [],
       };
@@ -334,7 +334,7 @@ export function useUserData(
       safePersist((c) =>
         existing?.id
           ? c.update('milestones', existing.id, payload)
-          : c.insert('milestones', { id: uuidv4(), ...payload }),
+          : c.insert('milestones', { id: generateUUID(), ...payload }),
       );
     },
     [activeChildId, live.data.milestones, safePersist],
@@ -364,7 +364,7 @@ export function useUserData(
       safePersist((c) =>
         existing?.id
           ? c.update('vaccines', existing.id, payload)
-          : c.insert('vaccines', { id: uuidv4(), ...payload }),
+          : c.insert('vaccines', { id: generateUUID(), ...payload }),
       );
     },
     [activeChildId, live.data.vaccines, safePersist],
@@ -374,7 +374,7 @@ export function useUserData(
     (med: Omit<Medication, 'id' | 'childId' | 'doseHistory'>) => {
       if (!activeChildId) return;
       safePersist((c) =>
-        c.insert('medications', { ...med, id: uuidv4(), childId: activeChildId, doseHistory: [] }),
+        c.insert('medications', { ...med, id: generateUUID(), childId: activeChildId, doseHistory: [] }),
       );
     },
     [activeChildId, safePersist],
@@ -393,7 +393,7 @@ export function useUserData(
       const target = medications.find((m) => m.id === medId);
       if (!target) return;
       const now = timestamp || new Date().toISOString();
-      const doseHistory = [{ id: uuidv4(), timestamp: now, notes, givenBy }, ...target.doseHistory];
+      const doseHistory = [{ id: generateUUID(), timestamp: now, notes, givenBy }, ...target.doseHistory];
       safePersist((c) => c.update('medications', medId, { lastDoseTime: now, doseHistory }));
     },
     [medications, safePersist],
@@ -407,7 +407,7 @@ export function useUserData(
   const addGrowthRecord = useCallback(
     (rec: Omit<GrowthRecord, 'id' | 'childId'>) => {
       if (!activeChildId) return;
-      safePersist((c) => c.insert('growth', { ...rec, id: uuidv4(), childId: activeChildId }));
+      safePersist((c) => c.insert('growth', { ...rec, id: generateUUID(), childId: activeChildId }));
     },
     [activeChildId, safePersist],
   );
@@ -434,7 +434,7 @@ export function useUserData(
       safePersist((c) =>
         existing?.id
           ? c.update('teeth', existing.id, payload)
-          : c.insert('teeth', { id: uuidv4(), ...payload }),
+          : c.insert('teeth', { id: generateUUID(), ...payload }),
       );
     },
     [activeChildId, live.data.teeth, safePersist],
@@ -443,7 +443,7 @@ export function useUserData(
   const addDoctorVisit = useCallback(
     (visit: Omit<DoctorVisit, 'id' | 'childId'>) => {
       if (!activeChildId) return;
-      safePersist((c) => c.insert('visits', { ...visit, id: uuidv4(), childId: activeChildId }));
+      safePersist((c) => c.insert('visits', { ...visit, id: generateUUID(), childId: activeChildId }));
     },
     [activeChildId, safePersist],
   );
@@ -457,7 +457,7 @@ export function useUserData(
     (log: Omit<SymptomLog, 'id' | 'childId'>) => {
       if (!activeChildId) return;
       safePersist((c) =>
-        c.insert('symptoms', { ...log, id: uuidv4(), childId: activeChildId, resolved: Boolean(log.resolved) }),
+        c.insert('symptoms', { ...log, id: generateUUID(), childId: activeChildId, resolved: Boolean(log.resolved) }),
       );
     },
     [activeChildId, safePersist],
@@ -484,7 +484,7 @@ export function useUserData(
     (doc: Omit<FamilyDoctor, 'id'>) => {
       const newDoc: FamilyDoctor = {
         ...doc,
-        id: uuidv4(),
+        id: generateUUID(),
         familyId: doc.familyId || activeChild?.familyId || 'fam_local_default',
         isPrimary: doc.isPrimary ?? doctors.length === 0,
       };

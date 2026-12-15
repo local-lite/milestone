@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { uuidv4 } from 'local-lite/uuid';
+import { generateUUID } from 'local-lite/uuid';
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import {
@@ -118,7 +118,7 @@ const AddChildForm: React.FC<AddChildModalProps> = ({
           currentUser?.id,
           currentUser?.provider,
         );
-        const photoKeyId = initialData?.id || uuidv4();
+        const photoKeyId = initialData?.id || generateUUID();
         if (photoUri) {
           const blob = await saveChildPhoto(client, photoKeyId, photoUri);
           finalPhotoUri = blob.remoteUrl || blob.localPath || photoUri;

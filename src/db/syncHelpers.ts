@@ -1,5 +1,5 @@
 import type { LocalFirstClient } from 'local-lite';
-import { uuidv4 } from 'local-lite/uuid';
+import { generateUUID } from 'local-lite/uuid';
 import { MILESTONES_CATALOG } from '../constants/milestonesData';
 import { PRIMARY_TEETH } from '../constants/teethData';
 import { VACCINES_CATALOG } from '../constants/vaccinesData';
@@ -136,7 +136,7 @@ export async function seedChildRecordsByDob(
         });
       } else {
         await tx.insert('milestones', {
-          id: uuidv4(),
+          id: generateUUID(),
           childId: child.id,
           familyId: fam,
           milestoneId: item.milestoneId,
@@ -170,7 +170,7 @@ export async function seedChildRecordsByDob(
         });
       } else {
         await tx.insert('vaccines', {
-          id: uuidv4(),
+          id: generateUUID(),
           childId: child.id,
           familyId: fam,
           vaccineId: item.vaccineId,
@@ -204,7 +204,7 @@ export async function seedChildRecordsByDob(
         });
       } else {
         await tx.insert('teeth', {
-          id: uuidv4(),
+          id: generateUUID(),
           childId: child.id,
           familyId: fam,
           toothId: item.toothId,
