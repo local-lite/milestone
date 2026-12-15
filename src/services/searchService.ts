@@ -34,12 +34,7 @@ export async function ensureSearchIndices(
         table: cfg.table,
         columns: [...cfg.columns],
       });
-      const existing = await client.findMany<
-        { id: string } & Record<string, unknown>
-      >(cfg.table);
-      if (existing.length > 0) {
-        await client.search.rebuildIndex(cfg.table, existing);
-      }
+      await client.search.rebuildIndex(cfg.table);
     } catch (err) {
       // Non-fatal: FTS5 may be unavailable in some web builds.
       console.warn(`[local-lite search] Could not index "${cfg.table}":`, err);
