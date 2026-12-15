@@ -218,8 +218,9 @@ export default function SettingsScreen() {
     activeChild,
     activeAge,
     setActiveChildId,
-    resetToSampleData,
+    seedChildRecords,
     clearDemoData,
+    can,
     childrenList,
     currentUser,
     isSignedIn,
@@ -332,21 +333,36 @@ export default function SettingsScreen() {
     );
   };
 
-  const handleResetDemoData = () => {
+  const handleSeedChildRecords = () => {
+    if (!activeChild) {
+      Alert.alert(
+        'No Child Selected',
+        'Create a child profile first, then seed their age-expected records.',
+      );
+      return;
+    }
     Alert.alert(
-      'Restore Demo Dataset',
-      'This will reset your data to the sample clinical profile for Kim Alexandra (14 months), including standard vaccines, vitals, and CDC milestones.',
+      `Seed Records for ${activeChild.name}`,
+      `Mark all milestones, vaccines, and baby teeth expected by ${activeChild.name}'s date of birth (${activeChild.birthDate} • ${activeAge.formatted}) as completed? Existing completed records will be kept.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Restore Demo',
-          style: 'destructive',
+          text: 'Seed Records',
           onPress: async () => {
-            await resetToSampleData();
-            Alert.alert(
-              'Restored',
-              'Sample profile for Kim Alexandra restored successfully.',
-            );
+            try {
+              const res = await seedChildRecords(activeChild.id);
+              Alert.alert(
+                res.totalSeeded === 0 ? 'Already Up to Date' : 'Records Seeded',
+                res.totalSeeded === 0
+                  ? `All age-expected records for ${activeChild.name} are already completed.`
+                  : `Completed ${res.milestonesSeeded} milestones, ${res.vaccinesSeeded} vaccines, and ${res.teethSeeded} baby teeth for ${activeChild.name}.`,
+              );
+            } catch (err: any) {
+              Alert.alert(
+                'Unable to Seed Records',
+                err?.message || 'Please try again.',
+              );
+            }
           },
         },
       ],
@@ -1414,27 +1430,31 @@ export default function SettingsScreen() {
         </View>
 
         {/* Data & Account Management */}
-        {((isDemoEnabled && currentUser?.provider === 'demo') ||
+        {((activeChild && can('update', 'children')) ||
+          (isDemoEnabled && currentUser?.provider === 'demo') ||
           (isSignedIn && currentUser?.provider !== 'demo')) && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Data &amp; Account</Text>
               <View style={styles.card}>
-                {isDemoEnabled && currentUser?.provider === 'demo' && (
+                {activeChild && can('update', 'children') && (
                   <>
                     <TouchableOpacity
                       style={styles.actionRow}
-                      onPress={handleResetDemoData}
+                      onPress={handleSeedChildRecords}
                       activeOpacity={0.7}
                     >
                       <Ionicons
-                        name="refresh-circle-outline"
+                        name="sparkles-outline"
                         size={22}
-                        color={colors.warning}
+                        color={colors.primary}
                       />
                       <View style={styles.actionTextCol}>
-                        <Text style={styles.actionTitle}>Seed Demo Data</Text>
+                        <Text style={styles.actionTitle}>
+                          Seed Records by Date of Birth
+                        </Text>
                         <Text style={styles.actionSubtitle}>
-                          Load the sample demo profile (Kim Alexandra, 14 mo)
+                          Auto-complete expected milestones, vaccines &amp; teeth for{' '}
+                          {activeChild.name} ({activeAge.formatted})
                         </Text>
                       </View>
                       <Ionicons
@@ -1443,26 +1463,32 @@ export default function SettingsScreen() {
                         color={colors.onSurfaceVariant}
                       />
                     </TouchableOpacity>
-                    <View style={styles.divider} />
-                    <TouchableOpacity
-                      style={styles.actionRow}
-                      onPress={handleClearDemoData}
-                      activeOpacity={0.7}
-                    >
-                      <Ionicons name="trash-outline" size={22} color={colors.error} />
-                      <View style={styles.actionTextCol}>
-                        <Text style={styles.actionTitle}>Clear Demo Data</Text>
-                        <Text style={styles.actionSubtitle}>
-                          Delete all records from this local profile
-                        </Text>
-                      </View>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={18}
-                        color={colors.onSurfaceVariant}
-                      />
-                    </TouchableOpacity>
+                    {((isDemoEnabled && currentUser?.provider === 'demo') ||
+                      (isSignedIn && currentUser?.provider !== 'demo')) && (
+                      <View style={styles.divider} />
+                    )}
                   </>
+                )}
+
+                {isDemoEnabled && currentUser?.provider === 'demo' && (
+                  <TouchableOpacity
+                    style={styles.actionRow}
+                    onPress={handleClearDemoData}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="trash-outline" size={22} color={colors.error} />
+                    <View style={styles.actionTextCol}>
+                      <Text style={styles.actionTitle}>Clear Demo Data</Text>
+                      <Text style={styles.actionSubtitle}>
+                        Delete all records from this local profile
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color={colors.onSurfaceVariant}
+                    />
+                  </TouchableOpacity>
                 )}
 
                 {isSignedIn && currentUser?.provider !== 'demo' && (

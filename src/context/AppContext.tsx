@@ -35,6 +35,7 @@ import {
   setActiveDatabaseUser,
   stopSyncClient,
 } from '../db';
+import type { SeedChildResult } from '../db/syncHelpers';
 import { useUserData } from '../hooks';
 import { useFamily } from '../hooks/useFamily';
 import {
@@ -210,8 +211,8 @@ interface AppContextValue {
   deleteDoctor: (id: string) => void;
   setPrimaryDoctor: (id: string) => void;
 
-  // Reset
-  resetToSampleData: () => Promise<void>;
+  // Age-based record seeding & demo cleanup
+  seedChildRecords: (childId?: string) => Promise<SeedChildResult>;
   clearDemoData: () => Promise<void>;
 
   // Family & Household Sharing
@@ -409,7 +410,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     medications,
     addChild,
     updateChild,
-    resetToSampleData: resetSampleData,
+    seedRecordsForChild,
     clearDemoData: clearDemoRecords,
     clearUserData,
     reloadUserData,
@@ -445,16 +446,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     [currentUser?.id, clearUserData, reloadUserData, refreshFamily],
   );
 
-  const resetToSampleData = useCallback(async () => {
-    setDemoDataOperation({ message: 'Preparing demo data', progress: 0 });
-    try {
-      await resetSampleData((message, progress) => {
-        setDemoDataOperation({ message, progress });
-      }, family?.id);
-    } finally {
-      setDemoDataOperation(null);
-    }
-  }, [resetSampleData, family?.id]);
+  const seedChildRecords = useCallback(
+    async (childId?: string): Promise<SeedChildResult> => {
+      setDemoDataOperation({ message: 'Preparing age-based records', progress: 0 });
+      try {
+        return await seedRecordsForChild(childId, (message, progress) => {
+          setDemoDataOperation({ message, progress });
+        });
+      } finally {
+        setDemoDataOperation(null);
+      }
+    },
+    [seedRecordsForChild],
+  );
 
   const clearDemoData = useCallback(async () => {
     setDemoDataOperation({
@@ -975,7 +979,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       ...themeContext,
       activeAge,
       addChild: handleAddChild,
-      resetToSampleData,
+      seedChildRecords,
       clearDemoData,
       isCloudSyncEnabled,
       setCloudSyncEnabled,
@@ -1012,7 +1016,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       isLoadingAuth,
       activeAge,
       handleAddChild,
-      resetToSampleData,
+      seedChildRecords,
       clearDemoData,
       isCloudSyncEnabled,
       setCloudSyncEnabled,

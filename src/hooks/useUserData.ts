@@ -4,7 +4,6 @@ import { uuidv4 } from 'local-lite/uuid';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { accessEngine, type MilestoneAccessEvaluator } from '../access';
 import type { OAuthProvider } from '../auth';
-import { INITIAL_DOCTORS } from '../constants/seedData';
 import {
   APP_RELATIONSHIPS,
   getActiveDatabaseUser,
@@ -12,7 +11,10 @@ import {
   setActiveDatabaseUser,
   stopSyncClient,
 } from '../db';
-import { clearAndReseedDb, seedInitialDb } from '../db/syncHelpers';
+import {
+  seedChildRecordsByDob,
+  type SeedChildResult,
+} from '../db/syncHelpers';
 import {
   getActiveChildIdSync,
   setActiveChildIdSync,
@@ -110,16 +112,6 @@ export function useUserData(
 
       try {
         const c = await getSyncClient(user.id, user.provider);
-        if (user.provider === 'demo') {
-          const existing = await c.findMany('children');
-          if (existing.length === 0) await seedInitialDb(c);
-          const docs = await c.findMany('doctors');
-          if (docs.length === 0) {
-            for (const doc of INITIAL_DOCTORS) {
-              await c.insert('doctors', { ...doc, isPrimary: Boolean(doc.isPrimary) }).catch(() => {});
-            }
-          }
-        }
         setClient(c);
       } catch (err) {
         console.warn('Local database unavailable:', err);
@@ -526,21 +518,29 @@ export function useUserData(
     await loadVaultForUser(currentUser);
   }, [currentUser, loadVaultForUser]);
 
-  const resetToSampleData = useCallback(
-    async (onProgress?: (message: string, progress: number) => void, familyId?: string) => {
+  const seedRecordsForChild = useCallback(
+    async (
+      childId?: string,
+      onProgress?: (message: string, progress: number) => void,
+    ): Promise<SeedChildResult> => {
+      const targetChild = childId
+        ? childrenList.find((ch) => ch.id === childId) || null
+        : activeChild;
+      if (!targetChild) {
+        throw new Error('Create or select a child profile first.');
+      }
       setIsLoadingData(true);
       try {
-        onProgress?.('Connecting to local storage', 15);
+        onProgress?.(`Preparing records for ${targetChild.name}`, 10);
         const c = await getSyncClient(currentUser?.id, currentUser?.provider);
-        onProgress?.('Loading sample demo records', 50);
-        await clearAndReseedDb(c, familyId);
+        const result = await seedChildRecordsByDob(c, targetChild, onProgress);
         await live.refetch();
-        onProgress?.('Demo data is ready', 100);
+        return result;
       } finally {
         setIsLoadingData(false);
       }
     },
-    [currentUser, live],
+    [activeChild, childrenList, currentUser, live],
   );
 
   const clearDemoData = useCallback(
@@ -608,7 +608,7 @@ export function useUserData(
     updateDoctor,
     deleteDoctor,
     setPrimaryDoctor,
-    resetToSampleData,
+    seedRecordsForChild,
     clearDemoData,
     clearUserData,
     reloadUserData,

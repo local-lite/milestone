@@ -7,9 +7,29 @@ export interface AgeBreakdown {
   formatted: string;
 }
 
-export function computeAge(birthDateStr: string): AgeBreakdown {
-  const birth = new Date(birthDateStr);
-  const now = new Date();
+function parseBirthDate(birthDateStr: string): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDateStr.trim());
+  if (match) {
+    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  }
+  return new Date(birthDateStr);
+}
+
+export function computeAge(
+  birthDateStr: string,
+  now: Date = new Date(),
+): AgeBreakdown {
+  const birth = parseBirthDate(birthDateStr);
+  if (Number.isNaN(birth.getTime())) {
+    return {
+      years: 0,
+      months: 0,
+      days: 0,
+      totalMonths: 0,
+      totalDays: 0,
+      formatted: '0 days old',
+    };
+  }
 
   let years = now.getFullYear() - birth.getFullYear();
   let months = now.getMonth() - birth.getMonth();

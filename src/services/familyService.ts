@@ -2,7 +2,6 @@ import type { LocalFirstClient } from 'local-lite';
 import { uuidv4 } from 'local-lite/uuid';
 import { api } from '../../convex/_generated/api';
 import type { OAuthProvider } from '../auth';
-import { INITIAL_CHILD_ID } from '../constants/seedData';
 import { getSharedConvexClient, getSyncClient } from '../db';
 import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
 
@@ -321,8 +320,8 @@ export async function previewFamilyInvite(
         memberCount: 1,
         children: [
           {
-            id: INITIAL_CHILD_ID,
-            name: 'Kim Alexandra',
+            id: 'demo-child-001',
+            name: 'Demo Child',
             gender: 'boy',
           },
         ],
