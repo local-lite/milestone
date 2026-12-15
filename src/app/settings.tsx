@@ -23,6 +23,7 @@ import { InviteFamilyModal } from '../components/InviteFamilyModal';
 import { JoinFamilyModal } from '../components/JoinFamilyModal';
 import { MedicalReportModal } from '../components/MedicalReportModal';
 import { ModalSheet } from '../components/ModalSheet';
+import { SeedRecordsModal } from '../components/SeedRecordsModal';
 import { SyncStatusCard } from '../components/SyncStatusCard';
 import { ThemeModal } from '../components/ThemeModal';
 import type { AppThemeColors } from '../constants/theme';
@@ -218,7 +219,6 @@ export default function SettingsScreen() {
     activeChild,
     activeAge,
     setActiveChildId,
-    seedChildRecords,
     clearDemoData,
     can,
     childrenList,
@@ -261,6 +261,7 @@ export default function SettingsScreen() {
   const [isInviteFamilyOpen, setIsInviteFamilyOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isHealthSearchOpen, setIsHealthSearchOpen] = useState(false);
+  const [isSeedModalOpen, setIsSeedModalOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [pendingSyncTarget, setPendingSyncTarget] = useState<boolean | null>(
     null,
@@ -327,42 +328,6 @@ export default function SettingsScreen() {
               }
             } catch { }
             router.replace('/login');
-          },
-        },
-      ],
-    );
-  };
-
-  const handleSeedChildRecords = () => {
-    if (!activeChild) {
-      Alert.alert(
-        'No Child Selected',
-        'Create a child profile first, then seed their age-expected records.',
-      );
-      return;
-    }
-    Alert.alert(
-      `Seed Records for ${activeChild.name}`,
-      `Mark all milestones, vaccines, and baby teeth expected by ${activeChild.name}'s date of birth (${activeChild.birthDate} • ${activeAge.formatted}) as completed? Existing completed records will be kept.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Seed Records',
-          onPress: async () => {
-            try {
-              const res = await seedChildRecords(activeChild.id);
-              Alert.alert(
-                res.totalSeeded === 0 ? 'Already Up to Date' : 'Records Seeded',
-                res.totalSeeded === 0
-                  ? `All age-expected records for ${activeChild.name} are already completed.`
-                  : `Completed ${res.milestonesSeeded} milestones, ${res.vaccinesSeeded} vaccines, and ${res.teethSeeded} baby teeth for ${activeChild.name}.`,
-              );
-            } catch (err: any) {
-              Alert.alert(
-                'Unable to Seed Records',
-                err?.message || 'Please try again.',
-              );
-            }
           },
         },
       ],
@@ -1440,7 +1405,7 @@ export default function SettingsScreen() {
                   <>
                     <TouchableOpacity
                       style={styles.actionRow}
-                      onPress={handleSeedChildRecords}
+                      onPress={() => setIsSeedModalOpen(true)}
                       activeOpacity={0.7}
                     >
                       <Ionicons
@@ -1574,6 +1539,12 @@ export default function SettingsScreen() {
       <ChildSwitcherModal
         visible={isSwitcherOpen}
         onClose={() => setIsSwitcherOpen(false)}
+      />
+
+      <SeedRecordsModal
+        visible={isSeedModalOpen}
+        child={activeChild}
+        onClose={() => setIsSeedModalOpen(false)}
       />
 
       {/* Theme Picker Modal */}

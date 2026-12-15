@@ -15,6 +15,7 @@ import type { Child } from '../types';
 import { computeAge } from '../utils/age';
 import { AddChildModal } from './AddChildModal';
 import { ModalSheet } from './ModalSheet';
+import { SeedRecordsModal } from './SeedRecordsModal';
 
 interface ChildSwitcherModalProps {
   visible: boolean;
@@ -33,12 +34,12 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
     addChild,
     updateChild,
     deleteChild,
-    seedChildRecords,
     can,
   } = useApp();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingChild, setEditingChild] = useState<Child | null>(null);
+  const [seedingChild, setSeedingChild] = useState<Child | null>(null);
   const [openMenuChildId, setOpenMenuChildId] = useState<string | null>(null);
 
   const handleClose = () => {
@@ -49,36 +50,6 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
   const canEdit = can('update', 'children');
   const canDelete = can('delete', 'children');
   const hasActions = canEdit || canDelete;
-
-  const handleSeedByDob = (child: Child) => {
-    const age = computeAge(child.birthDate);
-    Alert.alert(
-      `Seed Records for ${child.name}`,
-      `Mark all milestones, vaccines, and baby teeth expected by ${child.name}'s date of birth (${child.birthDate} • ${age.formatted}) as completed? Existing completed records will be kept.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Seed Records',
-          onPress: async () => {
-            try {
-              const res = await seedChildRecords(child.id);
-              Alert.alert(
-                res.totalSeeded === 0 ? 'Already Up to Date' : 'Records Seeded',
-                res.totalSeeded === 0
-                  ? `All age-expected records for ${child.name} are already completed.`
-                  : `Completed ${res.milestonesSeeded} milestones, ${res.vaccinesSeeded} vaccines, and ${res.teethSeeded} baby teeth for ${child.name}.`,
-              );
-            } catch (err: any) {
-              Alert.alert(
-                'Unable to Seed Records',
-                err?.message || 'Please try again.',
-              );
-            }
-          },
-        },
-      ],
-    );
-  };
 
   const handleDelete = (child: Child) => {
     Alert.alert(
@@ -221,7 +192,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                           style={[styles.dropdownItem, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outlineVariant }]}
                           onPress={() => {
                             setOpenMenuChildId(null);
-                            handleSeedByDob(child);
+                            setSeedingChild(child);
                           }}
                         >
                           <Ionicons name="sparkles-outline" size={17} color={colors.primary} />
@@ -260,6 +231,12 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
           if (editingChild) updateChild(editingChild.id, data);
           else addChild(data);
         }}
+      />
+
+      <SeedRecordsModal
+        visible={Boolean(seedingChild)}
+        child={seedingChild}
+        onClose={() => setSeedingChild(null)}
       />
     </>
   );
