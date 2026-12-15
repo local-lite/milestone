@@ -317,7 +317,7 @@ describe('Milestone Stress & Edge-Case Suite', () => {
         });
       }
       await client.batch(batch);
-      await client.search.rebuildIndex('visits', await client.findMany('visits'));
+      await client.search.rebuildIndex('visits');
 
       const hits = await client.search.query('visits', 'Earache');
       assert.equal(hits.length, 1);

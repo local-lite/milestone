@@ -19,6 +19,22 @@ import { ensureSearchIndices } from '../services/searchService';
 import type { DoctorVisit, Medication, SymptomLog } from '../types';
 import { ModalSheet } from './ModalSheet';
 
+const VISIT_SEARCH_OPTIONS = {
+  limit: 15,
+  highlight: false,
+  select: ['id', 'childId', 'reason', 'date', 'pediatricianName', 'clinic'],
+};
+const SYMPTOM_SEARCH_OPTIONS = {
+  limit: 15,
+  highlight: false,
+  select: ['id', 'childId', 'symptomType', 'severity', 'notes'],
+};
+const MED_SEARCH_OPTIONS = {
+  limit: 15,
+  highlight: false,
+  select: ['id', 'childId', 'name', 'dosage', 'frequency'],
+};
+
 interface HealthSearchModalProps {
   visible: boolean;
   colors: AppThemeColors;
@@ -65,9 +81,9 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
   }, [visible, userId, provider]);
 
   const trimmed = query.trim();
-  const visits = useSearch<DoctorVisit>(client, 'visits', trimmed, { limit: 15, highlight: false });
-  const symptoms = useSearch<SymptomLog>(client, 'symptoms', trimmed, { limit: 15, highlight: false });
-  const meds = useSearch<Medication>(client, 'medications', trimmed, { limit: 15, highlight: false });
+  const visits = useSearch<DoctorVisit>(client, 'visits', trimmed, VISIT_SEARCH_OPTIONS);
+  const symptoms = useSearch<SymptomLog>(client, 'symptoms', trimmed, SYMPTOM_SEARCH_OPTIONS);
+  const meds = useSearch<Medication>(client, 'medications', trimmed, MED_SEARCH_OPTIONS);
 
   const loading = visits.loading || symptoms.loading || meds.loading;
   const total = visits.results.length + symptoms.results.length + meds.results.length;
