@@ -197,24 +197,12 @@ export async function fetchCurrentFamily(
     if (cached) {
       return { family: cached.family, role: cached.role, pendingFamily: null };
     }
-    if (!userId || authProvider === 'demo') {
-      return {
-        family: {
-          id: 'fam_local_default',
-          name: 'My Family',
-          ownerId: 'local_user',
-          inviteCode: 'FAM-DEMO',
-          createdAt: Date.now(),
-        },
-        role: 'owner',
-        pendingFamily: null,
-      };
-    }
+    const isLocalDefault = !userId || authProvider === 'demo';
     return {
       family: {
-        id: `fam_local_${userId}`,
+        id: isLocalDefault ? 'fam_local_default' : `fam_local_${userId}`,
         name: 'My Family',
-        ownerId: userId,
+        ownerId: isLocalDefault ? 'local_user' : userId,
         inviteCode: 'FAM-LOCAL',
         createdAt: Date.now(),
       },
@@ -270,7 +258,7 @@ export async function initDefaultFamily(
     return {
       familyId: 'fam_local_default',
       name: familyName || 'My Family',
-      inviteCode: 'FAM-DEMO',
+      inviteCode: 'FAM-LOCAL',
       role: 'owner',
     };
   }
@@ -311,22 +299,6 @@ export async function previewFamilyInvite(
 }> {
   const client = getSharedConvexClient(userId, authProvider);
   if (!client) {
-    if (inviteCode.trim().toUpperCase() === 'FAM-DEMO') {
-      return {
-        found: true,
-        familyId: 'fam_local_default',
-        name: 'Demo Family',
-        ownerName: 'Demo Parent',
-        memberCount: 1,
-        children: [
-          {
-            id: 'demo-child-001',
-            name: 'Demo Child',
-            gender: 'boy',
-          },
-        ],
-      };
-    }
     return { found: false, error: 'Sign in to join cloud families.' };
   }
 

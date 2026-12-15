@@ -1,7 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import {
   LocalAuthEngine,
-  type LocalUser,
   type SignInResult,
   type SignUpOptions,
 } from 'local-lite/auth';
@@ -197,5 +196,3 @@ export async function getRemoteSyncToken(
   }
   return token;
 }
-
-export { LocalAuthEngine, type LocalUser };

@@ -615,7 +615,7 @@ export default function SettingsScreen() {
                   <Text style={styles.familyCodeSubtitle}>
                     Invite Code:{' '}
                     <Text style={{ fontWeight: '700', color: colors.primary }}>
-                      {family?.inviteCode || 'FAM-DEMO'}
+                      {family?.inviteCode || 'Syncing...'}
                     </Text>
                   </Text>
                 ) : (

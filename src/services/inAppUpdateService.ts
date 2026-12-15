@@ -1,12 +1,12 @@
 import { Alert, Platform } from 'react-native';
 import NativeInAppUpdates from 'native-in-app-updates';
 
-export type UpdateCheckResult =
+type UpdateCheckResult =
   'UPDATE_STARTED' | 'NO_UPDATE_AVAILABLE' | 'NOT_SUPPORTED' | 'ERROR';
 
-export type UpdateMode = 'FLEXIBLE' | 'IMMEDIATE';
+type UpdateMode = 'FLEXIBLE' | 'IMMEDIATE';
 
-export interface CheckForUpdateOptions {
+interface CheckForUpdateOptions {
   mode?: UpdateMode;
   silent?: boolean;
 }
@@ -14,7 +14,7 @@ export interface CheckForUpdateOptions {
 /**
  * Checks if in-app updates via Google Play Core are supported on this device/platform.
  */
-export function isUpdateSupported(): boolean {
+function isUpdateSupported(): boolean {
   return (
     Platform.OS === 'android' &&
     typeof NativeInAppUpdates?.checkAndPromptForUpdate === 'function'

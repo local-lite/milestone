@@ -4,7 +4,7 @@ import {
 } from 'native-access-control';
 import type { ChildRole } from '../types';
 
-export type AppResource =
+type AppResource =
   | 'children'
   | 'milestones'
   | 'vaccines'
@@ -15,9 +15,9 @@ export type AppResource =
   | 'symptoms'
   | 'doctors';
 
-export type AppAction = 'create' | 'read' | 'update' | 'delete' | 'manage';
+type AppAction = 'create' | 'read' | 'update' | 'delete' | 'manage';
 
-export interface AppAccessContext {
+interface AppAccessContext {
   userId?: string;
   childId?: string;
   record?: any;
@@ -35,7 +35,7 @@ export type MilestoneAccessEvaluator = AccessEvaluator<
  * Built with native-access-control (zero-overhead, type-safe RBAC/ABAC).
  * Governs what Parents (Owners), Caregivers (Editors), and Pediatricians (Viewers) can do.
  */
-export const accessControl = createAccessControl<
+const accessControl = createAccessControl<
   ChildRole,
   AppResource,
   AppAction,

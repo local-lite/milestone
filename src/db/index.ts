@@ -28,7 +28,7 @@ export function getActiveDatabaseUser(): string | null {
   return activeUserId;
 }
 
-export function getDatabaseName(userId?: string | null): string {
+function getDatabaseName(userId?: string | null): string {
   const uid = userId !== undefined ? userId : activeUserId;
   if (!uid) {
     return 'milestone_unauthenticated.db';

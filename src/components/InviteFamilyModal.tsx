@@ -30,7 +30,7 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
   const [customNote, setCustomNote] = useState('');
   const [isSending, setIsSending] = useState(false);
 
-  const inviteCode = family?.inviteCode || 'FAM-DEMO';
+  const inviteCode = family?.inviteCode || 'Unavailable';
   const familyName = family?.name || 'My Family';
 
   const handleShare = async () => {

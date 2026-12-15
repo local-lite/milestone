@@ -4,7 +4,7 @@ import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useApp } from '../context/AppContext';
 import type { SymptomLog } from '../types';
 import { CollapsibleSection } from './CollapsibleSection';
-import { DateTimePickerField } from './DatePickerField';
+import { DatePickerField } from './DatePickerField';
 import { ModalSheet, createFormStyles } from './ModalSheet';
 
 interface LogSymptomModalProps {
@@ -60,7 +60,7 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
       onSave={handleSave}
       saveLabel="Save Symptom"
     >
-      <DateTimePickerField
+      <DatePickerField
         label="Date & Time"
         mode="datetime"
         value={timestamp}

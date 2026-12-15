@@ -318,7 +318,6 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   );
 };
 
-export const DateTimePickerField = DatePickerField;
 export default DatePickerField;
 
 const createStyles = (colors: AppThemeColors) =>

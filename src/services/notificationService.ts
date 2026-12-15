@@ -15,7 +15,7 @@ Notifications.setNotificationHandler({
   }),
 });
 
-export const NOTIFICATION_CHANNELS = {
+const NOTIFICATION_CHANNELS = {
   MEDICATIONS: 'medications',
   MILESTONES: 'milestones',
   GENERAL: 'general',
@@ -46,7 +46,7 @@ export async function requestNotificationPermissions(): Promise<boolean> {
   }
 }
 
-export async function triggerLocalNotification(options: {
+async function triggerLocalNotification(options: {
   title: string;
   body: string;
   data?: Record<string, unknown>;
@@ -96,7 +96,7 @@ export async function sendMilestoneActivationNudge(
   });
 }
 
-export interface MedicationScheduleInfo {
+interface MedicationScheduleInfo {
   intervalHours: number | null;
   dueTime: Date;
   nextDoseTime: Date;

@@ -9,9 +9,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { computeAge, useApp } from '../context/AppContext';
+import { useApp } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
 import type { Child } from '../types';
+import { computeAge } from '../utils/age';
 import { AddChildModal } from './AddChildModal';
 import { ModalSheet } from './ModalSheet';
 

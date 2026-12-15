@@ -2,7 +2,7 @@ import type { LocalFirstClient } from 'local-lite';
 
 const indexedClients = new WeakSet<LocalFirstClient>();
 
-export const SEARCH_INDEX_CONFIGS = [
+const SEARCH_INDEX_CONFIGS = [
   {
     table: 'visits',
     columns: ['reason', 'pediatricianName', 'clinic', 'diagnosis', 'instructions'],

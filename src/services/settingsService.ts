@@ -8,7 +8,7 @@ export type WeightUnit = 'kg' | 'lbs';
 export type HeightUnit = 'cm' | 'in';
 export type TemperatureUnit = 'C' | 'F';
 
-export interface AppSettings {
+interface AppSettings {
   themeMode: ThemeMode;
   weightUnit: WeightUnit;
   heightUnit: HeightUnit;
@@ -19,7 +19,7 @@ export interface AppSettings {
   activeChildId: string | null;
 }
 
-export const SETTINGS_KEYS = {
+const SETTINGS_KEYS = {
   THEME_MODE: 'kinder_theme_mode',
   WEIGHT_UNIT: 'kinder_setting_weight_unit',
   HEIGHT_UNIT: 'kinder_setting_height_unit',
@@ -30,7 +30,7 @@ export const SETTINGS_KEYS = {
   ACTIVE_CHILD_ID: 'kinder_active_child_id',
 } as const;
 
-export const DEFAULT_SETTINGS: AppSettings = {
+const DEFAULT_SETTINGS: AppSettings = {
   themeMode: 'device',
   weightUnit: 'kg',
   heightUnit: 'cm',

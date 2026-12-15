@@ -7,10 +7,10 @@ import {
   scheduleMilestoneCheckins,
 } from './notificationService';
 
-export const MEDICATION_REMINDER_JOB_ID = 'milestone_medication_reminders';
-export const MILESTONE_CHECKIN_JOB_ID = 'milestone_developmental_checkins';
+const MEDICATION_REMINDER_JOB_ID = 'milestone_medication_reminders';
+const MILESTONE_CHECKIN_JOB_ID = 'milestone_developmental_checkins';
 
-export interface ReminderScheduleOptions {
+interface ReminderScheduleOptions {
   doseReminders: boolean;
   milestoneReminders: boolean;
   childName?: string;

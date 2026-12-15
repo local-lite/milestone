@@ -16,7 +16,7 @@ import type {
 } from '../types';
 import type { AgeBreakdown } from '../utils/age';
 
-export interface MedicalReportData {
+interface MedicalReportData {
   child: Child;
   age: AgeBreakdown;
   growthRecords: GrowthRecord[];
@@ -42,7 +42,7 @@ const table = (headers: string[], rows: string[][], empty: string) =>
         .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
         .join('')}</tbody></table>`;
 
-export function generateMedicalReportHtml(data: MedicalReportData): string {
+function generateMedicalReportHtml(data: MedicalReportData): string {
   const {
     child,
     age,

@@ -6,18 +6,6 @@ import { VACCINES_CATALOG } from '../constants/vaccinesData';
 import type { Child, ToothPosition } from '../types';
 import { computeAge } from '../utils/age';
 
-export const APP_TABLES = [
-  'children',
-  'milestones',
-  'vaccines',
-  'medications',
-  'growth',
-  'teeth',
-  'visits',
-  'symptoms',
-  'doctors',
-] as const;
-
 export interface SeedChildResult {
   milestonesSeeded: number;
   vaccinesSeeded: number;

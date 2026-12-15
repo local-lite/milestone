@@ -13,11 +13,11 @@ import { getConvexSiteBaseUrl } from './local';
 
 WebBrowser.maybeCompleteAuthSession();
 
-export const GOOGLE_CLIENT_ID =
+const GOOGLE_CLIENT_ID =
   process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ||
   '612502220194-milestone-demo.apps.googleusercontent.com';
 
-export const authStorage = {
+const authStorage = {
   getItem: async (key: string) => {
     try {
       const val = await SecureStore.getItemAsync(key);
@@ -52,7 +52,7 @@ export const authStorage = {
   },
 };
 
-export const getRedirectUri = () => {
+const getRedirectUri = () => {
   if (process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI) {
     return process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI;
   }
@@ -65,7 +65,7 @@ export const getRedirectUri = () => {
   return 'milestone://oauth';
 };
 
-export const authorizeOAuth = async ({
+const authorizeOAuth = async ({
   authorizationUrl,
   redirectUri,
 }: {
@@ -111,7 +111,7 @@ export const authorizeOAuth = async ({
   return { code, state };
 };
 
-export const googleFetch: typeof fetch = async (input, init) => {
+const googleFetch: typeof fetch = async (input, init) => {
   const url =
     typeof input === 'string'
       ? input
@@ -149,7 +149,7 @@ export const googleAuthClient = new GoogleAuthClient({
 
 export type OAuthProvider = 'google';
 
-export type SessionExpiredListener = (reason?: string) => void;
+type SessionExpiredListener = (reason?: string) => void;
 const sessionExpiredListeners = new Set<SessionExpiredListener>();
 
 export function onSessionExpired(listener: SessionExpiredListener): () => void {
@@ -198,5 +198,3 @@ export function resolveCanonicalAuthUser(
 export type { GoogleUser };
 
 export * from './local';
-
-export { AUTH_PROVIDERS } from '../constants/authConfig';

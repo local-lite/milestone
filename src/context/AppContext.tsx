@@ -9,9 +9,8 @@ import {
 } from 'react';
 import { Alert } from 'react-native';
 import { api } from '../../convex/_generated/api';
-import { AccessProvider, type MilestoneAccessEvaluator } from '../access';
+import { AccessProvider } from '../access';
 import {
-  AUTH_PROVIDERS,
   deleteCurrentLocalUser,
   getConvexSiteBaseUrl,
   getLocalAuthEngine,
@@ -26,6 +25,7 @@ import {
   type GoogleUser,
 } from '../auth';
 import { ProgressIndicator } from '../components/ProgressIndicator';
+import { AUTH_PROVIDERS } from '../constants/authConfig';
 import type { AppTheme, AppThemeColors, ThemeMode } from '../constants/theme';
 import {
   getSharedConvexClient,
@@ -36,8 +36,8 @@ import {
   stopSyncClient,
 } from '../db';
 import type { SeedChildResult } from '../db/syncHelpers';
-import { useUserData } from '../hooks';
 import { useFamily } from '../hooks/useFamily';
+import { useUserData } from '../hooks/useUserData';
 import {
   cancelMedicationReminders,
   cancelMilestoneCheckins,
@@ -87,8 +87,6 @@ import type {
 import { computeAge, type AgeBreakdown } from '../utils/age';
 import { useTheme } from './ThemeContext';
 
-export type { HeightUnit, TemperatureUnit, WeightUnit };
-
 export type AuthProviderType = 'google' | 'local' | 'demo';
 
 export interface AppUser {
@@ -123,10 +121,6 @@ function toUnifiedAppUser(
   };
 }
 
-// Re-export utility functions, types, and hooks for component consumers
-export { computeAge, useUserData };
-export type { AgeBreakdown };
-
 interface AppContextValue {
   childrenList: Child[];
   activeChild: Child | null;
@@ -138,11 +132,9 @@ interface AppContextValue {
   deleteChild: (id: string) => void;
 
   // Access Control & RBAC (native-access-control)
-  accessGuard: MilestoneAccessEvaluator;
   activeRole: ChildRole;
   can: (action: string, subject: string, context?: any) => boolean;
   cannot: (action: string, subject: string, context?: any) => boolean;
-  hasRole: (role: ChildRole | ChildRole[] | string) => boolean;
 
   // Milestones
   milestoneRecords: ChildMilestoneRecord[];
@@ -223,8 +215,6 @@ interface AppContextValue {
   familyMembers: FamilyMember[];
   pendingMembers: FamilyMember[];
   pendingFamily: PendingFamily | null;
-  isLoadingFamily: boolean;
-  refreshFamily: () => Promise<void>;
   joinExistingFamily: (
     code: string,
     displayName?: string,
@@ -302,7 +292,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   // Theme & Appearance
   const themeContext = useTheme();
 
-  // Multi-Provider Auth State (Google, GitHub, Demo)
+  // Multi-Provider Auth State (Google, Local, Demo)
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<Error | null>(null);

@@ -4,7 +4,7 @@ import { Text, TextInput, View } from 'react-native';
 import { useApp } from '../context/AppContext';
 import type { Medication } from '../types';
 import { CollapsibleSection } from './CollapsibleSection';
-import { DateTimePickerField } from './DatePickerField';
+import { DatePickerField } from './DatePickerField';
 import { ModalSheet, createFormStyles } from './ModalSheet';
 
 interface LogDoseModalProps {
@@ -47,7 +47,7 @@ export const LogDoseModal: React.FC<LogDoseModalProps> = ({
       saveLabel="Record Dose"
       saveIcon="checkmark-circle"
     >
-      <DateTimePickerField
+      <DatePickerField
         label="Date & Time Given"
         mode="datetime"
         value={doseTime}

@@ -38,7 +38,7 @@ export function useFamily(
         id: user ? `fam_local_${user.id}` : 'fam_local_default',
         name: user?.name ? `${user.name}'s Family` : 'My Family',
         ownerId: userId,
-        inviteCode: user ? 'FAM-LOCAL' : 'FAM-DEMO',
+        inviteCode: 'FAM-LOCAL',
         createdAt: now,
       });
       setFamilyRole('owner');

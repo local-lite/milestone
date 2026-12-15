@@ -3,7 +3,7 @@ import type { BlobRecord } from 'local-lite/storage';
 
 const CHILD_AVATAR_PREFIX = 'child-avatar:';
 
-export function childPhotoKey(childId: string): string {
+function childPhotoKey(childId: string): string {
   return `${CHILD_AVATAR_PREFIX}${childId}`;
 }
 
