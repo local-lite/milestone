@@ -443,8 +443,10 @@ export default function SettingsScreen() {
                 )}
                 <View style={styles.accountInfoCol}>
                   <View style={styles.accountNameRow}>
-                    <Text style={styles.accountName}>{currentUser.name}</Text>
-                    <View style={styles.badgeSuccess}>
+                    <Text style={styles.accountName} numberOfLines={1}>
+                      {currentUser.name}
+                    </Text>
+                    <View style={[styles.badgeSuccess, { flexShrink: 0 }]}>
                       <Text style={styles.badgeSuccessText}>
                         {currentUser.provider === 'local'
                           ? 'Local Account'
@@ -2057,9 +2059,11 @@ const createStyles = (colors: AppThemeColors) =>
     accountNameRow: {
       flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'space-between',
       gap: 8,
     },
     accountName: {
+      flex: 1,
       fontSize: 14,
       fontWeight: '700',
       color: colors.onSurface,
