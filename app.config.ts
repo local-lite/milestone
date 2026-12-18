@@ -15,7 +15,6 @@ const getUniqueIdentifier = (
 
 const getAppName = (baseName: string = 'Milestone'): string => {
   if (IS_DEV) return `${baseName} Dev`;
-  if (IS_PREVIEW) return `${baseName} Preview`;
   return baseName;
 };
 
