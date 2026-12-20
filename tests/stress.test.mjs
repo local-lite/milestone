@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { exportTablesToJson, generateUUID } from 'local-lite';
+import { exportTablesToJson } from 'local-lite';
 import { LocalAuthEngine } from 'local-lite/auth';
 import { MemoryFileDriver } from 'local-lite/storage';
 import { createTestClient } from 'local-lite/testing';
+import { generateUUID } from 'local-lite/uuid';
 
 const APP_TABLES = [
   'families',

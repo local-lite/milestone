@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { generateUUID } from 'local-lite';
 import { createUnifiedAuthUser, resolveUnifiedUserId } from 'local-lite/auth';
 import { MemoryFileDriver } from 'local-lite/storage';
 import { createTestClient } from 'local-lite/testing';
+import { generateUUID } from 'local-lite/uuid';
 
 const APP_TABLES = [
   'families',
