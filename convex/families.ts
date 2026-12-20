@@ -305,10 +305,11 @@ export const joinFamilyByCode = mutation({
             'Your join request is already pending approval from the family owner.',
         };
       }
-      // If declined, allow re-requesting
+      // If declined or revoked, allow re-requesting
       await ctx.db.patch(existing._id, {
         status: 'pending',
         joinedAt: Date.now(),
+        revokedAt: undefined,
         role: role || existing.role,
       });
 
@@ -423,15 +424,17 @@ export const listFamilyMembers = query({
       .withIndex('by_family', (q) => q.eq('familyId', familyId))
       .collect();
 
-    return members.map((m) => ({
-      userId: m.userId,
-      displayName: m.displayName,
-      email: m.email,
-      role: m.role,
-      joinedAt: m.joinedAt,
-      status: (m.status || 'active') as 'active' | 'pending' | 'declined',
-      isSelf: m.userId === user.userId,
-    }));
+    return members
+      .filter((m) => m.status !== 'revoked' && m.status !== 'declined')
+      .map((m) => ({
+        userId: m.userId,
+        displayName: m.displayName,
+        email: m.email,
+        role: m.role,
+        joinedAt: m.joinedAt,
+        status: (m.status || 'active') as 'active' | 'pending' | 'declined',
+        isSelf: m.userId === user.userId,
+      }));
   },
 });
 
@@ -470,6 +473,7 @@ export const approveFamilyMember = mutation({
 
     await ctx.db.patch(targetMembership._id, {
       status: 'active',
+      revokedAt: undefined,
     });
 
     return { success: true };
@@ -560,7 +564,41 @@ export const removeFamilyMember = mutation({
       throw new Error('The family owner cannot be removed.');
     }
 
-    await ctx.db.delete(targetMembership._id);
+    // Tombstone membership as revoked so the removed user's device receives
+    // DELETE deltas on next sync and purges cached shared-child records locally,
+    // while keeping all records intact in Convex for the remaining family members.
+    await ctx.db.patch(targetMembership._id, {
+      status: 'revoked',
+      revokedAt: Date.now(),
+    });
     return { success: true };
+  },
+});
+
+/**
+ * Returns family IDs from which the signed-in user has been revoked so clients
+ * can immediately purge cached local records and local photo files on reconnect.
+ */
+export const getRevokedFamilyIds = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return [];
+    const memberships = await ctx.db
+      .query('familyMembers')
+      .withIndex('by_user', (q) => q.eq('userId', identity.subject))
+      .collect();
+    const activeIds = new Set(
+      memberships
+        .filter((m) => !m.status || m.status === 'active')
+        .map((m) => m.familyId),
+    );
+    return Array.from(
+      new Set(
+        memberships
+          .filter((m) => m.status === 'revoked' && !activeIds.has(m.familyId))
+          .map((m) => m.familyId),
+      ),
+    );
   },
 });

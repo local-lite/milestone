@@ -37,8 +37,14 @@ export default defineSchema({
     ),
     joinedAt: v.number(),
     status: v.optional(
-      v.union(v.literal('active'), v.literal('pending'), v.literal('declined')),
+      v.union(
+        v.literal('active'),
+        v.literal('pending'),
+        v.literal('declined'),
+        v.literal('revoked'),
+      ),
     ),
+    revokedAt: v.optional(v.number()),
   })
     .index('by_family', ['familyId'])
     .index('by_user', ['userId'])

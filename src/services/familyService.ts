@@ -1,9 +1,14 @@
 import type { LocalFirstClient } from 'local-lite';
+import { File } from 'expo-file-system';
 import { generateUUID } from 'local-lite/uuid';
 import { api } from '../../convex/_generated/api';
 import type { OAuthProvider } from '../auth';
 import { getSharedConvexClient, getSyncClient } from '../db';
 import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
+import {
+  cancelMedicationReminders,
+  cancelMilestoneCheckins,
+} from './notificationService';
 
 export type FamilyAuthProvider = OAuthProvider | 'local' | 'demo';
 
@@ -542,5 +547,72 @@ export async function sendEmailInvite(
     const msg =
       err instanceof Error ? err.message : 'Failed to send email invite.';
     return { success: false, error: msg };
+  }
+}
+
+/**
+ * Purges locally cached families, children (cascading to all health tables),
+ * local avatar files, and notification reminders for any family from which the
+ * user has been revoked. Never deletes remote files or shared Convex rows so
+ * remaining parents keep all records intact.
+ */
+export async function purgeRevokedFamilyData(
+  userId?: string | null,
+  authProvider?: FamilyAuthProvider,
+): Promise<string[]> {
+  try {
+    const convex = getSharedConvexClient(userId, authProvider);
+    if (!convex) return [];
+
+    const revokedFamilyIds = (await convex.query(
+      api.families.getRevokedFamilyIds,
+      {},
+    )) as string[];
+    if (!revokedFamilyIds || revokedFamilyIds.length === 0) return [];
+
+    const revokedSet = new Set(revokedFamilyIds);
+    const syncClient = await getSyncClient(userId, authProvider);
+    const localChildren = await syncClient.findMany<{
+      id: string;
+      familyId?: string;
+    }>('children');
+
+    const purgedChildIds: string[] = [];
+    for (const child of localChildren) {
+      if (!child.familyId || !revokedSet.has(child.familyId)) continue;
+
+      // Remove only the local cached photo file; do not call client.storage.delete()
+      // so the remote Convex Storage blob remains intact for remaining parents.
+      try {
+        const localUri = await syncClient.storage.getLocalUri(
+          `child-avatar:${child.id}`,
+        );
+        if (localUri) {
+          const file = new File(localUri);
+          if (file.exists) file.delete();
+        }
+      } catch {
+        // Non-fatal: best-effort local file cleanup.
+      }
+
+      // Cascades across milestones, vaccines, medications, growth, teeth, visits,
+      // and symptoms via APP_RELATIONSHIPS, and updates FTS5 search indices.
+      await syncClient.delete('children', child.id).catch(() => undefined);
+      purgedChildIds.push(child.id);
+    }
+
+    for (const familyId of revokedSet) {
+      await syncClient.delete('families', familyId).catch(() => undefined);
+    }
+
+    if (purgedChildIds.length > 0) {
+      await cancelMedicationReminders().catch(() => undefined);
+      await cancelMilestoneCheckins().catch(() => undefined);
+    }
+
+    return purgedChildIds;
+  } catch (err) {
+    console.warn('Could not purge revoked family data:', err);
+    return [];
   }
 }

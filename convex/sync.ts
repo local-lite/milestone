@@ -49,6 +49,14 @@ async function getUserFamilyMemberships(ctx: any, userId: string) {
   return memberships.filter((m: any) => !m.status || m.status === 'active');
 }
 
+async function getUserRevokedMemberships(ctx: any, userId: string) {
+  const memberships = await ctx.db
+    .query('familyMembers')
+    .withIndex('by_user', (q: any) => q.eq('userId', userId))
+    .collect();
+  return memberships.filter((m: any) => m.status === 'revoked');
+}
+
 export const pushBatch = mutation({
   args: {
     operations: v.array(
@@ -65,6 +73,15 @@ export const pushBatch = mutation({
   handler: async (ctx, { operations }) => {
     const userId = await requireUser(ctx);
     const memberships = await getUserFamilyMemberships(ctx, userId);
+    const activeFamilyIds = new Set(
+      memberships.map((m: any) => m.familyId as string),
+    );
+    const revokedMemberships = await getUserRevokedMemberships(ctx, userId);
+    const revokedFamilyIds = new Set(
+      revokedMemberships
+        .map((m: any) => m.familyId as string)
+        .filter((id: string) => !activeFamilyIds.has(id)),
+    );
     const primaryFamilyId = memberships[0]?.familyId as string | undefined;
 
     const metadata = await ctx.db
@@ -121,6 +138,11 @@ export const pushBatch = mutation({
         targetFamilyId = primaryFamilyId;
       }
 
+      // Block stale/offline writes targeting a family the user was revoked from.
+      if (targetFamilyId && revokedFamilyIds.has(targetFamilyId)) {
+        continue;
+      }
+
       // Find existing row:
       // Search by owner + rowId, or if familyId is known, search within family
       let existing = await ctx.db
@@ -141,6 +163,16 @@ export const pushBatch = mutation({
         if (familyRows) {
           existing = familyRows;
         }
+      }
+
+      // Block edits/deletes against an existing row belonging to a revoked or
+      // non-member family so removed users cannot alter shared records.
+      if (
+        existing?.familyId &&
+        (revokedFamilyIds.has(existing.familyId) ||
+          !activeFamilyIds.has(existing.familyId))
+      ) {
+        continue;
       }
 
       // Convex mutations can be retried safely after a lost response.
@@ -202,6 +234,17 @@ export const pullDeltas = query({
     const userId = await requireUser(ctx);
     const memberships = await getUserFamilyMemberships(ctx, userId);
     const userFamilyIds = memberships.map((m: any) => m.familyId as string);
+    const activeFamilyIdSet = new Set(userFamilyIds);
+    const revokedMemberships = await getUserRevokedMemberships(ctx, userId);
+    const revokedByFamilyId = new Map<string, number>();
+    for (const m of revokedMemberships) {
+      const famId = m.familyId as string;
+      if (!activeFamilyIdSet.has(famId)) {
+        const ts = m.revokedAt || Date.now();
+        const prev = revokedByFamilyId.get(famId) ?? 0;
+        if (ts > prev) revokedByFamilyId.set(famId, ts);
+      }
+    }
 
     const changesByRowId = new Map<
       string,
@@ -241,6 +284,16 @@ export const pullDeltas = query({
             });
           }
         }
+        // Emit DELETE tombstones for revoked families so local SQLite purges them.
+        for (const [revokedFamilyId, revokedAt] of revokedByFamilyId) {
+          changesByRowId.set(`families:${revokedFamilyId}`, {
+            tableName: 'families',
+            operation: 'DELETE',
+            rowId: revokedFamilyId,
+            payload: null,
+            timestamp: Math.max(revokedAt, sinceTimestamp + 1),
+          });
+        }
         continue;
       }
 
@@ -252,12 +305,13 @@ export const pullDeltas = query({
             .collect();
           for (const m of famMembers) {
             const rowId = `${m.familyId}_${m.userId}`;
-            const isDeclined = m.status === 'declined';
+            const isRemoved =
+              m.status === 'declined' || m.status === 'revoked';
             changesByRowId.set(`family_members:${rowId}`, {
               tableName: 'family_members',
-              operation: isDeclined ? 'DELETE' : 'UPDATE',
+              operation: isRemoved ? 'DELETE' : 'UPDATE',
               rowId,
-              payload: isDeclined
+              payload: isRemoved
                 ? null
                 : {
                     id: rowId,
@@ -269,7 +323,24 @@ export const pullDeltas = query({
                     joinedAt: m.joinedAt,
                     status: m.status ?? 'active',
                   },
-              timestamp: m.joinedAt || Date.now(),
+              timestamp: m.revokedAt || m.joinedAt || Date.now(),
+            });
+          }
+        }
+        // Emit DELETE tombstones for all member rows of revoked families.
+        for (const [revokedFamilyId, revokedAt] of revokedByFamilyId) {
+          const revokedFamMembers = await ctx.db
+            .query('familyMembers')
+            .withIndex('by_family', (q) => q.eq('familyId', revokedFamilyId))
+            .collect();
+          for (const m of revokedFamMembers) {
+            const rowId = `${m.familyId}_${m.userId}`;
+            changesByRowId.set(`family_members:${rowId}`, {
+              tableName: 'family_members',
+              operation: 'DELETE',
+              rowId,
+              payload: null,
+              timestamp: Math.max(revokedAt, sinceTimestamp + 1),
             });
           }
         }
@@ -278,7 +349,8 @@ export const pullDeltas = query({
 
       if (!isSyncedRowTable(tableName)) continue;
 
-      // 1. Fetch rows owned directly by user
+      // 1. Fetch rows owned directly by user (excluding any belonging to a revoked family
+      //    so revoked members lose access even to records they originally created there).
       const ownerRows = await ctx.db
         .query(tableName)
         .withIndex('by_owner_updated', (q) =>
@@ -287,6 +359,7 @@ export const pullDeltas = query({
         .collect();
 
       for (const row of ownerRows) {
+        if (row.familyId && revokedByFamilyId.has(row.familyId)) continue;
         if (
           tableName === 'children' &&
           !row.deleted &&
@@ -328,6 +401,28 @@ export const pullDeltas = query({
               });
             }
           }
+        }
+      }
+
+      // 3. Emit DELETE tombstones for every row in revoked families (including records
+      //    originally created by the revoked user). Rows remain intact on Convex for
+      //    the remaining parents.
+      for (const [revokedFamilyId, revokedAt] of revokedByFamilyId) {
+        const revokedRows = await ctx.db
+          .query(tableName)
+          .withIndex('by_family_updated', (q) =>
+            q.eq('familyId', revokedFamilyId),
+          )
+          .collect();
+
+        for (const row of revokedRows) {
+          changesByRowId.set(row.rowId, {
+            tableName,
+            operation: 'DELETE',
+            rowId: row.rowId,
+            payload: null,
+            timestamp: Math.max(revokedAt, row.updatedAt, sinceTimestamp + 1),
+          });
         }
       }
     }

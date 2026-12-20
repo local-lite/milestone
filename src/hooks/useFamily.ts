@@ -11,6 +11,7 @@ import {
   approveMember,
   declineMember,
   sendEmailInvite,
+  purgeRevokedFamilyData,
 } from '../services/familyService';
 
 export function useFamily(
@@ -67,6 +68,8 @@ export function useFamily(
     }
 
     try {
+      await purgeRevokedFamilyData(currentUser.id, currentUser.provider);
+
       let famData = await fetchCurrentFamily(
         currentUser.id,
         currentUser.provider,
