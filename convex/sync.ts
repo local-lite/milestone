@@ -305,8 +305,7 @@ export const pullDeltas = query({
             .collect();
           for (const m of famMembers) {
             const rowId = `${m.familyId}_${m.userId}`;
-            const isRemoved =
-              m.status === 'declined' || m.status === 'revoked';
+            const isRemoved = m.status === 'declined' || m.status === 'revoked';
             changesByRowId.set(`family_members:${rowId}`, {
               tableName: 'family_members',
               operation: isRemoved ? 'DELETE' : 'UPDATE',
