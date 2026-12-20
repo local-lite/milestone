@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type React from 'react';
 import { useState } from 'react';
 import {
@@ -76,10 +76,7 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
         footer={
           can('create', 'children') ? (
             <View
-              style={[
-                styles.footer,
-                { borderTopColor: colors.outlineVariant },
-              ]}
+              style={[styles.footer, { borderTopColor: colors.outlineVariant }]}
             >
               <TouchableOpacity
                 style={[styles.addBtn, { backgroundColor: colors.primary }]}
@@ -90,7 +87,11 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                 }}
                 activeOpacity={0.8}
               >
-                <Ionicons name="add-circle-outline" size={20} color={colors.onPrimary} />
+                <Ionicons
+                  name="add-circle-outline"
+                  size={20}
+                  color={colors.onPrimary}
+                />
                 <Text style={[styles.addBtnText, { color: colors.onPrimary }]}>
                   Add Child Profile
                 </Text>
@@ -101,11 +102,21 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
       >
         {childrenList.length === 0 ? (
           <View style={styles.emptyWrap}>
-            <Ionicons name="people-outline" size={40} color={colors.onSurfaceVariant} />
+            <Ionicons
+              name="people-outline"
+              size={40}
+              color={colors.onSurfaceVariant}
+            />
             <Text style={[styles.emptyTitle, { color: colors.onSurface }]}>
               No Child Profiles Yet
             </Text>
-            <Text style={{ fontSize: 13, color: colors.onSurfaceVariant, textAlign: 'center' }}>
+            <Text
+              style={{
+                fontSize: 13,
+                color: colors.onSurfaceVariant,
+                textAlign: 'center',
+              }}
+            >
               Tap below to add your first child profile.
             </Text>
           </View>
@@ -116,7 +127,10 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
               const isMenuOpen = openMenuChildId === child.id;
               const age = computeAge(child.birthDate);
               return (
-                <View key={child.id} style={{ position: 'relative', zIndex: isMenuOpen ? 50 : 1 }}>
+                <View
+                  key={child.id}
+                  style={{ position: 'relative', zIndex: isMenuOpen ? 50 : 1 }}
+                >
                   <TouchableOpacity
                     onPress={() => {
                       setOpenMenuChildId(null);
@@ -137,10 +151,16 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                     ]}
                   >
                     {child.photoUri ? (
-                      <Image source={{ uri: child.photoUri }} style={styles.avatar} />
+                      <Image
+                        source={{ uri: child.photoUri }}
+                        style={styles.avatar}
+                      />
                     ) : (
                       <View
-                        style={[styles.avatar, { backgroundColor: child.avatarColor }]}
+                        style={[
+                          styles.avatar,
+                          { backgroundColor: child.avatarColor },
+                        ]}
                       >
                         <Text style={styles.avatarText}>
                           {(child.name || '?').charAt(0).toUpperCase()}
@@ -151,7 +171,9 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                       <Text style={[styles.name, { color: colors.onSurface }]}>
                         {child.name}
                       </Text>
-                      <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
+                      <Text
+                        style={{ fontSize: 12, color: colors.onSurfaceVariant }}
+                      >
                         {age.formatted} • Born {child.birthDate}
                       </Text>
                     </View>
@@ -173,7 +195,15 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                   </TouchableOpacity>
 
                   {isMenuOpen && (
-                    <View style={[styles.dropdown, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+                    <View
+                      style={[
+                        styles.dropdown,
+                        {
+                          backgroundColor: colors.surface,
+                          borderColor: colors.outlineVariant,
+                        },
+                      ]}
+                    >
                       {canEdit && (
                         <TouchableOpacity
                           style={styles.dropdownItem}
@@ -183,32 +213,77 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
                             setIsAddModalOpen(true);
                           }}
                         >
-                          <Ionicons name="create-outline" size={17} color={colors.onSurface} />
-                          <Text style={[styles.dropdownText, { color: colors.onSurface }]}>Edit Child</Text>
+                          <Ionicons
+                            name="create-outline"
+                            size={17}
+                            color={colors.onSurface}
+                          />
+                          <Text
+                            style={[
+                              styles.dropdownText,
+                              { color: colors.onSurface },
+                            ]}
+                          >
+                            Edit Child
+                          </Text>
                         </TouchableOpacity>
                       )}
                       {canEdit && (
                         <TouchableOpacity
-                          style={[styles.dropdownItem, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outlineVariant }]}
+                          style={[
+                            styles.dropdownItem,
+                            {
+                              borderTopWidth: StyleSheet.hairlineWidth,
+                              borderTopColor: colors.outlineVariant,
+                            },
+                          ]}
                           onPress={() => {
                             setOpenMenuChildId(null);
                             setSeedingChild(child);
                           }}
                         >
-                          <Ionicons name="sparkles-outline" size={17} color={colors.primary} />
-                          <Text style={[styles.dropdownText, { color: colors.primary }]}>Seed Records by DOB</Text>
+                          <Ionicons
+                            name="sparkles-outline"
+                            size={17}
+                            color={colors.primary}
+                          />
+                          <Text
+                            style={[
+                              styles.dropdownText,
+                              { color: colors.primary },
+                            ]}
+                          >
+                            Seed Records by DOB
+                          </Text>
                         </TouchableOpacity>
                       )}
                       {canDelete && (
                         <TouchableOpacity
-                          style={[styles.dropdownItem, canEdit && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outlineVariant }]}
+                          style={[
+                            styles.dropdownItem,
+                            canEdit && {
+                              borderTopWidth: StyleSheet.hairlineWidth,
+                              borderTopColor: colors.outlineVariant,
+                            },
+                          ]}
                           onPress={() => {
                             setOpenMenuChildId(null);
                             handleDelete(child);
                           }}
                         >
-                          <Ionicons name="trash-outline" size={17} color={colors.error} />
-                          <Text style={[styles.dropdownText, { color: colors.error }]}>Delete Child</Text>
+                          <Ionicons
+                            name="trash-outline"
+                            size={17}
+                            color={colors.error}
+                          />
+                          <Text
+                            style={[
+                              styles.dropdownText,
+                              { color: colors.error },
+                            ]}
+                          >
+                            Delete Child
+                          </Text>
                         </TouchableOpacity>
                       )}
                     </View>
@@ -243,8 +318,15 @@ export const ChildSwitcherModal: React.FC<ChildSwitcherModalProps> = ({
 };
 
 const styles = StyleSheet.create({
-  emptyWrap: { alignItems: 'center', paddingVertical: 28, gap: 8 },
-  emptyTitle: { fontSize: 16, fontWeight: '700' },
+  emptyWrap: {
+    alignItems: 'center',
+    paddingVertical: 28,
+    gap: 8,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -260,9 +342,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { color: '#FFF', fontWeight: '800', fontSize: 17 },
-  name: { fontSize: 15, fontWeight: '700' },
-  iconBtn: { padding: 6 },
+  avatarText: {
+    color: '#FFF',
+    fontWeight: '800',
+    fontSize: 17,
+  },
+  name: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  iconBtn: {
+    padding: 6,
+  },
   dropdown: {
     position: 'absolute',
     top: 48,
@@ -285,7 +376,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 11,
   },
-  dropdownText: { fontSize: 14, fontWeight: '600' },
+  dropdownText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
   footer: {
     paddingHorizontal: 20,
     paddingTop: 14,
@@ -299,5 +393,8 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 12,
   },
-  addBtnText: { fontSize: 15, fontWeight: '700' },
+  addBtnText: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
 });

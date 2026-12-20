@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { ThemeMode } from '../constants/theme';
@@ -39,7 +39,9 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({ visible, onClose }) => {
                   backgroundColor: selected
                     ? colors.primaryContainer
                     : colors.surfaceVariant,
-                  borderColor: selected ? colors.primary : colors.outlineVariant,
+                  borderColor: selected
+                    ? colors.primary
+                    : colors.outlineVariant,
                 },
               ]}
               onPress={() => {
@@ -78,5 +80,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
   },
-  title: { fontSize: 15, fontWeight: '700' },
+  title: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
 });

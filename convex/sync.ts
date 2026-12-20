@@ -147,7 +147,13 @@ export const pushBatch = mutation({
       if (existing?.lastOperationId === operation.id) continue;
 
       const deleted = operation.operation === 'DELETE';
-      if (table === 'children' && !deleted && !existing && !hasChildName(operation.payload)) continue;
+      if (
+        table === 'children' &&
+        !deleted &&
+        !existing &&
+        !hasChildName(operation.payload)
+      )
+        continue;
 
       const payload = deleted
         ? (existing?.payload ?? null)
@@ -281,7 +287,12 @@ export const pullDeltas = query({
         .collect();
 
       for (const row of ownerRows) {
-        if (tableName === 'children' && !row.deleted && !hasChildName(row.payload)) continue;
+        if (
+          tableName === 'children' &&
+          !row.deleted &&
+          !hasChildName(row.payload)
+        )
+          continue;
         changesByRowId.set(row.rowId, {
           tableName,
           operation: row.deleted ? 'DELETE' : 'UPDATE',
@@ -299,7 +310,12 @@ export const pullDeltas = query({
           .collect();
 
         for (const row of familyRows) {
-          if (tableName === 'children' && !row.deleted && !hasChildName(row.payload)) continue;
+          if (
+            tableName === 'children' &&
+            !row.deleted &&
+            !hasChildName(row.payload)
+          )
+            continue;
           if (row.updatedAt > sinceTimestamp || !row.deleted) {
             const current = changesByRowId.get(row.rowId);
             if (!current || row.updatedAt > current.timestamp) {

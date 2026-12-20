@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type React from 'react';
 import { useState } from 'react';
 import {
@@ -58,8 +58,12 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
     doctors,
   };
 
-  const completedVaccines = vaccineRecords.filter((v) => v.status === 'completed').length;
-  const achievedMilestones = milestoneRecords.filter((m) => m.status === 'achieved').length;
+  const completedVaccines = vaccineRecords.filter(
+    (v) => v.status === 'completed',
+  ).length;
+  const achievedMilestones = milestoneRecords.filter(
+    (m) => m.status === 'achieved',
+  ).length;
   const eruptedTeeth = teethRecords.filter((t) => t.isErupted).length;
 
   const runAction = async (mode: 'share' | 'print') => {
@@ -79,12 +83,36 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
   };
 
   const summaryItems = [
-    { icon: 'shield-checkmark-outline', label: 'Vaccines', value: `${completedVaccines} completed` },
-    { icon: 'sparkles-outline', label: 'Milestones', value: `${achievedMilestones} achieved` },
-    { icon: 'trending-up-outline', label: 'Growth Logs', value: `${reportData.growthRecords.length} saved` },
-    { icon: 'happy-outline', label: 'Baby Teeth', value: `${eruptedTeeth} / 20 in` },
-    { icon: 'medkit-outline', label: 'Medicines', value: `${reportData.medications.length} tracked` },
-    { icon: 'calendar-outline', label: 'Doctor Visits', value: `${reportData.doctorVisits.length} logged` },
+    {
+      icon: 'shield-checkmark-outline',
+      label: 'Vaccines',
+      value: `${completedVaccines} completed`,
+    },
+    {
+      icon: 'sparkles-outline',
+      label: 'Milestones',
+      value: `${achievedMilestones} achieved`,
+    },
+    {
+      icon: 'trending-up-outline',
+      label: 'Growth Logs',
+      value: `${reportData.growthRecords.length} saved`,
+    },
+    {
+      icon: 'happy-outline',
+      label: 'Baby Teeth',
+      value: `${eruptedTeeth} / 20 in`,
+    },
+    {
+      icon: 'medkit-outline',
+      label: 'Medicines',
+      value: `${reportData.medications.length} tracked`,
+    },
+    {
+      icon: 'calendar-outline',
+      label: 'Doctor Visits',
+      value: `${reportData.doctorVisits.length} logged`,
+    },
   ] as const;
 
   return (
@@ -94,9 +122,14 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
       subtitle={`${activeChild.name} • ${activeAge.formatted}`}
       onClose={onClose}
       footer={
-        <View style={[styles.footer, { borderTopColor: colors.outlineVariant }]}>
+        <View
+          style={[styles.footer, { borderTopColor: colors.outlineVariant }]}
+        >
           <TouchableOpacity
-            style={[styles.secondaryBtn, { backgroundColor: colors.surfaceVariant }]}
+            style={[
+              styles.secondaryBtn,
+              { backgroundColor: colors.surfaceVariant },
+            ]}
             onPress={() => void runAction('print')}
             disabled={isGenerating || isPrinting}
           >
@@ -104,8 +137,14 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
               <>
-                <Ionicons name="print-outline" size={18} color={colors.onSurface} />
-                <Text style={[styles.secondaryText, { color: colors.onSurface }]}>
+                <Ionicons
+                  name="print-outline"
+                  size={18}
+                  color={colors.onSurface}
+                />
+                <Text
+                  style={[styles.secondaryText, { color: colors.onSurface }]}
+                >
                   Print
                 </Text>
               </>
@@ -120,7 +159,11 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
               <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
               <>
-                <Ionicons name="share-outline" size={18} color={colors.onPrimary} />
+                <Ionicons
+                  name="share-outline"
+                  size={18}
+                  color={colors.onPrimary}
+                />
                 <Text style={[styles.primaryText, { color: colors.onPrimary }]}>
                   Share PDF
                 </Text>
@@ -133,16 +176,32 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
       <View
         style={[
           styles.banner,
-          { backgroundColor: colors.primaryContainer, borderColor: colors.primary },
+          {
+            backgroundColor: colors.primaryContainer,
+            borderColor: colors.primary,
+          },
         ]}
       >
         <Ionicons name="document-text" size={22} color={colors.primary} />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontWeight: '700', fontSize: 14, color: colors.onPrimaryContainer }}>
+          <Text
+            style={{
+              fontWeight: '700',
+              fontSize: 14,
+              color: colors.onPrimaryContainer,
+            }}
+          >
             Doctor-Ready PDF Summary
           </Text>
-          <Text style={{ fontSize: 12, color: colors.onPrimaryContainer, marginTop: 2 }}>
-            Includes {activeChild.name}’s growth, vaccines, milestones, medicines, and visit notes
+          <Text
+            style={{
+              fontSize: 12,
+              color: colors.onPrimaryContainer,
+              marginTop: 2,
+            }}
+          >
+            Includes {activeChild.name}’s growth, vaccines, milestones,
+            medicines, and visit notes
             {primaryDoctor ? ` • Primary doctor: ${primaryDoctor.name}` : ''}.
           </Text>
         </View>
@@ -161,10 +220,22 @@ export const MedicalReportModal: React.FC<MedicalReportModalProps> = ({
             ]}
           >
             <Ionicons name={item.icon} size={18} color={colors.primary} />
-            <Text style={{ fontSize: 12, color: colors.onSurfaceVariant, marginTop: 4 }}>
+            <Text
+              style={{
+                fontSize: 12,
+                color: colors.onSurfaceVariant,
+                marginTop: 4,
+              }}
+            >
               {item.label}
             </Text>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: colors.onSurface }}>
+            <Text
+              style={{
+                fontSize: 14,
+                fontWeight: '700',
+                color: colors.onSurface,
+              }}
+            >
               {item.value}
             </Text>
           </View>
@@ -184,7 +255,11 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 16,
   },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
   statTile: {
     width: '48%',
     borderRadius: 12,
@@ -207,7 +282,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  secondaryText: { fontSize: 14, fontWeight: '700' },
+  secondaryText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
   primaryBtn: {
     flex: 2,
     flexDirection: 'row',
@@ -217,5 +295,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryText: { fontSize: 14, fontWeight: '700' },
+  primaryText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
 });

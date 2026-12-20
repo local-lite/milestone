@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import type { LocalFirstClient } from 'local-lite';
 import { useSearch } from 'local-lite/react';
@@ -81,12 +81,28 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
   }, [visible, userId, provider]);
 
   const trimmed = query.trim();
-  const visits = useSearch<DoctorVisit>(client, 'visits', trimmed, VISIT_SEARCH_OPTIONS);
-  const symptoms = useSearch<SymptomLog>(client, 'symptoms', trimmed, SYMPTOM_SEARCH_OPTIONS);
-  const meds = useSearch<Medication>(client, 'medications', trimmed, MED_SEARCH_OPTIONS);
+  const visits = useSearch<DoctorVisit>(
+    client,
+    'visits',
+    trimmed,
+    VISIT_SEARCH_OPTIONS,
+  );
+  const symptoms = useSearch<SymptomLog>(
+    client,
+    'symptoms',
+    trimmed,
+    SYMPTOM_SEARCH_OPTIONS,
+  );
+  const meds = useSearch<Medication>(
+    client,
+    'medications',
+    trimmed,
+    MED_SEARCH_OPTIONS,
+  );
 
   const loading = visits.loading || symptoms.loading || meds.loading;
-  const total = visits.results.length + symptoms.results.length + meds.results.length;
+  const total =
+    visits.results.length + symptoms.results.length + meds.results.length;
 
   return (
     <ModalSheet
@@ -99,7 +115,10 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
       <View
         style={[
           styles.searchBar,
-          { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant },
+          {
+            backgroundColor: colors.surfaceVariant,
+            borderColor: colors.outlineVariant,
+          },
         ]}
       >
         <Ionicons name="search" size={18} color={colors.onSurfaceVariant} />
@@ -116,7 +135,8 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
 
       {!trimmed ? (
         <Text style={[styles.empty, { color: colors.onSurfaceVariant }]}>
-          Type a keyword to search your saved notes, visits, symptoms, and medicines.
+          Type a keyword to search your saved notes, visits, symptoms, and
+          medicines.
         </Text>
       ) : !loading && total === 0 ? (
         <Text style={[styles.empty, { color: colors.onSurfaceVariant }]}>
@@ -129,26 +149,52 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
           <TouchableOpacity
             key={`v-${r.rowId}`}
             activeOpacity={0.75}
-            onPress={() => openResult('/(tabs)/care', { section: 'visits' }, r.data?.childId)}
-            style={[styles.card, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}
+            onPress={() =>
+              openResult('/(tabs)/care', { section: 'visits' }, r.data?.childId)
+            }
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.surfaceVariant,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
           >
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={[styles.title, { color: colors.onSurface }]}>
                 Visit: {r.data?.reason || 'Doctor Visit'}
               </Text>
               <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
-                {[r.data?.date, r.data?.pediatricianName, r.data?.clinic].filter(Boolean).join(' • ')}
+                {[r.data?.date, r.data?.pediatricianName, r.data?.clinic]
+                  .filter(Boolean)
+                  .join(' • ')}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={colors.onSurfaceVariant}
+            />
           </TouchableOpacity>
         ))}
         {symptoms.results.map((r) => (
           <TouchableOpacity
             key={`s-${r.rowId}`}
             activeOpacity={0.75}
-            onPress={() => openResult('/(tabs)/care', { section: 'symptoms' }, r.data?.childId)}
-            style={[styles.card, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}
+            onPress={() =>
+              openResult(
+                '/(tabs)/care',
+                { section: 'symptoms' },
+                r.data?.childId,
+              )
+            }
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.surfaceVariant,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
           >
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={[styles.title, { color: colors.onSurface }]}>
@@ -158,25 +204,43 @@ export const HealthSearchModal: React.FC<HealthSearchModalProps> = ({
                 {r.data?.notes}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={colors.onSurfaceVariant}
+            />
           </TouchableOpacity>
         ))}
         {meds.results.map((r) => (
           <TouchableOpacity
             key={`m-${r.rowId}`}
             activeOpacity={0.75}
-            onPress={() => openResult('/(tabs)/health', { tab: 'meds' }, r.data?.childId)}
-            style={[styles.card, { backgroundColor: colors.surfaceVariant, borderColor: colors.outlineVariant }]}
+            onPress={() =>
+              openResult('/(tabs)/health', { tab: 'meds' }, r.data?.childId)
+            }
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.surfaceVariant,
+                borderColor: colors.outlineVariant,
+              },
+            ]}
           >
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={[styles.title, { color: colors.onSurface }]}>
                 Medicine: {r.data?.name}
               </Text>
               <Text style={{ fontSize: 12, color: colors.onSurfaceVariant }}>
-                {[r.data?.dosage, r.data?.frequency].filter(Boolean).join(' • ')}
+                {[r.data?.dosage, r.data?.frequency]
+                  .filter(Boolean)
+                  .join(' • ')}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceVariant} />
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={colors.onSurfaceVariant}
+            />
           </TouchableOpacity>
         ))}
       </View>
@@ -195,7 +259,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginBottom: 14,
   },
-  empty: { textAlign: 'center', fontSize: 14, paddingVertical: 20 },
+  empty: {
+    textAlign: 'center',
+    fontSize: 14,
+    paddingVertical: 20,
+  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -204,5 +272,8 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 10,
   },
-  title: { fontSize: 14, fontWeight: '700' },
+  title: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
 });

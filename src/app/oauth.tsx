@@ -2,11 +2,12 @@ import { useEffect, useMemo } from 'react';
 import { View, ActivityIndicator, Text, StyleSheet } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
-import { useAppTheme, type AppThemeColors } from '../constants/theme';
+import type { AppThemeColors } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export default function OAuthCallbackScreen() {
   const router = useRouter();
-  const { colors } = useAppTheme();
+  const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   useEffect(() => {

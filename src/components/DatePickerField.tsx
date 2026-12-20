@@ -2,8 +2,14 @@ import {
   DateTimePicker,
   type DateTimePickerChangeEvent,
 } from '@expo/ui/community/datetime-picker';
-import { Ionicons } from '@expo/vector-icons';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Modal,
   Platform,
@@ -92,9 +98,8 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   // activePickerMode: which native picker is open ('date' or 'time')
-  const [activePickerMode, setActivePickerMode] = useState<OpenPickerMode | null>(
-    null,
-  );
+  const [activePickerMode, setActivePickerMode] =
+    useState<OpenPickerMode | null>(null);
   // Props captured when the picker opens. Android's dialog reads `initialDate`
   // only at mount, and a later `maximumDate={new Date()}` rebuilds it.
   const [session, setSession] = useState<PickerSession | null>(null);
@@ -222,7 +227,12 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
       if (currentMode === 'datetime') {
         next = new Date(base.getTime());
         if (pickerMode === 'time') {
-          next.setHours(selectedDate.getHours(), selectedDate.getMinutes(), 0, 0);
+          next.setHours(
+            selectedDate.getHours(),
+            selectedDate.getMinutes(),
+            0,
+            0,
+          );
         } else if (pickerMode === 'date') {
           next.setFullYear(
             selectedDate.getFullYear(),
@@ -372,7 +382,10 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
                 <Text style={styles.iosPickerTitle}>
                   {activePickerMode === 'time' ? 'Select Time' : 'Select Date'}
                 </Text>
-                <TouchableOpacity onPress={closePicker} style={styles.iosDoneBtn}>
+                <TouchableOpacity
+                  onPress={closePicker}
+                  style={styles.iosDoneBtn}
+                >
                   <Text style={styles.iosDoneText}>Done</Text>
                 </TouchableOpacity>
               </View>

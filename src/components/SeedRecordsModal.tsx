@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -198,7 +198,11 @@ export const SeedRecordsModal: React.FC<SeedRecordsModalProps> = ({
             },
           ]}
         >
-          <Ionicons name="alert-circle-outline" size={18} color={colors.error} />
+          <Ionicons
+            name="alert-circle-outline"
+            size={18}
+            color={colors.error}
+          />
           <Text style={[styles.errorText, { color: colors.error }]}>
             {error}
           </Text>

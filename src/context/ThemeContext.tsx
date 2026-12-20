@@ -4,7 +4,6 @@ import {
   Appearance,
   useColorScheme as useNativeColorScheme,
 } from 'react-native';
-import { PaperProvider } from 'react-native-paper';
 import {
   darkTheme,
   lightTheme,
@@ -61,9 +60,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   return (
-    <ThemeContext.Provider value={value}>
-      <PaperProvider theme={theme}>{children}</PaperProvider>
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 };
 

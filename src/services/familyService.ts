@@ -441,21 +441,36 @@ export const approveMember = (
   targetUserId: string,
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
-) => enqueueMemberMutation('approve', familyId, targetUserId, userId, authProvider);
+) =>
+  enqueueMemberMutation(
+    'approve',
+    familyId,
+    targetUserId,
+    userId,
+    authProvider,
+  );
 
 export const declineMember = (
   familyId: string,
   targetUserId: string,
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
-) => enqueueMemberMutation('decline', familyId, targetUserId, userId, authProvider);
+) =>
+  enqueueMemberMutation(
+    'decline',
+    familyId,
+    targetUserId,
+    userId,
+    authProvider,
+  );
 
 export const removeMember = (
   familyId: string,
   targetUserId: string,
   userId?: string | null,
   authProvider?: FamilyAuthProvider,
-) => enqueueMemberMutation('remove', familyId, targetUserId, userId, authProvider);
+) =>
+  enqueueMemberMutation('remove', familyId, targetUserId, userId, authProvider);
 
 /**
  * Sends a family invitation email. The email is queued in the local-lite action
@@ -492,7 +507,10 @@ export async function sendEmailInvite(
     // offline and are retried automatically; the handler calls the Convex action.
     const syncClient = await getSyncClient(userId, authProvider);
     ensureFamilyActionHandlers(syncClient, userId, authProvider);
-    const record = await syncClient.actions.enqueue<InviteEmailPayload, EmailInviteResult>({
+    const record = await syncClient.actions.enqueue<
+      InviteEmailPayload,
+      EmailInviteResult
+    >({
       action: INVITE_EMAIL_ACTION,
       payload: {
         recipientEmail,

@@ -1,11 +1,8 @@
-import { MD3DarkTheme, MD3LightTheme, useTheme } from 'react-native-paper';
-
 export type ThemeMode = 'device' | 'light' | 'dark';
 
 export const lightTheme = {
-  ...MD3LightTheme,
+  dark: false,
   colors: {
-    ...MD3LightTheme.colors,
     primary: '#0284C7',
     primaryContainer: '#E0F2FE',
     onPrimary: '#FFFFFF',
@@ -39,7 +36,6 @@ export const lightTheme = {
     outlineVariant: '#E2E8F0',
 
     elevation: {
-      ...MD3LightTheme.colors.elevation,
       level0: 'transparent',
       level1: '#FFFFFF',
       level2: '#F8FAFC',
@@ -63,9 +59,8 @@ export const lightTheme = {
 };
 
 export const darkTheme = {
-  ...MD3DarkTheme,
+  dark: true,
   colors: {
-    ...MD3DarkTheme.colors,
     primary: '#38BDF8',
     primaryContainer: '#082F49',
     onPrimary: '#0F172A',
@@ -99,7 +94,6 @@ export const darkTheme = {
     outlineVariant: '#2A364F',
 
     elevation: {
-      ...MD3DarkTheme.colors.elevation,
       level0: 'transparent',
       level1: '#1E293B',
       level2: '#243247',
@@ -124,5 +118,3 @@ export const darkTheme = {
 
 export type AppTheme = typeof lightTheme;
 export type AppThemeColors = AppTheme['colors'];
-
-export const useAppTheme = () => useTheme<AppTheme>();

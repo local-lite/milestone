@@ -9,7 +9,7 @@ import {
   Alert,
   TextInput,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { AppThemeColors } from '../../constants/theme';
 import { useApp } from '../../context/AppContext';
 import { HeaderBar } from '../../components/HeaderBar';
@@ -512,133 +512,146 @@ export default function HealthScreen() {
                                 !med.isActive && styles.medCardInactive,
                               ]}
                             >
-                            <View style={styles.medCardTop}>
-                              <View style={styles.medTitleBlock}>
-                                <Text style={styles.medCardName}>
-                                  {med.name}
-                                </Text>
-                                <Text style={styles.medCardDosage}>
-                                  {med.dosage} • {med.frequency}
-                                </Text>
-                              </View>
-                              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                                <Badge
-                                  label={med.isActive ? 'Active' : 'Archived'}
-                                  variant={med.isActive ? 'teal' : 'neutral'}
-                                  size="sm"
-                                />
-                                <TouchableOpacity
-                                  style={styles.medMenuBtn}
-                                  onPress={() =>
-                                    setOpenMedMenuId(isMenuOpen ? null : med.id)
-                                  }
-                                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                                >
-                                  <Ionicons
-                                    name="ellipsis-vertical"
-                                    size={18}
-                                    color={colors.onSurfaceVariant}
-                                  />
-                                </TouchableOpacity>
-                              </View>
-                            </View>
-
-                            {/* Indication / Route info */}
-                            <View style={styles.medMetaRow}>
-                              <View style={styles.medMetaPill}>
-                                <Text style={styles.medMetaPillText}>
-                                  {med.route}
-                                </Text>
-                              </View>
-                              <Text
-                                style={styles.medReasonText}
-                                numberOfLines={1}
-                              >
-                                For: {med.reason}
-                              </Text>
-                            </View>
-
-                            {med.notes ? (
-                              <Text
-                                style={styles.medNotesText}
-                              >{`"${med.notes}"`}</Text>
-                            ) : null}
-
-                            {/* Last Dose & Next Alarm Info */}
-                            <View style={styles.medFooter}>
-                              <View style={{ flex: 1, paddingRight: 6 }}>
-                                <View style={styles.lastDoseBlock}>
-                                  <Ionicons
-                                    name="time-outline"
-                                    size={13}
-                                    color={colors.onSurfaceVariant}
-                                  />
-                                  <Text style={styles.lastDoseText}>
-                                    {lastDoseStr
-                                      ? `Last dose: ${lastDoseStr}`
-                                      : 'No dose recorded yet'}
+                              <View style={styles.medCardTop}>
+                                <View style={styles.medTitleBlock}>
+                                  <Text style={styles.medCardName}>
+                                    {med.name}
+                                  </Text>
+                                  <Text style={styles.medCardDosage}>
+                                    {med.dosage} • {med.frequency}
                                   </Text>
                                 </View>
-
-                                {med.isActive && (
-                                  <View
-                                    style={[
-                                      styles.lastDoseBlock,
-                                      { marginTop: 3 },
-                                    ]}
+                                <View
+                                  style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: 4,
+                                  }}
+                                >
+                                  <Badge
+                                    label={med.isActive ? 'Active' : 'Archived'}
+                                    variant={med.isActive ? 'teal' : 'neutral'}
+                                    size="sm"
+                                  />
+                                  <TouchableOpacity
+                                    style={styles.medMenuBtn}
+                                    onPress={() =>
+                                      setOpenMedMenuId(
+                                        isMenuOpen ? null : med.id,
+                                      )
+                                    }
+                                    hitSlop={{
+                                      top: 8,
+                                      bottom: 8,
+                                      left: 8,
+                                      right: 8,
+                                    }}
                                   >
                                     <Ionicons
-                                      name={
-                                        schedule.isOverdue
-                                          ? 'alert-circle'
-                                          : 'alarm-outline'
-                                      }
-                                      size={13}
-                                      color={
-                                        schedule.isOverdue
-                                          ? colors.warning
-                                          : colors.primary
-                                      }
+                                      name="ellipsis-vertical"
+                                      size={18}
+                                      color={colors.onSurfaceVariant}
                                     />
-                                    <Text
-                                      style={[
-                                        styles.lastDoseText,
-                                        {
-                                          color: schedule.isOverdue
-                                            ? colors.warning
-                                            : colors.primary,
-                                          fontWeight: '600',
-                                        },
-                                      ]}
-                                    >
-                                      {schedule.statusLabel}
-                                    </Text>
-                                  </View>
-                                )}
+                                  </TouchableOpacity>
+                                </View>
                               </View>
 
-                              <View style={styles.medActionsRow}>
-                                {med.isActive &&
-                                  can('update', 'medications') && (
-                                    <TouchableOpacity
-                                      style={styles.giveDoseBtn}
-                                      onPress={() => {
-                                        setOpenMedMenuId(null);
-                                        setSelectedDoseMed(med);
-                                      }}
+                              {/* Indication / Route info */}
+                              <View style={styles.medMetaRow}>
+                                <View style={styles.medMetaPill}>
+                                  <Text style={styles.medMetaPillText}>
+                                    {med.route}
+                                  </Text>
+                                </View>
+                                <Text
+                                  style={styles.medReasonText}
+                                  numberOfLines={1}
+                                >
+                                  For: {med.reason}
+                                </Text>
+                              </View>
+
+                              {med.notes ? (
+                                <Text
+                                  style={styles.medNotesText}
+                                >{`"${med.notes}"`}</Text>
+                              ) : null}
+
+                              {/* Last Dose & Next Alarm Info */}
+                              <View style={styles.medFooter}>
+                                <View style={{ flex: 1, paddingRight: 6 }}>
+                                  <View style={styles.lastDoseBlock}>
+                                    <Ionicons
+                                      name="time-outline"
+                                      size={13}
+                                      color={colors.onSurfaceVariant}
+                                    />
+                                    <Text style={styles.lastDoseText}>
+                                      {lastDoseStr
+                                        ? `Last dose: ${lastDoseStr}`
+                                        : 'No dose recorded yet'}
+                                    </Text>
+                                  </View>
+
+                                  {med.isActive && (
+                                    <View
+                                      style={[
+                                        styles.lastDoseBlock,
+                                        { marginTop: 3 },
+                                      ]}
                                     >
                                       <Ionicons
-                                        name="checkmark-circle"
-                                        size={15}
-                                        color={colors.onPrimary}
+                                        name={
+                                          schedule.isOverdue
+                                            ? 'alert-circle'
+                                            : 'alarm-outline'
+                                        }
+                                        size={13}
+                                        color={
+                                          schedule.isOverdue
+                                            ? colors.warning
+                                            : colors.primary
+                                        }
                                       />
-                                      <Text style={styles.giveDoseBtnText}>
-                                        Log Dose
+                                      <Text
+                                        style={[
+                                          styles.lastDoseText,
+                                          {
+                                            color: schedule.isOverdue
+                                              ? colors.warning
+                                              : colors.primary,
+                                            fontWeight: '600',
+                                          },
+                                        ]}
+                                      >
+                                        {schedule.statusLabel}
                                       </Text>
-                                    </TouchableOpacity>
+                                    </View>
                                   )}
+                                </View>
+
+                                <View style={styles.medActionsRow}>
+                                  {med.isActive &&
+                                    can('update', 'medications') && (
+                                      <TouchableOpacity
+                                        style={styles.giveDoseBtn}
+                                        onPress={() => {
+                                          setOpenMedMenuId(null);
+                                          setSelectedDoseMed(med);
+                                        }}
+                                      >
+                                        <Ionicons
+                                          name="checkmark-circle"
+                                          size={15}
+                                          color={colors.onPrimary}
+                                        />
+                                        <Text style={styles.giveDoseBtnText}>
+                                          Log Dose
+                                        </Text>
+                                      </TouchableOpacity>
+                                    )}
+                                </View>
                               </View>
-                            </View>
                             </View>
 
                             {isMenuOpen && (
@@ -664,7 +677,8 @@ export default function HealthScreen() {
                                     style={[
                                       styles.medDropdownItem,
                                       {
-                                        borderTopWidth: StyleSheet.hairlineWidth,
+                                        borderTopWidth:
+                                          StyleSheet.hairlineWidth,
                                         borderTopColor: colors.outlineVariant,
                                       },
                                     ]}
@@ -692,7 +706,8 @@ export default function HealthScreen() {
                                     style={[
                                       styles.medDropdownItem,
                                       {
-                                        borderTopWidth: StyleSheet.hairlineWidth,
+                                        borderTopWidth:
+                                          StyleSheet.hairlineWidth,
                                         borderTopColor: colors.outlineVariant,
                                       },
                                     ]}
@@ -914,9 +929,7 @@ export default function HealthScreen() {
                   <View style={styles.teethSummaryBanner}>
                     <View style={styles.teethSummaryTopRow}>
                       <View style={styles.teethSummaryLeft}>
-                        <Text style={styles.teethBannerTitle}>
-                          Baby Teeth
-                        </Text>
+                        <Text style={styles.teethBannerTitle}>Baby Teeth</Text>
                         <Text style={styles.teethBannerSubtitle}>
                           {eruptedTeethCount} of {totalTeeth} teeth erupted (
                           {Math.round((eruptedTeethCount / totalTeeth) * 100)}%)

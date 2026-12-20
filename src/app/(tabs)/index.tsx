@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
@@ -325,7 +325,10 @@ export default function DashboardScreen() {
                 />
               </View>
               <Text
-                style={[styles.actionBtnText, { color: colors.onSurfaceVariant }]}
+                style={[
+                  styles.actionBtnText,
+                  { color: colors.onSurfaceVariant },
+                ]}
               >
                 Milestones
               </Text>

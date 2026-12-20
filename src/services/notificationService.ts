@@ -24,9 +24,24 @@ const NOTIFICATION_CHANNELS = {
 export async function setupNotificationChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
   const defs = [
-    { id: NOTIFICATION_CHANNELS.MEDICATIONS, name: 'Medicine Dose Reminders', importance: AndroidImportance.HIGH, lightColor: '#208AEF' },
-    { id: NOTIFICATION_CHANNELS.MILESTONES, name: 'Milestone Check-ins', importance: AndroidImportance.DEFAULT, lightColor: '#10B981' },
-    { id: NOTIFICATION_CHANNELS.GENERAL, name: 'General Health Alerts', importance: AndroidImportance.DEFAULT, lightColor: '#208AEF' },
+    {
+      id: NOTIFICATION_CHANNELS.MEDICATIONS,
+      name: 'Medicine Dose Reminders',
+      importance: AndroidImportance.HIGH,
+      lightColor: '#208AEF',
+    },
+    {
+      id: NOTIFICATION_CHANNELS.MILESTONES,
+      name: 'Milestone Check-ins',
+      importance: AndroidImportance.DEFAULT,
+      lightColor: '#10B981',
+    },
+    {
+      id: NOTIFICATION_CHANNELS.GENERAL,
+      name: 'General Health Alerts',
+      importance: AndroidImportance.DEFAULT,
+      lightColor: '#208AEF',
+    },
   ];
   for (const ch of defs) {
     await Notifications.setNotificationChannelAsync(ch.id, ch).catch(() => {});
@@ -56,8 +71,16 @@ async function triggerLocalNotification(options: {
   try {
     await setupNotificationChannels();
     return await Notifications.scheduleNotificationAsync({
-      content: { title: options.title, body: options.body, data: options.data, sound: true },
-      trigger: options.channelId && Platform.OS === 'android' ? { channelId: options.channelId } : null,
+      content: {
+        title: options.title,
+        body: options.body,
+        data: options.data,
+        sound: true,
+      },
+      trigger:
+        options.channelId && Platform.OS === 'android'
+          ? { channelId: options.channelId }
+          : null,
     });
   } catch {
     return null;
@@ -72,7 +95,12 @@ export async function sendMedicationActivationNudge(
   const active = activeMedications.filter((m) => m.isActive);
   const body =
     active.length > 0
-      ? `Daily dose reminders are on for ${child}: ${active.slice(0, 2).map((m) => m.name).join(', ')}${active.length > 2 ? ` and ${active.length - 2} more` : ''}.`
+      ? `Daily dose reminders are on for ${child}: ${active
+          .slice(0, 2)
+          .map((m) => m.name)
+          .join(
+            ', ',
+          )}${active.length > 2 ? ` and ${active.length - 2} more` : ''}.`
       : `Daily medicine reminders are on for ${child}. Add medicines in the Care tab to schedule alerts.`;
   return triggerLocalNotification({
     title: '💊 Medicine Reminders Active',
@@ -105,7 +133,11 @@ interface MedicationScheduleInfo {
 }
 
 function formatScheduleTime(date: Date, ref: Date): string {
-  const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  const timeStr = date.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
   const dayDiff = Math.round(
     (new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() -
       new Date(ref.getFullYear(), ref.getMonth(), ref.getDate()).getTime()) /
@@ -125,9 +157,12 @@ export function parseMedicationSchedule(
   let intervalHours: number | null = null;
   const everyH = f.match(/every\s+(\d+)\s*(?:-\s*\d+\s*)?h/);
   if (everyH) intervalHours = parseInt(everyH[1], 10);
-  else if (f.includes('twice') || f.includes('2x') || f.includes('bid')) intervalHours = 12;
-  else if (f.includes('three') || f.includes('3x') || f.includes('tid')) intervalHours = 8;
-  else if (f.includes('four') || f.includes('4x') || f.includes('qid')) intervalHours = 6;
+  else if (f.includes('twice') || f.includes('2x') || f.includes('bid'))
+    intervalHours = 12;
+  else if (f.includes('three') || f.includes('3x') || f.includes('tid'))
+    intervalHours = 8;
+  else if (f.includes('four') || f.includes('4x') || f.includes('qid'))
+    intervalHours = 6;
   else if (f.includes('daily') || f.includes('once')) intervalHours = 24;
 
   const last = med.lastDoseTime ? new Date(med.lastDoseTime) : null;
@@ -141,11 +176,15 @@ export function parseMedicationSchedule(
     dueTime,
     nextDoseTime,
     isOverdue,
-    statusLabel: isOverdue ? 'Due now' : `Next: ${formatScheduleTime(nextDoseTime, now)}`,
+    statusLabel: isOverdue
+      ? 'Due now'
+      : `Next: ${formatScheduleTime(nextDoseTime, now)}`,
   };
 }
 
-async function cancelScheduledByType(type: 'medication_reminder' | 'milestone_checkin') {
+async function cancelScheduledByType(
+  type: 'medication_reminder' | 'milestone_checkin',
+) {
   if (Platform.OS === 'web') return;
   try {
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
@@ -180,13 +219,19 @@ export async function scheduleMedicationReminders(
         content: {
           title: `💊 Time for ${med.name}`,
           body: `${med.dosage} for ${child} (${med.frequency}).`,
-          data: { type: 'medication_reminder', medId: med.id, url: '/(tabs)/care' },
+          data: {
+            type: 'medication_reminder',
+            medId: med.id,
+            url: '/(tabs)/care',
+          },
         },
         trigger: {
           type: SchedulableTriggerInputTypes.DAILY,
           hour: 9,
           minute: 0,
-          ...(Platform.OS === 'android' ? { channelId: NOTIFICATION_CHANNELS.MEDICATIONS } : {}),
+          ...(Platform.OS === 'android'
+            ? { channelId: NOTIFICATION_CHANNELS.MEDICATIONS }
+            : {}),
         },
       });
     } catch {}
@@ -214,7 +259,9 @@ export async function scheduleMilestoneCheckins(
         weekday: 1,
         hour: 10,
         minute: 0,
-        ...(Platform.OS === 'android' ? { channelId: NOTIFICATION_CHANNELS.MILESTONES } : {}),
+        ...(Platform.OS === 'android'
+          ? { channelId: NOTIFICATION_CHANNELS.MILESTONES }
+          : {}),
       },
     });
   } catch {}

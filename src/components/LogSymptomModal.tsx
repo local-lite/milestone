@@ -106,7 +106,9 @@ export const LogSymptomModal: React.FC<LogSymptomModalProps> = ({
       <CollapsibleSection
         title="Temperature & Notes"
         icon="thermometer-outline"
-        initialExpanded={symptomType === 'Fever' || Boolean(temperatureC || notes)}
+        initialExpanded={
+          symptomType === 'Fever' || Boolean(temperatureC || notes)
+        }
       >
         <View style={s.fieldGroup}>
           <Text style={s.label}>Temperature (°C, Optional)</Text>

@@ -81,7 +81,4 @@ const accessControl = createAccessControl<
   superRoles: ['owner'],
 });
 
-export const {
-  AccessProvider,
-  engine: accessEngine,
-} = accessControl;
+export const { AccessProvider, engine: accessEngine } = accessControl;

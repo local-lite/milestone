@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { generateUUID } from 'local-lite/uuid';
 import type React from 'react';
@@ -127,7 +127,10 @@ const AddChildForm: React.FC<AddChildModalProps> = ({
           finalPhotoUri = undefined;
         }
       } catch (err) {
-        console.warn('Could not persist child photo to local-lite storage:', err);
+        console.warn(
+          'Could not persist child photo to local-lite storage:',
+          err,
+        );
       }
     }
 
@@ -167,7 +170,11 @@ const AddChildForm: React.FC<AddChildModalProps> = ({
           <Text style={s.label}>Child Photo (Optional)</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <TouchableOpacity
-              style={[s.chip, s.chipActive, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}
+              style={[
+                s.chip,
+                s.chipActive,
+                { flexDirection: 'row', alignItems: 'center', gap: 6 },
+              ]}
               onPress={() => void handlePickPhoto()}
             >
               <Ionicons name="image-outline" size={16} color={colors.primary} />
@@ -183,7 +190,9 @@ const AddChildForm: React.FC<AddChildModalProps> = ({
                   setPhotoChanged(true);
                 }}
               >
-                <Text style={[s.chipText, { color: colors.error }]}>Remove</Text>
+                <Text style={[s.chipText, { color: colors.error }]}>
+                  Remove
+                </Text>
               </TouchableOpacity>
             )}
           </View>
@@ -217,7 +226,9 @@ const AddChildForm: React.FC<AddChildModalProps> = ({
               style={[s.chip, gender === g.value && s.chipActive]}
               onPress={() => setGender(g.value)}
             >
-              <Text style={[s.chipText, gender === g.value && s.chipTextActive]}>
+              <Text
+                style={[s.chipText, gender === g.value && s.chipTextActive]}
+              >
                 {g.label}
               </Text>
             </TouchableOpacity>
@@ -277,12 +288,7 @@ const AddChildForm: React.FC<AddChildModalProps> = ({
 
 export const AddChildModal: React.FC<AddChildModalProps> = (props) => {
   if (!props.visible) return null;
-  return (
-    <AddChildForm
-      key={props.initialData?.id || 'new-child'}
-      {...props}
-    />
-  );
+  return <AddChildForm key={props.initialData?.id || 'new-child'} {...props} />;
 };
 
 const styles = StyleSheet.create({
@@ -300,7 +306,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  photoInitial: { color: '#FFF', fontSize: 24, fontWeight: '800' },
-  colorRow: { flexDirection: 'row', gap: 12 },
-  swatch: { width: 34, height: 34, borderRadius: 17 },
+  photoInitial: {
+    color: '#FFF',
+    fontSize: 24,
+    fontWeight: '800',
+  },
+  colorRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  swatch: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+  },
 });

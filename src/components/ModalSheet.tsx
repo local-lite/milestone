@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type React from 'react';
 import { useMemo } from 'react';
 import {
@@ -63,18 +63,21 @@ export const ModalSheet: React.FC<ModalSheetProps> = ({
           accessibilityLabel={`Close ${title}`}
         />
         <View
-          style={[
-            styles.sheet,
-            { paddingBottom: Math.max(insets.bottom, 16) },
-          ]}
+          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
         >
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>{title}</Text>
-              {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+              {subtitle ? (
+                <Text style={styles.subtitle}>{subtitle}</Text>
+              ) : null}
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={colors.onSurfaceVariant} />
+              <Ionicons
+                name="close"
+                size={24}
+                color={colors.onSurfaceVariant}
+              />
             </TouchableOpacity>
           </View>
 
@@ -121,8 +124,13 @@ export const ModalSheet: React.FC<ModalSheetProps> = ({
 
 export const createFormStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
-    fieldGroup: { marginBottom: 16 },
-    row: { flexDirection: 'row', gap: 12 },
+    fieldGroup: {
+      marginBottom: 16,
+    },
+    row: {
+      flexDirection: 'row',
+      gap: 12,
+    },
     label: {
       fontSize: 11,
       fontWeight: '600',
@@ -194,11 +202,27 @@ const createSheetStyles = (colors: AppThemeColors) =>
       borderBottomWidth: 1,
       borderBottomColor: colors.outlineVariant,
     },
-    title: { fontSize: 18, fontWeight: '700', color: colors.onSurface },
-    subtitle: { fontSize: 12, color: colors.onSurfaceVariant, marginTop: 2 },
-    closeBtn: { padding: 6 },
-    body: { flexShrink: 1 },
-    bodyContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 },
+    title: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.onSurface,
+    },
+    subtitle: {
+      fontSize: 12,
+      color: colors.onSurfaceVariant,
+      marginTop: 2,
+    },
+    closeBtn: {
+      padding: 6,
+    },
+    body: {
+      flexShrink: 1,
+    },
+    bodyContent: {
+      paddingHorizontal: 20,
+      paddingTop: 16,
+      paddingBottom: 24,
+    },
     footer: {
       flexDirection: 'row',
       paddingHorizontal: 20,
@@ -229,6 +253,12 @@ const createSheetStyles = (colors: AppThemeColors) =>
       borderRadius: 12,
       backgroundColor: colors.primary,
     },
-    saveBtnDisabled: { opacity: 0.5 },
-    saveBtnText: { fontSize: 14, fontWeight: '700', color: colors.onPrimary },
+    saveBtnDisabled: {
+      opacity: 0.5,
+    },
+    saveBtnText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.onPrimary,
+    },
   });

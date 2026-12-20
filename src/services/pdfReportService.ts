@@ -58,9 +58,13 @@ function generateMedicalReportHtml(data: MedicalReportData): string {
 
   const primaryDoc = doctors?.find((d) => d.isPrimary) || doctors?.[0];
   const completedVax = vaccineRecords.filter((v) => v.status === 'completed');
-  const achievedMilestones = milestoneRecords.filter((m) => m.status === 'achieved');
+  const achievedMilestones = milestoneRecords.filter(
+    (m) => m.status === 'achieved',
+  );
   const eruptedTeeth = teethRecords.filter((t) => t.isErupted);
-  const allergies = Array.isArray(child.allergies) ? child.allergies.join(', ') : '';
+  const allergies = Array.isArray(child.allergies)
+    ? child.allergies.join(', ')
+    : '';
 
   const growthRows = [...growthRecords]
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -109,16 +113,20 @@ function generateMedicalReportHtml(data: MedicalReportData): string {
     v.diagnosis || '—',
   ]);
 
-  const symptomRows = symptomLogs.slice(0, 15).map((s) => [
-    s.timestamp.slice(0, 10),
-    s.symptomType,
-    s.severity,
-    s.temperatureC ? `${s.temperatureC}°C` : '—',
-    s.notes,
-  ]);
+  const symptomRows = symptomLogs
+    .slice(0, 15)
+    .map((s) => [
+      s.timestamp.slice(0, 10),
+      s.symptomType,
+      s.severity,
+      s.temperatureC ? `${s.temperatureC}°C` : '—',
+      s.notes,
+    ]);
 
   const teethList = eruptedTeeth
-    .map((t) => PRIMARY_TEETH.find((pt) => pt.id === t.toothId)?.name || t.toothId)
+    .map(
+      (t) => PRIMARY_TEETH.find((pt) => pt.id === t.toothId)?.name || t.toothId,
+    )
     .join(', ');
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"/><style>

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -183,34 +183,34 @@ const CLINICAL_STANDARDS: {
   desc: string;
   url?: string;
 }[] = [
-    {
-      title: 'CDC & AAP Child Milestones',
-      badgeText: '2024 Revised',
-      badgeType: 'success',
-      desc: 'Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.',
-    },
-    {
-      title: 'WHO & CDC Vaccine Schedules',
-      badgeText: 'WHO Compliant',
-      badgeType: 'primary',
-      desc: 'Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.',
-      url: 'https://www.who.int/teams/immunization-vaccines-and-biologicals/policies/who-recommendations-for-routine-immunization---summary-tables',
-    },
-    {
-      title: 'WHO Child Growth Standards',
-      badgeText: '0–5 Years',
-      badgeType: 'primary',
-      desc: 'Global reference benchmarks for child weight, height/length, and head circumference from birth through 5 years.',
-      url: 'https://www.who.int/tools/child-growth-standards',
-    },
-    {
-      title: 'Primary Dentition Standard',
-      badgeText: '20 Baby Teeth',
-      badgeType: 'info',
-      desc: 'Interactive eruption tracking based on standard pediatric dentistry chronological eruption windows.',
-      url: 'https://www.mouthhealthy.org/all-topics-a-z/eruption-charts',
-    },
-  ];
+  {
+    title: 'CDC & AAP Child Milestones',
+    badgeText: '2024 Revised',
+    badgeType: 'success',
+    desc: 'Includes 12 milestone age tiers (2 months to 5 years, including 30-month checklist) covering motor, cognitive, language, and social domains with CDC/AAP Act Early red-flag warning indicators.',
+  },
+  {
+    title: 'WHO & CDC Vaccine Schedules',
+    badgeText: 'WHO Compliant',
+    badgeType: 'primary',
+    desc: 'Official recommended childhood and adolescent schedules: BCG, HepB, RV, DTaP, Hib, PCV15/20, IPV, MMR, Varicella, HepA, Influenza, COVID-19, MenACWY, HPV, and Tdap.',
+    url: 'https://www.who.int/teams/immunization-vaccines-and-biologicals/policies/who-recommendations-for-routine-immunization---summary-tables',
+  },
+  {
+    title: 'WHO Child Growth Standards',
+    badgeText: '0–5 Years',
+    badgeType: 'primary',
+    desc: 'Global reference benchmarks for child weight, height/length, and head circumference from birth through 5 years.',
+    url: 'https://www.who.int/tools/child-growth-standards',
+  },
+  {
+    title: 'Primary Dentition Standard',
+    badgeText: '20 Baby Teeth',
+    badgeType: 'info',
+    desc: 'Interactive eruption tracking based on standard pediatric dentistry chronological eruption windows.',
+    url: 'https://www.mouthhealthy.org/all-topics-a-z/eruption-charts',
+  },
+];
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -326,7 +326,7 @@ export default function SettingsScreen() {
               if (router.canDismiss()) {
                 router.dismissAll();
               }
-            } catch { }
+            } catch {}
             router.replace('/login');
           },
         },
@@ -535,8 +535,7 @@ export default function SettingsScreen() {
                 <View style={styles.guestTextCol}>
                   <Text style={styles.guestTitle}>Connect Cloud Account</Text>
                   <Text style={styles.guestSubtitle}>
-                    Sign in with Google to sync your pediatric
-                    profiles.
+                    Sign in with Google to sync your pediatric profiles.
                   </Text>
                 </View>
               </View>
@@ -1225,11 +1224,15 @@ export default function SettingsScreen() {
                           : 'cloud-download-outline'
                       }
                       size={20}
-                      color={flexibleUpdateReady ? colors.success : colors.primary}
+                      color={
+                        flexibleUpdateReady ? colors.success : colors.primary
+                      }
                       style={styles.rowIcon}
                     />
                     <View>
-                      <Text style={[styles.rowTitle, { color: colors.onSurface }]}>
+                      <Text
+                        style={[styles.rowTitle, { color: colors.onSurface }]}
+                      >
                         {flexibleUpdateReady
                           ? 'Update Ready to Install'
                           : 'App Updates'}
@@ -1400,54 +1403,28 @@ export default function SettingsScreen() {
         {((activeChild && can('update', 'children')) ||
           (isDemoEnabled && currentUser?.provider === 'demo') ||
           (isSignedIn && currentUser?.provider !== 'demo')) && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Data &amp; Account</Text>
-              <View style={styles.card}>
-                {activeChild && can('update', 'children') && (
-                  <>
-                    <TouchableOpacity
-                      style={styles.actionRow}
-                      onPress={() => setIsSeedModalOpen(true)}
-                      activeOpacity={0.7}
-                    >
-                      <Ionicons
-                        name="sparkles-outline"
-                        size={22}
-                        color={colors.primary}
-                      />
-                      <View style={styles.actionTextCol}>
-                        <Text style={styles.actionTitle}>
-                          Seed Records by Date of Birth
-                        </Text>
-                        <Text style={styles.actionSubtitle}>
-                          Auto-complete expected milestones, vaccines &amp; teeth for{' '}
-                          {activeChild.name} ({activeAge.formatted})
-                        </Text>
-                      </View>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={18}
-                        color={colors.onSurfaceVariant}
-                      />
-                    </TouchableOpacity>
-                    {((isDemoEnabled && currentUser?.provider === 'demo') ||
-                      (isSignedIn && currentUser?.provider !== 'demo')) && (
-                      <View style={styles.divider} />
-                    )}
-                  </>
-                )}
-
-                {isDemoEnabled && currentUser?.provider === 'demo' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Data &amp; Account</Text>
+            <View style={styles.card}>
+              {activeChild && can('update', 'children') && (
+                <>
                   <TouchableOpacity
                     style={styles.actionRow}
-                    onPress={handleClearDemoData}
+                    onPress={() => setIsSeedModalOpen(true)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="trash-outline" size={22} color={colors.error} />
+                    <Ionicons
+                      name="sparkles-outline"
+                      size={22}
+                      color={colors.primary}
+                    />
                     <View style={styles.actionTextCol}>
-                      <Text style={styles.actionTitle}>Clear Demo Data</Text>
+                      <Text style={styles.actionTitle}>
+                        Seed Records by Date of Birth
+                      </Text>
                       <Text style={styles.actionSubtitle}>
-                        Delete all records from this local profile
+                        Auto-complete expected milestones, vaccines &amp; teeth
+                        for {activeChild.name} ({activeAge.formatted})
                       </Text>
                     </View>
                     <Ionicons
@@ -1456,56 +1433,90 @@ export default function SettingsScreen() {
                       color={colors.onSurfaceVariant}
                     />
                   </TouchableOpacity>
-                )}
+                  {((isDemoEnabled && currentUser?.provider === 'demo') ||
+                    (isSignedIn && currentUser?.provider !== 'demo')) && (
+                    <View style={styles.divider} />
+                  )}
+                </>
+              )}
 
-                {isSignedIn && currentUser?.provider !== 'demo' && (
-                  <TouchableOpacity
-                    style={styles.actionRow}
-                    onPress={() => {
-                      Alert.alert(
-                        'Delete Account',
-                        'This permanently deletes your account, child profiles, health records, and any synced cloud data. This cannot be undone.',
-                        [
-                          { text: 'Cancel', style: 'cancel' },
-                          {
-                            text: 'Delete Account',
-                            style: 'destructive',
-                            onPress: async () => {
-                              try {
-                                await deleteAccount();
-                                router.replace('/login');
-                              } catch {
-                                Alert.alert(
-                                  'Could Not Delete Account',
-                                  'Please try again.',
-                                );
-                              }
-                            },
+              {isDemoEnabled && currentUser?.provider === 'demo' && (
+                <TouchableOpacity
+                  style={styles.actionRow}
+                  onPress={handleClearDemoData}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name="trash-outline"
+                    size={22}
+                    color={colors.error}
+                  />
+                  <View style={styles.actionTextCol}>
+                    <Text style={styles.actionTitle}>Clear Demo Data</Text>
+                    <Text style={styles.actionSubtitle}>
+                      Delete all records from this local profile
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color={colors.onSurfaceVariant}
+                  />
+                </TouchableOpacity>
+              )}
+
+              {isSignedIn && currentUser?.provider !== 'demo' && (
+                <TouchableOpacity
+                  style={styles.actionRow}
+                  onPress={() => {
+                    Alert.alert(
+                      'Delete Account',
+                      'This permanently deletes your account, child profiles, health records, and any synced cloud data. This cannot be undone.',
+                      [
+                        { text: 'Cancel', style: 'cancel' },
+                        {
+                          text: 'Delete Account',
+                          style: 'destructive',
+                          onPress: async () => {
+                            try {
+                              await deleteAccount();
+                              router.replace('/login');
+                            } catch {
+                              Alert.alert(
+                                'Could Not Delete Account',
+                                'Please try again.',
+                              );
+                            }
                           },
-                        ],
-                      );
-                    }}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="person-remove-outline" size={22} color={colors.error} />
-                    <View style={styles.actionTextCol}>
-                      <Text style={[styles.actionTitle, { color: colors.error }]}>
-                        Delete Account
-                      </Text>
-                      <Text style={styles.actionSubtitle}>
-                        Permanently remove your account and all saved data
-                      </Text>
-                    </View>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={18}
-                      color={colors.onSurfaceVariant}
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
+                        },
+                      ],
+                    );
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name="person-remove-outline"
+                    size={22}
+                    color={colors.error}
+                  />
+                  <View style={styles.actionTextCol}>
+                    <Text style={[styles.actionTitle, { color: colors.error }]}>
+                      Delete Account
+                    </Text>
+                    <Text style={styles.actionSubtitle}>
+                      Permanently remove your account and all saved data
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color={colors.onSurfaceVariant}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
-          )}
+          </View>
+        )}
 
         {/* About */}
         <View style={styles.section}>
@@ -1592,14 +1603,29 @@ export default function SettingsScreen() {
                     <Text style={styles.standardDesc}>{standard.desc}</Text>
                     {standard.url && (
                       <TouchableOpacity
-                        style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 }}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 4,
+                          marginTop: 6,
+                        }}
                         onPress={() => void Linking.openURL(standard.url!)}
                         activeOpacity={0.7}
                       >
-                        <Text style={{ fontSize: 12, fontWeight: '600', color: colors.primary }}>
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontWeight: '600',
+                            color: colors.primary,
+                          }}
+                        >
                           View official source
                         </Text>
-                        <Ionicons name="open-outline" size={13} color={colors.primary} />
+                        <Ionicons
+                          name="open-outline"
+                          size={13}
+                          color={colors.primary}
+                        />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -1642,7 +1668,9 @@ export default function SettingsScreen() {
                   gap: 4,
                   marginTop: 10,
                 }}
-                onPress={() => void Linking.openURL(remoteConfig.privacyPolicyUrl!)}
+                onPress={() =>
+                  void Linking.openURL(remoteConfig.privacyPolicyUrl!)
+                }
                 activeOpacity={0.7}
               >
                 <Text
@@ -1654,7 +1682,11 @@ export default function SettingsScreen() {
                 >
                   View Privacy Policy
                 </Text>
-                <Ionicons name="open-outline" size={14} color={colors.primary} />
+                <Ionicons
+                  name="open-outline"
+                  size={14}
+                  color={colors.primary}
+                />
               </TouchableOpacity>
             )}
           </View>
@@ -1685,36 +1717,98 @@ export default function SettingsScreen() {
           {pendingSyncTarget ? (
             <>
               <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Ionicons name="cloud-done-outline" size={20} color={colors.primary} />
-                <Text style={{ flex: 1, fontSize: 14, color: colors.onSurface, lineHeight: 20 }}>
-                  Your child profiles, growth logs, vaccines, milestones, medicines, and visit notes will sync securely to your cloud account.
+                <Ionicons
+                  name="cloud-done-outline"
+                  size={20}
+                  color={colors.primary}
+                />
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: 14,
+                    color: colors.onSurface,
+                    lineHeight: 20,
+                  }}
+                >
+                  Your child profiles, growth logs, vaccines, milestones,
+                  medicines, and visit notes will sync securely to your cloud
+                  account.
                 </Text>
               </View>
               <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Ionicons name="people-outline" size={20} color={colors.primary} />
-                <Text style={{ flex: 1, fontSize: 14, color: colors.onSurface, lineHeight: 20 }}>
-                  Family sharing will be unlocked so you can invite co-parents or caregivers using a family code.
+                <Ionicons
+                  name="people-outline"
+                  size={20}
+                  color={colors.primary}
+                />
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: 14,
+                    color: colors.onSurface,
+                    lineHeight: 20,
+                  }}
+                >
+                  Family sharing will be unlocked so you can invite co-parents
+                  or caregivers using a family code.
                 </Text>
               </View>
               <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Ionicons name="phone-portrait-outline" size={20} color={colors.primary} />
-                <Text style={{ flex: 1, fontSize: 14, color: colors.onSurface, lineHeight: 20 }}>
-                  Everything still works offline first — changes save on this phone immediately and sync when online. You can turn this off anytime.
+                <Ionicons
+                  name="phone-portrait-outline"
+                  size={20}
+                  color={colors.primary}
+                />
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: 14,
+                    color: colors.onSurface,
+                    lineHeight: 20,
+                  }}
+                >
+                  Everything still works offline first — changes save on this
+                  phone immediately and sync when online. You can turn this off
+                  anytime.
                 </Text>
               </View>
             </>
           ) : (
             <>
               <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Ionicons name="shield-checkmark-outline" size={20} color={colors.primary} />
-                <Text style={{ flex: 1, fontSize: 14, color: colors.onSurface, lineHeight: 20 }}>
-                  Nothing will be deleted. All of your child profiles and health notes stay safely saved on this device.
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={20}
+                  color={colors.primary}
+                />
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: 14,
+                    color: colors.onSurface,
+                    lineHeight: 20,
+                  }}
+                >
+                  Nothing will be deleted. All of your child profiles and health
+                  notes stay safely saved on this device.
                 </Text>
               </View>
               <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Ionicons name="cloud-offline-outline" size={20} color={colors.onSurfaceVariant} />
-                <Text style={{ flex: 1, fontSize: 14, color: colors.onSurface, lineHeight: 20 }}>
-                  Automatic syncing and family sharing will pause until you turn Cloud Sync back on.
+                <Ionicons
+                  name="cloud-offline-outline"
+                  size={20}
+                  color={colors.onSurfaceVariant}
+                />
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: 14,
+                    color: colors.onSurface,
+                    lineHeight: 20,
+                  }}
+                >
+                  Automatic syncing and family sharing will pause until you turn
+                  Cloud Sync back on.
                 </Text>
               </View>
             </>

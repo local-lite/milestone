@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -45,7 +45,11 @@ export default function CareScreen() {
   >('visits');
 
   useEffect(() => {
-    if (section === 'visits' || section === 'symptoms' || section === 'doctors') {
+    if (
+      section === 'visits' ||
+      section === 'symptoms' ||
+      section === 'doctors'
+    ) {
       Promise.resolve().then(() => setActiveSection(section));
     }
   }, [section]);

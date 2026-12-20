@@ -103,14 +103,23 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
             onChangeText={setCode}
           />
           <TouchableOpacity
-            style={[styles.verifyBtn, { backgroundColor: colors.primaryContainer }]}
+            style={[
+              styles.verifyBtn,
+              { backgroundColor: colors.primaryContainer },
+            ]}
             onPress={handleVerify}
             disabled={isVerifying || !code.trim()}
           >
             {isVerifying ? (
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
-              <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 13 }}>
+              <Text
+                style={{
+                  color: colors.primary,
+                  fontWeight: '700',
+                  fontSize: 13,
+                }}
+              >
                 Check
               </Text>
             )}
@@ -175,7 +184,11 @@ export const JoinFamilyModal: React.FC<JoinFamilyModalProps> = ({
 };
 
 const styles = StyleSheet.create({
-  codeRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  codeRow: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+  },
   verifyBtn: {
     paddingHorizontal: 14,
     paddingVertical: 11,

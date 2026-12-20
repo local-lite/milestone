@@ -130,7 +130,7 @@ export function getSharedConvexClient(
   if (sharedConvexClient) {
     try {
       sharedConvexClient.close();
-    } catch { }
+    } catch {}
     sharedConvexClient = undefined;
     sharedConvexClientUserId = null;
   }
@@ -188,7 +188,7 @@ export function getSharedConvexClient(
           return null as unknown as string;
         }
       },
-      () => { },
+      () => {},
     );
   }
   sharedConvexClient = client;
@@ -258,12 +258,12 @@ export function getSyncClient(
       },
       convex: convexClient
         ? {
-          client: convexClient,
-          pushMutation: 'sync:pushBatch',
-          pullQuery: 'sync:pullDeltas',
-          updatedAtColumn: 'updatedAt',
-          deletedColumn: 'deleted',
-        }
+            client: convexClient,
+            pushMutation: 'sync:pushBatch',
+            pullQuery: 'sync:pullDeltas',
+            updatedAtColumn: 'updatedAt',
+            deletedColumn: 'deleted',
+          }
         : undefined,
       jsonColumns: {
         children: ['allergies'],
@@ -273,7 +273,9 @@ export function getSyncClient(
 
     const createdPromise = createSyncClient(config)
       .then(async (client) => {
-        client.storage.setDriver(new ExpoFileDriver({ File, Directory, Paths }));
+        client.storage.setDriver(
+          new ExpoFileDriver({ File, Directory, Paths }),
+        );
         if (convexClient) {
           client.storage.setUploader(
             createConvexStorageUploader(convexClient, {
@@ -302,7 +304,7 @@ export function resetSyncClientCache(userId?: string | null): void {
   if (sharedConvexClient) {
     try {
       sharedConvexClient.close();
-    } catch { }
+    } catch {}
     sharedConvexClient = undefined;
     sharedConvexClientUserId = null;
   }

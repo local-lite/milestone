@@ -11,10 +11,7 @@ import {
   setActiveDatabaseUser,
   stopSyncClient,
 } from '../db';
-import {
-  seedChildRecordsByDob,
-  type SeedChildResult,
-} from '../db/syncHelpers';
+import { seedChildRecordsByDob, type SeedChildResult } from '../db/syncHelpers';
 import {
   getActiveChildIdSync,
   setActiveChildIdSync,
@@ -140,7 +137,11 @@ export function useUserData(
   const childrenList = useMemo<Child[]>(
     () =>
       (live.data.children || [])
-        .filter((c: any) => Boolean(c?.id && typeof c?.name === 'string' && c.name.trim().length > 0))
+        .filter((c: any) =>
+          Boolean(
+            c?.id && typeof c?.name === 'string' && c.name.trim().length > 0,
+          ),
+        )
         .map((c: any) => ({
           ...c,
           name: c.name.trim(),
@@ -214,7 +215,10 @@ export function useUserData(
     () =>
       (live.data.growth || [])
         .filter((g: any) => g.childId === activeChildId)
-        .sort((a: GrowthRecord, b: GrowthRecord) => new Date(a.date).getTime() - new Date(b.date).getTime()),
+        .sort(
+          (a: GrowthRecord, b: GrowthRecord) =>
+            new Date(a.date).getTime() - new Date(b.date).getTime(),
+        ),
     [live.data.growth, activeChildId],
   );
 
@@ -235,7 +239,10 @@ export function useUserData(
     () =>
       (live.data.visits || [])
         .filter((v: any) => v.childId === activeChildId)
-        .sort((a: DoctorVisit, b: DoctorVisit) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+        .sort(
+          (a: DoctorVisit, b: DoctorVisit) =>
+            new Date(b.date).getTime() - new Date(a.date).getTime(),
+        ),
     [live.data.visits, activeChildId],
   );
 
@@ -244,7 +251,10 @@ export function useUserData(
       (live.data.symptoms || [])
         .filter((s: any) => s.childId === activeChildId)
         .map((s: any) => ({ ...s, resolved: Boolean(s.resolved) }))
-        .sort((a: SymptomLog, b: SymptomLog) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()),
+        .sort(
+          (a: SymptomLog, b: SymptomLog) =>
+            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+        ),
     [live.data.symptoms, activeChildId],
   );
 
@@ -273,7 +283,10 @@ export function useUserData(
             'children',
             all
               .filter((ch) => Boolean(ch.isActive) !== (ch.id === id))
-              .map((ch) => ({ id: ch.id, payload: { isActive: ch.id === id } })),
+              .map((ch) => ({
+                id: ch.id,
+                payload: { isActive: ch.id === id },
+              })),
           );
         });
       }
@@ -295,7 +308,9 @@ export function useUserData(
         const all = await c.findMany<Child>('children');
         await c.updateMany(
           'children',
-          all.filter((ch) => Boolean(ch.isActive)).map((ch) => ({ id: ch.id, payload: { isActive: false } })),
+          all
+            .filter((ch) => Boolean(ch.isActive))
+            .map((ch) => ({ id: ch.id, payload: { isActive: false } })),
         );
         await c.insert('children', newChild);
       });
@@ -319,17 +334,26 @@ export function useUserData(
   );
 
   const setMilestoneStatus = useCallback(
-    (milestoneId: string, status: MilestoneStatus, notes?: string, achievedDate?: string) => {
+    (
+      milestoneId: string,
+      status: MilestoneStatus,
+      notes?: string,
+      achievedDate?: string,
+    ) => {
       if (!activeChildId) return;
       const existing = (live.data.milestones || []).find(
-        (m: any) => m.childId === activeChildId && m.milestoneId === milestoneId,
+        (m: any) =>
+          m.childId === activeChildId && m.milestoneId === milestoneId,
       ) as { id?: string } | undefined;
       const payload = {
         childId: activeChildId,
         milestoneId,
         status,
         notes,
-        achievedDate: status === 'achieved' ? achievedDate || new Date().toISOString() : undefined,
+        achievedDate:
+          status === 'achieved'
+            ? achievedDate || new Date().toISOString()
+            : undefined,
       };
       safePersist((c) =>
         existing?.id
@@ -344,7 +368,12 @@ export function useUserData(
     (
       vaccineId: string,
       status: VaccineStatus,
-      details?: { administeredDate?: string; clinic?: string; batchLot?: string; notes?: string },
+      details?: {
+        administeredDate?: string;
+        clinic?: string;
+        batchLot?: string;
+        notes?: string;
+      },
     ) => {
       if (!activeChildId) return;
       const existing = (live.data.vaccines || []).find(
@@ -356,7 +385,9 @@ export function useUserData(
         status,
         administeredDate:
           details?.administeredDate ||
-          (status === 'completed' ? new Date().toISOString().split('T')[0] : undefined),
+          (status === 'completed'
+            ? new Date().toISOString().split('T')[0]
+            : undefined),
         clinic: details?.clinic,
         batchLot: details?.batchLot,
         notes: details?.notes,
@@ -374,7 +405,12 @@ export function useUserData(
     (med: Omit<Medication, 'id' | 'childId' | 'doseHistory'>) => {
       if (!activeChildId) return;
       safePersist((c) =>
-        c.insert('medications', { ...med, id: generateUUID(), childId: activeChildId, doseHistory: [] }),
+        c.insert('medications', {
+          ...med,
+          id: generateUUID(),
+          childId: activeChildId,
+          doseHistory: [],
+        }),
       );
     },
     [activeChildId, safePersist],
@@ -383,7 +419,10 @@ export function useUserData(
   const toggleMedicationActive = useCallback(
     (id: string) => {
       const target = medications.find((m) => m.id === id);
-      if (target) safePersist((c) => c.update('medications', id, { isActive: !target.isActive }));
+      if (target)
+        safePersist((c) =>
+          c.update('medications', id, { isActive: !target.isActive }),
+        );
     },
     [medications, safePersist],
   );
@@ -393,8 +432,13 @@ export function useUserData(
       const target = medications.find((m) => m.id === medId);
       if (!target) return;
       const now = timestamp || new Date().toISOString();
-      const doseHistory = [{ id: generateUUID(), timestamp: now, notes, givenBy }, ...target.doseHistory];
-      safePersist((c) => c.update('medications', medId, { lastDoseTime: now, doseHistory }));
+      const doseHistory = [
+        { id: generateUUID(), timestamp: now, notes, givenBy },
+        ...target.doseHistory,
+      ];
+      safePersist((c) =>
+        c.update('medications', medId, { lastDoseTime: now, doseHistory }),
+      );
     },
     [medications, safePersist],
   );
@@ -407,7 +451,13 @@ export function useUserData(
   const addGrowthRecord = useCallback(
     (rec: Omit<GrowthRecord, 'id' | 'childId'>) => {
       if (!activeChildId) return;
-      safePersist((c) => c.insert('growth', { ...rec, id: generateUUID(), childId: activeChildId }));
+      safePersist((c) =>
+        c.insert('growth', {
+          ...rec,
+          id: generateUUID(),
+          childId: activeChildId,
+        }),
+      );
     },
     [activeChildId, safePersist],
   );
@@ -428,7 +478,9 @@ export function useUserData(
         childId: activeChildId,
         toothId,
         isErupted,
-        eruptedDate: isErupted ? eruptedDate || new Date().toISOString().split('T')[0] : undefined,
+        eruptedDate: isErupted
+          ? eruptedDate || new Date().toISOString().split('T')[0]
+          : undefined,
         notes,
       };
       safePersist((c) =>
@@ -443,7 +495,13 @@ export function useUserData(
   const addDoctorVisit = useCallback(
     (visit: Omit<DoctorVisit, 'id' | 'childId'>) => {
       if (!activeChildId) return;
-      safePersist((c) => c.insert('visits', { ...visit, id: generateUUID(), childId: activeChildId }));
+      safePersist((c) =>
+        c.insert('visits', {
+          ...visit,
+          id: generateUUID(),
+          childId: activeChildId,
+        }),
+      );
     },
     [activeChildId, safePersist],
   );
@@ -457,7 +515,12 @@ export function useUserData(
     (log: Omit<SymptomLog, 'id' | 'childId'>) => {
       if (!activeChildId) return;
       safePersist((c) =>
-        c.insert('symptoms', { ...log, id: generateUUID(), childId: activeChildId, resolved: Boolean(log.resolved) }),
+        c.insert('symptoms', {
+          ...log,
+          id: generateUUID(),
+          childId: activeChildId,
+          resolved: Boolean(log.resolved),
+        }),
       );
     },
     [activeChildId, safePersist],
@@ -466,7 +529,10 @@ export function useUserData(
   const toggleSymptomResolved = useCallback(
     (id: string) => {
       const target = symptomLogs.find((s) => s.id === id);
-      if (target) safePersist((c) => c.update('symptoms', id, { resolved: !target.resolved }));
+      if (target)
+        safePersist((c) =>
+          c.update('symptoms', id, { resolved: !target.resolved }),
+        );
     },
     [symptomLogs, safePersist],
   );
@@ -475,7 +541,10 @@ export function useUserData(
     (id: string) =>
       safePersist(async (c) => {
         const all = await c.findMany<FamilyDoctor>('doctors');
-        await c.updateMany('doctors', all.map((d) => ({ id: d.id, payload: { isPrimary: d.id === id } })));
+        await c.updateMany(
+          'doctors',
+          all.map((d) => ({ id: d.id, payload: { isPrimary: d.id === id } })),
+        );
       }),
     [safePersist],
   );
@@ -491,7 +560,10 @@ export function useUserData(
       safePersist(async (c) => {
         if (newDoc.isPrimary) {
           const all = await c.findMany<FamilyDoctor>('doctors');
-          await c.updateMany('doctors', all.map((d) => ({ id: d.id, payload: { isPrimary: false } })));
+          await c.updateMany(
+            'doctors',
+            all.map((d) => ({ id: d.id, payload: { isPrimary: false } })),
+          );
         }
         await c.insert('doctors', newDoc);
       });
@@ -552,12 +624,18 @@ export function useUserData(
         await c.transaction(async (tx) => {
           const kids = await tx.findMany<{ id: string }>('children');
           for (const [idx, rel] of APP_RELATIONSHIPS.entries()) {
-            onProgress?.(`Clearing ${rel.table}`, 25 + Math.round((idx / APP_RELATIONSHIPS.length) * 50));
-            const rows = await tx.findMany<{ id: string }>(rel.table, { includeDeleted: true });
+            onProgress?.(
+              `Clearing ${rel.table}`,
+              25 + Math.round((idx / APP_RELATIONSHIPS.length) * 50),
+            );
+            const rows = await tx.findMany<{ id: string }>(rel.table, {
+              includeDeleted: true,
+            });
             for (const r of rows) await tx.delete(rel.table, r.id);
           }
           for (const k of kids) await tx.delete('children', k.id);
-          for (const d of await tx.findMany<{ id: string }>('doctors')) await tx.delete('doctors', d.id);
+          for (const d of await tx.findMany<{ id: string }>('doctors'))
+            await tx.delete('doctors', d.id);
         });
         await live.refetch();
         onProgress?.('Data cleared', 100);

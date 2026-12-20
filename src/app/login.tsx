@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -57,7 +57,8 @@ export default function LoginScreen() {
   const [resetInfo, setResetInfo] = useState<string | null>(null);
 
   const isAnyLoading = isLoadingAuth || loadingProvider !== null;
-  const showLocal = AUTH_PROVIDERS.local.active && remoteConfig.localAuthEnabled;
+  const showLocal =
+    AUTH_PROVIDERS.local.active && remoteConfig.localAuthEnabled;
   const showGoogle =
     AUTH_PROVIDERS.google.active && remoteConfig.googleAuthEnabled;
   const hasSocialProviders = showGoogle;
@@ -224,7 +225,12 @@ export default function LoginScreen() {
             <View style={styles.inputsGroup}>
               {authMode === 'signup' && (
                 <View style={styles.inputBox}>
-                  <Ionicons name="person" size={18} color={colors.onSurface} style={styles.inputIcon} />
+                  <Ionicons
+                    name="person"
+                    size={18}
+                    color={colors.onSurface}
+                    style={styles.inputIcon}
+                  />
                   <TextInput
                     style={styles.input}
                     placeholder="Full Name (optional)"
@@ -238,7 +244,12 @@ export default function LoginScreen() {
               )}
 
               <View style={styles.inputBox}>
-                <Ionicons name="mail" size={18} color={colors.onSurface} style={styles.inputIcon} />
+                <Ionicons
+                  name="mail"
+                  size={18}
+                  color={colors.onSurface}
+                  style={styles.inputIcon}
+                />
                 <TextInput
                   style={styles.input}
                   placeholder="Email"
@@ -253,7 +264,12 @@ export default function LoginScreen() {
               </View>
 
               <View style={styles.inputBox}>
-                <Ionicons name="lock-closed" size={18} color={colors.onSurface} style={styles.inputIcon} />
+                <Ionicons
+                  name="lock-closed"
+                  size={18}
+                  color={colors.onSurface}
+                  style={styles.inputIcon}
+                />
                 <TextInput
                   style={styles.input}
                   placeholder="Password"
@@ -465,7 +481,9 @@ export default function LoginScreen() {
         )}
 
         {resetError ? (
-          <Text style={{ color: colors.error, fontSize: 13 }}>{resetError}</Text>
+          <Text style={{ color: colors.error, fontSize: 13 }}>
+            {resetError}
+          </Text>
         ) : null}
       </ModalSheet>
     </View>
@@ -474,7 +492,9 @@ export default function LoginScreen() {
 
 const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
-    container: { flex: 1 },
+    container: {
+      flex: 1,
+    },
     scrollContent: {
       flexGrow: 1,
       justifyContent: 'center',

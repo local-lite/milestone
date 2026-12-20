@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import {
@@ -174,8 +174,16 @@ const styles = StyleSheet.create({
     gap: 6,
     marginBottom: 20,
   },
-  codeLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  codeValue: { fontSize: 28, fontWeight: '800', letterSpacing: 2 },
+  codeLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+  },
+  codeValue: {
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: 2,
+  },
   shareBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -190,5 +198,8 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: 'center',
   },
-  btnText: { fontSize: 14, fontWeight: '700' },
+  btnText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
 });

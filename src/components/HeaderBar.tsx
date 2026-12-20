@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import type React from 'react';
 import { useMemo, useState } from 'react';
@@ -54,7 +54,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   style={[
                     styles.avatar,
                     {
-                      backgroundColor: activeChild.avatarColor || colors.primary,
+                      backgroundColor:
+                        activeChild.avatarColor || colors.primary,
                     },
                   ]}
                 >

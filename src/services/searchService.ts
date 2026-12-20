@@ -5,7 +5,13 @@ const indexedClients = new WeakSet<LocalFirstClient>();
 const SEARCH_INDEX_CONFIGS = [
   {
     table: 'visits',
-    columns: ['reason', 'pediatricianName', 'clinic', 'diagnosis', 'instructions'],
+    columns: [
+      'reason',
+      'pediatricianName',
+      'clinic',
+      'diagnosis',
+      'instructions',
+    ],
   },
   {
     table: 'symptoms',

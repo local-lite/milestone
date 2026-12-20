@@ -367,7 +367,9 @@ export const sendPasswordResetOtpEmail = internalAction({
 
     const transporter = getTransporter();
     if (!transporter) {
-      console.log(`[SIMULATED PASSWORD RESET OTP] To: ${recipientEmail} | Code: ${code}`);
+      console.log(
+        `[SIMULATED PASSWORD RESET OTP] To: ${recipientEmail} | Code: ${code}`,
+      );
       return { success: true, simulated: true };
     }
 

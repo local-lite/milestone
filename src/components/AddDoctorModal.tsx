@@ -1,6 +1,13 @@
 import type React from 'react';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useApp } from '../context/AppContext';
 import type { FamilyDoctor } from '../types';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -120,7 +127,9 @@ const AddDoctorForm: React.FC<AddDoctorModalProps> = ({
       </View>
 
       <View style={styles.switchRow}>
-        <Text style={{ fontSize: 14, fontWeight: '600', color: colors.onSurface }}>
+        <Text
+          style={{ fontSize: 14, fontWeight: '600', color: colors.onSurface }}
+        >
           Set as Primary Doctor
         </Text>
         <Switch value={isPrimary} onValueChange={setIsPrimary} />
@@ -172,10 +181,7 @@ const AddDoctorForm: React.FC<AddDoctorModalProps> = ({
 export const AddDoctorModal: React.FC<AddDoctorModalProps> = (props) => {
   if (!props.visible) return null;
   return (
-    <AddDoctorForm
-      key={props.doctorToEdit?.id || 'new-doctor'}
-      {...props}
-    />
+    <AddDoctorForm key={props.doctorToEdit?.id || 'new-doctor'} {...props} />
   );
 };
 

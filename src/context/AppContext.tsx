@@ -427,7 +427,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       if (currentUser?.id) {
         // Detach live queries from the old client before closing its SQLite handle.
         clearUserData();
-        await stopSyncClient(currentUser.id).catch(() => { });
+        await stopSyncClient(currentUser.id).catch(() => {});
         resetSyncClientCache(currentUser.id);
         await reloadUserData();
       }
@@ -438,7 +438,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const seedChildRecords = useCallback(
     async (childId?: string): Promise<SeedChildResult> => {
-      setDemoDataOperation({ message: 'Preparing age-based records', progress: 0 });
+      setDemoDataOperation({
+        message: 'Preparing age-based records',
+        progress: 0,
+      });
       try {
         return await seedRecordsForChild(childId, (message, progress) => {
           setDemoDataOperation({ message, progress });
@@ -482,7 +485,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       } catch (err) {
         if (isSessionExpiredError(err)) {
           console.warn(`${provider} session expired on startup:`, err);
-          await client.signOut().catch(() => { });
+          await client.signOut().catch(() => {});
           throw err;
         }
         // Allow offline usage with cached profile if unrevoked
@@ -589,10 +592,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         resetSyncClientCache();
         setActiveDatabaseUser(null);
-        await Promise.allSettled([
-          googleAuthClient.signOut(),
-          signOutLocal(),
-        ]);
+        await Promise.allSettled([googleAuthClient.signOut(), signOutLocal()]);
       } catch (err) {
         console.warn('Error during session expired cleanup:', err);
       }
@@ -751,14 +751,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       // 2. Safely stop the sync client
       const prevUserId = currentUser?.id;
       if (prevUserId) {
-        await stopSyncClient(prevUserId).catch(() => { });
+        await stopSyncClient(prevUserId).catch(() => {});
       }
 
       // 3. Sign out of providers
-      await Promise.allSettled([
-        googleAuthClient.signOut(),
-        signOutLocal(),
-      ]);
+      await Promise.allSettled([googleAuthClient.signOut(), signOutLocal()]);
 
       // 4. Clear all user state and data
       setCurrentUser(null);
@@ -918,7 +915,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           childAgeLabel: activeAge.formatted,
         }),
       )
-      .catch(() => { });
+      .catch(() => {});
   }, [
     currentUser?.id,
     currentUser?.provider,
@@ -933,10 +930,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     if (family?.id && currentUser?.id) {
       getSyncClient(currentUser.id, currentUser.provider)
         .then(async (client) => {
-          await client.syncWorker?.pullRemoteChanges().catch(() => { });
+          await client.syncWorker?.pullRemoteChanges().catch(() => {});
           await reloadUserData();
         })
-        .catch(() => { });
+        .catch(() => {});
     }
   }, [family?.id, currentUser?.id, currentUser?.provider, reloadUserData]);
 

@@ -25,7 +25,10 @@ export function getConvexSiteBaseUrl(): string | null {
 const loggingFetch: typeof fetch = async (input, init) => {
   const res = await fetch(input, init);
   if (!res.ok) {
-    const body = await res.clone().text().catch(() => '');
+    const body = await res
+      .clone()
+      .text()
+      .catch(() => '');
     console.warn('[local-auth] remote exchange failed:', res.status, body);
   }
   return res;
@@ -137,7 +140,9 @@ export async function changeLocalPassword(
   } catch (err: any) {
     // Allow offline local password changes; rethrow explicit server rejections.
     if (err instanceof TypeError) {
-      console.warn('[local-auth] Offline during password change; cloud password will sync on next reset.');
+      console.warn(
+        '[local-auth] Offline during password change; cloud password will sync on next reset.',
+      );
       return;
     }
     throw err;

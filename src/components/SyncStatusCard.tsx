@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { LocalFirstClient } from 'local-lite';
 import { useSyncMetrics, useSyncStatus } from 'local-lite/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -114,7 +114,9 @@ export function SyncStatusCard({
 
 const createStyles = (colors: AppThemeColors) =>
   StyleSheet.create({
-    section: { marginBottom: 20 },
+    section: {
+      marginBottom: 20,
+    },
     sectionTitle: {
       fontSize: 11,
       fontWeight: '700',
@@ -131,14 +133,28 @@ const createStyles = (colors: AppThemeColors) =>
       borderColor: colors.outlineVariant,
       padding: 16,
     },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    label: { fontSize: 15, fontWeight: '600', color: colors.onSurface },
-    details: { marginTop: 10, gap: 4 },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+    label: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: colors.onSurface,
+    },
+    details: {
+      marginTop: 10,
+      gap: 4,
+    },
     detailsRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: 8,
     },
-    detail: { fontSize: 13, color: colors.onSurfaceVariant },
+    detail: {
+      fontSize: 13,
+      color: colors.onSurfaceVariant,
+    },
   });
