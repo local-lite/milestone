@@ -1,5 +1,4 @@
 import type { LocalFirstClient } from 'local-lite';
-import { File } from 'expo-file-system';
 import { generateUUID } from 'local-lite/uuid';
 import { api } from '../../convex/_generated/api';
 import type { OAuthProvider } from '../auth';
@@ -581,28 +580,21 @@ export async function purgeRevokedFamilyData(
     for (const child of localChildren) {
       if (!child.familyId || !revokedSet.has(child.familyId)) continue;
 
-      // Remove only the local cached photo file; do not call client.storage.delete()
-      // so the remote Convex Storage blob remains intact for remaining parents.
-      try {
-        const localUri = await syncClient.storage.getLocalUri(
-          `child-avatar:${child.id}`,
-        );
-        if (localUri) {
-          const file = new File(localUri);
-          if (file.exists) file.delete();
-        }
-      } catch {
-        // Non-fatal: best-effort local file cleanup.
-      }
+      // Remove only the local cached photo file & _local_blobs row so the
+      // remote Convex Storage blob remains intact for remaining parents.
+      await syncClient.storage
+        .deleteLocal(`child-avatar:${child.id}`)
+        .catch(() => undefined);
 
-      // Cascades across milestones, vaccines, medications, growth, teeth, visits,
-      // and symptoms via APP_RELATIONSHIPS, and updates FTS5 search indices.
-      await syncClient.delete('children', child.id).catch(() => undefined);
+      // Local-only delete (skipOutbox): cascades across all 7 health tables
+      // via APP_RELATIONSHIPS and updates FTS5 search indices without queuing
+      // a remote DELETE mutation.
+      await syncClient.deleteLocal('children', child.id).catch(() => undefined);
       purgedChildIds.push(child.id);
     }
 
     for (const familyId of revokedSet) {
-      await syncClient.delete('families', familyId).catch(() => undefined);
+      await syncClient.deleteLocal('families', familyId).catch(() => undefined);
     }
 
     if (purgedChildIds.length > 0) {
