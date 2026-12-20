@@ -3,8 +3,7 @@ import {
   type DateTimePickerChangeEvent,
 } from '@expo/ui/community/datetime-picker';
 import { Ionicons } from '@expo/vector-icons';
-import type React from 'react';
-import { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Modal,
   Platform,
@@ -30,6 +29,53 @@ export interface DatePickerFieldProps {
   showNowButton?: boolean;
 }
 
+type OpenPickerMode = 'date' | 'time';
+
+interface PickerSession {
+  value: Date;
+  minimumDate?: Date;
+  maximumDate?: Date;
+}
+
+interface NativePickerProps {
+  value: Date;
+  mode: OpenPickerMode;
+  display: 'default' | 'spinner' | 'inline';
+  minimumDate?: Date;
+  maximumDate?: Date;
+  accentColor: string;
+  onValueChange: (event: DateTimePickerChangeEvent, date?: Date) => void;
+  onDismiss: () => void;
+}
+
+// Memoized so a parent re-render (the selected value, or `maximumDate={new Date()}`)
+// cannot push new props into the native calendar while it is open. Those updates
+// rebuild the picker and snap the highlight back to today.
+const NativeDateTimePicker = React.memo(function NativeDateTimePicker({
+  value,
+  mode,
+  display,
+  minimumDate,
+  maximumDate,
+  accentColor,
+  onValueChange,
+  onDismiss,
+}: NativePickerProps) {
+  return (
+    <DateTimePicker
+      value={value}
+      mode={mode}
+      display={display}
+      presentation="dialog"
+      minimumDate={minimumDate}
+      maximumDate={maximumDate}
+      onValueChange={onValueChange}
+      onDismiss={onDismiss}
+      accentColor={accentColor}
+    />
+  );
+});
+
 export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   label,
   value,
@@ -46,14 +92,23 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   // activePickerMode: which native picker is open ('date' or 'time')
-  const [activePickerMode, setActivePickerMode] = useState<
-    'date' | 'time' | null
-  >(null);
+  const [activePickerMode, setActivePickerMode] = useState<OpenPickerMode | null>(
+    null,
+  );
+  // Props captured when the picker opens. Android's dialog reads `initialDate`
+  // only at mount, and a later `maximumDate={new Date()}` rebuilds it.
+  const [session, setSession] = useState<PickerSession | null>(null);
 
   // Parse value to Date safely
   const dateValue = useMemo(() => {
     if (value instanceof Date && !isNaN(value.getTime())) return value;
     if (typeof value === 'string' && value.trim()) {
+      const timeMatch = /^(\d{2}):(\d{2})$/.exec(value.trim());
+      if (timeMatch) {
+        const parsed = new Date();
+        parsed.setHours(Number(timeMatch[1]), Number(timeMatch[2]), 0, 0);
+        return parsed;
+      }
       // Parse YYYY-MM-DD safely without timezone shifting
       const parts = value.split('-');
       if (parts.length === 3 && !value.includes('T')) {
@@ -94,62 +149,108 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
     }
   }, [dateValue]);
 
-  const emitChange = (nextDate: Date) => {
-    if (mode === 'date') {
-      const year = nextDate.getFullYear();
-      const month = String(nextDate.getMonth() + 1).padStart(2, '0');
-      const day = String(nextDate.getDate()).padStart(2, '0');
-      onChange(`${year}-${month}-${day}`, nextDate);
-    } else if (mode === 'time') {
-      const hours = String(nextDate.getHours()).padStart(2, '0');
-      const mins = String(nextDate.getMinutes()).padStart(2, '0');
-      onChange(`${hours}:${mins}`, nextDate);
-    } else {
-      // datetime: emit ISO string
-      onChange(nextDate.toISOString(), nextDate);
-    }
+  const emitChange = useCallback(
+    (nextDate: Date) => {
+      if (mode === 'date') {
+        const year = nextDate.getFullYear();
+        const month = String(nextDate.getMonth() + 1).padStart(2, '0');
+        const day = String(nextDate.getDate()).padStart(2, '0');
+        onChange(`${year}-${month}-${day}`, nextDate);
+      } else if (mode === 'time') {
+        const hours = String(nextDate.getHours()).padStart(2, '0');
+        const mins = String(nextDate.getMinutes()).padStart(2, '0');
+        onChange(`${hours}:${mins}`, nextDate);
+      } else {
+        // datetime: emit ISO string
+        onChange(nextDate.toISOString(), nextDate);
+      }
+    },
+    [mode, onChange],
+  );
+
+  const emitChangeRef = useRef(emitChange);
+  const modeRef = useRef(mode);
+  const activePickerModeRef = useRef(activePickerMode);
+  const dateValueRef = useRef(dateValue);
+
+  useEffect(() => {
+    emitChangeRef.current = emitChange;
+    modeRef.current = mode;
+    activePickerModeRef.current = activePickerMode;
+    dateValueRef.current = dateValue;
+  }, [emitChange, mode, activePickerMode, dateValue]);
+
+  const closePicker = useCallback(() => {
+    setSession(null);
+    setActivePickerMode(null);
+  }, []);
+
+  const openPicker = (next: OpenPickerMode) => {
+    if (disabled) return;
+    const seed = new Date(dateValue.getTime());
+    setSession({
+      value: seed,
+      minimumDate:
+        next === 'date' && minimumDate
+          ? new Date(minimumDate.getTime())
+          : undefined,
+      maximumDate:
+        next === 'date' && maximumDate
+          ? new Date(maximumDate.getTime())
+          : undefined,
+    });
+    setActivePickerMode(next);
   };
 
-  const handlePickerChange = (
-    event: DateTimePickerChangeEvent,
-    date?: Date,
-  ) => {
-    if (Platform.OS === 'android') {
-      setActivePickerMode(null);
-    }
+  const handlePickerChange = useCallback(
+    (event: DateTimePickerChangeEvent, date?: Date) => {
+      const pickerMode = activePickerModeRef.current;
+      const currentMode = modeRef.current;
+      const base = dateValueRef.current;
 
-    const selectedDate =
-      date ??
-      (event?.nativeEvent?.timestamp
-        ? new Date(event.nativeEvent.timestamp)
-        : undefined);
-    if (!selectedDate) return;
+      const selectedDate =
+        date ??
+        (event?.nativeEvent?.timestamp
+          ? new Date(event.nativeEvent.timestamp)
+          : undefined);
+      if (!selectedDate || Number.isNaN(selectedDate.getTime())) {
+        if (Platform.OS === 'android') closePicker();
+        return;
+      }
 
-    const merged = new Date(dateValue);
-    if (activePickerMode === 'date') {
-      merged.setFullYear(
-        selectedDate.getFullYear(),
-        selectedDate.getMonth(),
-        selectedDate.getDate(),
-      );
-    } else if (activePickerMode === 'time') {
-      merged.setHours(selectedDate.getHours(), selectedDate.getMinutes(), 0, 0);
-    } else {
-      // Combined picker
-      merged.setTime(selectedDate.getTime());
-    }
+      let next = selectedDate;
+      if (currentMode === 'datetime') {
+        next = new Date(base.getTime());
+        if (pickerMode === 'time') {
+          next.setHours(selectedDate.getHours(), selectedDate.getMinutes(), 0, 0);
+        } else if (pickerMode === 'date') {
+          next.setFullYear(
+            selectedDate.getFullYear(),
+            selectedDate.getMonth(),
+            selectedDate.getDate(),
+          );
+        } else {
+          next = selectedDate;
+        }
+      }
 
-    emitChange(merged);
-  };
+      emitChangeRef.current(next);
+
+      if (Platform.OS === 'android') closePicker();
+    },
+    [closePicker],
+  );
 
   const handleSetNow = () => {
-    const now = new Date();
-    emitChange(now);
+    emitChange(new Date());
   };
 
-  const handleDismiss = () => {
-    setActivePickerMode(null);
-  };
+  const pickerDisplay =
+    Platform.OS === 'ios'
+      ? activePickerMode === 'time'
+        ? 'spinner'
+        : 'inline'
+      : 'default';
 
   return (
     <View style={[styles.wrapper, style]}>
@@ -178,7 +279,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
               styles.dualBox,
               disabled && styles.inputBoxDisabled,
             ]}
-            onPress={() => !disabled && setActivePickerMode('date')}
+            onPress={() => openPicker('date')}
             activeOpacity={0.7}
           >
             <Ionicons
@@ -206,7 +307,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
               styles.dualBox,
               disabled && styles.inputBoxDisabled,
             ]}
-            onPress={() => !disabled && setActivePickerMode('time')}
+            onPress={() => openPicker('time')}
             activeOpacity={0.7}
           >
             <Ionicons name="time-outline" size={17} color={colors.tertiary} />
@@ -224,9 +325,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
         /* Single Mode (date or time) */
         <TouchableOpacity
           style={[styles.inputBox, disabled && styles.inputBoxDisabled]}
-          onPress={() =>
-            !disabled && setActivePickerMode(mode === 'time' ? 'time' : 'date')
-          }
+          onPress={() => openPicker(mode === 'time' ? 'time' : 'date')}
           activeOpacity={0.7}
         >
           <Ionicons
@@ -246,27 +345,26 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
       )}
 
       {/* Android: Native dialog (either date or time) */}
-      {Platform.OS === 'android' && activePickerMode !== null && (
-        <DateTimePicker
-          value={dateValue}
+      {Platform.OS === 'android' && session && activePickerMode !== null && (
+        <NativeDateTimePicker
+          value={session.value}
           mode={activePickerMode}
-          display="default"
-          presentation="dialog"
-          maximumDate={activePickerMode === 'date' ? maximumDate : undefined}
-          minimumDate={activePickerMode === 'date' ? minimumDate : undefined}
-          onValueChange={handlePickerChange}
-          onDismiss={handleDismiss}
+          display={pickerDisplay}
+          minimumDate={session.minimumDate}
+          maximumDate={session.maximumDate}
           accentColor={colors.primary}
+          onValueChange={handlePickerChange}
+          onDismiss={closePicker}
         />
       )}
 
       {/* iOS: Bottom sheet modal with Done button */}
       {Platform.OS === 'ios' && (
         <Modal
-          visible={activePickerMode !== null}
+          visible={session !== null && activePickerMode !== null}
           animationType="fade"
           transparent
-          onRequestClose={handleDismiss}
+          onRequestClose={closePicker}
         >
           <View style={styles.iosModalOverlay}>
             <View style={styles.iosPickerContainer}>
@@ -274,28 +372,22 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
                 <Text style={styles.iosPickerTitle}>
                   {activePickerMode === 'time' ? 'Select Time' : 'Select Date'}
                 </Text>
-                <TouchableOpacity
-                  onPress={handleDismiss}
-                  style={styles.iosDoneBtn}
-                >
+                <TouchableOpacity onPress={closePicker} style={styles.iosDoneBtn}>
                   <Text style={styles.iosDoneText}>Done</Text>
                 </TouchableOpacity>
               </View>
 
               <View style={styles.iosPickerWrapper}>
-                {activePickerMode !== null && (
-                  <DateTimePicker
-                    value={dateValue}
+                {session && activePickerMode !== null && (
+                  <NativeDateTimePicker
+                    value={session.value}
                     mode={activePickerMode}
-                    display={activePickerMode === 'date' ? 'inline' : 'spinner'}
-                    maximumDate={
-                      activePickerMode === 'date' ? maximumDate : undefined
-                    }
-                    minimumDate={
-                      activePickerMode === 'date' ? minimumDate : undefined
-                    }
-                    onValueChange={handlePickerChange}
+                    display={pickerDisplay}
+                    minimumDate={session.minimumDate}
+                    maximumDate={session.maximumDate}
                     accentColor={colors.primary}
+                    onValueChange={handlePickerChange}
+                    onDismiss={closePicker}
                   />
                 )}
               </View>
@@ -305,12 +397,13 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
       )}
 
       {/* Web fallback */}
-      {Platform.OS === 'web' && activePickerMode !== null && (
+      {Platform.OS === 'web' && session && activePickerMode !== null && (
         <DateTimePicker
-          value={dateValue}
+          value={session.value}
           mode={activePickerMode}
-          maximumDate={activePickerMode === 'date' ? maximumDate : undefined}
-          minimumDate={activePickerMode === 'date' ? minimumDate : undefined}
+          display={pickerDisplay}
+          maximumDate={session.maximumDate}
+          minimumDate={session.minimumDate}
           onValueChange={handlePickerChange}
         />
       )}
