@@ -60,9 +60,9 @@ export const sendFamilyInviteEmail = action({
     const subject = `💙 ${inviterName} invited you to join "${familyName}" on Milestone`;
     const messageBlock = customMessage?.trim()
       ? `
-        <div style="background-color: #F8FAFC; border-left: 4px solid #208AEF; padding: 12px 16px; margin: 16px 0; border-radius: 4px; font-style: italic; color: #334155;">
-          "${customMessage.trim()}"
-        </div>
+      <blockquote style="margin: 16px 0; padding: 0 0 0 14px; border-left: 3px solid #208AEF; font-style: italic; color: #334155; font-size: 15px; line-height: 1.6;">
+        "${customMessage.trim()}"
+      </blockquote>
       `
       : '';
 
@@ -74,70 +74,49 @@ export const sendFamilyInviteEmail = action({
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${subject}</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #F1F5F9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F1F5F9; padding: 24px 12px;">
-    <tr>
-      <td align="center">
-        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 580px; background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);">
-          <!-- Header Banner -->
-          <tr>
-            <td style="background-color: #208AEF; padding: 32px 24px; text-align: center;">
-              <div style="display: inline-block; background-color: rgba(255, 255, 255, 0.2); border-radius: 50%; width: 48px; height: 48px; line-height: 48px; text-align: center; font-size: 24px; margin-bottom: 8px;">
-                💙
-              </div>
-              <h1 style="margin: 0; color: #FFFFFF; font-size: 24px; font-weight: 700; letter-spacing: -0.5px;">Milestone Health</h1>
-              <p style="margin: 6px 0 0 0; color: #E0F2FE; font-size: 13px; font-weight: 500;">Pediatric Development & Family Health Surveillance</p>
-            </td>
-          </tr>
+<body style="margin: 0; padding: 0; background-color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B;">
+  <div style="max-width: 560px; margin: 0 auto; padding: 24px 20px;">
+    <!-- Header -->
+    <div style="border-bottom: 2px solid #208AEF; padding-bottom: 12px; margin-bottom: 24px;">
+      <span style="font-size: 18px; font-weight: 700; color: #0F172A; letter-spacing: -0.3px;">Milestone Health</span>
+      <span style="display: block; font-size: 12px; color: #64748B; margin-top: 2px;">Family Health Sharing</span>
+    </div>
 
-          <!-- Main Content -->
-          <tr>
-            <td style="padding: 32px 28px;">
-              <h2 style="margin: 0 0 16px 0; font-size: 20px; font-weight: 700; color: #0F172A;">
-                You've been invited to join ${familyName}!
-              </h2>
+    <!-- Main Content -->
+    <h2 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 700; color: #0F172A;">
+      You've been invited to join ${familyName}
+    </h2>
 
-              <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6; color: #475569;">
-                <strong>${inviterName}</strong> has invited you to collaborate and track health records for your family in <strong>Milestone Health</strong>.
-              </p>
+    <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6; color: #334155;">
+      <strong>${inviterName}</strong> has invited you to collaborate and track health records for your family in <strong>Milestone Health</strong>.
+    </p>
 
-              ${messageBlock}
+    ${messageBlock}
 
-              <p style="margin: 0 0 24px 0; font-size: 14px; line-height: 1.6; color: #475569;">
-                With family sharing, you can securely coordinate CDC developmental milestones, ACIP/WHO immunization schedules, daily medication doses, growth vitals, and pediatric visits together.
-              </p>
+    <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.6; color: #475569;">
+      Coordinate CDC developmental milestones, immunization schedules, daily medication doses, growth vitals, and pediatric visits together.
+    </p>
 
-              <!-- Invite Code Card -->
-              <div style="background-color: #EFF6FF; border: 2px dashed #3B82F6; border-radius: 12px; padding: 24px 16px; text-align: center; margin: 24px 0;">
-                <span style="font-size: 12px; font-weight: 700; color: #1D4ED8; text-transform: uppercase; letter-spacing: 1.5px; display: block; margin-bottom: 8px;">Your Family Invite Code</span>
-                <div style="font-size: 32px; font-weight: 800; color: #1E40AF; letter-spacing: 4px; font-family: monospace;">${inviteCode}</div>
-              </div>
+    <!-- Invite Code (single focal block) -->
+    <div style="background-color: #F1F5F9; border-radius: 8px; padding: 16px; text-align: center; margin: 20px 0;">
+      <span style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 1.2px; display: block; margin-bottom: 4px;">Your Family Invite Code</span>
+      <div style="font-size: 28px; font-weight: 800; color: #1E40AF; letter-spacing: 4px; font-family: monospace;">${inviteCode}</div>
+    </div>
 
-              <!-- Next Steps -->
-              <div style="background-color: #F8FAFC; border-radius: 12px; padding: 20px; margin-top: 24px;">
-                <h3 style="margin: 0 0 12px 0; font-size: 14px; font-weight: 700; color: #0F172A; text-transform: uppercase; letter-spacing: 0.5px;">How to Join:</h3>
-                <ol style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.8;">
-                  <li>Open the <strong>Milestone Health</strong> app on your Android or iOS device.</li>
-                  <li>Go to <strong>Settings</strong> &rarr; <strong>Family &amp; Household</strong>.</li>
-                  <li>Tap <strong>Join Family</strong> and enter the invite code: <strong>${inviteCode}</strong>.</li>
-                </ol>
-              </div>
-            </td>
-          </tr>
+    <!-- Next Steps -->
+    <h3 style="margin: 24px 0 8px 0; font-size: 13px; font-weight: 700; color: #0F172A; text-transform: uppercase; letter-spacing: 0.5px;">How to Join</h3>
+    <ol style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.7;">
+      <li>Open <strong>Milestone Health</strong> on your Android or iOS device.</li>
+      <li>Go to <strong>Settings</strong> &rarr; <strong>Family &amp; Household</strong>.</li>
+      <li>Tap <strong>Join Family</strong> and enter: <strong>${inviteCode}</strong>.</li>
+    </ol>
 
-          <!-- Footer -->
-          <tr>
-            <td style="background-color: #F8FAFC; border-top: 1px solid #E2E8F0; padding: 20px 28px; text-align: center;">
-              <p style="margin: 0; font-size: 12px; color: #94A3B8; line-height: 1.5;">
-                Milestone Health Tracker &bull; Secure Pediatric Records<br/>
-                If you did not expect this invitation, you can safely ignore this email.
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
+    <!-- Footer -->
+    <p style="margin: 28px 0 0 0; padding-top: 16px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #94A3B8; line-height: 1.5;">
+      Milestone Health Tracker &bull; Secure Pediatric Records<br/>
+      If you did not expect this invitation, you can safely ignore this email.
+    </p>
+  </div>
 </body>
 </html>
     `;
@@ -231,88 +210,66 @@ export const sendJoinRequestNotificationEmail = internalAction({
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${subject}</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #F1F5F9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F1F5F9; padding: 24px 12px;">
-    <tr>
-      <td align="center">
-        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 580px; background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);">
-          <!-- Header Banner -->
-          <tr>
-            <td style="background-color: #208AEF; padding: 28px 24px; text-align: center;">
-              <h1 style="margin: 0; color: #FFFFFF; font-size: 22px; font-weight: 700;">Milestone Health</h1>
-              <p style="margin: 4px 0 0 0; color: #E0F2FE; font-size: 13px;">Family Security &amp; Approval Notification</p>
-            </td>
-          </tr>
+<body style="margin: 0; padding: 0; background-color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B;">
+  <div style="max-width: 560px; margin: 0 auto; padding: 24px 20px;">
+    <!-- Header -->
+    <div style="border-bottom: 2px solid #208AEF; padding-bottom: 12px; margin-bottom: 24px;">
+      <span style="font-size: 18px; font-weight: 700; color: #0F172A; letter-spacing: -0.3px;">Milestone Health</span>
+      <span style="display: block; font-size: 12px; color: #64748B; margin-top: 2px;">Family Security &amp; Approval Notification</span>
+    </div>
 
-          <!-- Main Content -->
-          <tr>
-            <td style="padding: 32px 28px;">
-              <h2 style="margin: 0 0 16px 0; font-size: 18px; font-weight: 700; color: #0F172A;">
-                Hello ${ownerName},
-              </h2>
+    <!-- Main Content -->
+    <h2 style="margin: 0 0 12px 0; font-size: 18px; font-weight: 700; color: #0F172A;">
+      Hello ${ownerName},
+    </h2>
 
-              <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #475569;">
-                A new user has entered your family invite code and requested to join your family <strong>${familyName}</strong>:
-              </p>
+    <p style="margin: 0 0 18px 0; font-size: 15px; line-height: 1.6; color: #334155;">
+      A new user has entered your invite code and requested to join <strong>${familyName}</strong>:
+    </p>
 
-              <!-- Requester Details Card -->
-              <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
-                <table width="100%" cellpadding="6" cellspacing="0" style="font-size: 14px;">
-                  <tr>
-                    <td style="color: #64748B; width: 120px; font-weight: 600;">Member Name:</td>
-                    <td style="color: #0F172A; font-weight: 700;">${requesterName}</td>
-                  </tr>
-                  ${
-                    requesterEmail
-                      ? `<tr>
-                    <td style="color: #64748B; font-weight: 600;">Email:</td>
-                    <td style="color: #0F172A;">${requesterEmail}</td>
-                  </tr>`
-                      : ''
-                  }
-                  <tr>
-                    <td style="color: #64748B; font-weight: 600;">Requested Role:</td>
-                    <td style="color: #208AEF; font-weight: 700;">${roleEmoji} ${roleTitle}</td>
-                  </tr>
-                  <tr>
-                    <td style="color: #64748B; font-weight: 600;">Status:</td>
-                    <td style="color: #D97706; font-weight: 700;">⏳ Awaiting Your Approval</td>
-                  </tr>
-                </table>
-              </div>
+    <!-- Requester Details (flat table with row dividers) -->
+    <table width="100%" cellpadding="0" cellspacing="0" style="font-size: 14px; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; margin: 0 0 20px 0;">
+      <tr>
+        <td style="padding: 10px 8px 10px 0; color: #64748B; width: 120px; border-bottom: 1px solid #F1F5F9;">Member Name</td>
+        <td style="padding: 10px 0; color: #0F172A; font-weight: 700; border-bottom: 1px solid #F1F5F9;">${requesterName}</td>
+      </tr>
+      ${
+        requesterEmail
+          ? `<tr>
+        <td style="padding: 10px 8px 10px 0; color: #64748B; border-bottom: 1px solid #F1F5F9;">Email</td>
+        <td style="padding: 10px 0; color: #0F172A; border-bottom: 1px solid #F1F5F9;">${requesterEmail}</td>
+      </tr>`
+          : ''
+      }
+      <tr>
+        <td style="padding: 10px 8px 10px 0; color: #64748B; border-bottom: 1px solid #F1F5F9;">Requested Role</td>
+        <td style="padding: 10px 0; color: #208AEF; font-weight: 700; border-bottom: 1px solid #F1F5F9;">${roleEmoji} ${roleTitle}</td>
+      </tr>
+      <tr>
+        <td style="padding: 10px 8px 10px 0; color: #64748B;">Status</td>
+        <td style="padding: 10px 0; color: #D97706; font-weight: 700;">⏳ Awaiting Your Approval</td>
+      </tr>
+    </table>
 
-              <!-- Security Note -->
-              <div style="background-color: #FEF3C7; border-left: 4px solid #F59E0B; padding: 14px 16px; border-radius: 6px; margin-bottom: 24px;">
-                <p style="margin: 0; font-size: 13px; color: #92400E; line-height: 1.5;">
-                  <strong>Privacy Protection:</strong> ${requesterName} cannot view or edit any of your children's medical records or milestone logs until you explicitly approve this request.
-                </p>
-              </div>
+    <!-- Privacy Note -->
+    <p style="margin: 0 0 20px 0; padding-left: 12px; border-left: 3px solid #F59E0B; font-size: 13px; color: #92400E; line-height: 1.6;">
+      <strong>Privacy Protection:</strong> ${requesterName} cannot view or edit any of your children's medical records or milestone logs until you approve this request.
+    </p>
 
-              <!-- Action Instructions -->
-              <div style="background-color: #F8FAFC; border-radius: 12px; padding: 20px;">
-                <h3 style="margin: 0 0 10px 0; font-size: 13px; font-weight: 700; color: #0F172A; text-transform: uppercase; letter-spacing: 0.5px;">How to Approve:</h3>
-                <ol style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.7;">
-                  <li>Open the <strong>Milestone Health</strong> app on your device.</li>
-                  <li>Navigate to <strong>Settings</strong> &rarr; <strong>Family &amp; Household</strong>.</li>
-                  <li>Under <strong>Pending Approvals</strong>, tap <strong>Approve</strong> or <strong>Decline</strong>.</li>
-                </ol>
-              </div>
-            </td>
-          </tr>
+    <!-- Action Instructions -->
+    <h3 style="margin: 0 0 8px 0; font-size: 13px; font-weight: 700; color: #0F172A; text-transform: uppercase; letter-spacing: 0.5px;">How to Approve</h3>
+    <ol style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.7;">
+      <li>Open <strong>Milestone Health</strong> on your device.</li>
+      <li>Go to <strong>Settings</strong> &rarr; <strong>Family &amp; Household</strong>.</li>
+      <li>Under <strong>Pending Approvals</strong>, tap <strong>Approve</strong> or <strong>Decline</strong>.</li>
+    </ol>
 
-          <!-- Footer -->
-          <tr>
-            <td style="background-color: #F8FAFC; border-top: 1px solid #E2E8F0; padding: 20px 28px; text-align: center;">
-              <p style="margin: 0; font-size: 12px; color: #94A3B8; line-height: 1.5;">
-                Milestone Health Tracker &bull; Confidential Pediatric Surveillance<br/>
-                This is an automated administrative notification sent to the owner of ${familyName}.
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
+    <!-- Footer -->
+    <p style="margin: 28px 0 0 0; padding-top: 16px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #94A3B8; line-height: 1.5;">
+      Milestone Health Tracker &bull; Confidential Pediatric Surveillance<br/>
+      This is an automated notification sent to the owner of ${familyName}.
+    </p>
+  </div>
 </body>
 </html>
     `;
