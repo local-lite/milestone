@@ -87,9 +87,9 @@ import type {
 import { computeAge, type AgeBreakdown } from '../utils/age';
 import { useTheme } from './ThemeContext';
 
-export type AuthProviderType = 'google' | 'local' | 'demo';
+type AuthProviderType = 'google' | 'local' | 'demo';
 
-export interface AppUser {
+interface AppUser {
   id: string;
   name: string;
   email: string;
@@ -97,7 +97,7 @@ export interface AppUser {
   provider: AuthProviderType;
 }
 
-export interface RemoteAppConfig {
+interface RemoteAppConfig {
   demoEnabled: boolean;
   googleAuthEnabled: boolean;
   localAuthEnabled: boolean;
@@ -262,7 +262,7 @@ interface AppContextValue {
   isDemoEnabled: boolean;
   remoteConfig: RemoteAppConfig;
 
-  // Theme & Appearance (react-native-paper MD3)
+  // Theme & Appearance
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
   isDark: boolean;

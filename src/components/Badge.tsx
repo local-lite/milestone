@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 
-export type BadgeVariant =
+type BadgeVariant =
   'primary' | 'success' | 'warning' | 'danger' | 'teal' | 'neutral' | 'purple';
 
 interface BadgeProps {

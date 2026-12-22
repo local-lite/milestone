@@ -9,7 +9,7 @@ import {
   cancelMilestoneCheckins,
 } from './notificationService';
 
-export type FamilyAuthProvider = OAuthProvider | 'local' | 'demo';
+type FamilyAuthProvider = OAuthProvider | 'local' | 'demo';
 
 const INVITE_EMAIL_ACTION = 'send_family_invite_email';
 const MEMBER_MUTATION_ACTION = 'family_member_mutation';

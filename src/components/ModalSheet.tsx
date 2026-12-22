@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppThemeColors } from '../constants/theme';
 import { useApp } from '../context/AppContext';
 
-export interface ModalSheetProps {
+interface ModalSheetProps {
   visible: boolean;
   title: string;
   subtitle?: string;

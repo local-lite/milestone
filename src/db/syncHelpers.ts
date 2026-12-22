@@ -24,7 +24,7 @@ function formatYmd(date: Date): string {
  * Adds whole months to a child's birth date and clamps to `maxDate` (defaults to today)
  * so seeded completion dates never fall in the future.
  */
-export function addMonthsToBirthDate(
+function addMonthsToBirthDate(
   birthDateStr: string,
   monthsToAdd: number,
   maxDate: Date = new Date(),

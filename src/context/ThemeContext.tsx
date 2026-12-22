@@ -16,7 +16,7 @@ import {
   setThemeModeSync,
 } from '../services/settingsService';
 
-export interface ThemeContextValue {
+interface ThemeContextValue {
   themeMode: ThemeMode;
   theme: AppTheme;
   colors: AppThemeColors;

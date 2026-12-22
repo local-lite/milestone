@@ -61,7 +61,6 @@
     "eslint": "^9.39.0",
     "eslint-config-expo": "~58.0.4",
     "eslint-import-resolver-typescript": "^4.4.6",
-    "patch-package": "^8.0.1",
     "typescript": "~6.0.3"
   },
   "private": true,

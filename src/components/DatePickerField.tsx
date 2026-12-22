@@ -22,7 +22,7 @@ import {
 import type { AppThemeColors } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 
-export interface DatePickerFieldProps {
+interface DatePickerFieldProps {
   label?: string;
   value: string | Date; // ISO string, "YYYY-MM-DD", or Date
   onChange: (formattedString: string, date: Date) => void;

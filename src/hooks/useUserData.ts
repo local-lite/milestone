@@ -55,7 +55,7 @@ const parseJsonArray = (v: unknown): any[] => {
   return [];
 };
 
-export interface UserIdentifiable {
+interface UserIdentifiable {
   id: string;
   provider?: OAuthProvider | 'local' | 'demo';
   name?: string;
