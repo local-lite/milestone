@@ -29,6 +29,15 @@ function getTransporter() {
   return null;
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function getFromAddress(): string {
   return (
     process.env.SMTP_FROM?.trim() ||
@@ -58,10 +67,21 @@ export const sendFamilyInviteEmail = action({
     }
 
     const subject = `💙 ${inviterName} invited you to join "${familyName}" on Milestone`;
+    const siteUrl = (process.env.CONVEX_SITE_URL || '').replace(/\/+$/, '');
+    const joinUrl = siteUrl
+      ? `${siteUrl}/join?code=${encodeURIComponent(inviteCode)}`
+      : '';
+    const joinButtonBlock = joinUrl
+      ? `
+    <div style="margin: 20px 0 12px 0; text-align: center;">
+      <a href="${joinUrl}" style="display: inline-block; background-color: #208AEF; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 700; padding: 12px 24px; border-radius: 10px;">Join Family in Milestone</a>
+    </div>
+      `
+      : '';
     const messageBlock = customMessage?.trim()
       ? `
       <blockquote style="margin: 16px 0; padding: 0 0 0 14px; border-left: 3px solid #208AEF; font-style: italic; color: #334155; font-size: 15px; line-height: 1.6;">
-        "${customMessage.trim()}"
+        "${escapeHtml(customMessage.trim())}"
       </blockquote>
       `
       : '';
@@ -72,7 +92,7 @@ export const sendFamilyInviteEmail = action({
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${subject}</title>
+  <title>${escapeHtml(subject)}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B;">
   <div style="max-width: 560px; margin: 0 auto; padding: 24px 20px;">
@@ -84,11 +104,11 @@ export const sendFamilyInviteEmail = action({
 
     <!-- Main Content -->
     <h2 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 700; color: #0F172A;">
-      You've been invited to join ${familyName}
+      You've been invited to join ${escapeHtml(familyName)}
     </h2>
 
     <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6; color: #334155;">
-      <strong>${inviterName}</strong> has invited you to collaborate and track health records for your family in <strong>Milestone Health</strong>.
+      <strong>${escapeHtml(inviterName)}</strong> has invited you to collaborate and track health records for your family in <strong>Milestone Health</strong>.
     </p>
 
     ${messageBlock}
@@ -98,9 +118,10 @@ export const sendFamilyInviteEmail = action({
     </p>
 
     <!-- Invite Code (single focal block) -->
-    <div style="background-color: #F1F5F9; border-radius: 8px; padding: 16px; text-align: center; margin: 20px 0;">
+    ${joinButtonBlock}
+    <div style="background-color: #F1F5F9; border-radius: 8px; padding: 16px; text-align: center; margin: 16px 0 20px 0;">
       <span style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 1.2px; display: block; margin-bottom: 4px;">Your Family Invite Code</span>
-      <div style="font-size: 28px; font-weight: 800; color: #1E40AF; letter-spacing: 4px; font-family: monospace;">${inviteCode}</div>
+      <div style="font-size: 28px; font-weight: 800; color: #1E40AF; letter-spacing: 4px; font-family: monospace;">${escapeHtml(inviteCode)}</div>
     </div>
 
     <!-- Next Steps -->
@@ -108,7 +129,7 @@ export const sendFamilyInviteEmail = action({
     <ol style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.7;">
       <li>Open <strong>Milestone Health</strong> on your Android or iOS device.</li>
       <li>Go to <strong>Settings</strong> &rarr; <strong>Family &amp; Household</strong>.</li>
-      <li>Tap <strong>Join Family</strong> and enter: <strong>${inviteCode}</strong>.</li>
+      <li>Tap <strong>Join Family</strong> and enter: <strong>${escapeHtml(inviteCode)}</strong>.</li>
     </ol>
 
     <!-- Footer -->
@@ -142,7 +163,7 @@ export const sendFamilyInviteEmail = action({
         to: emailTarget,
         subject,
         html,
-        text: `${inviterName} has invited you to join "${familyName}" on Milestone Health Tracker. Use invite code: ${inviteCode} in the app (Settings -> Family & Household -> Join Family).`,
+        text: `${inviterName} has invited you to join "${familyName}" on Milestone Health Tracker.${joinUrl ? `\n\nOpen invite link: ${joinUrl}` : ''}\n\nOr enter invite code ${inviteCode} in the app (Settings -> Family & Household -> Join Family).`,
       });
 
       return {
@@ -208,7 +229,7 @@ export const sendJoinRequestNotificationEmail = internalAction({
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${subject}</title>
+  <title>${escapeHtml(subject)}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B;">
   <div style="max-width: 560px; margin: 0 auto; padding: 24px 20px;">
@@ -220,30 +241,30 @@ export const sendJoinRequestNotificationEmail = internalAction({
 
     <!-- Main Content -->
     <h2 style="margin: 0 0 12px 0; font-size: 18px; font-weight: 700; color: #0F172A;">
-      Hello ${ownerName},
+      Hello ${escapeHtml(ownerName)},
     </h2>
 
     <p style="margin: 0 0 18px 0; font-size: 15px; line-height: 1.6; color: #334155;">
-      A new user has entered your invite code and requested to join <strong>${familyName}</strong>:
+      A new user has entered your invite code and requested to join <strong>${escapeHtml(familyName)}</strong>:
     </p>
 
     <!-- Requester Details (flat table with row dividers) -->
     <table width="100%" cellpadding="0" cellspacing="0" style="font-size: 14px; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; margin: 0 0 20px 0;">
       <tr>
         <td style="padding: 10px 8px 10px 0; color: #64748B; width: 120px; border-bottom: 1px solid #F1F5F9;">Member Name</td>
-        <td style="padding: 10px 0; color: #0F172A; font-weight: 700; border-bottom: 1px solid #F1F5F9;">${requesterName}</td>
+        <td style="padding: 10px 0; color: #0F172A; font-weight: 700; border-bottom: 1px solid #F1F5F9;">${escapeHtml(requesterName)}</td>
       </tr>
       ${
         requesterEmail
           ? `<tr>
         <td style="padding: 10px 8px 10px 0; color: #64748B; border-bottom: 1px solid #F1F5F9;">Email</td>
-        <td style="padding: 10px 0; color: #0F172A; border-bottom: 1px solid #F1F5F9;">${requesterEmail}</td>
+        <td style="padding: 10px 0; color: #0F172A; border-bottom: 1px solid #F1F5F9;">${escapeHtml(requesterEmail)}</td>
       </tr>`
           : ''
       }
       <tr>
         <td style="padding: 10px 8px 10px 0; color: #64748B; border-bottom: 1px solid #F1F5F9;">Requested Role</td>
-        <td style="padding: 10px 0; color: #208AEF; font-weight: 700; border-bottom: 1px solid #F1F5F9;">${roleEmoji} ${roleTitle}</td>
+        <td style="padding: 10px 0; color: #208AEF; font-weight: 700; border-bottom: 1px solid #F1F5F9;">${roleEmoji} ${escapeHtml(roleTitle)}</td>
       </tr>
       <tr>
         <td style="padding: 10px 8px 10px 0; color: #64748B;">Status</td>
@@ -253,7 +274,7 @@ export const sendJoinRequestNotificationEmail = internalAction({
 
     <!-- Privacy Note -->
     <p style="margin: 0 0 20px 0; padding-left: 12px; border-left: 3px solid #F59E0B; font-size: 13px; color: #92400E; line-height: 1.6;">
-      <strong>Privacy Protection:</strong> ${requesterName} cannot view or edit any of your children's medical records or milestone logs until you approve this request.
+      <strong>Privacy Protection:</strong> ${escapeHtml(requesterName)} cannot view or edit any of your children's medical records or milestone logs until you approve this request.
     </p>
 
     <!-- Action Instructions -->
@@ -267,7 +288,7 @@ export const sendJoinRequestNotificationEmail = internalAction({
     <!-- Footer -->
     <p style="margin: 28px 0 0 0; padding-top: 16px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #94A3B8; line-height: 1.5;">
       Milestone Health Tracker &bull; Confidential Pediatric Surveillance<br/>
-      This is an automated notification sent to the owner of ${familyName}.
+      This is an automated notification sent to the owner of ${escapeHtml(familyName)}.
     </p>
   </div>
 </body>
@@ -318,7 +339,7 @@ export const sendPasswordResetOtpEmail = internalAction({
     const html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#0F172A;">
       <h2 style="margin:0 0 12px;">Reset Your Password</h2>
       <p style="margin:0 0 16px;color:#475569;line-height:1.5;">Enter this 6-digit code in Milestone to reset your password:</p>
-      <div style="font-size:32px;font-weight:800;letter-spacing:8px;text-align:center;padding:16px;background:#F1F5F9;border-radius:12px;margin:0 0 16px;">${code}</div>
+      <div style="font-size:32px;font-weight:800;letter-spacing:8px;text-align:center;padding:16px;background:#F1F5F9;border-radius:12px;margin:0 0 16px;">${escapeHtml(code)}</div>
       <p style="margin:0;font-size:13px;color:#64748B;">This code expires in ${expiresMinutes} minutes. If you did not request this, you can safely ignore this email.</p>
     </div>`;
 

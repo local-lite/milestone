@@ -28,6 +28,7 @@ const SETTINGS_KEYS = {
   MILESTONE_REMINDERS: 'kinder_setting_milestone_reminders',
   CLOUD_SYNC_ENABLED: 'kinder_setting_cloud_sync_enabled',
   ACTIVE_CHILD_ID: 'kinder_active_child_id',
+  PENDING_INVITE_CODE: 'kinder_pending_invite_code',
 } as const;
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -60,6 +61,7 @@ const KV_SETTINGS_KEYS: string[] = [
   SETTINGS_KEYS.DOSE_REMINDERS,
   SETTINGS_KEYS.MILESTONE_REMINDERS,
   SETTINGS_KEYS.ACTIVE_CHILD_ID,
+  SETTINGS_KEYS.PENDING_INVITE_CODE,
 ];
 
 const settingsCache = new Map<string, string>();
@@ -228,6 +230,20 @@ export const setActiveChildIdSync = (childId: string | null) => {
     settingsCache.delete(SETTINGS_KEYS.ACTIVE_CHILD_ID);
     getKvStore()
       .then((kv) => kv.delete(SETTINGS_KEYS.ACTIVE_CHILD_ID))
+      .catch(() => {});
+  }
+};
+
+export const getPendingInviteCodeSync = (): string | null =>
+  readSetting(SETTINGS_KEYS.PENDING_INVITE_CODE);
+
+export const setPendingInviteCodeSync = (code: string | null) => {
+  if (code && code.trim()) {
+    writeSetting(SETTINGS_KEYS.PENDING_INVITE_CODE, code.trim().toUpperCase());
+  } else {
+    settingsCache.delete(SETTINGS_KEYS.PENDING_INVITE_CODE);
+    getKvStore()
+      .then((kv) => kv.delete(SETTINGS_KEYS.PENDING_INVITE_CODE))
       .catch(() => {});
   }
 };

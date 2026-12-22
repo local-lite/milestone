@@ -11,7 +11,11 @@ import { AppProvider, useApp } from '../context/AppContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { setupNotificationChannels } from '../services/notificationService';
 import { checkForAppUpdate } from '../services/inAppUpdateService';
-import { hydrateSettings } from '../services/settingsService';
+import {
+  getPendingInviteCodeSync,
+  hydrateSettings,
+  setPendingInviteCodeSync,
+} from '../services/settingsService';
 
 // Prevent native splash screen from hiding before assets/initial state are ready
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -77,9 +81,10 @@ function NavigationGate() {
     if (isLoadingAuth) return;
 
     const inLogin = segments[0] === 'login';
+    const inJoin = (segments[0] as string) === 'join';
 
     const timer = setTimeout(() => {
-      if (!isSignedIn && !inLogin) {
+      if (!isSignedIn && !inLogin && !inJoin) {
         try {
           if (router.canDismiss()) {
             router.dismissAll();
@@ -87,7 +92,13 @@ function NavigationGate() {
         } catch {}
         router.replace('/login');
       } else if (isSignedIn && inLogin) {
-        router.replace('/(tabs)');
+        const pendingCode = getPendingInviteCodeSync();
+        if (pendingCode) {
+          setPendingInviteCodeSync(null);
+          router.replace(`/join?code=${encodeURIComponent(pendingCode)}` as any);
+        } else {
+          router.replace('/(tabs)');
+        }
       }
     }, 50);
 
@@ -111,6 +122,13 @@ function NavigationGate() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="settings"
+          options={{
+            presentation: 'modal',
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="join"
           options={{
             presentation: 'modal',
             headerShown: false,

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Alert } from 'react-native';
 import { isCloudSyncConfigured } from '../db';
 import type { OAuthProvider } from '../auth';
 import type { Family, FamilyMember, FamilyRole, PendingFamily } from '../types';
@@ -68,7 +69,16 @@ export function useFamily(
     }
 
     try {
-      await purgeRevokedFamilyData(currentUser.id, currentUser.provider);
+      const purgedChildIds = await purgeRevokedFamilyData(
+        currentUser.id,
+        currentUser.provider,
+      );
+      if (purgedChildIds.length > 0) {
+        Alert.alert(
+          'Access Removed',
+          `Access to ${purgedChildIds.length} shared child profile${purgedChildIds.length === 1 ? '' : 's'} was revoked and removed from this device.`,
+        );
+      }
 
       let famData = await fetchCurrentFamily(
         currentUser.id,

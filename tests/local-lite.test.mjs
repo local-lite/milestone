@@ -190,6 +190,64 @@ describe('Milestone local-lite integration', () => {
     }
   });
 
+  it('purges revoked child data and local photo via deleteLocal without queuing remote deletes', async () => {
+    const handle = await createTestClient({
+      tables: APP_TABLES,
+      relationships: APP_RELATIONSHIPS,
+      autoSchema: true,
+    });
+    try {
+      const { client } = handle;
+      const deletedRemoteKeys = [];
+      client.storage.setDriver(new MemoryFileDriver());
+      client.storage.setUploader({
+        upload: async (record) => ({ remoteUrl: `https://storage.test/${record.key}` }),
+        getDownloadUrl: async (key) => `https://storage.test/${key}`,
+        delete: async (key) => {
+          deletedRemoteKeys.push(key);
+        },
+      });
+
+      const childId = 'child-revoked-1';
+      await client.insert('children', childId, { name: 'Shared Child', familyId: 'fam-1' });
+      await client.insert('milestones', 'm-rev-1', { childId, title: 'Walks' });
+      await client.insert('vaccines', 'v-rev-1', { childId, name: 'MMR' });
+      await client.insert('medications', 'med-rev-1', { childId, name: 'Vitamin D' });
+      await client.insert('growth', 'g-rev-1', { childId, weightKg: 10 });
+      await client.insert('teeth', 't-rev-1', { childId, toothCode: 'L1' });
+      await client.insert('visits', 'vis-rev-1', { childId, reason: 'Checkup' });
+      await client.insert('symptoms', 's-rev-1', { childId, symptomType: 'Fever' });
+
+      await client.storage.save(`child-avatar:${childId}`, new Uint8Array([1, 2, 3]), {
+        bucket: 'avatars',
+        name: `${childId}.jpg`,
+        mimeType: 'image/jpeg',
+        autoUpload: true,
+      });
+
+      await client.storage.deleteLocal(`child-avatar:${childId}`);
+      await client.deleteLocal('children', childId);
+
+      // Local rows cascaded across all child tables
+      assert.equal(await client.findById('children', childId), null);
+      for (const table of ['milestones', 'vaccines', 'medications', 'growth', 'teeth', 'visits', 'symptoms']) {
+        assert.deepEqual(await client.findMany(table), [], `${table} should be empty after deleteLocal`);
+      }
+
+      // Outbox did NOT enqueue any DELETE mutation for the revoked child
+      const deleteOps = await client.query(
+        "SELECT * FROM sync_outbox WHERE operation = 'DELETE'",
+      );
+      assert.deepEqual(deleteOps, []);
+
+      // Local blob removed, remote uploader delete NOT called
+      assert.equal(await client.storage.getRecord(`child-avatar:${childId}`), null);
+      assert.deepEqual(deletedRemoteKeys, []);
+    } finally {
+      await handle.dispose();
+    }
+  });
+
   it('stores and retrieves preferences in KVStoreManager', async () => {
     const handle = await createTestClient({ tables: ['children'], autoSchema: true });
     try {

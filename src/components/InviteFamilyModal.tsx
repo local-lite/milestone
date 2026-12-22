@@ -32,11 +32,24 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
 
   const inviteCode = family?.inviteCode || 'Unavailable';
   const familyName = family?.name || 'My Family';
+  const convexSiteUrl = (
+    process.env.EXPO_PUBLIC_CONVEX_SITE_URL ||
+    process.env.EXPO_PUBLIC_CONVEX_URL?.replace(
+      /\.convex\.cloud\/?$/,
+      '.convex.site',
+    ) ||
+    ''
+  ).replace(/\/+$/, '');
+  const inviteLink =
+    convexSiteUrl && inviteCode !== 'Unavailable' && inviteCode !== 'FAM-LOCAL'
+      ? `${convexSiteUrl}/join?code=${encodeURIComponent(inviteCode)}`
+      : '';
 
   const handleShare = async () => {
     try {
+      const linkLine = inviteLink ? `\n\nTap to join: ${inviteLink}` : '';
       await Share.share({
-        message: `Join our family "${familyName}" on Milestone! Use invite code ${inviteCode} to share our children's health notes and milestones.`,
+        message: `Join our family "${familyName}" on Milestone!${linkLine}\n\nOr enter invite code: ${inviteCode}`,
         title: `Join ${familyName} on Milestone`,
       });
       setShared(true);
@@ -112,7 +125,7 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
             color={colors.onPrimary}
           />
           <Text style={[styles.btnText, { color: colors.onPrimary }]}>
-            {shared ? 'Shared!' : 'Share Invite Code'}
+            {shared ? 'Shared!' : 'Share Invite Link'}
           </Text>
         </TouchableOpacity>
       </View>
